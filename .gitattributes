@@ -1,0 +1,3 @@
+docs/index.html linguist-documentation=false
+docs/templates/**/*.html linguist-documentation=false
+docs/templates-data.js linguist-generated=true
