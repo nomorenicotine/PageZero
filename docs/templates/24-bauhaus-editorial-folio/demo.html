@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="bauhaus-paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lin Mo — Bauhaus Editorial Folio</title>
+<style>
+  /* ===========================================================
+     【配色区】三套高定包豪斯/瑞士主题（默认 1:1 复刻基准站暖米纸底）
+     =========================================================== */
+  :root,
+  html[data-theme="bauhaus-paper"] {
+    --bg: #F4F3EE;
+    --surface: #ECEAE2;
+    --card: #FAF9F6;
+    --ink: #111110;
+    --muted: #57564F;
+    --accent: #DC261C;
+    --geo-primary: #1B4BE7;
+    --geo-secondary: #F5E22D;
+    --geo-lilac: #B1A6D6;
+    --geo-cream: #EFECE2;
+    --line: rgba(17, 17, 16, 0.12);
+    --pill-bg: #050505;
+    --pill-ink: #FFFFFF;
+    --pill-active-bg: #FFFFFF;
+    --pill-active-ink: #0D0D0C;
+  }
+  html[data-theme="swiss-vermilion"] {
+    --bg: #F6F4EF;
+    --surface: #ECE8DF;
+    --card: #FFFFFF;
+    --ink: #111111;
+    --muted: #5F5B53;
+    --accent: #D9381E;
+    --geo-primary: #111111;
+    --geo-secondary: #F59E0B;
+    --geo-lilac: #DECBB7;
+    --geo-cream: #F2EEE6;
+    --line: rgba(17, 17, 17, 0.14);
+    --pill-bg: #111111;
+    --pill-ink: #F6F4EF;
+    --pill-active-bg: #D9381E;
+    --pill-active-ink: #FFFFFF;
+  }
+  html[data-theme="brutalist-ink"] {
+    --bg: #111110;
+    --surface: #1B1B19;
+    --card: #161614;
+    --ink: #F4F3EE;
+    --muted: #9A9890;
+    --accent: #F5E22D;
+    --geo-primary: #3B82F6;
+    --geo-secondary: #EF4444;
+    --geo-lilac: #5E5A82;
+    --geo-cream: #1F1F1D;
+    --line: rgba(244, 243, 238, 0.15);
+    --pill-bg: #F4F3EE;
+    --pill-ink: #111110;
+    --pill-active-bg: #F5E22D;
+    --pill-active-ink: #111110;
+  }
+
+  /* ===========================================================
+     基础排版与重置（纯本地系统字体栈，0 外部 CDN，极简隐藏滚动条）
+     =========================================================== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, "Inter", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  button, input, textarea { font-family: inherit; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  .mono {
+    font-family: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 与原站顶栏左右边距严格对齐（24px） */
+  .page-pad {
+    width: 100%;
+    max-width: 1680px;
+    margin: 0 auto;
+    padding-left: clamp(16px, 1.67vw, 28px);
+    padding-right: clamp(16px, 1.67vw, 28px);
+  }
+
+  /* ===========================================================
+     0-1.9s 包豪斯三色网格开场（自动收束，不遮挡首屏截图）
+     =========================================================== */
+  .intro-curtain {
+    position: fixed; inset: 0; z-index: 900;
+    pointer-events: none;
+    display: grid; grid-template-columns: 37.6% 37.6% 24.8%;
+    visibility: visible; opacity: 1;
+    transition: opacity 0.24s ease, visibility 0.24s ease;
+  }
+  .intro-curtain.is-done { opacity: 0; visibility: hidden; }
+  .intro-slab { height: 100%; transform-origin: top center; }
+  .intro-slab.s1 { background: var(--geo-primary); animation: slabSlideUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards; }
+  .intro-slab.s2 { background: var(--geo-secondary); animation: slabSlideUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards; }
+  .intro-slab.s3 { background: var(--geo-lilac); animation: slabSlideUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards; }
+  @keyframes slabSlideUp {
+    0% { transform: translateY(0%); }
+    100% { transform: translateY(-102%); }
+  }
+  body.skip-intro .intro-curtain { display: none !important; }
+  body.skip-intro .hero-line-inner,
+  body.skip-intro .hero-subtitle,
+  body.skip-intro .pill-nav-shell { animation: none !important; transform: translateY(0) !important; opacity: 1 !important; }
+
+  /* ===========================================================
+     顶部微导航栏（1:1 复刻：左细小邮箱 · 中纯黑胶囊 · 右孤立红方标）
+     =========================================================== */
+  .top-header {
+    position: sticky; top: 0; z-index: 200;
+    width: 100%;
+    height: 62px;
+    padding: 0 clamp(16px, 1.67vw, 28px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    background: var(--bg);
+  }
+  .header-email {
+    justify-self: start;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+    border: none; background: transparent; cursor: pointer;
+    padding: 6px 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    transition: opacity 0.18s ease;
+  }
+  .header-email:hover { opacity: 0.55; }
+
+  .pill-nav-shell {
+    justify-self: center;
+    animation: navDrop 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+  }
+  @keyframes navDrop {
+    from { opacity: 0; transform: translateY(-14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .pill-nav {
+    display: inline-flex; align-items: center; gap: 2px;
+    height: 46px;
+    padding: 4px;
+    background: var(--pill-bg); color: var(--pill-ink);
+    border-radius: 12px;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pill-home {
+    width: 40px; height: 38px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--pill-active-bg); color: var(--pill-active-ink);
+    border: none; cursor: pointer; flex-shrink: 0;
+    margin-right: 4px;
+    transition: transform 0.16s ease;
+  }
+  .pill-home:hover { transform: scale(0.95); }
+  .pill-link {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 8px;
+    display: inline-flex; align-items: center;
+    font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+  .pill-link:hover { background: rgba(255, 255, 255, 0.14); }
+  html[data-theme="brutalist-ink"] .pill-link:hover { background: rgba(0, 0, 0, 0.12); }
+  .pill-search {
+    width: 38px; height: 38px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; color: var(--pill-ink);
+    border: none; cursor: pointer; flex-shrink: 0;
+    margin-left: 2px;
+    transition: background 0.16s ease;
+  }
+  .pill-search:hover { background: rgba(255, 255, 255, 0.14); }
+  html[data-theme="brutalist-ink"] .pill-search:hover { background: rgba(0, 0, 0, 0.12); }
+
+  .header-right {
+    justify-self: end;
+    display: flex; align-items: center;
+  }
+  /* 孤立一枚红色圆角小方标（点击翻转 Backend DOS 模式彩蛋） */
+  .red-badge {
+    width: 28px; height: 28px; border-radius: 6px;
+    border: none; background: var(--accent); color: #FFFFFF;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html[data-theme="brutalist-ink"] .red-badge { color: #111110; }
+  .red-badge:hover { transform: scale(1.08); }
+
+  /* ===========================================================
+     首屏 35% : 65% 黄金比例（严格 2 行 Regular 400 + 左对齐单行副标）
+     =========================================================== */
+  .hero-fold {
+    min-height: calc(100svh - 62px);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+  .hero-copy {
+    padding: clamp(32px, 5.2vw, 54px) clamp(16px, 9.8vw, 142px) clamp(26px, 3.6vw, 48px);
+  }
+  .hero-statement {
+    font-size: clamp(24px, 3.52vw, 51px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+    text-transform: uppercase;
+    color: var(--ink);
+    max-width: 1160px;
+  }
+  .hero-line-mask { display: block; overflow: hidden; padding-bottom: 0.04em; }
+  .hero-line-inner {
+    display: block;
+    transform: translateY(105%);
+    opacity: 0;
+    animation: heroUnmask 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes heroUnmask {
+    to { transform: translateY(0%); opacity: 1; }
+  }
+  .hero-subtitle {
+    margin-top: clamp(10px, 1.3vw, 18px);
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+    opacity: 0;
+    animation: fadeUp 0.55s ease 0.85s forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 下半屏包豪斯主视觉画布（占首屏约 62%–65% 高度，圆角 10px，左右与顶栏对齐） */
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: clamp(320px, 60svh, 588px);
+    height: clamp(340px, 64.8svh, 600px);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--geo-cream);
+  }
+  #bauhaus-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+  /* 画布下方极简播放控制条（位于首屏折叠线下方，不污染首屏 1:1 构图） */
+  .canvas-bar {
+    margin-top: 12px;
+    padding: 12px 0 14px;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px;
+    font-size: 12px;
+  }
+  .ctrl-btn {
+    padding: 5px 11px; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--surface);
+    font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+  .ctrl-btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .ctrl-time { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .ctrl-scrubber {
+    flex: 1 1 140px; min-width: 100px; height: 3px;
+    accent-color: var(--geo-primary); cursor: pointer;
+  }
+  .ctrl-label {
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); white-space: nowrap;
+  }
+
+  /* ===========================================================
+     通用章节布局（瑞士画册留白与细线秩序）
+     =========================================================== */
+  .section {
+    padding: clamp(56px, 7vw, 108px) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 12px; margin-bottom: clamp(24px, 3vw, 40px);
+  }
+  .eyebrow {
+    font-size: 14px; font-weight: 400; letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .section-meta { font-size: 13px; color: var(--muted); }
+
+  /* ABOUT + 3 栏核心数据 */
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.3fr) minmax(0, 0.7fr);
+    gap: 28px clamp(24px, 5vw, 72px);
+  }
+  .about-side { display: flex; flex-direction: column; gap: 14px; }
+  .about-loc-line { font-size: 14px; font-weight: 500; }
+  .socials-list { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .social-link {
+    font-size: 13px; color: var(--muted); border-bottom: 1px solid transparent;
+    padding-bottom: 2px; transition: color 0.16s ease, border-color 0.16s ease;
+  }
+  .social-link:hover { color: var(--ink); border-color: var(--ink); }
+  .about-bio {
+    font-size: clamp(20px, 2.2vw, 30px);
+    line-height: 1.4; letter-spacing: -0.02em; font-weight: 400;
+    max-width: 780px;
+  }
+  .about-cta-btn {
+    margin-top: 24px; display: inline-flex; align-items: center; gap: 8px;
+    padding: 0 0 4px; border: none; border-bottom: 1px solid var(--ink);
+    background: transparent; font-size: 12.5px; font-weight: 500;
+    letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
+    transition: opacity 0.18s ease;
+  }
+  .about-cta-btn:hover { opacity: 0.55; }
+  .stats-ledger {
+    margin-top: clamp(36px, 5vw, 64px);
+    padding-top: clamp(24px, 3vw, 36px);
+    border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+  }
+  .stat-val {
+    font-size: clamp(34px, 4.4vw, 62px);
+    font-weight: 400; line-height: 0.98; letter-spacing: -0.035em;
+  }
+  .stat-label { margin-top: 8px; font-size: 13px; color: var(--muted); }
+
+  /* SELECTED WORK */
+  .work-index {
+    border-top: 1px solid var(--line);
+    margin-bottom: clamp(32px, 4vw, 52px);
+  }
+  .work-row {
+    width: 100%; border: none; border-bottom: 1px solid var(--line);
+    background: transparent; padding: 18px 10px;
+    display: grid; grid-template-columns: 52px minmax(0, 1fr) auto 28px;
+    align-items: center; gap: 12px; text-align: left; cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
+  }
+  .work-row:hover { background: var(--ink); color: var(--bg); padding-left: 18px; }
+  .work-row:hover .work-sub, .work-row:hover .work-meta-col { color: var(--bg); opacity: 0.78; }
+  .work-num { font-size: 13px; font-weight: 500; font-family: ui-monospace, monospace; }
+  .work-title-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .work-title { font-size: clamp(18px, 1.9vw, 24px); font-weight: 400; letter-spacing: -0.02em; text-transform: uppercase; }
+  .work-sub { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .work-meta-col { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .work-arrow { font-size: 16px; text-align: right; }
+
+  .work-grid {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .work-card {
+    grid-column: span 6;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 10px; overflow: hidden; cursor: pointer;
+    display: flex; flex-direction: column;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  }
+  .work-card.is-feature { grid-column: span 12; display: grid; grid-template-columns: 1.35fr 0.65fr; }
+  .work-card:hover { transform: translateY(-4px); border-color: var(--ink); }
+  .work-card-media {
+    position: relative; aspect-ratio: 16 / 10; background: var(--geo-cream); overflow: hidden;
+  }
+  .work-card.is-feature .work-card-media { aspect-ratio: 16 / 9; height: 100%; }
+  .work-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .work-card:hover .work-card-media img { transform: scale(1.03); }
+  .work-card-badge {
+    position: absolute; left: 12px; top: 12px;
+    padding: 4px 8px; border-radius: 4px;
+    background: var(--ink); color: var(--bg);
+    font-family: ui-monospace, monospace; font-size: 11px; font-weight: 600;
+  }
+  .work-card-body {
+    padding: 22px; display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  }
+  .work-card-top {
+    display: flex; justify-content: space-between; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+  }
+  .work-card-title { font-size: clamp(20px, 2vw, 26px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; }
+  .work-card-desc { font-size: 14px; color: var(--muted); line-height: 1.55; }
+
+  /* ARTICLES */
+  .article-list { border-top: 1px solid var(--line); }
+  .article-row {
+    width: 100%; border: none; border-bottom: 1px solid var(--line);
+    background: transparent; padding: 20px 8px;
+    display: grid; grid-template-columns: 110px minmax(0, 1fr) auto;
+    gap: 16px; align-items: baseline; text-align: left; cursor: pointer;
+    transition: background 0.16s ease, padding-left 0.16s ease;
+  }
+  .article-row:hover { background: var(--surface); padding-left: 16px; }
+  .article-date { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); }
+  .article-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .article-title { font-size: 18px; font-weight: 400; letter-spacing: -0.015em; }
+  .article-excerpt { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .article-time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* ASK */
+  .ask-layout {
+    display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 28px clamp(24px, 4vw, 56px); align-items: start;
+  }
+  .ask-sub { font-size: clamp(20px, 2.1vw, 26px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.3; margin-bottom: 18px; }
+  .ask-form { display: flex; gap: 8px; margin-bottom: 18px; }
+  .ask-input {
+    flex: 1 1 auto; min-width: 0; padding: 12px 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--card); font-size: 14px; outline: none;
+  }
+  .ask-input:focus { border-color: var(--ink); }
+  .ask-submit {
+    padding: 12px 18px; border-radius: 8px; border: none;
+    background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500;
+    cursor: pointer; white-space: nowrap;
+  }
+  .ask-submit:hover { opacity: 0.85; }
+  .qa-chips { display: flex; flex-direction: column; gap: 8px; }
+  .qa-chip {
+    width: 100%; padding: 12px 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--surface);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 14px; font-weight: 400; text-align: left; cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+  .qa-chip:hover, .qa-chip.is-active {
+    background: var(--ink); color: var(--bg); border-color: var(--ink);
+  }
+  .ask-answer-panel {
+    padding: clamp(22px, 3vw, 34px); border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--line);
+    min-height: 210px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  }
+  .ask-answer-kicker {
+    font-family: ui-monospace, monospace; font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600;
+  }
+  .ask-answer-q { font-size: 20px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.25; }
+  .ask-answer-a { font-size: 15px; line-height: 1.65; color: var(--muted); }
+  .ask-answer-foot { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); }
+
+  /* 页脚 */
+  .site-footer {
+    padding: clamp(40px, 5vw, 72px) 0 clamp(28px, 3.5vw, 48px);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    font-size: 13px; color: var(--muted);
+  }
+  .footer-left { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .footer-email { font-weight: 500; color: var(--ink); border: none; background: transparent; cursor: pointer; font-size: 14px; }
+  .footer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+  /* 弹窗（案例详情 & 文章 & 搜索抽屉） */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(13, 13, 12, 0.72);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.is-open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 820px; max-height: 88vh; overflow-y: auto;
+    background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: clamp(20px, 3vw, 32px);
+    display: flex; flex-direction: column; gap: 16px;
+    scrollbar-width: thin;
+  }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .modal-kicker { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent); font-weight: 600; text-transform: uppercase; }
+  .modal-title { font-size: clamp(22px, 3vw, 34px); font-weight: 400; letter-spacing: -0.025em; line-height: 1.15; margin-top: 4px; }
+  .modal-close {
+    padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--surface); font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  }
+  .modal-close:hover { background: var(--ink); color: var(--bg); }
+  .modal-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+  .modal-metrics { display: flex; flex-wrap: wrap; gap: 8px; }
+  .metric-pill {
+    padding: 5px 10px; border-radius: 5px; background: var(--surface);
+    border: 1px solid var(--line); font-family: ui-monospace, monospace; font-size: 12px; font-weight: 500;
+  }
+  .modal-text { font-size: 15px; line-height: 1.72; color: var(--ink); white-space: pre-line; }
+  .search-results { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .search-hit {
+    padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--surface); text-align: left; cursor: pointer;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .search-hit:hover { border-color: var(--ink); background: var(--card); }
+  .search-hit-tag { font-family: ui-monospace, monospace; font-size: 10px; color: var(--accent); text-transform: uppercase; font-weight: 600; }
+  .search-hit-title { font-size: 14px; font-weight: 500; }
+  .search-hit-desc { font-size: 12px; color: var(--muted); }
+
+  /* Toast 通知 */
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    padding: 9px 16px; border-radius: 999px;
+    background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 500;
+    opacity: 0; pointer-events: none; z-index: 950;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===========================================================
+     彩蛋：点击右上角红色方标翻转 Backend DOS 模式检视器
+     =========================================================== */
+  .dos-banner {
+    display: none;
+    position: sticky; top: 0; z-index: 350;
+    background: #07140A; color: #52FF7E;
+    border-bottom: 1px dashed #52FF7E;
+    padding: 10px clamp(16px, 1.67vw, 28px);
+    font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;
+    font-size: 12px; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .dos-json-panel {
+    display: none; margin: 18px 0 12px;
+    padding: 18px; border: 1px dashed #52FF7E; background: #071209; color: #52FF7E;
+    font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; font-size: 12px;
+  }
+  .dos-json-pre {
+    margin-top: 10px; max-height: 260px; overflow: auto;
+    white-space: pre-wrap; word-break: break-word; line-height: 1.5; color: #A6FFBC;
+  }
+  .dos-btn {
+    padding: 4px 10px; border: 1px solid #52FF7E; background: transparent;
+    color: #52FF7E; font-family: ui-monospace, monospace; font-size: 11px; cursor: pointer;
+  }
+  .dos-btn:hover { background: #52FF7E; color: #07140A; }
+  body.dos-mode {
+    --bg: #0A0E0A;
+    --surface: #0D160E;
+    --card: #0A120B;
+    --ink: #52FF7E;
+    --muted: #34B456;
+    --accent: #F5E22D;
+    --geo-primary: #52FF7E;
+    --geo-secondary: #0D160E;
+    --geo-lilac: #1B3B22;
+    --geo-cream: #070C07;
+    --line: rgba(82, 255, 126, 0.38);
+    --pill-bg: #0A120B;
+    --pill-ink: #52FF7E;
+    --pill-active-bg: #52FF7E;
+    --pill-active-ink: #07140A;
+    font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace !important;
+    background-image: repeating-linear-gradient(0deg, rgba(82, 255, 126, 0.03) 0px, rgba(82, 255, 126, 0.03) 1px, transparent 1px, transparent 3px);
+  }
+  body.dos-mode .dos-banner { display: flex; }
+  body.dos-mode .dos-json-panel { display: block; }
+  body.dos-mode .top-header { top: 44px; background: #0A0E0A; border-bottom: 1px dashed rgba(82, 255, 126, 0.45); }
+  body.dos-mode .pill-nav { border: 1px solid #52FF7E; border-radius: 0; }
+  body.dos-mode .pill-home, body.dos-mode .pill-link, body.dos-mode .pill-search, body.dos-mode .red-badge,
+  body.dos-mode .canvas-stage, body.dos-mode .work-card, body.dos-mode .ask-answer-panel, body.dos-mode .qa-chip, body.dos-mode .modal-box {
+    border-radius: 0 !important;
+  }
+  body.dos-mode .work-card, body.dos-mode .ask-answer-panel, body.dos-mode .canvas-stage {
+    border: 1px dashed rgba(82, 255, 126, 0.45) !important;
+  }
+  body.dos-mode .work-card-media img { filter: grayscale(100%) contrast(1.25) brightness(0.85); }
+  body.dos-mode .hero-statement { font-family: ui-monospace, Menlo, monospace; }
+
+  /* ===========================================================
+     响应式布局（1440×900 与 390×844 均 0 横向溢出）
+     =========================================================== */
+  @media (max-width: 900px) {
+    .hero-copy { padding-left: clamp(16px, 4vw, 32px); padding-right: clamp(16px, 4vw, 32px); }
+    .about-grid, .ask-layout { grid-template-columns: 1fr; }
+    .work-card, .work-card.is-feature { grid-column: span 12; grid-template-columns: 1fr; display: flex; }
+    .work-card.is-feature .work-card-media { aspect-ratio: 16 / 10; height: auto; }
+  }
+  @media (max-width: 720px) {
+    .top-header {
+      height: auto;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "email right" "nav nav";
+      padding: 10px 14px 10px;
+      gap: 8px;
+    }
+    .header-email { grid-area: email; font-size: 12.5px; padding: 4px 0; }
+    .header-right { grid-area: right; }
+    .pill-nav-shell { grid-area: nav; justify-self: center; width: 100%; display: flex; justify-content: center; }
+    .pill-nav { width: 100%; height: 42px; justify-content: space-between; padding: 4px; gap: 2px; }
+    .pill-link { height: 34px; padding: 0 10px; font-size: 13px; }
+    .pill-home, .pill-search { width: 34px; height: 34px; }
+    .red-badge { width: 28px; height: 28px; }
+    .hero-fold { min-height: auto; }
+    .hero-copy { padding: 24px 0 22px; }
+    .hero-statement { font-size: clamp(21px, 6.2vw, 34px); line-height: 1.14; letter-spacing: -0.02em; }
+    .hero-subtitle { margin-top: 10px; font-size: 12.5px; }
+    .canvas-stage { height: auto; min-height: 240px; aspect-ratio: 4 / 3; border-radius: 8px; }
+    .stats-ledger { grid-template-columns: 1fr; gap: 18px; }
+    .work-row { grid-template-columns: 36px minmax(0, 1fr) 22px; }
+    .work-meta-col { display: none; }
+    .article-row { grid-template-columns: 1fr; gap: 6px; }
+    .ask-form { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+  <!-- 0-1.9s 包豪斯三色网格开场遮罩 -->
+  <div class="intro-curtain" id="intro-curtain" aria-hidden="true">
+    <div class="intro-slab s1"></div>
+    <div class="intro-slab s2"></div>
+    <div class="intro-slab s3"></div>
+  </div>
+
+  <!-- DOS 模式顶部状态栏 -->
+  <div class="dos-banner" id="dos-banner">
+    <span id="dos-metrics">BACKEND://DOS_INSPECTOR v2.4 | VIEWPORT 1440x900 | NODES 0</span>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="button" class="dos-btn" id="btn-dos-copy">COPY JSON</button>
+      <button type="button" class="dos-btn" id="btn-dos-exit">EXIT DOS →</button>
+    </div>
+  </div>
+
+  <!-- 顶部微导航栏（1:1 复刻：左细小邮箱 · 中纯黑圆角胶囊 · 右孤立红方标） -->
+  <header class="top-header" id="top">
+    <button type="button" class="header-email" id="js-email-top" title="Click to copy email">oi@linmo-studio.com</button>
+    <div class="pill-nav-shell">
+      <nav class="pill-nav" id="pill-nav" aria-label="Primary navigation">
+        <button type="button" class="pill-home" id="js-home-btn" title="Home" aria-label="Home">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3.2l8.5 7.3"/><path d="M6 9.8V20h4.2v-5.2h3.6V20H18V9.8"/></svg>
+        </button>
+        <a class="pill-link" href="#work" id="js-nav-work">Work</a>
+        <a class="pill-link" href="#articles" id="js-nav-articles">Articles</a>
+        <a class="pill-link" href="#about" id="js-nav-about">About</a>
+        <button type="button" class="pill-search" id="js-search-open" title="Search the site" aria-label="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M19.8 19.8l-4-4"/></svg>
+        </button>
+      </nav>
+    </div>
+    <div class="header-right">
+      <button type="button" class="red-badge" id="js-red-badge" title="Backend: turn the site over (DOS Mode)" aria-label="Toggle DOS Mode">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6.5" y="6.5" width="11" height="11" rx="1.4"/><rect x="10" y="10" width="4" height="4" rx="0.5"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-pad">
+    <!-- DOS JSON 检视器（仅 DOS 模式展开） -->
+    <section class="dos-json-panel" id="dos-json-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <span>&gt; SITE_DATA.SCHEMA [READONLY INSPECTOR]</span>
+        <span id="dos-theme-readout">THEME: bauhaus-paper</span>
+      </div>
+      <pre class="dos-json-pre" id="dos-json-pre"></pre>
+    </section>
+
+    <!-- 首屏 35% : 65% 黄金比例（严格 2 行轻盈 Regular + 孤立副标 + 巨型包豪斯画布） -->
+    <div class="hero-fold">
+      <section class="hero-copy">
+        <h1 class="hero-statement" id="js-hero-statement"><span class="hero-line-mask"><span class="hero-line-inner" style="animation-delay:0.58s">I’M A MULTIDISCIPLINARY CREATIVE BEING,</span></span><span class="hero-line-mask"><span class="hero-line-inner" style="animation-delay:0.72s">DESIGNING PRODUCT, FOR PEOPLE.</span></span></h1>
+        <p class="hero-subtitle" id="js-hero-title">Principal Designer, AI &amp; Brand Systems</p>
+      </section>
+
+      <div class="canvas-stage">
+        <canvas id="bauhaus-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- 画布下方时间码与控制条 -->
+    <div class="canvas-bar">
+      <button type="button" class="ctrl-btn mono" id="js-play-toggle">Pause</button>
+      <span class="ctrl-time mono" id="js-timecode">00:00.0 / 00:22.8</span>
+      <input type="range" class="ctrl-scrubber" id="js-scrubber" min="0" max="1000" value="0" aria-label="Canvas timecode scrubber">
+      <span class="ctrl-label mono" id="js-canvas-label">BAUHAUS KINETIC STUDY 04</span>
+      <button type="button" class="ctrl-btn mono" id="js-dos-bar">DOS →</button>
+      <button type="button" class="ctrl-btn" id="js-replay-btn">Replay intro</button>
+    </div>
+
+    <!-- ABOUT + 3 栏核心数据 -->
+    <section class="section" id="about">
+      <div class="section-head">
+        <h2 class="eyebrow" id="js-about-eyebrow">ABOUT</h2>
+        <span class="section-meta mono" id="js-about-loc-top">Seattle / Shanghai</span>
+      </div>
+      <div class="about-grid">
+        <div class="about-side">
+          <div class="about-loc-line" id="js-about-loc">Seattle / Shanghai</div>
+          <div class="socials-list" id="js-socials"><a class="social-link" href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a><a class="social-link" href="https://behance.net" target="_blank" rel="noopener noreferrer">Behance <span aria-hidden="true">↗</span></a><a class="social-link" href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a></div>
+        </div>
+        <div>
+          <p class="about-bio" id="js-about-bio">我是一名跨学科设计总监，长期聚焦 AI 产品体验、可交互原型与大型品牌设计系统。早期从独立品牌工作室起步，随后参与全球出行平台核心品牌重构，并转向科技大厂主导产品与设计系统。如今我设计的大多数方案，都会亲手写成可运行的代码原型。</p>
+          <button type="button" class="about-cta-btn" id="js-about-cta">MORE ABOUT ME →</button>
+        </div>
+      </div>
+      <div class="stats-ledger" id="js-stats"><div class="stat-cell"><div class="stat-val">20</div><div class="stat-label">年产品与品牌设计经验</div></div><div class="stat-cell"><div class="stat-val">100+</div><div class="stat-label">主导发布并落地的商业品牌</div></div><div class="stat-cell"><div class="stat-val">10+</div><div class="stat-label">设计系统覆盖的国家与地区</div></div></div>
+    </section>
+
+    <!-- SELECTED WORK：编号列表 + 非对称大卡片 -->
+    <section class="section" id="work">
+      <div class="section-head">
+        <h2 class="eyebrow" id="js-work-eyebrow">SELECTED WORK</h2>
+        <span class="section-meta mono" id="js-work-meta">Five cases · 2021–2026</span>
+      </div>
+      <div class="work-index" id="js-work-index"><button type="button" class="work-row" data-work-idx="0"><span class="work-num">01</span><span class="work-title-wrap"><span class="work-title">KUROKO 01</span><span class="work-sub">面向创意工作者的极简模块化 AI 控制台与实时视觉编排语言。</span></span><span class="work-meta-col"><span class="work-cat">AI PRODUCT / 硬件交互</span><span class="work-year">2026</span></span><span class="work-arrow" aria-hidden="true">→</span></button><button type="button" class="work-row" data-work-idx="1"><span class="work-num">02</span><span class="work-title-wrap"><span class="work-title">DOS SYSTEM</span><span class="work-sub">把复杂的多端组件库浓缩成可翻转检视的等宽线框规范系统。</span></span><span class="work-meta-col"><span class="work-cat">DESIGN SYSTEM / 复古彩蛋</span><span class="work-year">2025</span></span><span class="work-arrow" aria-hidden="true">→</span></button><button type="button" class="work-row" data-work-idx="2"><span class="work-num">03</span><span class="work-title-wrap"><span class="work-title">METRO REBRAND</span><span class="work-sub">跨越 10+ 城市的品牌视觉重塑，用克制黑白与高对比信号色建立统一秩序。</span></span><span class="work-meta-col"><span class="work-cat">BRAND / 全球识别重构</span><span class="work-year">2024</span></span><span class="work-arrow" aria-hidden="true">→</span></button><button type="button" class="work-row" data-work-idx="3"><span class="work-num">04</span><span class="work-title-wrap"><span class="work-title">DOTETSU</span><span class="work-sub">以铁道时刻表为灵感的包豪斯动态排版刊物与数字海报系列。</span></span><span class="work-meta-col"><span class="work-cat">EDITORIAL / 图形实验</span><span class="work-year">2024</span></span><span class="work-arrow" aria-hidden="true">→</span></button><button type="button" class="work-row" data-work-idx="4"><span class="work-num">05</span><span class="work-title-wrap"><span class="work-title">BEACON SIGNAL</span><span class="work-sub">让城市夜间出行一眼辨认的动态光效标识与色彩语言。</span></span><span class="work-meta-col"><span class="work-cat">HARDWARE / 信号系统</span><span class="work-year">2023</span></span><span class="work-arrow" aria-hidden="true">→</span></button></div>
+      <div class="work-grid" id="js-work-grid"><article class="work-card is-feature" data-work-idx="0" tabindex="0" role="button"><div class="work-card-media"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjMEQwRDBDIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjQ2MCIgaGVpZ2h0PSI3NTAiIGZpbGw9IiMxRDRFRDgiLz4KICA8cmVjdCB4PSIwIiB5PSI5MCIgd2lkdGg9IjQyMCIgaGVpZ2h0PSI3MiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxyZWN0IHg9IjAiIHk9IjI0MCIgd2lkdGg9IjM4MCIgaGVpZ2h0PSI3MiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxyZWN0IHg9IjAiIHk9IjM5MCIgd2lkdGg9IjQ0MCIgaGVpZ2h0PSI3MiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxyZWN0IHg9IjAiIHk9IjU0MCIgd2lkdGg9IjM0MCIgaGVpZ2h0PSI3MiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxwYXRoIGQ9Ik00NjAsMCBBNDYwLDQ2MCAwIDAsMSA5MjAsNDYwIEw0NjAsNDYwIFoiIGZpbGw9IiNCOUI0REMiLz4KICA8Y2lyY2xlIGN4PSI4MjAiIGN5PSI0OTAiIHI9IjE5MCIgZmlsbD0iI0UwMjgxQSIvPgogIDxjaXJjbGUgY3g9IjgyMCIgY3k9IjQ5MCIgcj0iODgiIGZpbGw9IiNGM0YyRUUiLz4KICA8cmVjdCB4PSI5MjAiIHk9IjAiIHdpZHRoPSIyODAiIGhlaWdodD0iMjgwIiBmaWxsPSIjRjNGMkVFIi8+CiAgPGNpcmNsZSBjeD0iMTA2MCIgY3k9IjE0MCIgcj0iNzgiIGZpbGw9IiMwRDBEMEMiLz4KICA8dGV4dCB4PSI1OCIgeT0iNzA0IiBmaWxsPSIjRjNGMkVFIiBmb250LWZhbWlseT0iSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzNCIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjQiPktVUk9LTyAwMTwvdGV4dD4KPC9zdmc+" alt="KUROKO 01"><span class="work-card-badge">01</span></div><div class="work-card-body"><div class="work-card-top"><span class="work-card-cat">AI PRODUCT / 硬件交互</span><span class="work-card-year">2026</span></div><h3 class="work-card-title">KUROKO 01</h3><p class="work-card-desc">面向创意工作者的极简模块化 AI 控制台与实时视觉编排语言。</p></div></article><article class="work-card" data-work-idx="1" tabindex="0" role="button"><div class="work-card-media"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjMEExMDBCIi8+CiAgPGcgc3Ryb2tlPSIjNTJGRjdFIiBzdHJva2Utb3BhY2l0eT0iMC4yNCIgc3Ryb2tlLXdpZHRoPSIyIj4KICAgIDxsaW5lIHgxPSIwIiB5MT0iMTUwIiB4Mj0iMTIwMCIgeTI9IjE1MCIvPgogICAgPGxpbmUgeDE9IjAiIHkxPSIzMDAiIHgyPSIxMjAwIiB5Mj0iMzAwIi8+CiAgICA8bGluZSB4MT0iMCIgeTE9IjQ1MCIgeDI9IjEyMDAiIHkyPSI0NTAiLz4KICAgIDxsaW5lIHgxPSIwIiB5MT0iNjAwIiB4Mj0iMTIwMCIgeTI9IjYwMCIvPgogICAgPGxpbmUgeDE9IjI0MCIgeTE9IjAiIHgyPSIyNDAiIHkyPSI3NTAiLz4KICAgIDxsaW5lIHgxPSI0ODAiIHkxPSIwIiB4Mj0iNDgwIiB5Mj0iNzUwIi8+CiAgICA8bGluZSB4MT0iNzIwIiB5MT0iMCIgeDI9IjcyMCIgeTI9Ijc1MCIvPgogICAgPGxpbmUgeDE9Ijk2MCIgeTE9IjAiIHgyPSI5NjAiIHkyPSI3NTAiLz4KICA8L2c+CiAgPHJlY3QgeD0iMTEwIiB5PSIxMTAiIHdpZHRoPSI5ODAiIGhlaWdodD0iNTMwIiBmaWxsPSJub25lIiBzdHJva2U9IiM1MkZGN0UiIHN0cm9rZS13aWR0aD0iNCIvPgogIDxyZWN0IHg9IjE1MCIgeT0iMTUwIiB3aWR0aD0iNDIwIiBoZWlnaHQ9IjE5MCIgZmlsbD0iIzUyRkY3RSIvPgogIDxyZWN0IHg9IjYxMCIgeT0iMTUwIiB3aWR0aD0iNDQwIiBoZWlnaHQ9IjMxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkFDQzE1IiBzdHJva2Utd2lkdGg9IjQiLz4KICA8Y2lyY2xlIGN4PSI4MzAiIGN5PSIzMDUiIHI9Ijk1IiBmaWxsPSIjRkFDQzE1Ii8+CiAgPHJlY3QgeD0iMTUwIiB5PSIzODAiIHdpZHRoPSI0MjAiIGhlaWdodD0iMjIwIiBmaWxsPSIjMUQ0RUQ4Ii8+CiAgPHRleHQgeD0iMTgwIiB5PSIyNzUiIGZpbGw9IiMwQTEwMEIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iODYiIGZvbnQtd2VpZ2h0PSI3MDAiPkRPUzovLzwvdGV4dD4KICA8dGV4dCB4PSIxODAiIHk9IjUxMCIgZmlsbD0iI0YzRjJFRSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIzOCIgZm9udC13ZWlnaHQ9IjcwMCI+U1lTVEVNIHYyLjQ8L3RleHQ+CiAgPHRleHQgeD0iNjQwIiB5PSI1NTUiIGZpbGw9IiM1MkZGN0UiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMjgiPlNQRUMgSU5TUEVDVE9SIMK3IDYwRlBTPC90ZXh0Pgo8L3N2Zz4=" alt="DOS SYSTEM"><span class="work-card-badge">02</span></div><div class="work-card-body"><div class="work-card-top"><span class="work-card-cat">DESIGN SYSTEM / 复古彩蛋</span><span class="work-card-year">2025</span></div><h3 class="work-card-title">DOS SYSTEM</h3><p class="work-card-desc">把复杂的多端组件库浓缩成可翻转检视的等宽线框规范系统。</p></div></article><article class="work-card" data-work-idx="2" tabindex="0" role="button"><div class="work-card-media"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjRjNGMkVFIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjYwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9IiMxMTExMTEiLz4KICA8cGF0aCBkPSJNNjAwLDAgQTM3NSwzNzUgMCAwLDEgNjAwLDc1MCBaIiBmaWxsPSIjRTAyODFBIi8+CiAgPHJlY3QgeD0iOTAiIHk9IjE2MCIgd2lkdGg9IjQyMCIgaGVpZ2h0PSI0MjAiIHJ4PSIyMTAiIGZpbGw9IiNGM0YyRUUiLz4KICA8cmVjdCB4PSIyMDAiIHk9IjI3MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiIHJ4PSIyMCIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjAiIHk9IjM0NiIgd2lkdGg9IjIyMCIgaGVpZ2h0PSI1OCIgZmlsbD0iIzExMTExMSIvPgogIDxjaXJjbGUgY3g9Ijk0MCIgY3k9IjIxMCIgcj0iOTYiIGZpbGw9IiNGQUNDMTUiLz4KICA8cmVjdCB4PSI4NTAiIHk9IjQyMCIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIyMjAiIGZpbGw9IiMxRDRFRDgiLz4KICA8dGV4dCB4PSI4NiIgeT0iMTEwIiBmaWxsPSIjRjNGMkVFIiBmb250LWZhbWlseT0iSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MCIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjMiPklERU5USVRZIDIwMjY8L3RleHQ+Cjwvc3ZnPg==" alt="METRO REBRAND"><span class="work-card-badge">03</span></div><div class="work-card-body"><div class="work-card-top"><span class="work-card-cat">BRAND / 全球识别重构</span><span class="work-card-year">2024</span></div><h3 class="work-card-title">METRO REBRAND</h3><p class="work-card-desc">跨越 10+ 城市的品牌视觉重塑，用克制黑白与高对比信号色建立统一秩序。</p></div></article><article class="work-card" data-work-idx="3" tabindex="0" role="button"><div class="work-card-media"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjQjlCNERDIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEyMDAiIGhlaWdodD0iMzc1IiBmaWxsPSIjRkFDQzE1Ii8+CiAgPGcgZmlsbD0iIzBEMEQwQyI+CiAgICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxODciIHI9Ijc4Ii8+CiAgICA8Y2lyY2xlIGN4PSI0NjAiIGN5PSIxODciIHI9Ijc4Ii8+CiAgICA8Y2lyY2xlIGN4PSI3MjAiIGN5PSIxODciIHI9Ijc4Ii8+CiAgICA8Y2lyY2xlIGN4PSI5ODAiIGN5PSIxODciIHI9Ijc4Ii8+CiAgPC9nPgogIDxyZWN0IHg9IjkwIiB5PSI0NDUiIHdpZHRoPSIyMjAiIGhlaWdodD0iMzA1IiBmaWxsPSIjMUQ0RUQ4Ii8+CiAgPHJlY3QgeD0iMzcwIiB5PSI0OTUiIHdpZHRoPSIyMjAiIGhlaWdodD0iMjU1IiBmaWxsPSIjRTAyODFBIi8+CiAgPHJlY3QgeD0iNjUwIiB5PSI0MTAiIHdpZHRoPSIyMjAiIGhlaWdodD0iMzQwIiBmaWxsPSIjMEQwRDBDIi8+CiAgPHJlY3QgeD0iOTMwIiB5PSI1MjAiIHdpZHRoPSIxODAiIGhlaWdodD0iMjMwIiBmaWxsPSIjRjNGMkVFIi8+CiAgPGNpcmNsZSBjeD0iNDYwIiBjeT0iMTg3IiByPSIzMCIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxjaXJjbGUgY3g9Ijk4MCIgY3k9IjE4NyIgcj0iMzAiIGZpbGw9IiNFMDI4MUEiLz4KICA8dGV4dCB4PSIxMTIiIHk9IjcwNCIgZmlsbD0iI0YzRjJFRSIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzYiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSI1Ij5ET1RFVFNVPC90ZXh0Pgo8L3N2Zz4=" alt="DOTETSU"><span class="work-card-badge">04</span></div><div class="work-card-body"><div class="work-card-top"><span class="work-card-cat">EDITORIAL / 图形实验</span><span class="work-card-year">2024</span></div><h3 class="work-card-title">DOTETSU</h3><p class="work-card-desc">以铁道时刻表为灵感的包豪斯动态排版刊物与数字海报系列。</p></div></article><article class="work-card" data-work-idx="4" tabindex="0" role="button"><div class="work-card-media"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjRUZFQ0UzIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI3NTAiIGZpbGw9IiMxRDRFRDgiLz4KICA8cmVjdCB4PSIyNDAiIHk9IjAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNzUwIiBmaWxsPSIjRTAyODFBIi8+CiAgPHJlY3QgeD0iMzYwIiB5PSIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9Ijc1MCIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxjaXJjbGUgY3g9Ijg0MCIgY3k9IjM3NSIgcj0iMjUwIiBmaWxsPSIjMEQwRDBDIi8+CiAgPGNpcmNsZSBjeD0iODQwIiBjeT0iMzc1IiByPSIxNjUiIGZpbGw9IiNFRkVDRTMiLz4KICA8cGF0aCBkPSJNODQwLDIxMCBBMTY1LDE2NSAwIDAsMSAxMDA1LDM3NSBMODQwLDM3NSBaIiBmaWxsPSIjMUQ0RUQ4Ii8+CiAgPHBhdGggZD0iTTg0MCwzNzUgTDg0MCw1NDAgQTE2NSwxNjUgMCAwLDEgNjc1LDM3NSBaIiBmaWxsPSIjRkFDQzE1Ii8+CiAgPHJlY3QgeD0iNzQwIiB5PSIzNDAiIHdpZHRoPSIyMDAiIGhlaWdodD0iNzAiIHJ4PSIzNSIgZmlsbD0iI0UwMjgxQSIvPgogIDx0ZXh0IHg9IjcyIiB5PSI5NiIgZmlsbD0iI0YzRjJFRSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIzMCIgZm9udC13ZWlnaHQ9IjcwMCI+MDU8L3RleHQ+CiAgPHRleHQgeD0iNTMwIiB5PSI3MDYiIGZpbGw9IiMwRDBEMEMiIGZvbnQtZmFtaWx5PSJIZWx2ZXRpY2EsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iNCI+QkVBQ09OIFNJR05BTDwvdGV4dD4KPC9zdmc+" alt="BEACON SIGNAL"><span class="work-card-badge">05</span></div><div class="work-card-body"><div class="work-card-top"><span class="work-card-cat">HARDWARE / 信号系统</span><span class="work-card-year">2023</span></div><h3 class="work-card-title">BEACON SIGNAL</h3><p class="work-card-desc">让城市夜间出行一眼辨认的动态光效标识与色彩语言。</p></div></article></div>
+    </section>
+
+    <!-- ARTICLES -->
+    <section class="section" id="articles">
+      <div class="section-head">
+        <h2 class="eyebrow" id="js-articles-eyebrow">ARTICLES</h2>
+        <span class="section-meta mono" id="js-articles-count">3 Notes</span>
+      </div>
+      <div class="article-list" id="js-article-list"><button type="button" class="article-row" data-article-idx="0"><span class="article-date">2026-03</span><span class="article-body"><span class="article-title">为什么我不再只交 Figma 静态稿，而是直接写可运行原型</span><span class="article-excerpt">静态设计稿只能解释布局，无法解释节奏、阻尼和真实文本长度下的崩溃边界。</span></span><span class="article-time">6 min</span></button><button type="button" class="article-row" data-article-idx="1"><span class="article-date">2025-11</span><span class="article-body"><span class="article-title">瑞士网格与包豪斯撞色：如何做到「色彩很炸但不廉价」</span><span class="article-excerpt">关键从来不是降低饱和度，而是把 75% 的画面还给安静的暖米纸底和严谨对齐。</span></span><span class="article-time">5 min</span></button><button type="button" class="article-row" data-article-idx="2"><span class="article-date">2025-06</span><span class="article-body"><span class="article-title">给个人网站藏一个「一键翻转后台」的 DOS 彩蛋</span><span class="article-excerpt">克制的专业感负责赢得信任，出人意料的幽默感负责让人记住你。</span></span><span class="article-time">4 min</span></button></div>
+    </section>
+
+    <!-- ASK 互动问答 -->
+    <section class="section" id="ask">
+      <div class="section-head">
+        <h2 class="eyebrow" id="js-ask-eyebrow">ASK</h2>
+        <span class="section-meta mono">LOCAL KNOWLEDGE INDEX</span>
+      </div>
+      <div class="ask-layout">
+        <div>
+          <p class="ask-sub" id="js-ask-subtitle">Ask about the designer and the work. Answered from this site.</p>
+          <form class="ask-form" id="js-ask-form">
+            <input type="text" class="ask-input" id="js-ask-input" placeholder="Ask about DOS, prototypes, systems, or rebrand…">
+            <button type="submit" class="ask-submit" id="js-ask-submit">Ask →</button>
+          </form>
+          <div class="qa-chips" id="js-qa-chips"><button type="button" class="qa-chip is-active" data-qa-idx="0"><span>DOS 系统最初设计时，哪里最先翻车了？</span><span class="qa-arrow" aria-hidden="true">→</span></button><button type="button" class="qa-chip" data-qa-idx="1"><span>为什么你的个人站坚持用暖米白纸底配巨型大写字？</span><span class="qa-arrow" aria-hidden="true">→</span></button><button type="button" class="qa-chip" data-qa-idx="2"><span>现在最推荐怎样的产品设计与交付协作方式？</span><span class="qa-arrow" aria-hidden="true">→</span></button><button type="button" class="qa-chip" data-qa-idx="3"><span>这个网站的动态几何画布会影响加载速度吗？</span><span class="qa-arrow" aria-hidden="true">→</span></button></div>
+        </div>
+        <div class="ask-answer-panel">
+          <div class="ask-answer-kicker">SITE ANSWER</div>
+          <div class="ask-answer-q" id="js-answer-q">DOS 系统最初设计时，哪里最先翻车了？</div>
+          <p class="ask-answer-a" id="js-answer-a">最初版本把所有调试参数都默认浮在页面上，导致首屏信息噪音爆表，完全破坏了瑞士排版的秩序感。后来我们果断把检视功能藏进右上角的「一键翻面」彩蛋开关里，平时极简克制，需要时一秒显形。</p>
+          <div class="ask-answer-foot" id="js-answer-foot">Answered from local SITE_DATA index.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="site-footer">
+      <div class="footer-left">
+        <button type="button" class="footer-email" id="js-email-foot">oi@linmo-studio.com</button>
+        <span id="js-footer-note">© 2026 Lin Mo · Bauhaus Editorial Folio</span>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="ctrl-btn mono" id="js-dos-foot">DOS →</button>
+        <button type="button" class="ctrl-btn" id="js-replay-foot">Replay intro</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 案例详情 / 文章阅读弹窗 -->
+  <div class="modal-backdrop" id="js-detail-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="modal-kicker" id="js-modal-kicker"></div>
+          <h3 class="modal-title" id="js-modal-title"></h3>
+        </div>
+        <button type="button" class="modal-close mono" id="js-modal-close">CLOSE [ESC]</button>
+      </div>
+      <img class="modal-img" id="js-modal-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" style="display:none;">
+      <div class="modal-metrics" id="js-modal-metrics"></div>
+      <div class="modal-text" id="js-modal-text"></div>
+    </div>
+  </div>
+
+  <!-- 搜索与快捷提问抽屉 -->
+  <div class="modal-backdrop" id="js-search-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="modal-kicker">SEARCH &amp; ASK</div>
+          <h3 class="modal-title">Search the site</h3>
+        </div>
+        <button type="button" class="modal-close mono" id="js-search-close">ESC</button>
+      </div>
+      <input type="text" class="ask-input" id="js-search-input" placeholder="Search work, articles or ask a question…">
+      <div class="search-results" id="js-search-results"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="js-toast"></div>
+
+  <script>
+    /* 【个人数据区】修改此处字段即可自定义整站文案与案例 */
+    window.__SITE_DATA__ = {"theme":"bauhaus-paper","siteTitle":"Lin Mo — Bauhaus Editorial Folio","email":"oi@linmo-studio.com","name":"Lin Mo","title":"Principal Designer, AI & Brand Systems","location":"Seattle / Shanghai","navLabels":{"work":"Work","articles":"Articles","about":"About","dosToggle":"DOS →","searchPlaceholder":"Search work, articles or ask a question…"},"heroStatement":"I’M A MULTIDISCIPLINARY CREATIVE BEING,\nDESIGNING PRODUCT, FOR PEOPLE.","canvasLabel":"BAUHAUS KINETIC STUDY 04","canvasDuration":22.8,"aboutEyebrow":"ABOUT","aboutBio":"我是一名跨学科设计总监，长期聚焦 AI 产品体验、可交互原型与大型品牌设计系统。早期从独立品牌工作室起步，随后参与全球出行平台核心品牌重构，并转向科技大厂主导产品与设计系统。如今我设计的大多数方案，都会亲手写成可运行的代码原型。","aboutCta":"MORE ABOUT ME →","workEyebrow":"SELECTED WORK","workMeta":"Five cases · 2021–2026","articlesEyebrow":"ARTICLES","askEyebrow":"ASK","askSubtitle":"Ask about the designer and the work. Answered from this site.","askPlaceholder":"Ask about DOS, prototypes, systems, or rebrand…","askButton":"Ask →","footerNote":"© 2026 Lin Mo · Bauhaus Editorial Folio","replayLabel":"Replay intro","stats":[{"value":"20","label":"年产品与品牌设计经验"},{"value":"100+","label":"主导发布并落地的商业品牌"},{"value":"10+","label":"设计系统覆盖的国家与地区"}],"works":[{"number":"01","title":"KUROKO 01","category":"AI PRODUCT / 硬件交互","year":"2026","summary":"面向创意工作者的极简模块化 AI 控制台与实时视觉编排语言。","story":"项目从一张包豪斯网格草图出发：我们砍掉了传统 AI 工具里冗余的聊天框与三级折叠菜单，用 4 个可触控几何模块统一承接「采样、排版、动效、导出」。\n\n设计阶段直接以 HTML/Canvas 可运行原型替代静态线框图，内部评审周期缩短 58%，首批种子用户日均停留时长达到 42 分钟。","metrics":"留存提升 +46% / 评审周期 -58% / 60fps 实时画布","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjMEQwRDBDIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjQ2MCIgaGVpZ2h0PSI3NTAiIGZpbGw9IiMxRDRFRDgiLz4KICA8cmVjdCB4PSIwIiB5PSI5MCIgd2lkdGg9IjQyMCIgaGVpZ2h0PSI3MiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxyZWN0IHg9IjAiIHk9IjI0MCIgd2lkdGg9IjM4MCIgaGVpZ2h0PSI3MiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxyZWN0IHg9IjAiIHk9IjM5MCIgd2lkdGg9IjQ0MCIgaGVpZ2h0PSI3MiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxyZWN0IHg9IjAiIHk9IjU0MCIgd2lkdGg9IjM0MCIgaGVpZ2h0PSI3MiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxwYXRoIGQ9Ik00NjAsMCBBNDYwLDQ2MCAwIDAsMSA5MjAsNDYwIEw0NjAsNDYwIFoiIGZpbGw9IiNCOUI0REMiLz4KICA8Y2lyY2xlIGN4PSI4MjAiIGN5PSI0OTAiIHI9IjE5MCIgZmlsbD0iI0UwMjgxQSIvPgogIDxjaXJjbGUgY3g9IjgyMCIgY3k9IjQ5MCIgcj0iODgiIGZpbGw9IiNGM0YyRUUiLz4KICA8cmVjdCB4PSI5MjAiIHk9IjAiIHdpZHRoPSIyODAiIGhlaWdodD0iMjgwIiBmaWxsPSIjRjNGMkVFIi8+CiAgPGNpcmNsZSBjeD0iMTA2MCIgY3k9IjE0MCIgcj0iNzgiIGZpbGw9IiMwRDBEMEMiLz4KICA8dGV4dCB4PSI1OCIgeT0iNzA0IiBmaWxsPSIjRjNGMkVFIiBmb250LWZhbWlseT0iSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzNCIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjQiPktVUk9LTyAwMTwvdGV4dD4KPC9zdmc+"},{"number":"02","title":"DOS SYSTEM","category":"DESIGN SYSTEM / 复古彩蛋","year":"2025","summary":"把复杂的多端组件库浓缩成可翻转检视的等宽线框规范系统。","story":"为什么设计师与工程师总在「像素对齐」上反复扯皮？DOS 系统的解法是给界面装上「一键翻面」开关——正面是精致的瑞士画册排版，点击右上角即可切换至等宽线框视图，实时查看 Token、间距倍率与组件 JSON 结构。\n\n本网站右上角的 DOS → 按钮正是这一思路的轻量复刻。","metrics":"覆盖 120+ 组件 / 走查效率 3.2x / 零外链","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjMEExMDBCIi8+CiAgPGcgc3Ryb2tlPSIjNTJGRjdFIiBzdHJva2Utb3BhY2l0eT0iMC4yNCIgc3Ryb2tlLXdpZHRoPSIyIj4KICAgIDxsaW5lIHgxPSIwIiB5MT0iMTUwIiB4Mj0iMTIwMCIgeTI9IjE1MCIvPgogICAgPGxpbmUgeDE9IjAiIHkxPSIzMDAiIHgyPSIxMjAwIiB5Mj0iMzAwIi8+CiAgICA8bGluZSB4MT0iMCIgeTE9IjQ1MCIgeDI9IjEyMDAiIHkyPSI0NTAiLz4KICAgIDxsaW5lIHgxPSIwIiB5MT0iNjAwIiB4Mj0iMTIwMCIgeTI9IjYwMCIvPgogICAgPGxpbmUgeDE9IjI0MCIgeTE9IjAiIHgyPSIyNDAiIHkyPSI3NTAiLz4KICAgIDxsaW5lIHgxPSI0ODAiIHkxPSIwIiB4Mj0iNDgwIiB5Mj0iNzUwIi8+CiAgICA8bGluZSB4MT0iNzIwIiB5MT0iMCIgeDI9IjcyMCIgeTI9Ijc1MCIvPgogICAgPGxpbmUgeDE9Ijk2MCIgeTE9IjAiIHgyPSI5NjAiIHkyPSI3NTAiLz4KICA8L2c+CiAgPHJlY3QgeD0iMTEwIiB5PSIxMTAiIHdpZHRoPSI5ODAiIGhlaWdodD0iNTMwIiBmaWxsPSJub25lIiBzdHJva2U9IiM1MkZGN0UiIHN0cm9rZS13aWR0aD0iNCIvPgogIDxyZWN0IHg9IjE1MCIgeT0iMTUwIiB3aWR0aD0iNDIwIiBoZWlnaHQ9IjE5MCIgZmlsbD0iIzUyRkY3RSIvPgogIDxyZWN0IHg9IjYxMCIgeT0iMTUwIiB3aWR0aD0iNDQwIiBoZWlnaHQ9IjMxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkFDQzE1IiBzdHJva2Utd2lkdGg9IjQiLz4KICA8Y2lyY2xlIGN4PSI4MzAiIGN5PSIzMDUiIHI9Ijk1IiBmaWxsPSIjRkFDQzE1Ii8+CiAgPHJlY3QgeD0iMTUwIiB5PSIzODAiIHdpZHRoPSI0MjAiIGhlaWdodD0iMjIwIiBmaWxsPSIjMUQ0RUQ4Ii8+CiAgPHRleHQgeD0iMTgwIiB5PSIyNzUiIGZpbGw9IiMwQTEwMEIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iODYiIGZvbnQtd2VpZ2h0PSI3MDAiPkRPUzovLzwvdGV4dD4KICA8dGV4dCB4PSIxODAiIHk9IjUxMCIgZmlsbD0iI0YzRjJFRSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIzOCIgZm9udC13ZWlnaHQ9IjcwMCI+U1lTVEVNIHYyLjQ8L3RleHQ+CiAgPHRleHQgeD0iNjQwIiB5PSI1NTUiIGZpbGw9IiM1MkZGN0UiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMjgiPlNQRUMgSU5TUEVDVE9SIMK3IDYwRlBTPC90ZXh0Pgo8L3N2Zz4="},{"number":"03","title":"METRO REBRAND","category":"BRAND / 全球识别重构","year":"2024","summary":"跨越 10+ 城市的品牌视觉重塑，用克制黑白与高对比信号色建立统一秩序。","story":"面对历史包袱沉重的旧版视觉，我们没有推翻一切另起炉灶，而是保留高辨识度的几何轮廓，重构字体字阶、网格比例与夜间屏幕可读性。\n\n最终交付了一套同时覆盖车机大屏、移动端 APP、线下导视牌和印刷画册的单一事实源规范。","metrics":"10+ 国家同步上线 / 识别度 +39% / 400+ 版式资产","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjRjNGMkVFIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjYwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9IiMxMTExMTEiLz4KICA8cGF0aCBkPSJNNjAwLDAgQTM3NSwzNzUgMCAwLDEgNjAwLDc1MCBaIiBmaWxsPSIjRTAyODFBIi8+CiAgPHJlY3QgeD0iOTAiIHk9IjE2MCIgd2lkdGg9IjQyMCIgaGVpZ2h0PSI0MjAiIHJ4PSIyMTAiIGZpbGw9IiNGM0YyRUUiLz4KICA8cmVjdCB4PSIyMDAiIHk9IjI3MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiIHJ4PSIyMCIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjAiIHk9IjM0NiIgd2lkdGg9IjIyMCIgaGVpZ2h0PSI1OCIgZmlsbD0iIzExMTExMSIvPgogIDxjaXJjbGUgY3g9Ijk0MCIgY3k9IjIxMCIgcj0iOTYiIGZpbGw9IiNGQUNDMTUiLz4KICA8cmVjdCB4PSI4NTAiIHk9IjQyMCIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIyMjAiIGZpbGw9IiMxRDRFRDgiLz4KICA8dGV4dCB4PSI4NiIgeT0iMTEwIiBmaWxsPSIjRjNGMkVFIiBmb250LWZhbWlseT0iSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MCIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjMiPklERU5USVRZIDIwMjY8L3RleHQ+Cjwvc3ZnPg=="},{"number":"04","title":"DOTETSU","category":"EDITORIAL / 图形实验","year":"2024","summary":"以铁道时刻表为灵感的包豪斯动态排版刊物与数字海报系列。","story":"把冷峻的等宽时刻表数字、荧光黄圆点与丁香紫区块叠加，探索「信息密度极高，但第一眼依然赏心悦目」的版式平衡点。\n\n该系列在设计社区引发广泛二次创作，并被收录为年度数字刊物精选案例。","metrics":"阅读量 180W+ / 12 期动态特辑 / 开源字阶模板","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjQjlCNERDIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEyMDAiIGhlaWdodD0iMzc1IiBmaWxsPSIjRkFDQzE1Ii8+CiAgPGcgZmlsbD0iIzBEMEQwQyI+CiAgICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxODciIHI9Ijc4Ii8+CiAgICA8Y2lyY2xlIGN4PSI0NjAiIGN5PSIxODciIHI9Ijc4Ii8+CiAgICA8Y2lyY2xlIGN4PSI3MjAiIGN5PSIxODciIHI9Ijc4Ii8+CiAgICA8Y2lyY2xlIGN4PSI5ODAiIGN5PSIxODciIHI9Ijc4Ii8+CiAgPC9nPgogIDxyZWN0IHg9IjkwIiB5PSI0NDUiIHdpZHRoPSIyMjAiIGhlaWdodD0iMzA1IiBmaWxsPSIjMUQ0RUQ4Ii8+CiAgPHJlY3QgeD0iMzcwIiB5PSI0OTUiIHdpZHRoPSIyMjAiIGhlaWdodD0iMjU1IiBmaWxsPSIjRTAyODFBIi8+CiAgPHJlY3QgeD0iNjUwIiB5PSI0MTAiIHdpZHRoPSIyMjAiIGhlaWdodD0iMzQwIiBmaWxsPSIjMEQwRDBDIi8+CiAgPHJlY3QgeD0iOTMwIiB5PSI1MjAiIHdpZHRoPSIxODAiIGhlaWdodD0iMjMwIiBmaWxsPSIjRjNGMkVFIi8+CiAgPGNpcmNsZSBjeD0iNDYwIiBjeT0iMTg3IiByPSIzMCIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxjaXJjbGUgY3g9Ijk4MCIgY3k9IjE4NyIgcj0iMzAiIGZpbGw9IiNFMDI4MUEiLz4KICA8dGV4dCB4PSIxMTIiIHk9IjcwNCIgZmlsbD0iI0YzRjJFRSIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzYiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSI1Ij5ET1RFVFNVPC90ZXh0Pgo8L3N2Zz4="},{"number":"05","title":"BEACON SIGNAL","category":"HARDWARE / 信号系统","year":"2023","summary":"让城市夜间出行一眼辨认的动态光效标识与色彩语言。","story":"在嘈杂的街头视觉环境中，复杂的渐变和插画毫无意义。我们回到三原色与基础几何形，为车载发光标识定义了 6 组高对比信号节奏，即使在 50 米外的雨夜也能瞬间识别。\n\n上线后用户找车平均耗时下降 27%。","metrics":"找车耗时 -27% / 50m 清晰识别 / 6 组信号动效","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjRUZFQ0UzIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI3NTAiIGZpbGw9IiMxRDRFRDgiLz4KICA8cmVjdCB4PSIyNDAiIHk9IjAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNzUwIiBmaWxsPSIjRTAyODFBIi8+CiAgPHJlY3QgeD0iMzYwIiB5PSIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9Ijc1MCIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxjaXJjbGUgY3g9Ijg0MCIgY3k9IjM3NSIgcj0iMjUwIiBmaWxsPSIjMEQwRDBDIi8+CiAgPGNpcmNsZSBjeD0iODQwIiBjeT0iMzc1IiByPSIxNjUiIGZpbGw9IiNFRkVDRTMiLz4KICA8cGF0aCBkPSJNODQwLDIxMCBBMTY1LDE2NSAwIDAsMSAxMDA1LDM3NSBMODQwLDM3NSBaIiBmaWxsPSIjMUQ0RUQ4Ii8+CiAgPHBhdGggZD0iTTg0MCwzNzUgTDg0MCw1NDAgQTE2NSwxNjUgMCAwLDEgNjc1LDM3NSBaIiBmaWxsPSIjRkFDQzE1Ii8+CiAgPHJlY3QgeD0iNzQwIiB5PSIzNDAiIHdpZHRoPSIyMDAiIGhlaWdodD0iNzAiIHJ4PSIzNSIgZmlsbD0iI0UwMjgxQSIvPgogIDx0ZXh0IHg9IjcyIiB5PSI5NiIgZmlsbD0iI0YzRjJFRSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIzMCIgZm9udC13ZWlnaHQ9IjcwMCI+MDU8L3RleHQ+CiAgPHRleHQgeD0iNTMwIiB5PSI3MDYiIGZpbGw9IiMwRDBEMEMiIGZvbnQtZmFtaWx5PSJIZWx2ZXRpY2EsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iNCI+QkVBQ09OIFNJR05BTDwvdGV4dD4KPC9zdmc+"}],"articles":[{"date":"2026-03","readTime":"6 min","title":"为什么我不再只交 Figma 静态稿，而是直接写可运行原型","excerpt":"静态设计稿只能解释布局，无法解释节奏、阻尼和真实文本长度下的崩溃边界。","body":"过去五年里，设计团队花在标注箭头和红线说明上的时间，往往超过了打磨真实交互手感的精力。\n\n当我开始用原生 HTML/CSS/Canvas 直接搭出高保真单文件原型后，评审会上的问题从「这个圆角多少像素」变成了「这里拖拽的惯性是不是太飘了」。当所有人都能亲手操作真实画面时，好的决策会自然浮出水面。"},{"date":"2025-11","readTime":"5 min","title":"瑞士网格与包豪斯撞色：如何做到「色彩很炸但不廉价」","excerpt":"关键从来不是降低饱和度，而是把 75% 的画面还给安静的暖米纸底和严谨对齐。","body":"很多人尝试高饱和撞色时容易显得像廉价促销页，根本原因在于缺少留白锚点与字体秩序。\n\n在「包豪斯撞色」系统里，暖米白纸底 #F3F2EE 承担了绝大多数呼吸空间，所有大色块严格对齐垂直栏线，正文字号保持克制，只让巨型宣言和动态几何画布负责制造视觉高潮。"},{"date":"2025-06","readTime":"4 min","title":"给个人网站藏一个「一键翻转后台」的 DOS 彩蛋","excerpt":"克制的专业感负责赢得信任，出人意料的幽默感负责让人记住你。","body":"大部分作品集网站在 10 秒后看起来都大同小异。我们在右上角放了一个看似普通的小红点与 DOS → 开关——点下去整站瞬间切换为复古等宽线框视图，展示当前页面 DOM 节点数、视口尺寸和数据结构摘要。\n\n它没有任何夸张的弹窗打扰，却能精准击中设计师与工程师群体的会心一笑。"}],"qaItems":[{"question":"DOS 系统最初设计时，哪里最先翻车了？","answer":"最初版本把所有调试参数都默认浮在页面上，导致首屏信息噪音爆表，完全破坏了瑞士排版的秩序感。后来我们果断把检视功能藏进右上角的「一键翻面」彩蛋开关里，平时极简克制，需要时一秒显形。"},{"question":"为什么你的个人站坚持用暖米白纸底配巨型大写字？","answer":"纯白底容易显得冰冷像后台文档，而暖米白 #F3F2EE 带有实体画册与美术纸的质感，能把钴蓝、荧光黄和朱砂红托举得更高级。配合紧凑行距的巨型宣言，0.5 秒就能建立鲜明的作者态度。"},{"question":"现在最推荐怎样的产品设计与交付协作方式？","answer":"少做静态 PPT，多交能直接双击打开、能点能玩的单文件原型。哪怕是一个简单的网页作品集，只要文案可实时编辑、动效节奏丝滑、手机端不溢出，它传达的专业度远超十页自我介绍。"},{"question":"这个网站的动态几何画布会影响加载速度吗？","answer":"完全不会。整幅包豪斯动态作品由纯本地原生 Canvas 实时渲染，零外链视频、零第三方动画库、零网络字体依赖，断网双击也能以 60fps 丝滑运行，还能随时拖动进度条暂停定格。"}],"socials":[{"label":"LinkedIn","url":"https://linkedin.com"},{"label":"Behance","url":"https://behance.net"},{"label":"Instagram","url":"https://instagram.com"}]};
+  </script>
+  <script>
+  (function () {
+    var STATE = window.__SITE_DATA__;
+    var introTimer = null;
+    var isPlaying = true;
+    var elapsed = 0;
+    var lastTs = 0;
+    var ptrX = 0.5, ptrY = 0.5;
+    var targetPtrX = 0.5, targetPtrY = 0.5;
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function safeHref(u) {
+      var s = String(u == null ? "" : u).trim();
+      return /^(https?:|mailto:|tel:|#|data:image\/)/i.test(s) ? s : "#";
+    }
+    function fmtTime(sec) {
+      var n = Math.max(0, Number(sec) || 0);
+      var m = Math.floor(n / 60);
+      var r = (n - m * 60).toFixed(1);
+      if (Number(r) < 10) r = "0" + r;
+      return (m < 10 ? "0" + m : String(m)) + ":" + r;
+    }
+    function showToast(msg) {
+      var t = $("js-toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("is-show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(function () { t.classList.remove("is-show"); }, 1800);
+    }
+    function copyText(txt, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { showToast(label || "Copied"); }, function () { showToast(txt); });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); showToast(label || "Copied"); } catch (e) { showToast(txt); }
+        document.body.removeChild(ta);
+      }
+    }
+
+    /* 开场动画自动收束（0 - 1.2s 内完成） */
+    function settleIntroSoon() {
+      clearTimeout(introTimer);
+      introTimer = setTimeout(function () {
+        var cur = $("intro-curtain");
+        if (cur) cur.classList.add("is-done");
+      }, 1150);
+    }
+    settleIntroSoon();
+
+    function replayIntro() {
+      document.body.classList.remove("skip-intro");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      var cur = $("intro-curtain");
+      if (cur) {
+        cur.classList.remove("is-done");
+        var cloneCur = cur.cloneNode(true);
+        cur.parentNode.replaceChild(cloneCur, cur);
+      }
+      var h1 = $("js-hero-statement");
+      if (h1) {
+        h1.querySelectorAll(".hero-line-inner").forEach(function (el) {
+          el.style.animation = "none";
+          void el.offsetWidth;
+          el.style.animation = "";
+        });
+      }
+      elapsed = 0;
+      settleIntroSoon();
+    }
+    window.__replayBauhausIntro = replayIntro;
+
+    /* ===========================================================
+       包豪斯动态几何画布 — 1:1 像素级复刻 bench-01-hero.jpg
+       =========================================================== */
+    var canvas = $("bauhaus-canvas");
+    var ctx = canvas ? canvas.getContext("2d") : null;
+
+    function getPalette() {
+      var cs = getComputedStyle(document.documentElement);
+      return {
+        primary: cs.getPropertyValue("--geo-primary").trim() || "#1B4BE7",
+        secondary: cs.getPropertyValue("--geo-secondary").trim() || "#F5E22D",
+        lilac: cs.getPropertyValue("--geo-lilac").trim() || "#B1A6D6",
+        cream: cs.getPropertyValue("--geo-cream").trim() || "#EFECE2"
+      };
+    }
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var rect = canvas.getBoundingClientRect();
+      var w = Math.max(10, Math.round(rect.width * dpr));
+      var h = Math.max(10, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawBauhaus(ts) {
+      if (!canvas || !ctx) return;
+      resizeCanvas();
+      var dur = Number(STATE.canvasDuration) > 2 ? Number(STATE.canvasDuration) : 22.8;
+      if (!lastTs) lastTs = ts;
+      var dt = Math.min(0.08, Math.max(0, (ts - lastTs) / 1000));
+      lastTs = ts;
+      if (isPlaying) {
+        elapsed = (elapsed + dt) % dur;
+      }
+      ptrX += (targetPtrX - ptrX) * 0.08;
+      ptrY += (targetPtrY - ptrY) * 0.08;
+
+      var w = canvas.width;
+      var h = canvas.height;
+      var pal = getPalette();
+      var dos = document.body.classList.contains("dos-mode");
+      var phase = (elapsed / dur) * Math.PI * 2;
+      var px = (ptrX - 0.5) * 10;
+      var py = (ptrY - 0.5) * 8;
+      var blue = dos ? "#52FF7E" : pal.primary;
+      var blueDark = dos ? "#132916" : pal.primary;
+      var yellow = dos ? "#52FF7E" : pal.secondary;
+      var lilac = dos ? "#1B3B22" : pal.lilac;
+      var cream = dos ? "#070C07" : pal.cream;
+
+      /* 精确网格比例（与 bench-01-hero.jpg 逐像素对齐） */
+      var x1 = w * 0.376;   /* 左侧条纹列右边界 */
+      var x2 = w * 0.750;   /* 中央大蓝弧右边界 / 紫方块左边界 */
+      var yR = h * 0.580;   /* 右上薰衣草方块底边界 */
+      var yB = h * 0.892;   /* 中央底部拱形色条顶边界 */
+      var rw = w - x2;
+
+      /* 1. 底色：暖米奶油 */
+      ctx.fillStyle = cream;
+      ctx.fillRect(0, 0, w, h);
+
+      /* 2. 左侧克莱因蓝底 + 4 条等距水平亮柠檬黄横条（上下蓝条严格等距） */
+      ctx.fillStyle = dos ? "#0D160E" : blue;
+      ctx.fillRect(0, 0, x1 + 1, h);
+      var stripeH = h / 9;
+      for (var i = 0; i < 4; i++) {
+        var sy = stripeH * (1 + i * 2);
+        var ripple = Math.sin(phase + i * 0.45) * (w * 0.008) + px * 0.25;
+        var sw = Math.max(x1 * 0.90, Math.min(x1, x1 + ripple));
+        ctx.fillStyle = yellow;
+        ctx.fillRect(0, sy, sw, stripeH);
+      }
+
+      /* 3. 中央巨型克莱因蓝 1/4 椭圆弧（从 (x2, 0) 顺滑扫至 (x1, yB)，无任何红点！） */
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x1, 0, x2 - x1 + 1, yB + 1);
+      ctx.clip();
+      var rx = (x2 - x1) * (1.0 + Math.sin(phase) * 0.014);
+      var ry = yB * (1.0 + Math.cos(phase) * 0.012);
+      ctx.beginPath();
+      ctx.moveTo(x1, 0);
+      ctx.lineTo(x1 + rx, 0);
+      ctx.ellipse(x1, 0, rx, ry, 0, 0, Math.PI * 0.5, false);
+      ctx.closePath();
+      ctx.fillStyle = blueDark;
+      ctx.fill();
+      ctx.restore();
+
+      /* 4. 底部中央：黄紫同心圆弧顶部露出（严格平切在 yB） */
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x1, yB, x2 - x1, h - yB);
+      ctx.clip();
+      ctx.fillStyle = lilac;
+      ctx.fillRect(x1, yB, x2 - x1, h - yB);
+      var cx = x1 + (x2 - x1) * 0.50 + Math.sin(phase * 0.5) * (w * 0.008);
+      var cy = h * 1.18;
+      var baseSpan = x2 - x1;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, baseSpan * 0.49, h * 0.34, 0, Math.PI, 0, false);
+      ctx.fillStyle = yellow;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, baseSpan * 0.34, h * 0.255, 0, Math.PI, 0, false);
+      ctx.fillStyle = lilac;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, baseSpan * 0.14, h * 0.19, 0, Math.PI, 0, false);
+      ctx.fillStyle = yellow;
+      ctx.fill();
+      ctx.restore();
+
+      /* 5. 右上薰衣草紫方块 + 紧贴左边界 45° 斜切蓝色半圆 */
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x2, 0, rw, yR);
+      ctx.clip();
+      ctx.fillStyle = lilac;
+      ctx.fillRect(x2, 0, rw, yR);
+      var semiCx = x2 + rw * 0.09 + px * 0.25;
+      var semiCy = yR * 0.78 + py * 0.2;
+      var semiR = Math.min(rw, yR) * 0.52;
+      var semiAngle = 0.79 + Math.sin(phase) * 0.08; /* 约 45° 斜切张力 */
+      ctx.save();
+      ctx.translate(semiCx, semiCy);
+      ctx.rotate(semiAngle);
+      ctx.beginPath();
+      ctx.arc(0, 0, semiR, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fillStyle = blue;
+      ctx.fill();
+      ctx.restore();
+      ctx.restore();
+
+      /* 6. 右下：3 条宽克莱因蓝垂直柱（等距节奏，最右侧贴边露出细奶油缝） */
+      ctx.fillStyle = cream;
+      ctx.fillRect(x2, yR, rw, h - yR);
+      var colOffsets = [0.18, 0.52, 0.86];
+      var colW = rw * 0.175;
+      for (var j = 0; j < 3; j++) {
+        var bx = x2 + rw * colOffsets[j];
+        var bhShift = Math.sin(phase * 1.5 + j * 0.8) * (h * 0.012);
+        ctx.fillStyle = blue;
+        ctx.fillRect(bx, yR + Math.max(0, bhShift), colW, h - yR);
+      }
+
+      /* DOS 模式叠加工程网格线框 */
+      if (dos) {
+        ctx.strokeStyle = "rgba(82,255,126,0.5)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(1, 1, w - 2, h - 2);
+        ctx.beginPath();
+        ctx.moveTo(x1, 0); ctx.lineTo(x1, h);
+        ctx.moveTo(x2, 0); ctx.lineTo(x2, h);
+        ctx.moveTo(x1, yB); ctx.lineTo(x2, yB);
+        ctx.moveTo(x2, yR); ctx.lineTo(w, yR);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      var tc = $("js-timecode");
+      var scrub = $("js-scrubber");
+      if (tc) tc.textContent = fmtTime(elapsed) + " / " + fmtTime(dur);
+      if (scrub && document.activeElement !== scrub) {
+        scrub.value = String(Math.round((elapsed / dur) * 1000));
+      }
+
+      requestAnimationFrame(drawBauhaus);
+    }
+    if (canvas) {
+      canvas.addEventListener("pointermove", function (e) {
+        var r = canvas.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        targetPtrX = (e.clientX - r.left) / r.width;
+        targetPtrY = (e.clientY - r.top) / r.height;
+      });
+      canvas.addEventListener("pointerleave", function () {
+        targetPtrX = 0.5; targetPtrY = 0.5;
+      });
+      requestAnimationFrame(drawBauhaus);
+    }
+
+    /* 黑色悬浮胶囊微磁吸反馈 */
+    var pillNav = $("pill-nav");
+    if (pillNav) {
+      pillNav.addEventListener("pointermove", function (e) {
+        if (window.innerWidth <= 720) return;
+        var r = pillNav.getBoundingClientRect();
+        var dx = ((e.clientX - r.left) / r.width - 0.5) * 5;
+        var dy = ((e.clientY - r.top) / r.height - 0.5) * 3;
+        pillNav.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)";
+      });
+      pillNav.addEventListener("pointerleave", function () {
+        pillNav.style.transform = "translate(0px,0px)";
+      });
+    }
+
+    /* DOS 模式切换与指标刷新 */
+    function updateDosInspector() {
+      var m = $("dos-metrics");
+      var pre = $("dos-json-pre");
+      var th = $("dos-theme-readout");
+      if (m) {
+        var nodes = document.querySelectorAll("*").length;
+        m.textContent = "BACKEND://DOS_INSPECTOR v2.4 | " + window.innerWidth + "x" + window.innerHeight + " | DOM " + nodes + " | WORKS " + (STATE.works || []).length;
+      }
+      if (th) th.textContent = "THEME: " + (STATE.theme || "bauhaus-paper");
+      if (pre) {
+        var summary = {
+          name: STATE.name,
+          title: STATE.title,
+          email: STATE.email,
+          theme: STATE.theme,
+          stats: STATE.stats,
+          worksCount: (STATE.works || []).length,
+          workTitles: (STATE.works || []).map(function (w) { return w.number + " " + w.title; }),
+          articlesCount: (STATE.articles || []).length,
+          qaCount: (STATE.qaItems || []).length
+        };
+        pre.textContent = JSON.stringify(summary, null, 2);
+      }
+    }
+    function toggleDosMode(force) {
+      var next = typeof force === "boolean" ? force : !document.body.classList.contains("dos-mode");
+      document.body.classList.toggle("dos-mode", next);
+      if (next) updateDosInspector();
+      showToast(next ? "Backend DOS Mode ON" : "Returned to Editorial View");
+    }
+
+    /* 弹窗与搜索抽屉 */
+    function openWorkModal(idx) {
+      var w = (STATE.works || [])[idx];
+      if (!w) return;
+      $("js-modal-kicker").textContent = (w.number || String(idx + 1).padStart(2, "0")) + " / " + (w.category || "") + " · " + (w.year || "");
+      $("js-modal-title").textContent = w.title || "";
+      var img = $("js-modal-img");
+      if (w.image) { img.src = w.image; img.alt = w.title || ""; img.style.display = "block"; }
+      else { img.style.display = "none"; }
+      var metricsWrap = $("js-modal-metrics");
+      metricsWrap.innerHTML = "";
+      String(w.metrics || "").split(/[|,/·]+/).map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (item) {
+        var span = document.createElement("span");
+        span.className = "metric-pill";
+        span.textContent = item;
+        metricsWrap.appendChild(span);
+      });
+      $("js-modal-text").textContent = (w.summary ? w.summary + "\n\n" : "") + (w.story || "");
+      $("js-detail-modal").classList.add("is-open");
+    }
+    function openArticleModal(idx) {
+      var a = (STATE.articles || [])[idx];
+      if (!a) return;
+      $("js-modal-kicker").textContent = "ARTICLE / " + (a.date || "") + " · " + (a.readTime || "");
+      $("js-modal-title").textContent = a.title || "";
+      $("js-modal-img").style.display = "none";
+      $("js-modal-metrics").innerHTML = "";
+      $("js-modal-text").textContent = a.body || a.excerpt || "";
+      $("js-detail-modal").classList.add("is-open");
+    }
+    function openAboutModal() {
+      $("js-modal-kicker").textContent = "ABOUT / " + (STATE.location || "");
+      $("js-modal-title").textContent = STATE.name || "";
+      $("js-modal-img").style.display = "none";
+      $("js-modal-metrics").innerHTML = "";
+      (STATE.stats || []).forEach(function (st) {
+        var sp = document.createElement("span");
+        sp.className = "metric-pill";
+        sp.textContent = st.value + " " + st.label;
+        $("js-modal-metrics").appendChild(sp);
+      });
+      $("js-modal-text").textContent = (STATE.title || "") + "\n\n" + (STATE.aboutBio || "") + "\n\nEmail: " + (STATE.email || "");
+      $("js-detail-modal").classList.add("is-open");
+    }
+
+    function showQaAnswer(qText, aText, footText) {
+      $("js-answer-q").textContent = qText || "No exact match found";
+      $("js-answer-a").textContent = aText || "";
+      $("js-answer-foot").textContent = footText || "Answered from local SITE_DATA index.";
+    }
+    function queryLocalSite(rawQ) {
+      var q = String(rawQ || "").trim().toLowerCase();
+      if (!q) return;
+      var qaMatch = (STATE.qaItems || []).find(function (item) {
+        return (item.question + " " + item.answer).toLowerCase().indexOf(q) >= 0;
+      });
+      if (qaMatch) {
+        showQaAnswer(qaMatch.question, qaMatch.answer, "Source: ASK Q&A");
+        return;
+      }
+      var wMatch = (STATE.works || []).find(function (w) {
+        return (w.title + " " + w.category + " " + w.summary + " " + w.story).toLowerCase().indexOf(q) >= 0;
+      });
+      if (wMatch) {
+        showQaAnswer("Case: " + wMatch.title, wMatch.summary + " " + (wMatch.story || ""), "Source: SELECTED WORK");
+        return;
+      }
+      var aMatch = (STATE.articles || []).find(function (a) {
+        return (a.title + " " + a.excerpt + " " + (a.body || "")).toLowerCase().indexOf(q) >= 0;
+      });
+      if (aMatch) {
+        showQaAnswer("Article: " + aMatch.title, aMatch.excerpt, "Source: ARTICLES");
+        return;
+      }
+      showQaAnswer("About \"" + rawQ + "\"", "No direct hit in this local site index. Try a suggested chip or reach out via " + (STATE.email || "") + ".", "Tip: Search project titles, DOS, prototypes, or systems.");
+    }
+
+    function renderSearchResults(rawQ) {
+      var q = String(rawQ || "").trim().toLowerCase();
+      var wrap = $("js-search-results");
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      var hits = [];
+      (STATE.works || []).forEach(function (w, idx) {
+        if (!q || (w.title + " " + w.category + " " + w.summary).toLowerCase().indexOf(q) >= 0) {
+          hits.push({ tag: "WORK " + (w.number || ""), title: w.title, desc: w.summary, open: function () { $("js-search-modal").classList.remove("is-open"); openWorkModal(idx); } });
+        }
+      });
+      (STATE.articles || []).forEach(function (a, idx) {
+        if (!q || (a.title + " " + a.excerpt).toLowerCase().indexOf(q) >= 0) {
+          hits.push({ tag: "ARTICLE · " + a.date, title: a.title, desc: a.excerpt, open: function () { $("js-search-modal").classList.remove("is-open"); openArticleModal(idx); } });
+        }
+      });
+      (STATE.qaItems || []).forEach(function (item) {
+        if (!q || (item.question + " " + item.answer).toLowerCase().indexOf(q) >= 0) {
+          hits.push({ tag: "ASK", title: item.question, desc: item.answer, open: function () {
+            $("js-search-modal").classList.remove("is-open");
+            showQaAnswer(item.question, item.answer, "Source: ASK Q&A");
+            var el = $("ask"); if (el) el.scrollIntoView({ behavior: "smooth" });
+          }});
+        }
+      });
+      if (!hits.length) {
+        wrap.innerHTML = "<div class=\"search-hit-desc\">No matching entries found.</div>";
+        return;
+      }
+      hits.slice(0, 10).forEach(function (h) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "search-hit";
+        b.innerHTML = "<span class=\"search-hit-tag\">" + esc(h.tag) + "</span><span class=\"search-hit-title\">" + esc(h.title) + "</span><span class=\"search-hit-desc\">" + esc(h.desc) + "</span>";
+        b.addEventListener("click", h.open);
+        wrap.appendChild(b);
+      });
+    }
+
+    function bindDynamicLists() {
+      document.querySelectorAll("[data-work-idx]").forEach(function (el) {
+        el.addEventListener("click", function () { openWorkModal(Number(el.getAttribute("data-work-idx"))); });
+        el.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openWorkModal(Number(el.getAttribute("data-work-idx"))); }
+        });
+      });
+      document.querySelectorAll("[data-article-idx]").forEach(function (el) {
+        el.addEventListener("click", function () { openArticleModal(Number(el.getAttribute("data-article-idx"))); });
+      });
+      document.querySelectorAll("[data-qa-idx]").forEach(function (el) {
+        el.addEventListener("click", function () {
+          var idx = Number(el.getAttribute("data-qa-idx"));
+          var item = (STATE.qaItems || [])[idx];
+          document.querySelectorAll(".qa-chip").forEach(function (c) { c.classList.remove("is-active"); });
+          el.classList.add("is-active");
+          if (item) showQaAnswer(item.question, item.answer, "Source: ASK Q&A");
+        });
+      });
+    }
+
+    function applyLiveData(nextData) {
+      if (!nextData || typeof nextData !== "object") return;
+      STATE = Object.assign({}, STATE, nextData);
+      document.body.classList.add("skip-intro");
+      var cur = $("intro-curtain");
+      if (cur) cur.classList.add("is-done");
+      document.documentElement.setAttribute("data-theme", STATE.theme || "bauhaus-paper");
+      document.title = STATE.siteTitle || "Bauhaus Editorial Folio";
+      $("js-email-top").textContent = STATE.email || "";
+      $("js-email-foot").textContent = STATE.email || "";
+      var nav = STATE.navLabels || {};
+      $("js-nav-work").textContent = nav.work || "Work";
+      $("js-nav-articles").textContent = nav.articles || "Articles";
+      $("js-nav-about").textContent = nav.about || "About";
+      $("js-dos-bar").textContent = nav.dosToggle || "DOS →";
+      $("js-dos-foot").textContent = nav.dosToggle || "DOS →";
+      $("js-search-input").placeholder = nav.searchPlaceholder || "Search…";
+
+      var hLines = String(STATE.heroStatement || "").split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (!hLines.length) hLines = ["BAUHAUS EDITORIAL FOLIO"];
+      $("js-hero-statement").innerHTML = hLines.map(function (l) {
+        return "<span class=\"hero-line-mask\"><span class=\"hero-line-inner\" style=\"animation:none;transform:translateY(0);opacity:1\">" + esc(l) + "</span></span>";
+      }).join("");
+      $("js-hero-title").textContent = STATE.title || "";
+      $("js-canvas-label").textContent = STATE.canvasLabel || "";
+      $("js-replay-btn").textContent = STATE.replayLabel || "Replay intro";
+      $("js-replay-foot").textContent = STATE.replayLabel || "Replay intro";
+      $("js-about-eyebrow").textContent = STATE.aboutEyebrow || "ABOUT";
+      $("js-about-loc-top").textContent = STATE.location || "";
+      $("js-about-loc").textContent = STATE.location || "";
+      $("js-about-bio").textContent = STATE.aboutBio || "";
+      $("js-about-cta").textContent = STATE.aboutCta || "";
+      $("js-work-eyebrow").textContent = STATE.workEyebrow || "SELECTED WORK";
+      $("js-work-meta").textContent = STATE.workMeta || "";
+      $("js-articles-eyebrow").textContent = STATE.articlesEyebrow || "ARTICLES";
+      $("js-articles-count").textContent = (STATE.articles || []).length + " Notes";
+      $("js-ask-eyebrow").textContent = STATE.askEyebrow || "ASK";
+      $("js-ask-subtitle").textContent = STATE.askSubtitle || "";
+      $("js-ask-input").placeholder = STATE.askPlaceholder || "";
+      $("js-ask-submit").textContent = STATE.askButton || "Ask →";
+      $("js-footer-note").textContent = STATE.footerNote || "";
+
+      $("js-socials").innerHTML = (STATE.socials || []).map(function (s) {
+        var href = safeHref(s.url);
+        var target = /^https?:/i.test(href) ? " target=\"_blank\" rel=\"noopener noreferrer\"" : "";
+        return "<a class=\"social-link\" href=\"" + esc(href) + "\"" + target + ">" + esc(s.label) + " ↗</a>";
+      }).join("");
+      $("js-stats").innerHTML = (STATE.stats || []).map(function (st) {
+        return "<div class=\"stat-cell\"><div class=\"stat-val\">" + esc(st.value) + "</div><div class=\"stat-label\">" + esc(st.label) + "</div></div>";
+      }).join("");
+      $("js-work-index").innerHTML = (STATE.works || []).map(function (w, idx) {
+        var num = w.number || String(idx + 1).padStart(2, "0");
+        return "<button type=\"button\" class=\"work-row\" data-work-idx=\"" + idx + "\">" +
+          "<span class=\"work-num\">" + esc(num) + "</span>" +
+          "<span class=\"work-title-wrap\"><span class=\"work-title\">" + esc(w.title) + "</span><span class=\"work-sub\">" + esc(w.summary) + "</span></span>" +
+          "<span class=\"work-meta-col\"><span>" + esc(w.category) + "</span><span>" + esc(w.year) + "</span></span>" +
+          "<span class=\"work-arrow\">→</span></button>";
+      }).join("");
+      $("js-work-grid").innerHTML = (STATE.works || []).map(function (w, idx) {
+        var num = w.number || String(idx + 1).padStart(2, "0");
+        return "<article class=\"work-card" + (idx === 0 ? " is-feature" : "") + "\" data-work-idx=\"" + idx + "\" tabindex=\"0\" role=\"button\">" +
+          "<div class=\"work-card-media\"><img src=\"" + esc(w.image || "") + "\" alt=\"" + esc(w.title || "") + "\"><span class=\"work-card-badge\">" + esc(num) + "</span></div>" +
+          "<div class=\"work-card-body\"><div class=\"work-card-top\"><span>" + esc(w.category) + "</span><span>" + esc(w.year) + "</span></div>" +
+          "<h3 class=\"work-card-title\">" + esc(w.title) + "</h3><p class=\"work-card-desc\">" + esc(w.summary) + "</p></div></article>";
+      }).join("");
+      $("js-article-list").innerHTML = (STATE.articles || []).map(function (a, idx) {
+        return "<button type=\"button\" class=\"article-row\" data-article-idx=\"" + idx + "\">" +
+          "<span class=\"article-date\">" + esc(a.date) + "</span>" +
+          "<span class=\"article-body\"><span class=\"article-title\">" + esc(a.title) + "</span><span class=\"article-excerpt\">" + esc(a.excerpt) + "</span></span>" +
+          "<span class=\"article-time\">" + esc(a.readTime) + "</span></button>";
+      }).join("");
+      $("js-qa-chips").innerHTML = (STATE.qaItems || []).map(function (q, idx) {
+        return "<button type=\"button\" class=\"qa-chip" + (idx === 0 ? " is-active" : "") + "\" data-qa-idx=\"" + idx + "\"><span>" + esc(q.question) + "</span><span class=\"qa-arrow\">→</span></button>";
+      }).join("");
+      if ((STATE.qaItems || [])[0]) {
+        showQaAnswer(STATE.qaItems[0].question, STATE.qaItems[0].answer, "Source: ASK Q&A");
+      }
+      bindDynamicLists();
+      if (document.body.classList.contains("dos-mode")) updateDosInspector();
+    }
+    window.__applySiteData = applyLiveData;
+    window.addEventListener("message", function (ev) {
+      var msg = ev.data;
+      if (!msg || typeof msg !== "object") return;
+      if (msg.type === "FOLIOCRAFT_UPDATE") applyLiveData(msg.data);
+      if (msg.type === "FOLIOCRAFT_REPLAY") replayIntro();
+      if (msg.type === "FOLIOCRAFT_DOS") toggleDosMode(msg.value);
+    });
+
+    /* 事件绑定 */
+    $("js-home-btn").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    $("js-email-top").addEventListener("click", function () { copyText(STATE.email || "", "Copied: " + (STATE.email || "")); });
+    $("js-email-foot").addEventListener("click", function () { copyText(STATE.email || "", "Copied: " + (STATE.email || "")); });
+    $("js-red-badge").addEventListener("click", function () { toggleDosMode(); });
+    $("js-dos-bar").addEventListener("click", function () { toggleDosMode(); });
+    $("js-dos-foot").addEventListener("click", function () { toggleDosMode(); });
+    $("btn-dos-exit").addEventListener("click", function () { toggleDosMode(false); });
+    $("btn-dos-copy").addEventListener("click", function () { copyText($("dos-json-pre").textContent || "", "JSON copied"); });
+    $("js-replay-btn").addEventListener("click", replayIntro);
+    $("js-replay-foot").addEventListener("click", replayIntro);
+    $("js-about-cta").addEventListener("click", openAboutModal);
+
+    $("js-play-toggle").addEventListener("click", function () {
+      isPlaying = !isPlaying;
+      this.textContent = isPlaying ? "Pause" : "Play";
+    });
+    $("js-scrubber").addEventListener("input", function () {
+      var dur = Number(STATE.canvasDuration) > 2 ? Number(STATE.canvasDuration) : 22.8;
+      elapsed = (Number(this.value) / 1000) * dur;
+    });
+
+    $("js-ask-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      queryLocalSite($("js-ask-input").value);
+    });
+
+    $("js-search-open").addEventListener("click", function () {
+      $("js-search-modal").classList.add("is-open");
+      renderSearchResults($("js-search-input").value);
+      setTimeout(function () { $("js-search-input").focus(); }, 60);
+    });
+    $("js-search-input").addEventListener("input", function () {
+      renderSearchResults(this.value);
+    });
+    $("js-search-close").addEventListener("click", function () { $("js-search-modal").classList.remove("is-open"); });
+    $("js-modal-close").addEventListener("click", function () { $("js-detail-modal").classList.remove("is-open"); });
+    $("js-detail-modal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("is-open"); });
+    $("js-search-modal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("is-open"); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        $("js-detail-modal").classList.remove("is-open");
+        $("js-search-modal").classList.remove("is-open");
+      }
+    });
+
+    bindDynamicLists();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>遥测主题个人主页制作器 · Lando 风格</title>
+<style>
+  :root {
+    --bg: #10110f;
+    --panel: #171915;
+    --card: #1e221b;
+    --line: #30372b;
+    --ink: #f4f4ed;
+    --mute: #9aa08d;
+    --accent: #d2ff00;
+    --accent-soft: rgba(210, 255, 0, 0.13);
+    --danger: #ff7b6d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; width: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+  }
+  .app { display: grid; grid-template-rows: 56px minmax(0, 1fr); height: 100%; width: 100%; }
+  .header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; font-weight: 800; font-size: 14px; }
+  .brand-pill { padding: 3px 8px; border: 1px solid rgba(210,255,0,.35); background: var(--accent-soft); color: var(--accent); border-radius: 999px; font-size: 10px; letter-spacing: .04em; }
+  .header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex-wrap: wrap; min-width: 0; }
+  .btn {
+    position: static; padding: 7px 11px; border-radius: 7px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); cursor: pointer; font-size: 12px; line-height: 1.2;
+  }
+  .btn:hover { border-color: #59634f; background: #272d23; }
+  .btn.active { background: var(--ink); color: #10110f; border-color: var(--ink); font-weight: 800; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #10110f; font-weight: 900; }
+  .btn.primary:hover { background: #e4ff66; }
+  .status-tip { font-size: 11px; color: var(--accent); min-width: 64px; text-align: right; }
+  .main { display: grid; grid-template-columns: 436px minmax(0, 1fr); min-height: 0; height: 100%; width: 100%; }
+  .sidebar {
+    position: static; background: var(--panel); border-right: 1px solid var(--line);
+    height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    padding: 14px 14px 72px; display: block;
+  }
+  .sidebar::-webkit-scrollbar { width: 8px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22); border-radius: 4px; }
+  .group { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; overflow: clip; }
+  .group-head {
+    list-style: none; cursor: pointer; user-select: none; padding: 12px 13px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-weight: 800; font-size: 12px; line-height: 1.4; background: rgba(255,255,255,.025);
+  }
+  .group-head::-webkit-details-marker { display: none; }
+  .group-head:hover { background: rgba(255,255,255,.05); }
+  .group .chev { transition: transform .2s ease; color: var(--mute); }
+  .group[open] .chev { transform: rotate(180deg); }
+  .group:not([open]) > .group-body { display: none; }
+  .group-body { padding: 13px; border-top: 1px solid var(--line); }
+  .fields-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field label { color: var(--mute); font-size: 11px; line-height: 1.4; }
+  .field input[type="text"], .field textarea {
+    position: static; display: block; width: 100%; min-width: 0; padding: 8px 10px;
+    border-radius: 6px; border: 1px solid var(--line); background: #12150f; color: var(--ink);
+    font-family: inherit; font-size: 12px; line-height: 1.5; outline: none;
+  }
+  .field input[type="text"]:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .field textarea { min-height: 62px; resize: vertical; }
+  .theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 2px; }
+  .theme-card {
+    position: static; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 8px 5px; border: 1px solid var(--line); border-radius: 7px; background: #12150f; color: var(--ink);
+    cursor: pointer; text-align: center; min-width: 0;
+  }
+  .theme-card strong { font-size: 11px; }
+  .theme-card small { color: var(--mute); font-size: 9px; }
+  .theme-card.on { border-color: var(--accent); background: var(--accent-soft); }
+  .swatch { width: 100%; height: 20px; border-radius: 4px; border: 1px solid rgba(255,255,255,.18); }
+  .media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .media-card { border: 1px solid var(--line); border-radius: 8px; background: #141710; padding: 9px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .media-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .media-card-head strong { display: block; font-size: 11px; line-height: 1.3; }
+  .media-card-head small { display: block; margin-top: 2px; color: var(--mute); font-size: 9px; line-height: 1.35; }
+  .media-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 5px; border: 1px solid var(--line); background: #0b0d09; }
+  .upload-label {
+    position: static; display: inline-flex; align-items: center; justify-content: center;
+    padding: 6px 8px; border: 1px dashed #59634f; border-radius: 5px; color: var(--ink);
+    font-size: 10px; line-height: 1.35; text-align: center; cursor: pointer; min-height: 34px;
+  }
+  .upload-label:hover { border-color: var(--accent); color: var(--accent); }
+  .upload-label input { display: none; }
+  .danger-btn {
+    position: static; flex: 0 0 auto; padding: 4px 7px; border-radius: 4px; border: 1px solid rgba(255,123,109,.35);
+    color: var(--danger); background: transparent; cursor: pointer; font-size: 10px; line-height: 1.3;
+  }
+  .item-list { display: flex; flex-direction: column; gap: 10px; }
+  .item-card { border: 1px solid var(--line); border-radius: 8px; background: #141710; padding: 10px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+  .item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .item-head strong { font-size: 11px; color: var(--accent); letter-spacing: .05em; }
+  .item-card .field { gap: 4px; }
+  .add-btn { position: static; width: 100%; margin-top: 11px; border-style: dashed; }
+  .json-area {
+    position: static; display: block; width: 100%; min-height: 210px; resize: vertical;
+    padding: 10px; border-radius: 6px; border: 1px solid var(--line); background: #11140e; color: #dce7c5;
+    font-family: "Courier New", Consolas, monospace; font-size: 10px; line-height: 1.5;
+  }
+  .json-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+  .preview-pane {
+    min-width: 0; min-height: 0; height: 100%; padding: 14px; background:
+      radial-gradient(circle at 50% 35%, #242a1e 0, #0b0d09 68%);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .preview-frame-wrap {
+    width: 100%; height: 100%; max-width: 100%; background: #fff; border-radius: 9px; overflow: hidden;
+    border: 1px solid var(--line); box-shadow: 0 28px 70px rgba(0,0,0,.52);
+    transition: width .25s ease, height .25s ease, border-radius .25s ease;
+  }
+  .preview-frame-wrap.mobile { width: 390px; height: min(844px, 100%); border-radius: 28px; border: 6px solid #30372b; }
+  #preview-iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+  @media (max-width: 1020px) {
+    .main { grid-template-columns: 360px minmax(0, 1fr); }
+    .brand-pill { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand"><span>⚡ 遥测主题个人主页制作器</span><span class="brand-pill">酸橙 · 冰蓝 · 余烬</span></div>
+    <div class="header-actions">
+      <button type="button" class="btn active" id="btn-desktop">电脑端预览</button>
+      <button type="button" class="btn" id="btn-mobile">手机端预览</button>
+      <button type="button" class="btn" id="btn-replay">▶ 重播开场</button>
+      <button type="button" class="btn" id="btn-export-json">导出 JSON</button>
+      <label class="btn" style="cursor:pointer;">导入 JSON<input type="file" id="input-import-json" accept=".json" style="display:none"></label>
+      <button type="button" class="btn primary" id="btn-export-html">一键导出我的网站 (index.html)</button>
+      <span class="status-tip" id="builder-status"></span>
+    </div>
+  </header>
+  <div class="main">
+    <aside class="sidebar" id="sidebar">
+      <details class="group" open><summary class="group-head"><span>01 · 站点信息与品牌</span><span class="chev">⌄</span></summary><div class="group-body"><div class="fields-grid"><div class="field"><label>主题配色（3 套实时切换）</label><div class="theme-grid"><button type="button" class="theme-card" data-theme="acid-olive"><span class="swatch" style="background:linear-gradient(135deg, #D2FF00 0 48%, #282C20 52% 100%)"></span><strong>酸橙橄榄</strong><small>acid-olive</small></button>
+<button type="button" class="theme-card" data-theme="ice-cyan"><span class="swatch" style="background:linear-gradient(135deg, #4DE8FF 0 48%, #0B1F2B 52% 100%)"></span><strong>冰蓝碳纤</strong><small>ice-cyan</small></button>
+<button type="button" class="theme-card" data-theme="ember"><span class="swatch" style="background:linear-gradient(135deg, #FF5A2F 0 48%, #2A130B 52% 100%)"></span><strong>余烬赤陶</strong><small>ember</small></button></div></div><div class="field"><label>浏览器标题</label><input type="text" data-path="siteTitle" autocomplete="off"></div>
+<div class="field"><label>品牌主名（右上大字）</label><input type="text" data-path="brandName" autocomplete="off"></div>
+<div class="field"><label>品牌副名（左下小字）</label><input type="text" data-path="brandSub" autocomplete="off"></div>
+<div class="field"><label>圆形/方框单字标</label><input type="text" data-path="monogram" autocomplete="off"></div>
+<div class="field"><label>品牌一句话（meta 描述）</label><input type="text" data-path="brandTagline" autocomplete="off"></div>
+<div class="field"><label>周边商店链接</label><input type="text" data-path="storeUrl" autocomplete="off"></div>
+<div class="field"><label>联系邮箱</label><input type="text" data-path="contactEmail" autocomplete="off"></div></div></div></details>
+<details class="group" open><summary class="group-head"><span>02 · 开场、导航与 Hero 主文案</span><span class="chev">⌄</span></summary><div class="group-body"><div class="fields-grid"><div class="field"><label>加载屏文案</label><input type="text" data-path="copy.loading" autocomplete="off"></div>
+<div class="field"><label>顶部在线状态</label><input type="text" data-path="copy.liveLabel" autocomplete="off"></div>
+<div class="field"><label>顶部赛季胶囊</label><input type="text" data-path="copy.statusChip" autocomplete="off"></div>
+<div class="field"><label>顶部商店按钮</label><input type="text" data-path="copy.storeLabel" autocomplete="off"></div>
+<div class="field"><label>菜单按钮无障碍标题</label><input type="text" data-path="copy.menuLabel" autocomplete="off"></div>
+<div class="field"><label>菜单关闭按钮</label><input type="text" data-path="copy.closeLabel" autocomplete="off"></div>
+<div class="field"><label>Hero 眉题</label><input type="text" data-path="copy.heroEyebrow" autocomplete="off"></div>
+<div class="field"><label>Hero 名字第一行</label><input type="text" data-path="copy.heroFirstName" autocomplete="off"></div>
+<div class="field"><label>Hero 名字第二行（衬线）</label><input type="text" data-path="copy.heroLastName" autocomplete="off"></div>
+<div class="field"><label>Hero 身份行</label><input type="text" data-path="copy.heroRole" autocomplete="off"></div>
+<div class="field"><label>Hero 简介</label><textarea data-path="copy.heroLine" rows="3" spellcheck="false"></textarea></div>
+<div class="field"><label>Hero 背景大字</label><input type="text" data-path="copy.heroBigWord" autocomplete="off"></div>
+<div class="field"><label>Hero 手写签名文字</label><input type="text" data-path="copy.signatureText" autocomplete="off"></div>
+<div class="field"><label>滚动提示</label><input type="text" data-path="copy.scrollHint" autocomplete="off"></div>
+<div class="field"><label>Hero 主按钮</label><input type="text" data-path="copy.heroPrimaryCta" autocomplete="off"></div>
+<div class="field"><label>Hero 次按钮</label><input type="text" data-path="copy.heroSecondaryCta" autocomplete="off"></div>
+<div class="field"><label>Hero 数据数值</label><input type="text" data-path="copy.heroMetricValue" autocomplete="off"></div>
+<div class="field"><label>Hero 数据标签</label><input type="text" data-path="copy.heroMetricLabel" autocomplete="off"></div></div></div></details>
+<details class="group" ><summary class="group-head"><span>03 · 下一站小牌与深色独白</span><span class="chev">⌄</span></summary><div class="group-body"><div class="fields-grid"><div class="field"><label>下一站小牌标题</label><input type="text" data-path="copy.nextRaceLabel" autocomplete="off"></div>
+<div class="field"><label>下一站赛事名</label><input type="text" data-path="copy.nextRaceName" autocomplete="off"></div>
+<div class="field"><label>下一站地点/日期</label><input type="text" data-path="copy.nextRacePlace" autocomplete="off"></div>
+<div class="field"><label>小牌底部标签</label><input type="text" data-path="copy.sinceLabel" autocomplete="off"></div>
+<div class="field"><label>小牌底部数值</label><input type="text" data-path="copy.sinceValue" autocomplete="off"></div>
+<div class="field"><label>滚动字带主文案</label><input type="text" data-path="copy.tickerText" autocomplete="off"></div>
+<div class="field"><label>滚动字带衬线副句</label><input type="text" data-path="copy.tickerTag" autocomplete="off"></div>
+<div class="field"><label>独白区眉题</label><input type="text" data-path="copy.statementKicker" autocomplete="off"></div>
+<div class="field"><label>独白主句</label><textarea data-path="copy.statementText" rows="3" spellcheck="false"></textarea></div>
+<div class="field"><label>独白签名</label><input type="text" data-path="copy.statementSignoff" autocomplete="off"></div>
+<div class="field"><label>独白注释</label><textarea data-path="copy.statementCaption" rows="3" spellcheck="false"></textarea></div></div></div></details>
+<details class="group" ><summary class="group-head"><span>04 · 拼贴区与 ON/OFF 双区</span><span class="chev">⌄</span></summary><div class="group-body"><div class="fields-grid"><div class="field"><label>拼贴区眉题</label><input type="text" data-path="copy.bentoKicker" autocomplete="off"></div>
+<div class="field"><label>拼贴区标题</label><input type="text" data-path="copy.bentoTitle" autocomplete="off"></div>
+<div class="field"><label>拼贴区副文</label><textarea data-path="copy.bentoSub" rows="3" spellcheck="false"></textarea></div>
+<div class="field"><label>双区眉题</label><input type="text" data-path="copy.switchKicker" autocomplete="off"></div>
+<div class="field"><label>双区标题</label><input type="text" data-path="copy.switchTitle" autocomplete="off"></div>
+<div class="field"><label>双区副文</label><textarea data-path="copy.switchSub" rows="3" spellcheck="false"></textarea></div>
+<div class="field"><label>双区中央眉题</label><input type="text" data-path="copy.switchCoreLabel" autocomplete="off"></div>
+<div class="field"><label>双区状态标签</label><input type="text" data-path="copy.switchNoteLabel" autocomplete="off"></div>
+<div class="field"><label>赛道侧标题</label><input type="text" data-path="copy.onLabel" autocomplete="off"></div>
+<div class="field"><label>赛道中央大字</label><input type="text" data-path="copy.onTitle" autocomplete="off"></div>
+<div class="field"><label>赛道描述</label><textarea data-path="copy.onDesc" rows="3" spellcheck="false"></textarea></div>
+<div class="field"><label>赛道按钮</label><input type="text" data-path="copy.onCta" autocomplete="off"></div>
+<div class="field"><label>赛道状态句</label><input type="text" data-path="copy.onNote" autocomplete="off"></div>
+<div class="field"><label>赛道图片说明</label><input type="text" data-path="copy.onArtCaption" autocomplete="off"></div>
+<div class="field"><label>场外侧标题</label><input type="text" data-path="copy.offLabel" autocomplete="off"></div>
+<div class="field"><label>场外中央大字</label><input type="text" data-path="copy.offTitle" autocomplete="off"></div>
+<div class="field"><label>场外描述</label><textarea data-path="copy.offDesc" rows="3" spellcheck="false"></textarea></div>
+<div class="field"><label>场外按钮</label><input type="text" data-path="copy.offCta" autocomplete="off"></div>
+<div class="field"><label>场外状态句</label><input type="text" data-path="copy.offNote" autocomplete="off"></div>
+<div class="field"><label>场外图片说明</label><input type="text" data-path="copy.offArtCaption" autocomplete="off"></div></div></div></details>
+<details class="group" ><summary class="group-head"><span>05 · 横向遥测带与头盔陈列</span><span class="chev">⌄</span></summary><div class="group-body"><div class="fields-grid"><div class="field"><label>遥测带眉题</label><input type="text" data-path="copy.tapeKicker" autocomplete="off"></div>
+<div class="field"><label>遥测带标题</label><input type="text" data-path="copy.tapeTitle" autocomplete="off"></div>
+<div class="field"><label>遥测带副文</label><textarea data-path="copy.tapeSub" rows="3" spellcheck="false"></textarea></div>
+<div class="field"><label>拖拽提示</label><input type="text" data-path="copy.tapeDragHint" autocomplete="off"></div>
+<div class="field"><label>左箭头标题</label><input type="text" data-path="copy.tapePrevLabel" autocomplete="off"></div>
+<div class="field"><label>右箭头标题</label><input type="text" data-path="copy.tapeNextLabel" autocomplete="off"></div>
+<div class="field"><label>卡片注脚按钮</label><input type="text" data-path="copy.tapeOpenLabel" autocomplete="off"></div>
+<div class="field"><label>抽屉关闭按钮</label><input type="text" data-path="copy.drawerClose" autocomplete="off"></div>
+<div class="field"><label>抽屉眉题</label><input type="text" data-path="copy.drawerMetricLabel" autocomplete="off"></div>
+<div class="field"><label>车库眉题</label><input type="text" data-path="copy.galleryKicker" autocomplete="off"></div>
+<div class="field"><label>车库标题</label><input type="text" data-path="copy.galleryTitle" autocomplete="off"></div>
+<div class="field"><label>车库副文</label><textarea data-path="copy.gallerySub" rows="3" spellcheck="false"></textarea></div>
+<div class="field"><label>车库底部按钮</label><input type="text" data-path="copy.galleryCta" autocomplete="off"></div></div></div></details>
+<details class="group" ><summary class="group-head"><span>06 · 冠军高光与合作伙伴</span><span class="chev">⌄</span></summary><div class="group-body"><div class="fields-grid"><div class="field"><label>伙伴区眉题</label><input type="text" data-path="copy.partnerKicker" autocomplete="off"></div>
+<div class="field"><label>伙伴区标题</label><input type="text" data-path="copy.partnerTitle" autocomplete="off"></div>
+<div class="field"><label>伙伴区副文</label><textarea data-path="copy.partnerSub" rows="3" spellcheck="false"></textarea></div>
+<div class="field"><label>冠军区眉题</label><input type="text" data-path="copy.championKicker" autocomplete="off"></div>
+<div class="field"><label>冠军区无衬线大字</label><input type="text" data-path="copy.championTitle" autocomplete="off"></div>
+<div class="field"><label>冠军区衬线强调句</label><input type="text" data-path="copy.championLine" autocomplete="off"></div>
+<div class="field"><label>冠军区描述</label><textarea data-path="copy.championDesc" rows="3" spellcheck="false"></textarea></div>
+<div class="field"><label>冠军区按钮</label><input type="text" data-path="copy.championCta" autocomplete="off"></div>
+<div class="field"><label>冠军圆章文字</label><input type="text" data-path="copy.championStamp" autocomplete="off"></div></div></div></details>
+<details class="group" ><summary class="group-head"><span>07 · 社交名单、页脚与全屏菜单</span><span class="chev">⌄</span></summary><div class="group-body"><div class="fields-grid"><div class="field"><label>社交区眉题</label><input type="text" data-path="copy.socialKicker" autocomplete="off"></div>
+<div class="field"><label>社交区标题</label><input type="text" data-path="copy.socialTitle" autocomplete="off"></div>
+<div class="field"><label>社交区副文</label><textarea data-path="copy.socialSub" rows="3" spellcheck="false"></textarea></div>
+<div class="field"><label>页脚眉题</label><input type="text" data-path="copy.footerKicker" autocomplete="off"></div>
+<div class="field"><label>页脚标题第一段</label><input type="text" data-path="copy.footerTitle" autocomplete="off"></div>
+<div class="field"><label>页脚标题强调句</label><input type="text" data-path="copy.footerTitleAccent" autocomplete="off"></div>
+<div class="field"><label>页脚手写签句</label><input type="text" data-path="copy.footerSignoff" autocomplete="off"></div>
+<div class="field"><label>页脚导航栏标题</label><input type="text" data-path="copy.footerPagesTitle" autocomplete="off"></div>
+<div class="field"><label>页脚社交栏标题</label><input type="text" data-path="copy.footerSocialsTitle" autocomplete="off"></div>
+<div class="field"><label>页脚商店按钮</label><input type="text" data-path="copy.footerStoreLabel" autocomplete="off"></div>
+<div class="field"><label>页脚联系按钮</label><input type="text" data-path="copy.footerContactLabel" autocomplete="off"></div>
+<div class="field"><label>版权行</label><input type="text" data-path="copy.copyright" autocomplete="off"></div>
+<div class="field"><label>隐私链接</label><input type="text" data-path="copy.privacyLabel" autocomplete="off"></div>
+<div class="field"><label>条款链接</label><input type="text" data-path="copy.termsLabel" autocomplete="off"></div>
+<div class="field"><label>自定义光标默认字</label><input type="text" data-path="copy.cursorLabel" autocomplete="off"></div>
+<div class="field"><label>拖拽时光标字</label><input type="text" data-path="copy.dragCursorLabel" autocomplete="off"></div>
+<div class="field"><label>全屏菜单眉题</label><input type="text" data-path="copy.menuKicker" autocomplete="off"></div>
+<div class="field"><label>全屏菜单标题</label><input type="text" data-path="copy.menuTitle" autocomplete="off"></div>
+<div class="field"><label>全屏菜单简介</label><textarea data-path="copy.menuIntro" rows="3" spellcheck="false"></textarea></div>
+<div class="field"><label>全屏菜单主题提示</label><input type="text" data-path="copy.menuThemeTitle" autocomplete="off"></div>
+<div class="field"><label>全屏菜单联系按钮</label><input type="text" data-path="copy.menuContactLabel" autocomplete="off"></div></div></div></details>
+      <details class="group" id="group-images">
+        <summary class="group-head"><span>15 · 主视觉图片上传（4 个槽位）</span><span class="chev">⌄</span></summary>
+        <div class="group-body"><div class="media-grid"><div class="media-card"><div class="media-card-head"><div><strong>Hero 主视觉</strong><small>首屏右侧主图</small></div><button type="button" class="danger-btn" data-clear-image="hero">清空</button></div><img class="media-thumb" id="img-preview-hero" alt="Hero 主视觉"><label class="upload-label">选择图片（自动压到 1200px）<input type="file" accept="image/*" data-image-slot="hero"></label></div>
+<div class="media-card"><div class="media-card-head"><div><strong>双区 · 赛道头盔图</strong><small>ON TRACK 左侧图片</small></div><button type="button" class="danger-btn" data-clear-image="helmet">清空</button></div><img class="media-thumb" id="img-preview-helmet" alt="双区 · 赛道头盔图"><label class="upload-label">选择图片（自动压到 1200px）<input type="file" accept="image/*" data-image-slot="helmet"></label></div>
+<div class="media-card"><div class="media-card-head"><div><strong>双区 · 场外人物图</strong><small>OFF TRACK 右侧图片</small></div><button type="button" class="danger-btn" data-clear-image="portrait">清空</button></div><img class="media-thumb" id="img-preview-portrait" alt="双区 · 场外人物图"><label class="upload-label">选择图片（自动压到 1200px）<input type="file" accept="image/*" data-image-slot="portrait"></label></div>
+<div class="media-card"><div class="media-card-head"><div><strong>冠军区主图</strong><small>冠军横幅右侧图片</small></div><button type="button" class="danger-btn" data-clear-image="champion">清空</button></div><img class="media-thumb" id="img-preview-champion" alt="冠军区主图"><label class="upload-label">选择图片（自动压到 1200px）<input type="file" accept="image/*" data-image-slot="champion"></label></div></div></div>
+      </details>
+      <details class="group" id="group-nav"><summary class="group-head"><span>08 · 导航菜单项</span><span class="chev">⌄</span></summary><div class="group-body"><div class="item-list" id="nav-list"></div><button type="button" class="btn add-btn" id="add-nav">添加导航项</button></div></details>
+<details class="group" id="group-race"><summary class="group-head"><span>09 · 下一站小牌数据</span><span class="chev">⌄</span></summary><div class="group-body"><div class="item-list" id="race-list"></div><button type="button" class="btn add-btn" id="add-race">添加小牌数据</button></div></details>
+<details class="group" id="group-bento"><summary class="group-head"><span>10 · 不对称拼贴卡</span><span class="chev">⌄</span></summary><div class="group-body"><div class="item-list" id="bento-list"></div><button type="button" class="btn add-btn" id="add-bento">添加拼贴卡</button></div></details>
+<details class="group" id="group-stats"><summary class="group-head"><span>11 · 横向遥测数据带</span><span class="chev">⌄</span></summary><div class="group-body"><div class="item-list" id="stats-list"></div><button type="button" class="btn add-btn" id="add-stats">添加遥测数据</button></div></details>
+<details class="group" id="group-poles"><summary class="group-head"><span>12 · 头盔 / 作品陈列</span><span class="chev">⌄</span></summary><div class="group-body"><div class="item-list" id="poles-list"></div><button type="button" class="btn add-btn" id="add-poles">添加陈列项</button></div></details>
+<details class="group" id="group-partners"><summary class="group-head"><span>13 · 合作伙伴字标</span><span class="chev">⌄</span></summary><div class="group-body"><div class="item-list" id="partners-list"></div><button type="button" class="btn add-btn" id="add-partners">添加合作伙伴</button></div></details>
+<details class="group" id="group-socials"><summary class="group-head"><span>14 · 社交名单</span><span class="chev">⌄</span></summary><div class="group-body"><div class="item-list" id="socials-list"></div><button type="button" class="btn add-btn" id="add-socials">添加社交平台</button></div></details>
+      <details class="group" id="group-json">
+        <summary class="group-head"><span>16 · 整站 JSON 高级编辑</span><span class="chev">⌄</span></summary>
+        <div class="group-body">
+          <textarea class="json-area" id="raw-json" spellcheck="false"></textarea>
+          <div class="json-actions"><button type="button" class="btn" id="btn-apply-json">应用整站 JSON</button><button type="button" class="btn" id="btn-sync-json">用当前状态刷新</button></div>
+        </div>
+      </details>
+    </aside>
+    <section class="preview-pane">
+      <div class="preview-frame-wrap" id="preview-wrap"><iframe id="preview-iframe" title="实时预览"></iframe></div>
+    </section>
+  </div>
+</div>
+<script>
+
+function generateStandaloneHTML(rawData, options) {
+  var d = JSON.parse(JSON.stringify(rawData || {}));
+  var skipIntro = !!(options && options.skipIntro);
+  var c = d.copy || {};
+  var nav = Array.isArray(d.nav) ? d.nav : [];
+  var raceMeta = Array.isArray(d.raceMeta) ? d.raceMeta : [];
+  var bento = Array.isArray(d.bentoCards) ? d.bentoCards : [];
+  var stats = Array.isArray(d.stats) ? d.stats : [];
+  var poles = Array.isArray(d.poles) ? d.poles : [];
+  var partners = Array.isArray(d.partners) ? d.partners : [];
+  var socials = Array.isArray(d.socials) ? d.socials : [];
+  var images = d.images || {};
+  var themeKey = d.theme || "acid-olive";
+
+  var THEMES = {
+    "acid-olive": {
+      label: "ACID OLIVE",
+      bg: "#F1F1E8", surface: "#FBFBF7", ink: "#0A0C08", muted: "#6C7064",
+      accent: "#D2FF00", accentInk: "#0A0C08", line: "rgba(10,12,8,.16)",
+      dark: "#282C20", dark2: "#343A26", cream: "#F4F4ED", limeGlow: "#D9FF58", clay: "#8D927D"
+    },
+    "ice-cyan": {
+      label: "ICE CYAN",
+      bg: "#EAF3F8", surface: "#F8FCFF", ink: "#07141E", muted: "#5B7080",
+      accent: "#4DE8FF", accentInk: "#04131D", line: "rgba(7,20,30,.16)",
+      dark: "#0B1F2B", dark2: "#123848", cream: "#DDF4FA", limeGlow: "#9AF4FF", clay: "#7C98A6"
+    },
+    "ember": {
+      label: "EMBER RED",
+      bg: "#F7ECE0", surface: "#FFF8F0", ink: "#1A0B06", muted: "#765C4D",
+      accent: "#FF5A2F", accentInk: "#1A0B06", line: "rgba(26,11,6,.16)",
+      dark: "#2A130B", dark2: "#472114", cream: "#FFE9D6", limeGlow: "#FFB067", clay: "#B58D75"
+    }
+  };
+  var T = THEMES[themeKey] || THEMES["acid-olive"];
+
+  function escHtml(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+  function safeJson(v) {
+    return JSON.stringify(v).replace(/<\//g, "<\\/");
+  }
+  function uri(svg) {
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function artHelmet(P, v) {
+    var modes = [
+      { bg: P.dark, base: P.accent, ink: P.dark, stripe: P.cream, glow: P.limeGlow },
+      { bg: P.dark2, base: P.cream, ink: P.ink, stripe: P.accent, glow: P.accent },
+      { bg: P.cream, base: P.accent, ink: P.dark, stripe: P.ink, glow: P.limeGlow },
+      { bg: P.accent, base: P.dark, ink: P.accent, stripe: P.cream, glow: P.cream }
+    ];
+    var m = modes[v % 4];
+    var shift = [0, 46, -24, 26][v % 4];
+    var scale = [1, 1.18, 1.04, 1.12][v % 4];
+    var svg = '';
+    svg += '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">';
+    svg += '<rect width="1000" height="1000" fill="' + m.bg + '"/>';
+    svg += '<g fill="none" stroke="' + P.clay + '" stroke-width="2" opacity=".34">';
+    svg += '<path d="M-80 160 C160 40 300 260 520 130 S850 20 1100 190"/>';
+    svg += '<path d="M-60 370 C190 240 370 470 620 330 S900 230 1080 420"/>';
+    svg += '<path d="M-100 630 C140 520 300 730 580 570 S840 540 1100 700"/>';
+    svg += '<path d="M-40 860 C230 720 380 940 650 790 S890 740 1080 880"/>';
+    svg += '</g>';
+    svg += '<circle cx="' + (520 + shift) + '" cy="470" r="350" fill="' + (v % 3 === 2 ? P.dark : P.accent) + '" opacity="' + (v % 3 === 2 ? '.12' : '.9') + '"/>';
+    svg += '<g transform="translate(' + shift + ' 20) scale(' + scale + ') translate(' + (520 - 520 / scale) + ' ' + (500 - 500 / scale) + ')">';
+    svg += '<path d="M118 1000 C150 838 286 760 420 726 C494 708 566 708 640 728 C784 770 884 864 900 1000 Z" fill="' + (v % 2 ? P.dark2 : P.ink) + '"/>';
+    svg += '<path d="M356 730 C420 790 588 792 650 728 L690 1000 L320 1000 Z" fill="' + P.dark + '" opacity=".9"/>';
+    svg += '<path d="M246 526 C238 306 350 156 505 142 C682 128 792 280 786 508 L778 640 C756 790 650 884 520 888 C380 892 292 806 258 654 Z" fill="' + m.base + '" stroke="' + m.ink + '" stroke-width="14"/>';
+    svg += '<path d="M272 520 C320 380 386 280 468 188 M326 626 C372 472 436 360 520 200 M616 188 C724 308 752 452 754 594" fill="none" stroke="' + m.stripe + '" stroke-width="24" stroke-linecap="round" opacity=".92"/>';
+    svg += '<path d="M282 580 C338 636 410 660 470 642 M572 640 C644 656 704 628 746 574" fill="none" stroke="' + m.ink + '" stroke-width="15" stroke-linecap="round"/>';
+    svg += '<circle cx="330" cy="510" r="20" fill="' + m.stripe + '"/><circle cx="716" cy="500" r="16" fill="' + m.stripe + '"/>';
+    svg += '<path d="M326 404 C434 340 642 338 758 410 L748 548 C634 594 432 594 316 542 Z" fill="#07100D" stroke="' + m.ink + '" stroke-width="16"/>';
+    svg += '<path d="M356 416 C462 376 614 370 704 408 L698 440 C590 410 458 414 366 446 Z" fill="' + P.limeGlow + '" opacity=".36"/>';
+    svg += '<path d="M366 540 C470 578 618 574 712 536 L686 624 C600 672 456 676 362 630 Z" fill="' + P.accent + '" opacity=".96"/>';
+    svg += '<rect x="466" y="548" width="94" height="94" rx="18" fill="' + m.ink + '" opacity=".92"/>';
+    svg += '<rect x="488" y="570" width="50" height="50" rx="7" fill="' + m.base + '"/>';
+    svg += '<path d="M284 760 C368 828 462 850 548 846 M722 760 C682 804 636 830 588 842" fill="none" stroke="' + m.stripe + '" stroke-width="16" stroke-linecap="round" opacity=".86"/>';
+    svg += '</g>';
+    for (var k = 0; k < 5; k++) {
+      for (var j = 0; j < 3; j++) {
+        if ((k + j + v) % 2 === 0) {
+          svg += '<rect x="' + (40 + k * 34) + '" y="' + (876 + j * 28) + '" width="34" height="28" fill="' + (v % 2 ? P.cream : P.dark) + '" opacity=".86"/>';
+        }
+      }
+    }
+    svg += '</svg>';
+    return svg;
+  }
+
+  function buildArtSet(P) {
+    var set = {};
+    set.hero = uri(artHelmet(P, 0));
+    set.helmet = uri(artHelmet(P, 2));
+    set.portrait = uri(artHelmet(P, 1));
+    set.champion = uri(artHelmet(P, 3));
+    for (var i = 0; i < 4; i++) set["bento" + i] = uri(artHelmet(P, i + 1));
+    for (var j = 0; j < 8; j++) set["pole" + j] = uri(artHelmet(P, (j + 2) % 4));
+    return set;
+  }
+
+  var ART_BY_THEME = {};
+  Object.keys(THEMES).forEach(function (key) { ART_BY_THEME[key] = buildArtSet(THEMES[key]); });
+  var ART = ART_BY_THEME[themeKey] || ART_BY_THEME["acid-olive"];
+  function pickImage(slot, fallbackKey) {
+    return images[slot] || ART[fallbackKey] || "";
+  }
+  function customFlag(slot) {
+    return images[slot] ? "1" : "0";
+  }
+
+  function topo() {
+    return '<svg class="topo" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<g fill="none" stroke="currentColor" stroke-width="1.15">' +
+      '<path d="M-120 150 C180 10 300 260 590 120 S1020 -20 1560 190"/>' +
+      '<path d="M-160 310 C140 180 360 420 650 270 S980 190 1580 390"/>' +
+      '<path d="M-100 500 C220 350 420 600 740 430 S1110 360 1540 560"/>' +
+      '<path d="M-180 690 C170 530 350 790 700 610 S1060 590 1560 750"/>' +
+      '<path d="M-80 880 C240 740 470 940 800 800 S1140 760 1520 920"/>' +
+      '<path d="M250 -80 C90 150 310 310 420 520 S360 780 610 1000"/>' +
+      '<path d="M930 -90 C780 150 1060 290 980 520 S940 790 1160 1000"/>' +
+      '</g></svg>';
+  }
+
+  var navHtml = nav.map(function (it) {
+    return '<a href="' + escHtml(it.href || "#") + '">' + escHtml(it.label) + '</a>';
+  }).join("");
+  var menuNavHtml = nav.map(function (it, i) {
+    return '<a class="menu-link" href="' + escHtml(it.href || "#") + '" data-menu-link><span>0' + (i + 1) + '</span>' + escHtml(it.label) + '</a>';
+  }).join("");
+  var raceMetaHtml = raceMeta.map(function (it) {
+    return '<div class="race-meta-item"><span>' + escHtml(it.label) + '</span><strong>' + escHtml(it.value) + '</strong></div>';
+  }).join("");
+  var tickerGroup = '<span>' + escHtml(c.tickerText || "") + '</span><i>✦</i><span class="serif">' + escHtml(c.tickerTag || "") + '</span><i>✦</i>';
+  var tickerHtml = '<div class="ticker-track">' + tickerGroup + tickerGroup + tickerGroup + tickerGroup + '</div>';
+
+  var bentoHtml = bento.map(function (b, i) {
+    var artKey = "bento" + (i % 4);
+    return '<article class="bento-card tilt b' + (i % 4) + ' reveal" style="--i:' + i + '">' +
+      '<div class="bento-art"><img data-art="' + artKey + '" data-custom="' + customFlag("") + '" src="' + ART[artKey] + '" alt="' + escHtml(b.title || "") + '"></div>' +
+      '<div class="bento-copy"><span class="micro">' + escHtml(b.tag || "") + '</span><h3>' + escHtml(b.title || "") + '</h3>' +
+      '<p>' + escHtml(b.body || "") + '</p><strong>' + escHtml(b.metric || "") + '</strong></div>' +
+      '</article>';
+  }).join("");
+
+  var statsHtml = stats.map(function (s, i) {
+    return '<article class="tape-card tilt" style="--i:' + i + '">' +
+      '<div class="tape-no">0' + (i + 1) + '</div>' +
+      '<div class="tape-value">' + escHtml(s.value || "") + '<small>' + escHtml(s.unit || "") + '</small></div>' +
+      '<h3>' + escHtml(s.label || "") + '</h3>' +
+      '<p>' + escHtml(s.note || "") + '</p>' +
+      '<button type="button" class="tape-open" data-stat="' + i + '">' + escHtml(c.tapeOpenLabel || "") + ' ↗</button>' +
+      '</article>';
+  }).join("");
+
+  var polesHtml = poles.map(function (p, i) {
+    var artKey = "pole" + (i % 8);
+    return '<article class="pole-card tilt reveal p' + (i % 6) + '" style="--i:' + i + '">' +
+      '<div class="pole-art"><img data-art="' + artKey + '" data-custom="0" src="' + ART[artKey] + '" alt="' + escHtml(p.name || "") + '">' +
+      '<span class="pole-season">' + escHtml(p.season || "") + '</span></div>' +
+      '<div class="pole-meta"><span class="micro">' + escHtml(p.tag || "") + '</span><h3>' + escHtml(p.name || "") + '</h3>' +
+      '<p>' + escHtml(p.desc || "") + '</p></div></article>';
+  }).join("");
+
+  var partnerTrack = partners.map(function (p) {
+    return '<span>' + escHtml(p.name || "") + '<small>' + escHtml(p.tag || "") + '</small></span>';
+  }).join("<i>✦</i>");
+  var partnersHtml = '<div class="partner-track"><div>' + partnerTrack + '<i>✦</i>' + partnerTrack + '<i>✦</i></div></div>';
+
+  var socialsHtml = socials.map(function (s, i) {
+    return '<a class="social-row reveal" style="--i:' + i + '" href="' + escHtml(s.href || "#") + '" target="_blank" rel="noopener">' +
+      '<span class="social-no">0' + (i + 1) + '</span><span class="social-name">' + escHtml(s.name || "") + '</span>' +
+      '<span class="social-handle">' + escHtml(s.handle || "") + '</span><span class="social-desc">' + escHtml(s.desc || "") + '</span>' +
+      '<span class="social-arrow">↗</span></a>';
+  }).join("");
+
+  var footerNavHtml = nav.map(function (it) {
+    return '<a href="' + escHtml(it.href || "#") + '">' + escHtml(it.label) + '</a>';
+  }).join("");
+  var footerSocialHtml = socials.map(function (s) {
+    return '<a href="' + escHtml(s.href || "#") + '" target="_blank" rel="noopener">' + escHtml(s.name || "") + '</a>';
+  }).join("");
+
+  var themeButtonsHtml = Object.keys(THEMES).map(function (key) {
+    return '<button type="button" class="theme-choice" data-theme-choice="' + key + '" aria-pressed="' + (key === themeKey ? "true" : "false") + '">' +
+      '<i style="background:' + THEMES[key].accent + '"></i>' + escHtml(THEMES[key].label) + '</button>';
+  }).join("");
+
+  var css = [
+    ':root{--bg:' + T.bg + ';--surface:' + T.surface + ';--ink:' + T.ink + ';--muted:' + T.muted + ';--accent:' + T.accent + ';--accent-ink:' + T.accentInk + ';--line:' + T.line + ';--dark:' + T.dark + ';--dark2:' + T.dark2 + ';--cream:' + T.cream + ';--glow:' + T.limeGlow + ';--clay:' + T.clay + '}',
+    '*{box-sizing:border-box}html{scroll-behavior:smooth;scrollbar-color:var(--accent) var(--dark);max-width:100%;overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Arial Black","Helvetica Neue",Impact,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5;max-width:100%;overflow-x:hidden;-webkit-font-smoothing:antialiased}body.menu-open{overflow:hidden}::selection{background:var(--accent);color:var(--accent-ink)}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}img{display:block;max-width:100%}',
+    '.serif{font-family:"Times New Roman",Georgia,"Songti SC",SimSun,serif;font-weight:400;text-transform:none;letter-spacing:-.035em}',
+    '.micro{font-family:"Courier New",Consolas,monospace;font-size:11px;line-height:1.2;letter-spacing:.16em;text-transform:uppercase;font-weight:700}',
+    '.shell{width:min(100%,1600px);margin:0 auto;padding:0 clamp(18px,4vw,64px);position:relative}.site{width:100%;max-width:100%;overflow:clip;position:relative;background:var(--bg)}',
+    '.topbar{position:fixed;z-index:700;left:0;right:0;top:0;height:82px;padding:0 clamp(16px,3.2vw,48px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;transition:height .35s ease,background .35s ease,border-color .35s ease;border-bottom:1px solid transparent}.topbar.is-stuck{height:64px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-color:var(--line)}.brand{display:flex;align-items:flex-start;gap:11px;line-height:.78;text-transform:uppercase;font-size:clamp(18px,2.1vw,30px);letter-spacing:-.055em;font-weight:900}.brand-sub{font-family:"Times New Roman",Georgia,serif;font-weight:400;letter-spacing:-.05em;display:block}.brand-mark{width:28px;height:28px;border:2px solid var(--ink);display:grid;place-items:center;font-family:"Courier New",Consolas,monospace;font-size:11px;letter-spacing:-.08em;line-height:1}.top-center{display:flex;align-items:center;gap:8px;font-family:"Courier New",Consolas,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--surface) 76%,transparent)}.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 24%,transparent)}.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px}.store-btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);padding:12px 18px;border-radius:10px;font-size:12px;font-weight:900;letter-spacing:.02em;border:1px solid var(--accent);transition:transform .2s ease,box-shadow .2s ease}.store-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 32%,transparent)}.menu-btn{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;display:grid;place-items:center;padding:0}.menu-btn i{display:block;width:19px;height:2px;background:var(--ink);position:relative}.menu-btn i:before{content:"";position:absolute;right:-1px;top:-6px;width:13px;height:2px;background:var(--ink)}',
+    '.hero{position:relative;min-height:100vh;min-height:100svh;padding:104px 0 64px;overflow:clip;display:block}.hero-grid{position:relative;z-index:3;width:min(100%,1600px);margin:0 auto;padding:0 clamp(18px,4vw,64px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:clamp(12px,3vw,48px);align-items:center;min-height:calc(100svh - 168px)}.hero-bg-word{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-size:clamp(7rem,23vw,25rem);line-height:.7;letter-spacing:-.09em;color:transparent;-webkit-text-stroke:1.3px color-mix(in srgb,var(--ink) 16%,transparent);white-space:nowrap;z-index:0;pointer-events:none;opacity:.7}.topo{position:absolute;inset:0;width:100%;height:100%;color:var(--clay);opacity:.28;pointer-events:none}.hero .topo{z-index:0}',
+    '.hero-copy{position:relative;z-index:5;padding:clamp(20px,4vh,54px) 0}.hero-eyebrow{display:inline-flex;align-items:center;gap:10px;margin-bottom:clamp(22px,4vh,48px)}.hero-eyebrow:before{content:"";width:38px;height:2px;background:var(--accent)}.hero h1{margin:0;font-weight:900;line-height:.78;letter-spacing:-.075em;font-size:clamp(3.4rem,7.4vw,8.5rem);text-transform:uppercase}.hero h1 span{display:block}.hero h1 .serif{font-size:1.04em;line-height:.78;margin-left:-.015em}.hero-role{font-family:"Times New Roman",Georgia,serif;font-size:clamp(1.25rem,2vw,2.1rem);line-height:1.02;letter-spacing:-.025em;margin:24px 0 0}.hero-line{max-width:38ch;margin:18px 0 0;color:var(--muted);font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif;font-size:15px;font-weight:500}.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.btn-primary,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font-weight:900;font-size:12px;letter-spacing:.03em;transition:transform .22s ease,background .22s ease,color .22s ease}.btn-primary{background:var(--ink);color:var(--bg);border:1px solid var(--ink)}.btn-primary:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transform:translateY(-2px)}.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}.btn-ghost:hover{background:var(--ink);color:var(--bg)}',
+    '.hero-stage{position:relative;z-index:2;align-self:stretch;min-height:560px;display:flex;align-items:center;justify-content:center;min-width:0}.hero-stage:before{content:"";position:absolute;width:min(70%,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 46%,transparent),transparent 68%);filter:blur(12px);z-index:-1}.hero-art{width:min(100%,700px);height:min(72vh,720px);min-height:480px;object-fit:cover;object-position:center;border-radius:44% 44% 18% 18% / 34% 34% 10% 10%;filter:drop-shadow(0 38px 60px rgba(0,0,0,.22));position:relative;z-index:1}.hero-art-frame{position:relative;width:100%;display:flex;justify-content:center}.orbit-badge{position:absolute;right:0;top:8%;width:130px;height:130px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 18px 42px rgba(0,0,0,.18);z-index:4;animation:spinSlow 18s linear infinite}.orbit-badge .ring{position:absolute;inset:8px;border:1px dashed var(--accent-ink);border-radius:50%;opacity:.55}.orbit-badge span{font-weight:900;font-size:28px;letter-spacing:-.09em}.hero-metrics{position:absolute;left:0;bottom:8%;z-index:5;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--ink);padding:14px 16px;min-width:154px;box-shadow:8px 8px 0 var(--accent)}.hero-metrics strong{display:block;font-size:34px;line-height:.88;letter-spacing:-.06em}.hero-metrics span{display:block;margin-top:5px}',
+    '.race-card{position:absolute;left:clamp(18px,4vw,64px);bottom:22px;z-index:7;width:216px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--ink);padding:10px 12px 8px;box-shadow:5px 5px 0 color-mix(in srgb,var(--ink) 12%,transparent)}.race-card-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--line)}.race-card h3{margin:8px 0 1px;font-size:21px;line-height:.92;letter-spacing:-.055em}.race-card p{margin:0 0 7px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:11px;line-height:1.35;color:var(--muted)}.race-meta-item{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--line);font-size:10px;line-height:1.25}.race-meta-item span{font-family:"Courier New",Consolas,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.race-meta-item strong{font-size:10px;letter-spacing:.02em}.scroll-hint{position:absolute;right:clamp(18px,4vw,64px);bottom:20px;z-index:7;display:flex;align-items:center;gap:8px;writing-mode:vertical-rl}.scroll-line{width:1px;height:52px;background:var(--ink);position:relative;overflow:hidden}.scroll-line:after{content:"";position:absolute;left:0;top:-100%;width:100%;height:100%;background:var(--accent);animation:scrollDrop 1.8s ease-in-out infinite}',
+    '.hero-signature{position:absolute;z-index:6;left:clamp(300px,22vw,370px);bottom:28px;transform:rotate(-7deg);font-family:"Times New Roman",Georgia,serif;font-style:italic;font-size:clamp(24px,3vw,40px);color:var(--ink);opacity:.84;pointer-events:none}',
+    '.ticker{background:var(--ink);color:var(--bg);overflow:hidden;padding:17px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}.ticker-track{display:flex;align-items:center;gap:26px;width:max-content;white-space:nowrap;animation:marquee 24s linear infinite}.ticker-track span{font-size:clamp(15px,1.8vw,24px);font-weight:900;letter-spacing:.02em}.ticker-track .serif{font-size:clamp(22px,3vw,42px);letter-spacing:-.04em}.ticker-track i{font-style:normal;color:var(--accent);font-size:20px}',
+    '.statement{position:relative;background:var(--dark);color:var(--cream);padding:clamp(80px,11vw,160px) 0;overflow:clip}.statement .topo{opacity:.2;color:var(--clay)}.statement-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,.34fr) minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:start}.statement-kicker{padding-top:10px}.statement-kicker .micro{color:var(--accent)}.statement-main{min-width:0}.statement-quote{font-family:"Times New Roman",Georgia,"Songti SC",SimSun,serif;font-weight:400;font-size:clamp(2rem,4.5vw,5.1rem);line-height:1.02;letter-spacing:-.045em;margin:0;max-width:16ch}.statement-quote:after{content:"";display:inline-block;width:.14em;height:.92em;background:var(--accent);margin-left:.08em;vertical-align:-.06em;animation:blink 1s steps(1) infinite}.statement-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:46px;padding-top:22px;border-top:1px solid rgba(255,255,255,.18)}.statement-sign{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-size:clamp(24px,3vw,42px);color:var(--accent);transform:rotate(-7deg);display:inline-block}.statement-caption{max-width:34ch;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;color:color-mix(in srgb,var(--cream) 68%,transparent)}',
+    '.bento{position:relative;padding:clamp(82px,10vw,150px) 0;background:var(--bg);overflow:clip}.section-head{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,60px);align-items:end;margin-bottom:clamp(34px,5vw,64px)}.section-head h2{margin:0;font-size:clamp(2.6rem,7vw,7rem);line-height:.82;letter-spacing:-.07em;text-transform:uppercase}.section-head .head-copy{padding-bottom:8px}.section-head .head-copy p{margin:14px 0 0;max-width:48ch;color:var(--muted);font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:500}.section-head .micro{color:var(--muted)}',
+    '.bento-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:stretch}.bento-card{position:relative;overflow:hidden;background:var(--dark);color:var(--cream);min-height:250px;border:1px solid var(--ink);transform-style:preserve-3d;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s ease}.bento-card:hover{box-shadow:0 18px 40px rgba(0,0,0,.16)}.bento-card.b0{grid-column:span 7;grid-row:span 2;min-height:560px}.bento-card.b1{grid-column:span 5;min-height:273px}.bento-card.b2{grid-column:span 5;min-height:273px}.bento-card.b3{grid-column:span 12;min-height:360px}.bento-art{position:absolute;inset:0}.bento-art img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.16,1,.3,1),filter .5s ease}.bento-card:hover .bento-art img{transform:scale(1.045)}.bento-art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 28%,rgba(5,8,4,.86) 100%)}.bento-copy{position:absolute;z-index:2;left:clamp(18px,2.2vw,32px);right:clamp(18px,2.2vw,32px);bottom:clamp(18px,2.2vw,30px)}.bento-copy .micro{color:var(--accent)}.bento-copy h3{font-size:clamp(1.5rem,2.5vw,2.8rem);line-height:.9;letter-spacing:-.055em;margin:10px 0 8px;text-transform:uppercase}.bento-copy p{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5;color:color-mix(in srgb,var(--cream) 76%,transparent);max-width:42ch;margin:0}.bento-copy strong{display:inline-block;margin-top:16px;background:var(--accent);color:var(--accent-ink);padding:6px 10px;font-family:"Courier New",Consolas,monospace;font-size:11px;letter-spacing:.06em}',
+    '.switcher{position:relative;padding:clamp(86px,10vw,150px) 0 0;background:var(--surface);overflow:clip;border-top:1px solid var(--line)}.switch-head{position:relative;z-index:3;margin-bottom:24px}.switch-head h2{font-size:clamp(2.6rem,8vw,8rem);line-height:.82;letter-spacing:-.07em;margin:10px 0 12px;text-transform:uppercase}.switch-head p{max-width:54ch;color:var(--muted);font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:500;margin:0}.switch-stage{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.05fr) minmax(0,.9fr);gap:0;min-height:640px;align-items:stretch}.switch-side{position:relative;border:1px solid var(--ink);overflow:hidden;min-height:620px;background:var(--dark);transition:transform .62s cubic-bezier(.16,1,.3,1),filter .62s ease,opacity .62s ease}.switch-side img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.16,1,.3,1),filter .62s ease}.switch-side .side-caption{position:absolute;left:16px;bottom:16px;z-index:3;background:var(--ink);color:var(--bg);padding:9px 12px;max-width:68%}.switch-side .side-caption strong{display:block;font-size:15px;line-height:1;letter-spacing:-.03em}.switch-side .side-caption span{display:block;margin-top:4px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:11px;line-height:1.35}.switch-side:before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,transparent 44%,rgba(0,0,0,.58) 100%);pointer-events:none}',
+    '.switcher[data-mode="on"] .switch-side.off-side{filter:grayscale(1);opacity:.48;transform:translateY(18px) scale(.97)}.switcher[data-mode="on"] .switch-side.on-side{transform:translateY(-10px) scale(1.015);z-index:3}.switcher[data-mode="off"] .switch-side.on-side{filter:grayscale(1);opacity:.48;transform:translateY(18px) scale(.97)}.switcher[data-mode="off"] .switch-side.off-side{transform:translateY(-10px) scale(1.015);z-index:3}.switch-core{position:relative;z-index:4;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:clamp(24px,3vw,44px) clamp(16px,2.4vw,36px);display:flex;flex-direction:column;justify-content:space-between;background:color-mix(in srgb,var(--surface) 80%,var(--accent) 20%);transition:background .62s ease}.switch-core .micro{color:var(--muted)}.switch-titles{margin:24px 0}.switch-title{display:block;font-size:clamp(2.4rem,5.1vw,5.3rem);font-weight:900;line-height:.84;letter-spacing:-.07em;text-transform:uppercase;position:relative;padding:8px 0;opacity:.26;transition:opacity .5s ease,transform .62s cubic-bezier(.16,1,.3,1),color .5s ease}.switcher[data-mode="on"] .switch-title.on-title,.switcher[data-mode="off"] .switch-title.off-title{opacity:1;transform:translateX(8px);color:var(--ink)}.switch-title:after{content:"";position:absolute;left:0;bottom:0;width:0;height:8px;background:var(--accent);transition:width .55s cubic-bezier(.16,1,.3,1)}.switcher[data-mode="on"] .on-title:after,.switcher[data-mode="off"] .off-title:after{width:64%}.switch-desc{min-height:76px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:600;font-size:15px;line-height:1.55;color:var(--ink)}.switch-actions{display:flex;flex-direction:column;gap:9px;margin-top:20px}.switch-btn{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;border:1px solid var(--ink);background:transparent;padding:12px 14px;border-radius:8px;font-size:12px;font-weight:900;transition:background .25s ease,color .25s ease,transform .25s ease}.switch-btn:hover{transform:translateX(3px)}.switch-btn.is-active{background:var(--accent);color:var(--accent-ink)}.switch-note{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted)}',
+    '.tape-section{position:relative;background:var(--dark);color:var(--cream);padding:clamp(78px,9vw,130px) 0 64px;overflow:clip}.tape-section .topo{opacity:.18;color:var(--clay)}.tape-head{position:relative;z-index:2;padding:0 clamp(18px,4vw,64px);display:flex;justify-content:space-between;align-items:end;gap:20px;max-width:1600px;margin:0 auto 42px}.tape-head h2{font-size:clamp(2.6rem,7vw,7.5rem);line-height:.82;letter-spacing:-.07em;margin:10px 0 12px;text-transform:uppercase}.tape-head p{color:color-mix(in srgb,var(--cream) 70%,transparent);max-width:48ch;margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:500}.tape-toolbar{display:flex;align-items:center;gap:8px;flex-shrink:0}.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,var(--cream) 42%,transparent);background:transparent;color:var(--cream);display:grid;place-items:center;font-size:18px}.icon-btn:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}',
+    '.tape{position:relative;z-index:2;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:6px clamp(18px,4vw,64px) 22px;scrollbar-width:none;cursor:grab;scroll-snap-type:x proximity;overscroll-behavior-x:contain}.tape::-webkit-scrollbar{display:none}.tape.is-dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}.tape-card{flex:0 0 clamp(280px,34vw,460px);min-height:470px;scroll-snap-align:center;border:1px solid rgba(255,255,255,.22);background:var(--dark2);padding:clamp(20px,2.5vw,34px);display:flex;flex-direction:column;position:relative;transition:background .32s ease,color .32s ease,border-color .32s ease}.tape-card:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.tape-no{font-family:"Courier New",Consolas,monospace;font-size:12px;letter-spacing:.14em;opacity:.72}.tape-value{margin-top:auto;font-size:clamp(4rem,8vw,8.4rem);font-weight:900;line-height:.78;letter-spacing:-.085em}.tape-value small{font-size:.24em;letter-spacing:-.02em;margin-left:.08em;vertical-align:top}.tape-card h3{font-size:clamp(1.2rem,2vw,2rem);line-height:.95;letter-spacing:-.05em;margin:26px 0 10px}.tape-card p{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5;opacity:.78;margin:0 0 22px}.tape-open{margin-top:auto;align-self:flex-start;background:transparent;color:inherit;border:1px solid currentColor;border-radius:999px;padding:9px 14px;font-size:11px;font-weight:900}.tape-open:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tape-foot{position:relative;z-index:2;max-width:1600px;margin:0 auto;padding:0 clamp(18px,4vw,64px);display:flex;align-items:center;gap:16px}.tape-progress{height:2px;flex:1;background:rgba(255,255,255,.18);overflow:hidden}.tape-progress i{display:block;height:100%;width:22%;background:var(--accent);transform-origin:left;transition:width .1s linear}',
+    '.gallery{padding:clamp(84px,10vw,150px) 0;background:var(--bg);overflow:clip}.poles-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(12px,2vw,24px);align-items:start}.pole-card{position:relative;min-width:0}.pole-card.p0{grid-column:span 7}.pole-card.p1{grid-column:span 5;margin-top:70px}.pole-card.p2{grid-column:span 4}.pole-card.p3{grid-column:span 4;margin-top:38px}.pole-card.p4{grid-column:span 4}.pole-card.p5{grid-column:span 12;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(18px,3vw,54px);align-items:center;margin-top:18px}.pole-art{position:relative;overflow:hidden;background:var(--dark);aspect-ratio:4/4.5;border:1px solid var(--ink)}.pole-card.p5 .pole-art{aspect-ratio:16/8.4}.pole-art img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.16,1,.3,1)}.pole-card:hover .pole-art img{transform:scale(1.055)}.pole-season{position:absolute;left:12px;top:12px;background:var(--surface);color:var(--ink);padding:6px 9px;border:1px solid var(--ink)}.pole-meta{padding-top:15px;display:grid;grid-template-columns:1fr auto;gap:6px 14px}.pole-meta .micro{grid-column:1/-1;color:var(--muted)}.pole-meta h3{margin:0;font-size:clamp(1.5rem,2.5vw,2.6rem);line-height:.9;letter-spacing:-.055em;text-transform:uppercase}.pole-meta p{margin:0;max-width:34ch;color:var(--muted);font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;grid-column:1/-1}.pole-card.p5 .pole-meta{padding-top:0}.pole-card.p5 .pole-meta h3{font-size:clamp(2.4rem,5vw,5.4rem)}.pole-meta .micro{font-weight:700}',
+    '.champion{position:relative;background:var(--accent);color:var(--accent-ink);padding:clamp(40px,5vw,72px) clamp(12px,2vw,28px) clamp(40px,5vw,72px);overflow:clip}.champion-panel{position:relative;max-width:1600px;margin:0 auto;background:var(--dark);color:var(--cream);border-radius:44px 44px 16px 16px;min-height:560px;overflow:hidden;padding:clamp(34px,5vw,76px);display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(20px,4vw,60px);align-items:center}.champion-panel:before{content:"";position:absolute;width:44%;aspect-ratio:1;border-radius:50%;right:4%;top:50%;transform:translateY(-50%);background:radial-gradient(circle,var(--accent),transparent 67%);opacity:.32;filter:blur(12px)}.champion-copy{position:relative;z-index:2;min-width:0}.champion-copy .micro{color:var(--accent)}.champion-title{margin:18px 0 20px;font-size:clamp(2.2rem,5.6vw,6.7rem);line-height:.8;letter-spacing:-.075em;text-transform:uppercase}.champion-title em{display:block;font-family:"Times New Roman",Georgia,serif;font-weight:400;color:var(--accent);letter-spacing:-.045em}.champion-copy p{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6;color:color-mix(in srgb,var(--cream) 78%,transparent);max-width:46ch;margin:0}.champion-cta{display:inline-flex;margin-top:28px;background:var(--accent);color:var(--accent-ink);padding:13px 18px;border-radius:10px;font-size:12px;font-weight:900;border:1px solid var(--accent)}.champion-cta:hover{transform:translateY(-2px)}.champion-art{position:relative;z-index:2;min-width:0;display:flex;justify-content:center}.champion-art img{width:min(100%,600px);height:min(60vw,590px);min-height:390px;object-fit:cover;clip-path:polygon(6% 0,100% 0,100% 94%,0 94%,0 12%);filter:drop-shadow(0 28px 40px rgba(0,0,0,.32))}.champion-stamp{position:absolute;right:3%;bottom:8%;z-index:3;width:118px;height:118px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;text-align:center;transform:rotate(9deg);box-shadow:0 12px 30px rgba(0,0,0,.28)}.champion-stamp span{font-size:11px;font-weight:900;line-height:1.15;letter-spacing:.02em;max-width:82px}',
+    '.partners{background:var(--bg);padding:0;border-bottom:1px solid var(--line);overflow:clip}.partner-header{padding:clamp(66px,8vw,112px) 0 34px}.partner-header h2{font-size:clamp(2.4rem,7vw,7rem);line-height:.82;letter-spacing:-.07em;margin:10px 0 12px;text-transform:uppercase}.partner-header p{max-width:48ch;color:var(--muted);font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:500;margin:0}.partner-track{overflow:hidden;padding:26px 0 30px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.partner-track>div{display:flex;align-items:center;gap:clamp(26px,5vw,72px);white-space:nowrap;width:max-content;animation:marquee 30s linear infinite}.partner-track span{font-size:clamp(20px,3vw,40px);font-weight:900;letter-spacing:-.055em;display:inline-flex;align-items:baseline;gap:8px}.partner-track span small{font-family:"Courier New",Consolas,monospace;font-size:9px;letter-spacing:.12em;color:var(--muted)}.partner-track i{font-style:normal;color:var(--accent);font-size:22px}',
+    '.socials{background:var(--dark);color:var(--cream);padding:clamp(82px,10vw,150px) 0;position:relative;overflow:clip}.socials .topo{opacity:.15;color:var(--clay)}.socials-head{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:24px;align-items:end;margin-bottom:44px}.socials-head h2{font-size:clamp(2.6rem,8vw,8rem);line-height:.8;letter-spacing:-.075em;margin:10px 0 0;text-transform:uppercase}.socials-head p{margin:0;color:color-mix(in srgb,var(--cream) 70%,transparent);font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:500;max-width:38ch;justify-self:end}.social-list{position:relative;z-index:2;border-top:1px solid rgba(255,255,255,.2)}.social-row{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(0,.55fr) minmax(0,.8fr) 42px;align-items:center;gap:16px;padding:clamp(18px,2.6vw,30px) 10px;border-bottom:1px solid rgba(255,255,255,.2);transition:background .3s ease,color .3s ease,padding .3s ease}.social-row:hover{background:var(--accent);color:var(--accent-ink);padding-left:22px;padding-right:18px}.social-name{font-size:clamp(2rem,5.8vw,6.2rem);line-height:.8;letter-spacing:-.07em;font-weight:900;text-transform:uppercase}.social-handle{font-family:"Courier New",Consolas,monospace;font-size:12px;letter-spacing:.05em}.social-desc{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;opacity:.76}.social-arrow{font-size:26px;justify-self:end}.social-no{font-family:"Courier New",Consolas,monospace;font-size:11px;letter-spacing:.1em;opacity:.62}',
+    '.footer-wrap{background:var(--accent);padding:clamp(28px,4vw,56px) clamp(12px,2vw,28px) 0;overflow:clip}.footer-card{position:relative;max-width:1600px;margin:0 auto;background:var(--dark);color:var(--cream);border-radius:44px 44px 0 0;overflow:hidden;padding:clamp(46px,6vw,86px) clamp(20px,4vw,64px) 24px}.footer-card .topo{opacity:.15;color:var(--clay)}.footer-main{position:relative;z-index:2;text-align:center}.footer-kicker{color:var(--accent)}.footer-title{font-size:clamp(2.6rem,8vw,8.5rem);line-height:.79;letter-spacing:-.075em;margin:20px auto 28px;max-width:13ch;text-transform:uppercase}.footer-title em{font-family:"Times New Roman",Georgia,serif;font-weight:400;color:var(--accent);letter-spacing:-.04em}.footer-art{width:min(38vw,360px);aspect-ratio:1;object-fit:cover;margin:0 auto;border-radius:50%;border:1px solid rgba(255,255,255,.25);box-shadow:0 0 0 12px rgba(255,255,255,.04)}.footer-signoff{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-size:clamp(20px,2.7vw,34px);color:var(--accent);transform:rotate(-5deg);display:inline-block;margin-top:16px}.footer-columns{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;gap:26px;align-items:center;margin-top:56px;padding-top:34px;border-top:1px solid rgba(255,255,255,.2)}.footer-nav,.footer-socials{display:flex;flex-direction:column;gap:5px}.footer-nav{align-items:flex-start}.footer-socials{align-items:flex-end}.footer-nav a,.footer-socials a{font-size:clamp(20px,2.6vw,34px);line-height:1;font-weight:900;letter-spacing:-.045em;text-transform:uppercase;transition:color .2s ease}.footer-nav a:hover,.footer-socials a:hover{color:var(--accent)}.footer-columns .micro{display:block;margin-bottom:12px;opacity:.62}.footer-center{text-align:center}.footer-contact{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);padding:14px 22px;border-radius:10px;font-size:12px;font-weight:900;margin-top:18px}.footer-store{display:inline-block;border:1px solid rgba(255,255,255,.36);padding:10px 16px;border-radius:999px;font-size:11px;font-weight:900;margin-top:8px}.footer-partners{position:relative;z-index:2;overflow:hidden;margin:42px calc(-1 * clamp(20px,4vw,64px)) 0;padding:18px 0;border-top:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16)}.footer-partners .partner-track{border:0;padding:0}.footer-partners .partner-track span{font-size:clamp(16px,2.2vw,28px);color:var(--cream)}.footer-partners .partner-track span small{color:var(--accent)}.footer-bottom{position:relative;z-index:2;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:20px;color:color-mix(in srgb,var(--cream) 64%,transparent);font-family:"Courier New",Consolas,monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase}.footer-bottom nav{display:flex;gap:20px}',
+    '.preloader{position:fixed;inset:0;z-index:2000;overflow:hidden;display:grid;place-items:center;pointer-events:auto}.preloader.is-done{display:none}.pre-curtain{position:absolute;top:0;bottom:0;width:50.5%;background:var(--accent);transition:transform .95s cubic-bezier(.76,0,.24,1) .20s}.pre-curtain.left{left:0}.pre-curtain.right{right:0}.pre-core{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:22px;transition:opacity .42s ease,transform .55s cubic-bezier(.76,0,.24,1)}.pre-mark{width:clamp(84px,10vw,136px);height:clamp(84px,10vw,136px);display:grid;place-items:center;border:3px solid var(--accent-ink);font-size:clamp(36px,5vw,64px);letter-spacing:-.11em;font-weight:900;line-height:1;background:var(--accent);color:var(--accent-ink)}.preloader.is-out .pre-curtain.left{transform:translateX(-102%)}.preloader.is-out .pre-curtain.right{transform:translateX(102%)}.preloader.is-out .pre-core{opacity:0;transform:translateY(-26px) scale(.86)}',
+    '.menu-overlay{position:fixed;inset:0;z-index:1400;background:var(--dark);color:var(--cream);clip-path:inset(0 0 100% 0);transition:clip-path .62s cubic-bezier(.76,0,.24,1);pointer-events:none;overflow-y:auto}.menu-overlay.is-open{clip-path:inset(0 0 0 0);pointer-events:auto}.menu-panel{min-height:100%;padding:26px clamp(20px,5vw,72px) 48px;display:flex;flex-direction:column}.menu-top{display:flex;justify-content:space-between;align-items:center;gap:20px}.menu-brand{font-size:28px;font-weight:900;letter-spacing:-.06em;line-height:.8;text-transform:uppercase}.menu-close{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.42);background:transparent;color:var(--cream);font-size:12px;font-weight:900}.menu-close:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.menu-head{margin-top:clamp(36px,7vh,86px);max-width:820px}.menu-head .micro{color:var(--accent)}.menu-head h2{font-size:clamp(2.8rem,7vw,7.5rem);line-height:.82;letter-spacing:-.075em;margin:14px 0 16px;text-transform:uppercase}.menu-head p{max-width:48ch;color:color-mix(in srgb,var(--cream) 70%,transparent);font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:500;margin:0}.menu-links{margin-top:clamp(30px,5vh,64px);border-top:1px solid rgba(255,255,255,.2)}.menu-link{display:flex;align-items:center;gap:20px;font-size:clamp(2rem,4.2vw,4.8rem);line-height:.94;font-weight:900;letter-spacing:-.06em;text-transform:uppercase;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,.2);transition:color .22s ease,padding .32s cubic-bezier(.16,1,.3,1)}.menu-link span{font-family:"Courier New",Consolas,monospace;font-size:10px;letter-spacing:.1em;opacity:.56;width:24px}.menu-link:hover{color:var(--accent);padding-left:18px}.menu-bottom{margin-top:auto;padding-top:36px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}.menu-theme-title{display:block;margin-bottom:10px;color:color-mix(in srgb,var(--cream) 62%,transparent)}.theme-choice{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid rgba(255,255,255,.26);color:var(--cream);padding:8px 12px;border-radius:999px;font-family:"Courier New",Consolas,monospace;font-size:10px;letter-spacing:.08em;margin:0 6px 6px 0}.theme-choice i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.3)}.theme-choice[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}.menu-contact{background:var(--accent);color:var(--accent-ink);padding:12px 18px;border-radius:10px;font-size:12px;font-weight:900}',
+    '.drawer{position:fixed;z-index:1500;left:0;right:0;bottom:0;background:var(--bg);color:var(--ink);border-top:1px solid var(--ink);box-shadow:0 -24px 60px rgba(0,0,0,.22);transform:translateY(102%);transition:transform .48s cubic-bezier(.22,1,.36,1)}.drawer.is-open{transform:translateY(0)}.drawer-inner{max-width:1100px;margin:0 auto;padding:26px clamp(20px,4vw,48px) 34px;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,4vw,60px)}.drawer-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.drawer-close{width:40px;height:40px;border-radius:50%;border:1px solid var(--ink);background:transparent;font-size:11px;font-weight:900}.drawer-close:hover{background:var(--ink);color:var(--bg)}.drawer-value{font-size:clamp(3.4rem,8vw,8rem);line-height:.8;letter-spacing:-.08em;font-weight:900}.drawer-value small{font-size:.26em;letter-spacing:-.02em;vertical-align:top}.drawer-main h3{font-size:clamp(1.7rem,3vw,3.2rem);line-height:.9;letter-spacing:-.055em;margin:0 0 12px;text-transform:uppercase}.drawer-main p{font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:var(--muted);margin:0 0 10px;max-width:52ch}.drawer-main .drawer-detail{color:var(--ink);font-weight:600}',
+    '.cursor-dot,.cursor-ring{position:fixed;left:0;top:0;z-index:2500;pointer-events:none;border-radius:50%;opacity:0;will-change:transform}.cursor-dot{width:6px;height:6px;background:var(--accent);margin:-3px 0 0 -3px}.cursor-ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid var(--ink);display:grid;place-items:center;font-family:"Courier New",Consolas,monospace;font-size:8px;letter-spacing:.08em;text-transform:uppercase;transition:width .22s ease,height .22s ease,margin .22s ease,background .22s ease,color .22s ease,border-color .22s ease}.cursor-ring span{opacity:0;transition:opacity .2s ease}.cursor-on .cursor-dot,.cursor-on .cursor-ring{opacity:1}.cursor-ring.is-hover{width:64px;height:64px;margin:-32px 0 0 -32px;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.cursor-ring.is-hover span{opacity:1}.cursor-none,.cursor-none *{cursor:none!important}',
+    '.reveal{transform:translateY(26px);opacity:1;transition:transform .85s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i,0) * 55ms)}.reveal.is-in{transform:none}.anim{opacity:0;transform:translateY(32px);transition:opacity .72s ease,transform .92s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i,0) * 85ms + 70ms)}body.is-ready .anim{opacity:1;transform:none}.hero-art{opacity:0;transform:scale(1.1) rotate(-2deg);transition:opacity .65s ease .12s,transform 1.15s cubic-bezier(.16,1,.3,1) .08s}body.is-ready .hero-art{opacity:1;transform:none}.hero-stage .orbit-badge{opacity:0;transform:scale(.7);transition:opacity .4s ease .55s,transform .7s cubic-bezier(.16,1,.3,1) .5s}body.is-ready .hero-stage .orbit-badge{opacity:1;transform:scale(1)}',
+    '@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}@keyframes spinSlow{to{transform:rotate(360deg)}}@keyframes scrollDrop{0%{top:-100%}55%{top:0}100%{top:100%}}@keyframes blink{50%{opacity:0}}',
+    '@media(max-width:1100px){.hero-grid{grid-template-columns:1fr;padding-top:80px;gap:0}.hero-copy{padding-top:48px}.hero-stage{min-height:520px;margin-top:10px}.hero-art{height:64vh;min-height:440px}.hero-signature{display:none}.race-card{position:relative;left:auto;bottom:auto;margin:24px clamp(18px,4vw,64px) 0}.scroll-hint{display:none}.bento-card.b0{grid-column:span 12;min-height:500px}.bento-card.b1,.bento-card.b2{grid-column:span 6}.bento-card.b3{grid-column:span 12}.switch-stage{grid-template-columns:1fr 1fr}.switch-core{grid-column:1/-1;grid-row:1;border-bottom:1px solid var(--ink)}.switch-side{min-height:460px;grid-row:2}.switch-titles{display:flex;gap:28px;margin:12px 0}.switch-title{font-size:clamp(2.3rem,8vw,4.5rem)}.switch-actions{flex-direction:row;flex-wrap:wrap}.switch-btn{width:auto;flex:1 1 180px}.switch-desc{min-height:0}.pole-card.p0,.pole-card.p1,.pole-card.p2,.pole-card.p3,.pole-card.p4{grid-column:span 6;margin-top:0}.pole-card.p5{grid-column:span 12}.social-row{grid-template-columns:44px minmax(0,1fr) minmax(0,.5fr) 32px}.social-desc{display:none}.footer-columns{grid-template-columns:1fr 1fr}.footer-center{grid-column:1/-1;grid-row:1}.footer-nav{align-items:flex-start}.footer-socials{align-items:flex-start}.champion-panel{grid-template-columns:1fr}.champion-art img{height:min(74vw,520px)}.champion-stamp{right:8%;bottom:4%}}',
+    '@media(max-width:700px){.topbar{height:66px}.top-center{display:none}.topbar{grid-template-columns:1fr auto}.brand{font-size:20px}.store-btn{padding:10px 12px}.menu-btn{width:40px;height:40px}.hero{padding-top:78px}.hero-grid{padding-left:18px;padding-right:18px}.hero h1{font-size:clamp(3rem,18vw,5.7rem)}.hero-role{margin-top:16px}.hero-line{font-size:14px}.hero-stage{min-height:400px}.hero-art{height:50vh;min-height:350px;border-radius:38% 38% 14% 14% / 30% 30% 10% 10%}.hero-metrics{left:2px;bottom:2%;padding:10px 12px;min-width:118px}.hero-metrics strong{font-size:24px}.orbit-badge{width:84px;height:84px;right:2%}.orbit-badge span{font-size:19px}.hero-bg-word{font-size:44vw;top:52%}.race-card{width:calc(100% - 36px);margin:20px 18px 0}.race-card h3{font-size:20px}.section-head,.socials-head{grid-template-columns:1fr;gap:14px}.section-head h2,.tape-head h2,.partner-header h2{font-size:clamp(2.6rem,14vw,4.7rem)}.socials-head p{justify-self:start}.statement-grid{grid-template-columns:1fr;gap:22px}.statement-quote{font-size:clamp(2rem,10vw,3.3rem);max-width:100%}.statement-foot{flex-direction:column;align-items:flex-start}.bento-grid{grid-template-columns:1fr}.bento-card.b0,.bento-card.b1,.bento-card.b2,.bento-card.b3{grid-column:1;min-height:330px}.bento-card.b0{min-height:430px}.switch-stage{grid-template-columns:1fr}.switch-core{grid-row:1}.switch-side{min-height:360px;grid-row:auto}.switcher[data-mode="on"] .switch-side.off-side,.switcher[data-mode="off"] .switch-side.on-side{transform:none;opacity:.58}.switcher[data-mode="on"] .switch-side.on-side,.switcher[data-mode="off"] .switch-side.off-side{transform:none}.switch-titles{display:block}.switch-title{padding:5px 0}.switch-actions{flex-direction:column}.switch-btn{width:100%}.tape-head{display:block}.tape-toolbar{margin-top:18px}.tape{padding-left:18px;padding-right:18px}.tape-card{flex-basis:82vw;min-height:420px}.tape-value{font-size:clamp(4.2rem,19vw,6.5rem)}.poles-grid{grid-template-columns:1fr}.pole-card.p0,.pole-card.p1,.pole-card.p2,.pole-card.p3,.pole-card.p4,.pole-card.p5{grid-column:1;margin-top:0;display:block}.pole-art,.pole-card.p5 .pole-art{aspect-ratio:4/3.6}.champion-panel{border-radius:28px 28px 12px 12px;padding:30px 20px 36px}.champion-title{font-size:clamp(2.6rem,14vw,4.7rem)}.champion-art img{height:340px;min-height:0}.champion-stamp{width:88px;height:88px;right:8px;bottom:4px}.champion-stamp span{font-size:9px;max-width:64px}.social-row{grid-template-columns:34px minmax(0,1fr) 26px;gap:10px}.social-handle{display:none}.social-name{font-size:clamp(2rem,12vw,3.7rem)}.footer-card{border-radius:28px 28px 0 0}.footer-title{font-size:clamp(2.6rem,14vw,5rem)}.footer-art{width:min(68vw,320px)}.footer-columns{grid-template-columns:1fr;gap:30px}.footer-center{grid-row:auto}.footer-socials{align-items:flex-start}.footer-bottom{flex-direction:column;gap:10px}.drawer-inner{grid-template-columns:1fr}.menu-bottom{align-items:flex-start;flex-direction:column}.menu-link{font-size:clamp(2rem,12vw,3.4rem)}.cursor-dot,.cursor-ring{display:none}}',
+    '@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal,.anim,.hero-art,.hero-stage .orbit-badge{opacity:1!important;transform:none!important}}'
+  ].join("\n");
+
+  var headHtml = '<!DOCTYPE html>' +
+    '<html lang="zh-CN" data-theme="' + escHtml(themeKey) + '"><head>' +
+    '<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+    '<meta name="theme-color" content="' + escHtml(T.accent) + '">' +
+    '<title>' + escHtml(d.siteTitle || "") + '</title>' +
+    '<meta name="description" content="' + escHtml(c.heroLine || d.brandTagline || "") + '">' +
+    '<style>' + css + '</style></head><body class="is-intro">';
+
+  var preloaderHtml = '<div class="preloader" id="preloader" aria-hidden="true">' +
+    '<div class="pre-curtain left"></div><div class="pre-curtain right"></div>' +
+    '<div class="pre-core"><div class="pre-mark">' + escHtml(d.monogram || "") + '</div><span class="micro">' + escHtml(c.loading || "") + '</span></div></div>';
+
+  var topbarHtml = '<header class="topbar" id="topbar">' +
+    '<a class="brand" href="#home" aria-label="' + escHtml(d.brandName || "") + '"><span class="brand-mark">' + escHtml(d.monogram || "") + '</span><span><span class="brand-sub">' + escHtml(d.brandSub || "") + '</span>' + escHtml(d.brandName || "") + '</span></a>' +
+    '<div class="top-center"><span class="live-dot"></span><span>' + escHtml(c.liveLabel || "") + '</span><span>·</span><span>' + escHtml(c.statusChip || "") + '</span></div>' +
+    '<div class="top-actions"><a class="store-btn" href="' + escHtml(d.storeUrl || "#work") + '" target="_blank" rel="noopener">↗ ' + escHtml(c.storeLabel || "") + '</a>' +
+    '<button type="button" class="menu-btn" id="menuBtn" aria-label="' + escHtml(c.menuLabel || "") + '" aria-expanded="false"><i></i></button></div></header>';
+
+  var heroHtml = '<section class="hero" id="home">' +
+    '<div class="hero-bg-word" aria-hidden="true">' + escHtml(c.heroBigWord || "") + '</div>' + topo() +
+    '<div class="hero-grid">' +
+      '<div class="hero-copy">' +
+        '<div class="hero-eyebrow micro anim" style="--i:0">' + escHtml(c.heroEyebrow || "") + '</div>' +
+        '<h1><span class="anim" style="--i:1">' + escHtml(c.heroFirstName || "") + '</span><span class="serif anim" style="--i:2">' + escHtml(c.heroLastName || "") + '</span></h1>' +
+        '<p class="hero-role anim" style="--i:3">' + escHtml(c.heroRole || "") + '</p>' +
+        '<p class="hero-line anim" style="--i:4">' + escHtml(c.heroLine || "") + '</p>' +
+        '<div class="hero-actions anim" style="--i:5"><a class="btn-primary" href="#work">' + escHtml(c.heroPrimaryCta || "") + ' ↗</a><button type="button" class="btn-ghost" data-open-menu>' + escHtml(c.heroSecondaryCta || "") + '</button></div>' +
+      '</div>' +
+      '<div class="hero-stage">' +
+        '<div class="hero-art-frame"><img class="hero-art" data-art="hero" data-custom="' + customFlag("hero") + '" src="' + pickImage("hero", "hero") + '" alt="' + escHtml(c.heroFirstName || "") + ' ' + escHtml(c.heroLastName || "") + '">' +
+          '<div class="orbit-badge" aria-hidden="true"><span class="ring"></span><span>' + escHtml(d.monogram || "") + '</span></div>' +
+          '<div class="hero-metrics"><strong>' + escHtml(c.heroMetricValue || "") + '</strong><span class="micro">' + escHtml(c.heroMetricLabel || "") + '</span></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="hero-signature" aria-hidden="true">' + escHtml(c.signatureText || "") + '</div>' +
+    '<aside class="race-card anim" style="--i:6"><div class="race-card-head"><span class="micro">' + escHtml(c.nextRaceLabel || "") + '</span><span class="live-dot"></span></div>' +
+      '<h3>' + escHtml(c.nextRaceName || "") + '</h3><p>' + escHtml(c.nextRacePlace || "") + '</p>' + raceMetaHtml +
+      '<div class="race-meta-item"><span>' + escHtml(c.sinceLabel || "") + '</span><strong>' + escHtml(c.sinceValue || "") + '</strong></div>' +
+    '</aside>' +
+    '<div class="scroll-hint micro"><span>' + escHtml(c.scrollHint || "") + '</span><i class="scroll-line"></i></div>' +
+    '</section>';
+
+  var statementHtml = '<section class="statement" id="statement">' + topo() +
+    '<div class="shell statement-grid">' +
+      '<div class="statement-kicker reveal"><span class="micro">' + escHtml(c.statementKicker || "") + '</span></div>' +
+      '<div class="statement-main"><blockquote class="statement-quote reveal">' + escHtml(c.statementText || "") + '</blockquote>' +
+        '<div class="statement-foot reveal"><span class="statement-sign">' + escHtml(c.statementSignoff || "") + '</span><span class="statement-caption">' + escHtml(c.statementCaption || "") + '</span></div>' +
+      '</div>' +
+    '</div></section>';
+
+  var bentoSectionHtml = '<section class="bento" id="story">' +
+    '<div class="shell"><div class="section-head"><div class="reveal"><span class="micro">' + escHtml(c.bentoKicker || "") + '</span><h2>' + escHtml(c.bentoTitle || "") + '</h2></div><div class="head-copy reveal"><p>' + escHtml(c.bentoSub || "") + '</p></div></div>' +
+    '<div class="bento-grid">' + bentoHtml + '</div></div></section>';
+
+  var switcherHtml = '<section class="switcher" id="switch" data-mode="on">' + topo() +
+    '<div class="shell switch-head"><span class="micro reveal">' + escHtml(c.switchKicker || "") + '</span><h2 class="reveal">' + escHtml(c.switchTitle || "") + '</h2><p class="reveal">' + escHtml(c.switchSub || "") + '</p></div>' +
+    '<div class="switch-stage">' +
+      '<article class="switch-side on-side" data-mode-btn="on"><img data-art="helmet" data-custom="' + customFlag("helmet") + '" src="' + pickImage("helmet", "helmet") + '" alt="' + escHtml(c.onArtCaption || "") + '"><div class="side-caption"><strong>' + escHtml(c.onLabel || "") + '</strong><span>' + escHtml(c.onArtCaption || "") + '</span></div></article>' +
+      '<div class="switch-core"><div><span class="micro">' + escHtml(c.switchCoreLabel || "") + '</span><div class="switch-titles">' +
+          '<span class="switch-title on-title">' + escHtml(c.onTitle || "") + '</span><span class="switch-title off-title">' + escHtml(c.offTitle || "") + '</span></div>' +
+          '<div class="switch-desc"><span id="switchDescOn">' + escHtml(c.onDesc || "") + '</span><span id="switchDescOff" hidden>' + escHtml(c.offDesc || "") + '</span></div>' +
+          '<div class="switch-actions"><button type="button" class="switch-btn is-active" data-mode-btn="on"><span>' + escHtml(c.onCta || "") + '</span><span>↗</span></button>' +
+          '<button type="button" class="switch-btn" data-mode-btn="off"><span>' + escHtml(c.offCta || "") + '</span><span>↗</span></button></div></div>' +
+          '<div><span class="micro">' + escHtml(c.switchNoteLabel || "") + '</span><p class="switch-note" id="switchNote">' + escHtml(c.onNote || "") + '</p></div>' +
+        '</div>' +
+      '<article class="switch-side off-side" data-mode-btn="off"><img data-art="portrait" data-custom="' + customFlag("portrait") + '" src="' + pickImage("portrait", "portrait") + '" alt="' + escHtml(c.offArtCaption || "") + '"><div class="side-caption"><strong>' + escHtml(c.offLabel || "") + '</strong><span>' + escHtml(c.offArtCaption || "") + '</span></div></article>' +
+    '</div></section>';
+
+  var tapeHtml = '<section class="tape-section" id="telemetry">' + topo() +
+    '<div class="tape-head"><div><span class="micro">' + escHtml(c.tapeKicker || "") + '</span><h2>' + escHtml(c.tapeTitle || "") + '</h2><p>' + escHtml(c.tapeSub || "") + '</p></div>' +
+      '<div class="tape-toolbar"><span class="micro" style="margin-right:8px">' + escHtml(c.tapeDragHint || "") + '</span><button type="button" class="icon-btn" id="tapePrev" aria-label="' + escHtml(c.tapePrevLabel || "") + '">←</button><button type="button" class="icon-btn" id="tapeNext" aria-label="' + escHtml(c.tapeNextLabel || "") + '">→</button></div></div>' +
+    '<div class="tape" id="tape">' + statsHtml + '</div>' +
+    '<div class="tape-foot"><span class="micro">01</span><div class="tape-progress"><i id="tapeBar"></i></div><span class="micro">' + ('0' + stats.length).slice(-2) + '</span></div></section>';
+
+  var galleryHtml = '<section class="gallery" id="work"><div class="shell"><div class="section-head"><div class="reveal"><span class="micro">' + escHtml(c.galleryKicker || "") + '</span><h2>' + escHtml(c.galleryTitle || "") + '</h2></div><div class="head-copy reveal"><p>' + escHtml(c.gallerySub || "") + '</p></div></div>' +
+    '<div class="poles-grid">' + polesHtml + '</div>' +
+    '<div class="reveal" style="margin-top:34px;text-align:center"><a class="btn-primary" href="' + escHtml(d.storeUrl || "#telemetry") + '" target="_blank" rel="noopener">' + escHtml(c.galleryCta || "") + ' ↗</a></div></div></section>';
+
+  var championHtml = '<section class="champion" id="champion"><div class="champion-panel">' +
+    '<div class="champion-copy"><span class="micro">' + escHtml(c.championKicker || "") + '</span><h2 class="champion-title">' + escHtml(c.championTitle || "") + '<em>' + escHtml(c.championLine || "") + '</em></h2>' +
+      '<p>' + escHtml(c.championDesc || "") + '</p><a class="champion-cta" href="' + escHtml(d.storeUrl || "#socials") + '" target="_blank" rel="noopener">' + escHtml(c.championCta || "") + ' ↗</a></div>' +
+    '<div class="champion-art"><img data-art="champion" data-custom="' + customFlag("champion") + '" src="' + pickImage("champion", "champion") + '" alt="' + escHtml(c.championTitle || "") + '">' +
+      '<div class="champion-stamp"><span>' + escHtml(c.championStamp || "") + '</span></div></div></div></section>';
+
+  var partnersSectionHtml = '<section class="partners"><div class="shell partner-header"><span class="micro">' + escHtml(c.partnerKicker || "") + '</span><h2>' + escHtml(c.partnerTitle || "") + '</h2><p>' + escHtml(c.partnerSub || "") + '</p></div>' + partnersHtml + '</section>';
+
+  var socialsSectionHtml = '<section class="socials" id="socials">' + topo() +
+    '<div class="shell"><div class="socials-head"><div><span class="micro">' + escHtml(c.socialKicker || "") + '</span><h2>' + escHtml(c.socialTitle || "") + '</h2></div><p>' + escHtml(c.socialSub || "") + '</p></div>' +
+    '<div class="social-list">' + socialsHtml + '</div></div></section>';
+
+  var footerHtml = '<section class="footer-wrap" id="contact"><footer class="footer-card">' + topo() +
+    '<div class="footer-main"><span class="micro footer-kicker">' + escHtml(c.footerKicker || "") + '</span>' +
+      '<h2 class="footer-title">' + escHtml(c.footerTitle || "") + '<em>' + escHtml(c.footerTitleAccent || "") + '</em></h2>' +
+      '<img class="footer-art" data-art="hero" data-custom="' + customFlag("hero") + '" src="' + pickImage("hero", "hero") + '" alt="' + escHtml(d.brandName || "") + '">' +
+      '<div class="footer-signoff">' + escHtml(c.footerSignoff || "") + '</div></div>' +
+    '<div class="footer-columns"><div class="footer-nav"><span class="micro">' + escHtml(c.footerPagesTitle || "") + '</span>' + footerNavHtml + '</div>' +
+      '<div class="footer-center"><a class="footer-store" href="' + escHtml(d.storeUrl || "#work") + '" target="_blank" rel="noopener">' + escHtml(c.footerStoreLabel || "") + ' ↗</a><br>' +
+        '<a class="footer-contact" href="mailto:' + escHtml(d.contactEmail || "hello@example.com") + '">' + escHtml(c.footerContactLabel || "") + ' ↗</a></div>' +
+      '<div class="footer-socials"><span class="micro">' + escHtml(c.footerSocialsTitle || "") + '</span>' + footerSocialHtml + '</div></div>' +
+    '<div class="footer-partners">' + partnersHtml.replace("partners", "foot-partners") + '</div>' +
+    '<div class="footer-bottom"><span>' + escHtml(c.copyright || "") + '</span><nav><a href="' + escHtml(d.privacyUrl || "#") + '">' + escHtml(c.privacyLabel || "") + '</a><a href="' + escHtml(d.termsUrl || "#") + '">' + escHtml(c.termsLabel || "") + '</a></nav></div>' +
+    '</footer></section>';
+
+  var menuHtml = '<div class="menu-overlay" id="menuOverlay" aria-hidden="true"><div class="menu-panel">' +
+    '<div class="menu-top"><span class="menu-brand">' + escHtml(d.brandSub || "") + ' ' + escHtml(d.brandName || "") + '</span><button type="button" class="menu-close" id="menuClose">' + escHtml(c.closeLabel || "") + '</button></div>' +
+    '<div class="menu-head"><span class="micro">' + escHtml(c.menuKicker || "") + '</span><h2>' + escHtml(c.menuTitle || "") + '</h2><p>' + escHtml(c.menuIntro || "") + '</p></div>' +
+    '<nav class="menu-links">' + menuNavHtml + '</nav>' +
+    '<div class="menu-bottom"><div><span class="micro menu-theme-title">' + escHtml(c.menuThemeTitle || "") + '</span>' + themeButtonsHtml + '</div><a class="menu-contact" href="mailto:' + escHtml(d.contactEmail || "hello@example.com") + '">' + escHtml(c.menuContactLabel || "") + ' ↗</a></div>' +
+    '</div></div>';
+
+  var drawerHtml = '<aside class="drawer" id="drawer" aria-hidden="true"><div class="drawer-inner">' +
+    '<div class="drawer-top"><span class="micro">' + escHtml(c.drawerMetricLabel || "") + '</span><button type="button" class="drawer-close" id="drawerClose">' + escHtml(c.drawerClose || "") + '</button></div>' +
+    '<div><div class="drawer-value"><span id="drawerVal"></span><small id="drawerUnit"></small></div></div>' +
+    '<div class="drawer-main"><h3 id="drawerLabel"></h3><p id="drawerNote"></p><p class="drawer-detail" id="drawerDetail"></p></div>' +
+    '</div></aside>';
+
+  var cursorHtml = '<div class="cursor-ring" id="cursorRing"><span>' + escHtml(c.cursorLabel || "") + '</span></div><div class="cursor-dot" id="cursorDot"></div>';
+
+  var runtimeData =
+    'var SKIP_INTRO=' + (skipIntro ? 'true' : 'false') + ';' +
+    'var THEME_DATA=' + safeJson(THEMES) + ';' +
+    'var ART_BY_THEME=' + safeJson(ART_BY_THEME) + ';' +
+    'var STATS_DATA=' + safeJson(stats) + ';' +
+    'var SWITCH_DATA=' + safeJson({ onDesc: c.onDesc || "", offDesc: c.offDesc || "", onNote: c.onNote || "", offNote: c.offNote || "", cursor: c.cursorLabel || "", dragCursor: c.dragCursorLabel || "" }) + ';';
+
+  var js = [
+    '(function(){',
+    'var body=document.body,pre=document.getElementById("preloader"),topbar=document.getElementById("topbar");',
+    'var introTimers=[];function clearIntro(){introTimers.forEach(clearTimeout);introTimers=[];}',
+    'function playIntro(){clearIntro();pre.classList.remove("is-done","is-out");body.classList.remove("is-ready");void body.offsetWidth;',
+    'introTimers.push(setTimeout(function(){pre.classList.add("is-out");},420));',
+    'introTimers.push(setTimeout(function(){body.classList.add("is-ready");},660));',
+    'introTimers.push(setTimeout(function(){pre.classList.add("is-done");body.classList.remove("is-intro");},1820));}',
+    'window.__replayIntro=playIntro;if(SKIP_INTRO){pre.classList.add("is-done");body.classList.add("is-ready");}else{playIntro();}',
+    'window.addEventListener("scroll",function(){if(topbar)topbar.classList.toggle("is-stuck",window.scrollY>24);},{passive:true});',
+    'var menu=document.getElementById("menuOverlay"),menuBtn=document.getElementById("menuBtn"),menuClose=document.getElementById("menuClose");var lastFocus=null;',
+    'function openMenu(){lastFocus=document.activeElement;menu.classList.add("is-open");menu.setAttribute("aria-hidden","false");menuBtn.setAttribute("aria-expanded","true");body.classList.add("menu-open");setTimeout(function(){if(menuClose)menuClose.focus();},80);}',
+    'function closeMenu(){menu.classList.remove("is-open");menu.setAttribute("aria-hidden","true");menuBtn.setAttribute("aria-expanded","false");body.classList.remove("menu-open");if(lastFocus&&lastFocus.focus)lastFocus.focus();}',
+    'if(menuBtn)menuBtn.addEventListener("click",openMenu);if(menuClose)menuClose.addEventListener("click",closeMenu);',
+    'document.querySelectorAll("[data-open-menu]").forEach(function(b){b.addEventListener("click",openMenu);});',
+    'if(menu)menu.addEventListener("click",function(e){if(e.target===menu)closeMenu();});',
+    'function applyTheme(k){var t=THEME_DATA[k];if(!t)return;var r=document.documentElement.style;["bg","surface","ink","muted","accent","accentInk","line","dark","dark2","cream","limeGlow","clay"].forEach(function(p){r.setProperty("--"+p.replace(/[A-Z]/g,function(x){return "-"+x.toLowerCase();}),t[p]);});document.documentElement.setAttribute("data-theme",k);var meta=document.querySelector("meta[name=theme-color]");if(meta)meta.setAttribute("content",t.accent);var set=ART_BY_THEME[k];document.querySelectorAll("img[data-art]").forEach(function(img){if(img.getAttribute("data-custom")==="1")return;var key=img.getAttribute("data-art");if(key==="hero"&&img.closest(".footer-card"))key="hero";if(set[key])img.src=set[key];});document.querySelectorAll("[data-theme-choice]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-theme-choice")===k?"true":"false");});}',
+    'document.querySelectorAll("[data-theme-choice]").forEach(function(b){b.addEventListener("click",function(){applyTheme(b.getAttribute("data-theme-choice"));});});',
+    'document.querySelectorAll("[data-menu-link]").forEach(function(a){a.addEventListener("click",closeMenu);});',
+    'var sw=document.getElementById("switch"),descOn=document.getElementById("switchDescOn"),descOff=document.getElementById("switchDescOff"),note=document.getElementById("switchNote");',
+    'function setMode(m){if(!sw)return;sw.setAttribute("data-mode",m);if(descOn)descOn.hidden=m!=="on";if(descOff)descOff.hidden=m!=="off";if(note)note.textContent=m==="on"?SWITCH_DATA.onNote:SWITCH_DATA.offNote;sw.querySelectorAll(".switch-btn").forEach(function(b){b.classList.toggle("is-active",b.getAttribute("data-mode-btn")===m);});}',
+    'if(sw)sw.querySelectorAll("[data-mode-btn]").forEach(function(b){b.addEventListener("click",function(e){if(b.tagName==="ARTICLE"&&e.target.closest("button"))return;setMode(b.getAttribute("data-mode-btn"));});});',
+    'document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeMenu();closeDrawer();}if(!menu.classList.contains("is-open")&&sw&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){setMode(e.key==="ArrowLeft"?"on":"off");}});',
+    'var tape=document.getElementById("tape"),bar=document.getElementById("tapeBar"),drawer=document.getElementById("drawer"),drawerClose=document.getElementById("drawerClose");',
+    'function updateTape(){if(!tape||!bar)return;var max=Math.max(1,tape.scrollWidth-tape.clientWidth);var p=Math.min(1,Math.max(0,tape.scrollLeft/max));bar.style.width=(Math.max(8,p*100))+"%";}',
+    'function closeDrawer(){if(!drawer)return;drawer.classList.remove("is-open");drawer.setAttribute("aria-hidden","true");}',
+    'function openDrawer(i){var s=STATS_DATA[i];if(!s||!drawer)return;document.getElementById("drawerVal").textContent=s.value||"";document.getElementById("drawerUnit").textContent=s.unit||"";document.getElementById("drawerLabel").textContent=s.label||"";document.getElementById("drawerNote").textContent=s.note||"";document.getElementById("drawerDetail").textContent=s.detail||"";drawer.classList.add("is-open");drawer.setAttribute("aria-hidden","false");}',
+    'if(drawerClose)drawerClose.addEventListener("click",closeDrawer);if(drawer)drawer.addEventListener("click",function(e){if(e.target===drawer)closeDrawer();});',
+    'if(tape){var down=false,startX=0,startLeft=0,moved=0;tape.addEventListener("pointerdown",function(e){if(e.target.closest("button"))return;down=true;moved=0;startX=e.clientX;startLeft=tape.scrollLeft;tape.classList.add("is-dragging");if(tape.setPointerCapture){try{tape.setPointerCapture(e.pointerId);}catch(err){}}});tape.addEventListener("pointermove",function(e){if(!down)return;var dx=e.clientX-startX;moved=Math.max(moved,Math.abs(dx));tape.scrollLeft=startLeft-dx;updateTape();});function endDrag(){down=false;tape.classList.remove("is-dragging");if(moved>6){tape.dataset.dragged="1";setTimeout(function(){tape.dataset.dragged="0";},60);}}tape.addEventListener("pointerup",endDrag);tape.addEventListener("pointercancel",endDrag);tape.addEventListener("scroll",updateTape,{passive:true});tape.querySelectorAll(".tape-open").forEach(function(b){b.addEventListener("click",function(e){if(tape.dataset.dragged==="1"){e.preventDefault();e.stopPropagation();return;}openDrawer(Number(b.getAttribute("data-stat")));});});updateTape();}',
+    'var prev=document.getElementById("tapePrev"),next=document.getElementById("tapeNext");function stepTape(dir){if(!tape)return;var card=tape.querySelector(".tape-card");var w=card?card.getBoundingClientRect().width+12:320;tape.scrollBy({left:dir*w,behavior:"smooth"});}if(prev)prev.addEventListener("click",function(){stepTape(-1);});if(next)next.addEventListener("click",function(){stepTape(1);});',
+    'document.querySelectorAll(".tilt").forEach(function(card){card.addEventListener("pointermove",function(e){if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var r=card.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5;var y=(e.clientY-r.top)/r.height-.5;card.style.transform="perspective(900px) rotateX("+(-y*5).toFixed(2)+"deg) rotateY("+(x*5).toFixed(2)+"deg) translateY(-3px)";});card.addEventListener("pointerleave",function(){card.style.transform="";});});',
+    'var revealEls=Array.prototype.slice.call(document.querySelectorAll(".reveal"));if("IntersectionObserver" in window){var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("is-in");io.unobserve(en.target);}});},{threshold:.08,rootMargin:"0px 0px -4% 0px"});revealEls.forEach(function(el){io.observe(el);});}else{revealEls.forEach(function(el){el.classList.add("is-in");});}setTimeout(function(){revealEls.forEach(function(el){el.classList.add("is-in");});},1500);',
+    'var fine=window.matchMedia("(pointer:fine)").matches&&window.innerWidth>900;var dot=document.getElementById("cursorDot"),ring=document.getElementById("cursorRing");',
+    'if(fine&&dot&&ring){var mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my,shown=false,active=false;body.classList.add("cursor-none");document.addEventListener("pointermove",function(e){mx=e.clientX;my=e.clientY;if(!shown){shown=true;body.classList.add("cursor-on");}if(active){ring.classList.add("is-hover");ring.querySelector("span").textContent=SWITCH_DATA.dragCursor;}else{ring.classList.remove("is-hover");ring.querySelector("span").textContent=SWITCH_DATA.cursor;}dot.style.transform="translate3d("+mx+"px,"+my+"px,0)";});(function loop(){rx+=(mx-rx)*.14;ry+=(my-ry)*.14;ring.style.transform="translate3d("+rx.toFixed(2)+"px,"+ry.toFixed(2)+"px,0)";requestAnimationFrame(loop);})();document.querySelectorAll("a,button,.tilt-card").forEach(function(el){el.addEventListener("pointerenter",function(){active=false;ring.classList.add("is-hover");ring.querySelector("span").textContent=SWITCH_DATA.cursor;});el.addEventListener("pointerleave",function(){active=false;ring.classList.remove("is-hover");});});if(tape){tape.addEventListener("pointerdown",function(){active=true;ring.classList.add("is-hover");ring.querySelector("span").textContent=SWITCH_DATA.dragCursor;});window.addEventListener("pointerup",function(){if(active){active=false;ring.classList.remove("is-hover");}});}}',
+    'var counter=document.querySelectorAll("[data-count]");',
+    '})();'
+  ].join("\n");
+
+  return headHtml + preloaderHtml + '<div class="shell-wrap site">' + topbarHtml +
+    '<main id="top">' + heroHtml + '<div class="ticker" aria-hidden="true">' + tickerHtml + '</div>' + statementHtml + bentoSectionHtml + switcherHtml + tapeHtml + galleryHtml + championHtml + partnersSectionHtml + socialsSectionHtml + '</main>' +
+    footerHtml + '</div>' + menuHtml + drawerHtml + cursorHtml +
+    '<script>' + runtimeData + '\n' + js + '<\/script></body></html>';
+}
+
+
+(function () {
+  var DEFAULT_STATE = {"theme":"acid-olive","siteTitle":"NOVA CHEN — 极速遥测个人主页","brandName":"CHEN","brandSub":"NOVA","monogram":"NC","brandTagline":"RACE DRIVER · CREATIVE ENGINEER","storeUrl":"https://example.com/store","contactEmail":"hello@novachen.example","privacyUrl":"#","termsUrl":"#","images":{"hero":"","helmet":"","portrait":"","champion":""},"copy":{"loading":"正在连接遥测信号","liveLabel":"LIVE TELEMETRY","menuLabel":"打开全屏菜单","closeLabel":"CLOSE ×","storeLabel":"STORE / 周边","statusChip":"2026 SEASON","heroEyebrow":"FORMULA 1 DRIVER · 极速遥测主页","heroFirstName":"NOVA","heroLastName":"CHEN","heroRole":"RACE DRIVER / CREATIVE ENGINEER","heroLine":"把速度、机械与感官数据，压进一页会呼吸的个人主页。","heroPrimaryCta":"查看车库","heroSecondaryCta":"打开导航","heroBigWord":"TELEMETRY","signatureText":"Nova C.","scrollHint":"SCROLL TO START","nextRaceLabel":"NEXT RACE","nextRaceName":"SHANGHAI GP","nextRacePlace":"上海国际赛车场 · 04.18","sinceLabel":"SINCE","sinceValue":"2019","heroMetricLabel":"KM/H TOP SPEED","heroMetricValue":"312","tickerText":"DEFINING LIMITS · FIGHTING FOR WINS","tickerTag":"BRINGING IT ALL IN ALL WAYS","statementKicker":"MESSAGE FROM NOVA","statementText":"重要的从来不是从哪里出发，而是下一圈，你愿意把极限再推近多少。","statementSignoff":"Nova C.","statementCaption":"关于速度的独白 / 每一帧都由真实赛道反馈驱动","bentoKicker":"FIELD NOTES / 01—04","bentoTitle":"机械不是冷冰冰的参数。","bentoSub":"把季前测试、夜赛灯光、领奖台与工坊的四个瞬间，拼成一张有温度的速度地图。移入卡片，感受轻微倾斜与景深。","switchKicker":"TWO SIDES / 双面频道","switchTitle":"ON TRACK / OFF TRACK","switchSub":"左边是计时屏，右边是取景器。点任意一侧，切换你的视角。","switchCoreLabel":"CHOOSE YOUR VIEW","switchNoteLabel":"STATUS","onLabel":"ON TRACK / 赛道","onWord":"ON","onTitle":"ON TRACK","onDesc":"计时屏、弯心、轮胎温度。这里收纳最新赛果、单圈与每一段直道尾速。","onCta":"进入赛道数据","onNote":"当前：赛道频道 / 绿灯已亮","onArtCaption":"头盔视角 · 排位赛 Q3","offLabel":"OFF TRACK / 场外","offWord":"OFF","offTitle":"OFF TRACK","offDesc":"镜头、工作室、城市夜路。这里放拍片计划、联名企划和那些没被计时器记录的灵感。","offCta":"进入场外档案","offNote":"当前：场外频道 / 自由拍摄中","offArtCaption":"人物侧影 · 城市巡拍","tapeKicker":"TELEMETRY TAPE / 2026","tapeTitle":"把赛季拖进横向时间轴","tapeSub":"按住卡片左右拖拽，或点击箭头。点击卡片下方按钮，展开这条数据的完整注脚。","tapeDragHint":"DRAG →","tapePrevLabel":"上一项","tapeNextLabel":"下一项","tapeOpenLabel":"查看注脚","drawerClose":"关闭 ×","drawerMetricLabel":"TELEMETRY DETAIL","galleryKicker":"HELMET HALL / 2024—2026","galleryTitle":"头盔不是装备，是移动的画布。","gallerySub":"六顶头盔，六段赛季情绪。把每一顶背后的赛道、配色与故事，排成一面可替换的作品墙。","galleryCta":"浏览完整车库","partnerKicker":"PARTNERS / COLLABS","partnerTitle":"一起把极限往前推。","partnerSub":"品牌、车队、器材与城市企划。这里用可编辑字标展示你的合作网络。","championKicker":"2026 SEASON HIGHLIGHT","championTitle":"WORLD","championLine":"CHAMPIONS' MOMENT","championDesc":"这一页记录属于你的高光时刻：一次冲线、一门课程结业、一次品牌发布，或任何值得被放大的里程碑。","championCta":"进入周边商店","championStamp":"高光时刻 / 2026","socialKicker":"SOCIALS / 信号另一端","socialTitle":"FOLLOW THE SIGNAL","socialSub":"关注五个频道，接收赛道日记、幕后切片和下一次线下见面。","footerKicker":"KEEP PUSHING / PIN TO THE FLOOR","footerTitle":"ALWAYS","footerTitleAccent":"BRINGING THE FIGHT.","footerSignoff":"See you at the next lap.","footerPagesTitle":"PAGES","footerSocialsTitle":"FOLLOW ON","footerStoreLabel":"VISIT STORE","footerContactLabel":"BUSINESS ENQUIRIES","copyright":"© 2026 NOVA CHEN. ALL RIGHTS RESERVED.","privacyLabel":"PRIVACY","termsLabel":"TERMS","menuKicker":"SITEMAP / 全站导航","menuTitle":"下一圈，从这里开始。","menuIntro":"五个入口，三种配色。你的赛道、作品、社交与联系方式都在这里。","menuThemeTitle":"LIVE THEME / 切换页面配色","menuContactLabel":"写邮件给我","cursorLabel":"VIEW","dragCursorLabel":"DRAG","toastCopied":"已复制"},"nav":[{"label":"HOME / 开场","href":"#home"},{"label":"ON TRACK / 赛道","href":"#telemetry"},{"label":"GALLERY / 车库","href":"#work"},{"label":"OFF TRACK / 场外","href":"#switch"},{"label":"CONTACT / 联系","href":"#contact"}],"raceMeta":[{"label":"ROUND","value":"05"},{"label":"LIGHTS","value":"20:00"},{"label":"CIRCUIT","value":"SHANGHAI"}],"bentoCards":[{"tag":"PRE-SEASON / 01","title":"冬测，第一束光","body":"凌晨四点的维修区，轮胎还在发热。第一圈不是最快的一圈，却是整个赛季心跳开始加速的一圈。","metric":"LAP 1:31.204","art":"0"},{"tag":"NIGHT RACE / 02","title":"霓虹把赛道拉长","body":"城市灯火从头盔边缘向后飞走，直道像一条被拉紧的发光线。","metric":"TOP 318 KM/H","art":"1"},{"tag":"PODIUM / 03","title":"领奖台的第 47 级台阶","body":"香槟落下来的那两秒，所有调校、等待与重来都有了回声。","metric":"P1 / +4.812S","art":"2"},{"tag":"WORKSHOP / 04","title":"把零件摊开，再重新发明","body":"碳纤维、旧头盔与手绘草图铺满长桌。每一次拆解，都是为了让下一次装配更大胆。","metric":"1,284 HRS","art":"3"}],"stats":[{"value":"04","unit":" PODIUMS","label":"领奖台","note":"前四站三次冲线，把领奖台变成新的日常。","detail":"上海站从 P7 起步，最后十圈连续刷新个人最快圈，最终以 4.812 秒优势站上最高处。"},{"value":"318","unit":" KM/H","label":"直道尾速","note":"长直道末端的极限速度，比去年再快 7 km/h。","detail":"DRS 打开后第 13 号弯前达到 318 km/h，刹车点比模拟数据晚了 6.4 米。"},{"value":"1:31.204","unit":"","label":"个人最快圈","note":"排位赛 Q3 的第二计时段全线刷紫。","detail":"第三赛段以 27.881 秒完成，为全场最快；轮胎温度稳定在 102℃ 的最佳窗口。"},{"value":"26","unit":" LAPS","label":"连续领跑","note":"一场雨战中的专注力样本，圈圈误差小于 0.18 秒。","detail":"安全车离开后连续 26 圈守住第一，重新起步阶段没有给后车留下任何抓地力窗口。"},{"value":"94","unit":"%","label":"刹车效率","note":"重刹区回收与制动力分配的赛季平均表现。","detail":"通过调整前后制动比与能量回收曲线，把重刹区稳定性从赛季初的 88% 提升到 94%。"}],"poles":[{"name":"ACID BLOOM / 酸橙花期","season":"2026","tag":"SEASON / 01","desc":"荧光酸绿撞深橄榄，手绘有机纹从侧面一路长到护目镜边缘。","art":"0"},{"name":"NIGHT SHIFT / 夜班","season":"2026","tag":"NIGHT RACE / 02","desc":"为城市夜赛设计，哑光黑底只用一条亮色导航线切开。","art":"1"},{"name":"PORCELAIN / 瓷白","season":"2025","tag":"SPECIAL / 03","desc":"奶油白与墨色细线，像一件被带上赛道的瓷器。","art":"2"},{"name":"EMBER / 余烬","season":"2025","tag":"ENDURANCE / 04","desc":"耐力赛特别版，赤陶橙从下巴一路烧到盔顶。","art":"3"},{"name":"GRID / 网格","season":"2025","tag":"PRE-SEASON / 05","desc":"把风洞测试的等压线变成满版图形，理性又张扬。","art":"0"},{"name":"RAW CARBON / 原色碳纤","season":"2024","tag":"ARCHIVE / 06","desc":"保留碳纤维本色的首顶测试盔，只手写了一个很小的签名。","art":"1"}],"partners":[{"name":"APEX LAB","tag":"AERO"},{"name":"NORTH STAR","tag":"TIMING"},{"name":"FORM / 04","tag":"STUDIO"},{"name":"MONO COFFEE","tag":"FUEL"},{"name":"PURE GRID","tag":"ENERGY"},{"name":"HALO OPTICS","tag":"VISION"},{"name":"PLOT & PIXEL","tag":"MEDIA"}],"socials":[{"name":"小红书","handle":"@NOVACHEN","desc":"赛道日记、穿搭与幕后切片","href":"https://example.com/xiaohongshu"},{"name":"DOUYIN","handle":"@NOVACHEN","desc":"15 秒看一次进站全过程","href":"https://example.com/douyin"},{"name":"BILIBILI","handle":"/NOVACHEN","desc":"长视频：把头盔从草图做到成品","href":"https://example.com/bilibili"},{"name":"INSTAGRAM","handle":"@NOVACHEN","desc":"图片档案与拍摄花絮","href":"https://example.com/instagram"},{"name":"YOUTUBE","handle":"@NOVACHEN","desc":"双语 Vlog 与赛道技术拆解","href":"https://example.com/youtube"}]};
+  var state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  var iframe = document.getElementById("preview-iframe");
+  var statusEl = document.getElementById("builder-status");
+  var renderTimer = null;
+  var previewCount = 0;
+  var listConfigs = {
+    nav: {
+      listId: "nav-list", addId: "add-nav", title: "导航项", min: 1,
+      fields: [["label", "导航文字", "text"], ["href", "跳转链接", "text"]],
+      make: function () { return { label: "NEW PAGE / 新页面", href: "#home" }; }
+    },
+    race: {
+      listId: "race-list", addId: "add-race", title: "小牌数据", min: 1,
+      fields: [["label", "左侧标签", "text"], ["value", "右侧数值", "text"]],
+      make: function () { return { label: "NEW META", value: "DATA" }; }
+    },
+    bento: {
+      listId: "bento-list", addId: "add-bento", title: "拼贴卡", min: 1,
+      fields: [["tag", "卡片眉题", "text"], ["title", "卡片标题", "text"], ["body", "卡片正文", "area"], ["metric", "高亮指标", "text"], ["art", "画面编号 0-3", "text"]],
+      make: function () { return { tag: "NEW STORY", title: "新的赛道瞬间", body: "写下这一张卡片背后的故事。", metric: "NEW 01", art: String(Boolean(state.bentoCards && state.bentoCards.length) ? state.bentoCards.length % 4 : 0) }; }
+    },
+    stats: {
+      listId: "stats-list", addId: "add-stats", title: "遥测数据", min: 1,
+      fields: [["value", "大数值", "text"], ["unit", "单位", "text"], ["label", "数据名称", "text"], ["note", "一句话注解", "area"], ["detail", "抽屉长注脚", "area"]],
+      make: function () { return { value: "100", unit: "%", label: "新数据", note: "一句话说明这项数据的意义。", detail: "在抽屉里展开更完整的故事与背景。" }; }
+    },
+    poles: {
+      listId: "poles-list", addId: "add-poles", title: "陈列项", min: 1,
+      fields: [["name", "作品 / 头盔名", "text"], ["season", "年份", "text"], ["tag", "分类小标", "text"], ["desc", "描述", "area"], ["art", "画面编号", "text"]],
+      make: function () { return { name: "NEW DESIGN", season: "2026", tag: "SPECIAL", desc: "描述这顶头盔或这件作品的配色与灵感。", art: "0" }; }
+    },
+    partners: {
+      listId: "partners-list", addId: "add-partners", title: "合作伙伴", min: 1,
+      fields: [["name", "品牌字标", "text"], ["tag", "角色小标", "text"]],
+      make: function () { return { name: "NEW PARTNER", tag: "COLLAB" }; }
+    },
+    socials: {
+      listId: "socials-list", addId: "add-socials", title: "社交平台", min: 1,
+      fields: [["name", "平台名", "text"], ["handle", "账号名", "text"], ["desc", "一句话介绍", "area"], ["href", "主页链接", "text"]],
+      make: function () { return { name: "NEW CHANNEL", handle: "@NEW", desc: "这里更新什么内容。", href: "https://example.com/new" }; }
+    }
+  };
+  var arrayPaths = { nav: "nav", race: "raceMeta", bento: "bentoCards", stats: "stats", poles: "poles", partners: "partners", socials: "socials" };
+
+  function setStatus(msg) {
+    statusEl.textContent = msg;
+    setTimeout(function () { if (statusEl.textContent === msg) statusEl.textContent = ""; }, 2200);
+  }
+  function getPath(obj, p) {
+    return String(p).split(".").reduce(function (cur, key) { return cur == null ? "" : cur[key]; }, obj);
+  }
+  function setPath(obj, p, val) {
+    var parts = String(p).split(".");
+    var cur = obj;
+    for (var i = 0; i < parts.length - 1; i++) {
+      if (cur[parts[i]] == null) cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    cur[parts[parts.length - 1]] = val;
+  }
+
+  function compressImageFile(file, maxW, quality, cb) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var scale = img.width > maxW ? maxW / img.width : 1;
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        var out = canvas.toDataURL("image/webp", quality);
+        if (out.indexOf("data:image/webp") !== 0) out = canvas.toDataURL("image/jpeg", quality);
+        cb(out);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderPreviewNow(skipIntro) {
+    previewCount += 1;
+    var useSkip = skipIntro == null ? previewCount > 1 : Boolean(skipIntro);
+    iframe.srcdoc = generateStandaloneHTML(state, { skipIntro: useSkip });
+  }
+  function schedulePreview() { clearTimeout(renderTimer); renderTimer = setTimeout(function () { renderPreviewNow(true); }, 180); }
+
+  function syncScalarFields() {
+    document.querySelectorAll("[data-path]").forEach(function (el) {
+      var val = getPath(state, el.getAttribute("data-path"));
+      el.value = val == null ? "" : val;
+    });
+    document.querySelectorAll(".theme-card").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-theme") === state.theme);
+    });
+    IMAGE_SLOTS.map(function (x) { return x[0]; }).forEach(function (slot) {
+      var img = document.getElementById("img-preview-" + slot);
+      if (!img) return;
+      img.src = state.images && state.images[slot] ? state.images[slot] : "";
+    });
+    var raw = document.getElementById("raw-json");
+    if (raw) raw.value = JSON.stringify(state, null, 2);
+  }
+  var IMAGE_SLOTS = [["hero"], ["helmet"], ["portrait"], ["champion"]];
+
+  document.querySelectorAll("[data-path]").forEach(function (el) {
+    el.addEventListener("input", function () {
+      setPath(state, el.getAttribute("data-path"), el.value);
+      schedulePreview();
+    });
+  });
+  document.querySelectorAll(".theme-card").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.theme = b.getAttribute("data-theme") || "acid-olive";
+      document.querySelectorAll(".theme-card").forEach(function (x) { x.classList.toggle("on", x === b); });
+      renderPreviewNow(true);
+    });
+  });
+
+  document.querySelectorAll("[data-image-slot]").forEach(function (input) {
+    input.addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var slot = input.getAttribute("data-image-slot");
+      compressImageFile(file, 1200, 0.82, function (dataUrl) {
+        state.images = state.images || {};
+        state.images[slot] = dataUrl;
+        var img = document.getElementById("img-preview-" + slot);
+        if (img) img.src = dataUrl;
+        renderPreviewNow(true);
+        setStatus("图片已压缩并内嵌");
+      });
+    });
+  });
+  document.querySelectorAll("[data-clear-image]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var slot = btn.getAttribute("data-clear-image");
+      state.images = state.images || {};
+      state.images[slot] = "";
+      var img = document.getElementById("img-preview-" + slot);
+      if (img) img.src = "";
+      var input = document.querySelector('[data-image-slot="' + slot + '"]');
+      if (input) input.value = "";
+      renderPreviewNow(true);
+      setStatus("已恢复内联图形");
+    });
+  });
+
+  function renderList(key) {
+    var cfg = listConfigs[key];
+    var listKey = arrayPaths[key];
+    var wrap = document.getElementById(cfg.listId);
+    if (!wrap || !cfg) return;
+    var arr = Array.isArray(state[listKey]) ? state[listKey] : (state[listKey] = []);
+    wrap.innerHTML = "";
+    arr.forEach(function (item, idx) {
+      var card = document.createElement("div");
+      card.className = "item-card";
+      var head = document.createElement("div");
+      head.className = "item-head";
+      var title = document.createElement("strong");
+      title.textContent = cfg.title + " " + String(idx + 1).padStart(2, "0");
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "danger-btn"; del.textContent = "删除";
+      del.addEventListener("click", function () {
+        if (arr.length <= cfg.min) { setStatus("至少保留 " + cfg.min + " 项"); return; }
+        arr.splice(idx, 1); renderList(key); schedulePreview();
+      });
+      head.appendChild(title); head.appendChild(del); card.appendChild(head);
+      cfg.fields.forEach(function (f) {
+        var field = document.createElement("div");
+        field.className = "field";
+        var label = document.createElement("label");
+        label.textContent = f[1];
+        var control = document.createElement(f[2] === "area" ? "textarea" : "input");
+        if (f[2] !== "area") control.type = "text";
+        control.value = item[f[0]] == null ? "" : item[f[0]];
+        if (f[2] === "area") control.rows = 2;
+        control.addEventListener("input", function () { item[f[0]] = control.value; schedulePreview(); });
+        field.appendChild(label); field.appendChild(control); card.appendChild(field);
+      });
+      wrap.appendChild(card);
+    });
+  }
+  Object.keys(listConfigs).forEach(function (key) {
+    renderList(key);
+    var addBtn = document.getElementById(listConfigs[key].addId);
+    if (addBtn) addBtn.addEventListener("click", function () {
+      var listKey = arrayPaths[key];
+      if (!Array.isArray(state[listKey])) state[listKey] = [];
+      state[listKey].push(listConfigs[key].make());
+      renderList(key); renderPreviewNow(true);
+    });
+  });
+
+  function applyJsonState(parsed) {
+    if (!parsed || typeof parsed !== "object") throw new Error("invalid");
+    var merged = Object.assign({}, DEFAULT_STATE, parsed);
+    merged.copy = Object.assign({}, DEFAULT_STATE.copy, parsed.copy || {});
+    merged.images = Object.assign({}, DEFAULT_STATE.images, parsed.images || {});
+    state = merged;
+    syncScalarFields();
+    Object.keys(listConfigs).forEach(renderList);
+    renderPreviewNow(true);
+  }
+  document.getElementById("btn-apply-json").addEventListener("click", function () {
+    try { applyJsonState(JSON.parse(document.getElementById("raw-json").value)); setStatus("整站 JSON 已应用"); }
+    catch (err) { setStatus("JSON 格式有误"); }
+  });
+  document.getElementById("btn-sync-json").addEventListener("click", function () {
+    document.getElementById("raw-json").value = JSON.stringify(state, null, 2);
+    setStatus("JSON 已刷新");
+  });
+
+  var wrapEl = document.getElementById("preview-wrap");
+  var btnD = document.getElementById("btn-desktop"), btnM = document.getElementById("btn-mobile");
+  btnD.addEventListener("click", function () { wrapEl.classList.remove("mobile"); btnD.classList.add("active"); btnM.classList.remove("active"); });
+  btnM.addEventListener("click", function () { wrapEl.classList.add("mobile"); btnM.classList.add("active"); btnD.classList.remove("active"); });
+  document.getElementById("btn-replay").addEventListener("click", function () {
+    if (iframe.contentWindow && typeof iframe.contentWindow.__replayIntro === "function") iframe.contentWindow.__replayIntro();
+    else renderPreviewNow(false);
+  });
+  document.getElementById("btn-export-html").addEventListener("click", function () {
+    var blob = new Blob([generateStandaloneHTML(state)], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "index.html";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus("已导出 index.html");
+  });
+  document.getElementById("btn-export-json").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "telemetry-config.json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus("已导出 JSON");
+  });
+  document.getElementById("input-import-json").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      try { applyJsonState(JSON.parse(ev.target.result)); setStatus("JSON 已导入"); }
+      catch (err) { setStatus("JSON 格式有误"); }
+    };
+    reader.readAsText(file, "utf-8");
+  });
+
+  window.__getBuilderState = function () { return state; };
+  window.__exportStandaloneHtml = function () { return generateStandaloneHTML(state); };
+  window.__applyBuilderState = function (patch) {
+    applyJsonState(Object.assign({}, state, patch));
+  };
+
+  syncScalarFields();
+  renderPreviewNow(false);
+})();
+</script>
+</body>
+</html>

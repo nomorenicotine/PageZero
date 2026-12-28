@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian-grid">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KUBE &amp; PILL — Constellation Grid Folio</title>
+<style>
+/* 【配色区】纯深炭黑 #111111 + 高密度纯白 + 准星矩阵 */
+:root {
+  --bg: #111111;
+  --surface: #1B1B1B;
+  --surface-panel: #151515;
+  --ink: #F2F1EC;
+  --muted: #8B8983;
+  --tri-bg: #D8D6CF;
+  --tri-ink: #161616;
+  --tri-border: rgba(20, 20, 20, 0.28);
+  --btn-solid-bg: #121212;
+  --btn-solid-ink: #F2F1EC;
+  --line: rgba(255, 255, 255, 0.16);
+  --line-strong: rgba(255, 255, 255, 0.42);
+  --chip-bg: #1E1E1E;
+  --chip-border: rgba(255, 255, 255, 0.08);
+  --accent: #F2F1EC;
+  --accent-ink: #111111;
+  --font-sans: "Inter", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Consolas, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px; line-height: 1.45;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+button, a { font-family: inherit; color: inherit; }
+
+/* 背景全屏 15×9 锐利纯白 + 准星矩阵 Canvas */
+#crosshair-canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  display: block; z-index: 1; pointer-events: auto;
+  touch-action: none;
+}
+
+/* 顶部极简锐角细框导航（1:1 复刻基准站直角边框） */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 24px; pointer-events: none;
+}
+.nav-group { display: flex; align-items: center; pointer-events: auto; }
+.nav-box {
+  position: relative;
+  appearance: none; background: rgba(17, 17, 17, 0.92);
+  border: 1px solid var(--line); color: var(--ink);
+  height: 36px; padding: 0 14px;
+  font-size: 13px; font-weight: 500; letter-spacing: 0.01em;
+  cursor: pointer; white-space: nowrap; border-radius: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.nav-box + .nav-box { border-left: none; }
+.nav-box:hover { background: #222222; border-color: var(--line-strong); z-index: 2; }
+.nav-box.is-active { background: #191919; border-color: var(--line-strong); z-index: 3; }
+.nav-box.is-active::before,
+.nav-box.is-active::after {
+  content: ""; position: absolute; left: -1px; right: -1px; height: 2px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) left / 2px 2px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right / 2px 2px no-repeat;
+  pointer-events: none;
+}
+.nav-box.is-active::before { top: -1px; }
+.nav-box.is-active::after { bottom: -1px; }
+.brand-box { font-weight: 500; padding: 0 14px; }
+
+/* 右下角极简方框静音按钮（1:1 复刻基准站） */
+.mute-btn {
+  position: fixed; right: 16px; bottom: 16px; z-index: 55;
+  width: 34px; height: 34px; padding: 0;
+  background: rgba(17, 17, 17, 0.92); border: 1px solid var(--line);
+  color: var(--muted); cursor: pointer; border-radius: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.mute-btn:hover { color: var(--ink); border-color: var(--line-strong); background: #222222; }
+.mute-btn.is-on { color: var(--ink); border-color: var(--line-strong); }
+.mute-btn svg { width: 15px; height: 15px; display: block; }
+
+/* 视图 1：首屏标志性圆角大三角形视觉核心（1:1 复刻 bench-01-hero.jpg） */
+.hero-gate {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  pointer-events: none;
+  padding: 64px 16px 40px;
+  opacity: 1; transform: scale(1);
+  transition: opacity 0.42s var(--ease-out), transform 0.45s var(--ease-out);
+}
+.hero-gate.is-hidden {
+  opacity: 0; transform: scale(0.94); pointer-events: none !important; visibility: hidden;
+}
+.tri-tilt-wrap {
+  perspective: 1100px;
+  pointer-events: auto;
+  transform-style: preserve-3d;
+  transition: transform 0.25s var(--ease-out);
+}
+.tri-card {
+  position: relative;
+  width: min(468px, 92vw);
+  aspect-ratio: 468 / 404;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  transform-style: preserve-3d;
+  opacity: 0; transform: scale(0.9) translateY(10px);
+  transition: opacity 0.6s var(--ease-out), transform 0.7s var(--ease-out);
+}
+.tri-card.is-ready { opacity: 1; transform: scale(1) translateY(0); }
+.tri-bg-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; pointer-events: none;
+}
+.tri-content {
+  position: relative; z-index: 2;
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-end;
+  padding: 14% 10% 6.2%;
+  text-align: center;
+}
+.tri-icon {
+  width: 60px; height: 72px; margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.tri-icon svg { width: 100%; height: 100%; fill: var(--tri-ink); display: block; }
+.tri-copy {
+  color: var(--tri-ink); font-size: 13px; line-height: 1.48;
+  max-width: 236px; margin-bottom: 24px;
+  font-weight: 400;
+}
+.tri-copy strong { font-weight: 600; display: block; margin-top: 2px; }
+.tri-actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  width: 100%; max-width: 332px; flex-shrink: 0;
+}
+.tri-btn {
+  appearance: none; height: 39px; border-radius: 0; cursor: pointer;
+  font-size: 13.5px; font-weight: 500; letter-spacing: 0.01em;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: opacity 0.18s ease, background 0.18s ease, transform 0.18s ease;
+  white-space: nowrap; padding: 0 12px;
+}
+.tri-btn:active { transform: scale(0.98); }
+.tri-btn-skip {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--tri-border);
+  color: var(--tri-ink);
+}
+.tri-btn-skip:hover { background: rgba(0, 0, 0, 0.08); }
+.tri-btn-continue {
+  background: var(--btn-solid-bg);
+  border: 1px solid var(--btn-solid-bg);
+  color: var(--btn-solid-ink);
+  font-weight: 600;
+}
+.tri-btn-continue:hover { opacity: 0.88; }
+
+/* 三角正下方极简黑底细标签 */
+.skip-projects-btn {
+  margin-top: 22px; pointer-events: auto;
+  appearance: none; background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--ink); font-size: 13.5px; font-weight: 500;
+  padding: 9px 18px; border-radius: 0; cursor: pointer;
+  letter-spacing: 0.01em; white-space: nowrap;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.5s var(--ease-out) 0.15s, transform 0.5s var(--ease-out) 0.15s, background 0.18s ease, border-color 0.18s ease;
+}
+.skip-projects-btn.is-ready { opacity: 1; transform: translateY(0); }
+.skip-projects-btn:hover { background: #222222; border-color: var(--line-strong); }
+
+/* 视图 2：Continue 后进入的星图项目漫游层（无截断标题、无压图标签） */
+.constellation-view {
+  position: fixed; inset: 0; z-index: 25;
+  overflow-y: auto; overflow-x: hidden;
+  padding: 86px clamp(20px, 4vw, 56px) 76px;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(14px);
+  transition: opacity 0.42s var(--ease-out), transform 0.42s var(--ease-out), visibility 0.42s ease;
+}
+.constellation-view.is-open {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0);
+}
+.const-head {
+  max-width: 1360px; margin: 0 auto 30px;
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;
+}
+.const-kicker {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 6px;
+}
+.const-title {
+  font-size: clamp(24px, 3vw, 38px); font-weight: 400; letter-spacing: -0.02em;
+  color: var(--ink); line-height: 1.15;
+}
+.const-switch-btn {
+  appearance: none; background: rgba(17, 17, 17, 0.9);
+  border: 1px solid var(--line); color: var(--ink);
+  height: 34px; padding: 0 14px; font-size: 12px; border-radius: 0;
+  cursor: pointer; white-space: nowrap;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.const-switch-btn:hover { background: #222222; border-color: var(--line-strong); }
+.const-grid {
+  max-width: 1360px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 26px; align-items: start;
+}
+.const-card {
+  display: flex; flex-direction: column; gap: 11px;
+  cursor: pointer; background: transparent; border: none; text-align: left;
+  transition: transform 0.3s var(--ease-out);
+}
+.const-card:hover { transform: translateY(-4px); }
+.const-card.is-offset { margin-top: 34px; }
+.work-media {
+  width: 100%; overflow: hidden; background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.work-media.ratio-wide { aspect-ratio: 16 / 10; }
+.work-media.ratio-sq { aspect-ratio: 1 / 1; }
+.work-media.ratio-tall { aspect-ratio: 4 / 4.25; }
+.work-media img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.55s var(--ease-out);
+}
+.const-card:hover .work-media img, .gallery-card:hover .work-media img { transform: scale(1.03); }
+.work-caption {
+  font-size: 14px; font-weight: 500; color: var(--ink);
+  line-height: 1.4; white-space: normal; word-break: break-word;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+}
+
+/* 视图 3：Works 极简作品墙（1:1 复刻 bench-02-mid.jpg） */
+.works-view {
+  position: fixed; inset: 0; z-index: 30;
+  background: var(--bg);
+  overflow-y: auto; overflow-x: hidden;
+  padding: 120px 24px 80px;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.36s var(--ease-out), visibility 0.36s ease;
+}
+.works-view.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+.works-inner { max-width: 1420px; margin: 0 auto; }
+.works-headline {
+  font-size: clamp(32px, 3.8vw, 52px); font-weight: 400;
+  letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 54px;
+}
+.works-headline-primary { display: block; color: var(--ink); }
+.works-headline-muted { display: block; color: var(--muted); }
+.filter-rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 42px; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filter-chip {
+  position: relative; appearance: none;
+  background: var(--chip-bg); border: 1px solid var(--chip-border);
+  color: var(--ink); padding: 6px 11px; border-radius: 0;
+  font-size: 12.5px; font-weight: 400; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px;
+  white-space: nowrap; transition: background 0.18s ease, border-color 0.18s ease;
+}
+.filter-chip:hover { background: #262626; border-color: var(--line-strong); }
+.filter-chip.is-active { background: #232323; border-color: var(--line-strong); }
+.filter-chip.is-active::before,
+.filter-chip.is-active::after {
+  content: ""; position: absolute; left: -1px; right: -1px; height: 2px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) left / 2px 2px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right / 2px 2px no-repeat;
+  pointer-events: none;
+}
+.filter-chip.is-active::before { top: -1px; }
+.filter-chip.is-active::after { bottom: -1px; }
+.chip-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.chip-count { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+.gallery-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px 22px; align-items: start;
+}
+.gallery-card {
+  display: flex; flex-direction: column; gap: 11px;
+  cursor: pointer; background: transparent; border: none; text-align: left;
+}
+
+/* 抽屉：项目档案 / About / Contact */
+.drawer-backdrop {
+  position: fixed; inset: 0; z-index: 70;
+  background: rgba(0, 0, 0, 0.72);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+.drawer-backdrop.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 80;
+  width: min(680px, 100vw); background: var(--surface-panel);
+  border-left: 1px solid var(--line); display: flex; flex-direction: column;
+  transform: translateX(102%); transition: transform 0.38s var(--ease-out);
+}
+.drawer.is-open { transform: translateX(0); }
+.drawer-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 24px; border-bottom: 1px solid var(--line); flex-shrink: 0;
+}
+.drawer-tag {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em;
+  color: var(--muted); text-transform: uppercase;
+}
+.drawer-close {
+  appearance: none; background: transparent; border: 1px solid var(--line);
+  color: var(--ink); height: 32px; padding: 0 12px; border-radius: 0;
+  font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+}
+.drawer-close:hover { background: var(--ink); color: var(--accent-ink); border-color: var(--ink); }
+.drawer-body {
+  flex: 1; overflow-y: auto; padding: 26px 24px 36px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.drawer-hero-img {
+  width: 100%; aspect-ratio: 16 / 10; border: 1px solid var(--line);
+  overflow: hidden; background: var(--bg);
+}
+.drawer-hero-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.drawer-title {
+  font-size: clamp(24px, 3vw, 36px); font-weight: 500; letter-spacing: -0.02em;
+  line-height: 1.2; color: var(--ink);
+}
+.meta-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+}
+.meta-cell {
+  padding: 11px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.meta-label {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 4px;
+}
+.meta-val { font-size: 13px; color: var(--ink); }
+.drawer-summary { font-size: 15px; line-height: 1.72; color: var(--ink); opacity: 0.92; }
+.drawer-foot {
+  display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); flex-shrink: 0;
+}
+.drawer-nav-btn {
+  appearance: none; background: transparent; border: none; color: var(--ink);
+  padding: 15px 20px; font-family: var(--font-mono); font-size: 12px;
+  cursor: pointer; text-align: left;
+}
+.drawer-nav-btn:last-child { text-align: right; border-left: 1px solid var(--line); }
+.drawer-nav-btn:hover { background: var(--ink); color: var(--accent-ink); }
+.section-block { display: flex; flex-direction: column; gap: 10px; }
+.section-kicker {
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em;
+  color: var(--muted); text-transform: uppercase;
+  padding-bottom: 6px; border-bottom: 1px solid var(--line);
+}
+.manifesto-text { font-size: clamp(18px, 2vw, 22px); line-height: 1.58; color: var(--ink); }
+.cap-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cap-item { padding: 10px 12px; border: 1px solid var(--line); font-size: 13px; }
+.client-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.client-tag {
+  font-family: var(--font-mono); font-size: 11px; padding: 5px 10px;
+  border: 1px solid var(--line); color: var(--muted);
+}
+.status-row {
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+  padding: 6px 12px; border: 1px solid var(--line); font-family: var(--font-mono); font-size: 11px;
+}
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+.email-big-btn {
+  appearance: none; background: transparent; border: 1px solid var(--line);
+  padding: 18px 16px; text-align: left; cursor: pointer; width: 100%;
+  font-size: clamp(17px, 2.2vw, 26px); font-weight: 500; color: var(--ink);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; word-break: break-all;
+}
+.email-big-btn:hover { background: var(--ink); color: var(--accent-ink); }
+.social-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border: 1px solid var(--line); background: transparent;
+  cursor: pointer; width: 100%; text-align: left;
+}
+.social-row:hover { background: rgba(255,255,255,0.05); border-color: var(--line-strong); }
+.social-lbl { font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-transform: uppercase; }
+.social-val { font-size: 13px; color: var(--ink); }
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 10px);
+  z-index: 120; padding: 8px 16px; background: var(--ink); color: var(--accent-ink);
+  font-family: var(--font-mono); font-size: 11px; opacity: 0; pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s var(--ease-out);
+}
+.toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 移动端适配（<= 820px，零横向溢出） */
+@media (max-width: 820px) {
+  .topbar { padding: 12px 12px; gap: 8px; }
+  .nav-box { height: 32px; padding: 0 10px; font-size: 11.5px; }
+  .brand-box { max-width: 148px; overflow: hidden; text-overflow: ellipsis; }
+  .tri-card { width: min(352px, 92vw); }
+  .tri-content { padding: 14% 9% 6%; }
+  .tri-icon { width: 42px; height: 50px; margin-bottom: 12px; }
+  .tri-copy { font-size: 11px; line-height: 1.4; max-width: 192px; margin-bottom: 14px; }
+  .tri-actions { max-width: 248px; gap: 8px; }
+  .tri-btn { height: 34px; font-size: 12px; padding: 0 8px; }
+  .skip-projects-btn { margin-top: 18px; font-size: 12.5px; padding: 8px 14px; }
+  .works-view { padding: 88px 14px 72px; }
+  .works-headline { margin-bottom: 30px; }
+  .filter-rows { margin-bottom: 26px; gap: 8px; }
+  .filter-row { gap: 6px; }
+  .filter-chip { font-size: 11px; padding: 5px 8px; }
+  .gallery-grid, .const-grid { grid-template-columns: 1fr; gap: 26px; }
+  .const-card.is-offset { margin-top: 0; }
+  .constellation-view { padding: 78px 14px 72px; }
+  .cap-list, .meta-grid { grid-template-columns: 1fr; }
+  .mute-btn { right: 12px; bottom: 12px; }
+}
+</style>
+</head>
+<body>
+<canvas id="crosshair-canvas" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="nav-group">
+    <button type="button" class="nav-box brand-box" id="btn-brand"></button>
+  </div>
+  <nav class="nav-group" aria-label="Primary navigation">
+    <button type="button" class="nav-box" id="nav-works"></button>
+    <button type="button" class="nav-box" id="nav-about"></button>
+    <button type="button" class="nav-box" id="nav-contact"></button>
+  </nav>
+</header>
+
+<!-- 视图 1：首屏圆角等边大三角形视觉核心（1:1 对标） -->
+<main class="hero-gate" id="hero-gate">
+  <div class="tri-tilt-wrap" id="tri-tilt-wrap">
+    <div class="tri-card" id="tri-card">
+      <svg class="tri-bg-svg" viewBox="0 0 468 404" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M214 20 C223 4, 245 4, 254 20 L458 370 C467 386, 456 402, 438 402 L30 402 C12 402, 1 386, 10 370 Z" fill="var(--tri-bg)"/>
+      </svg>
+      <div class="tri-content">
+        <div class="tri-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 78" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="19" width="8.5" height="29" rx="4.25"/>
+            <rect x="17" y="7" width="8.5" height="39" rx="4.25"/>
+            <rect x="28" y="4" width="8.5" height="42" rx="4.25"/>
+            <rect x="39" y="12" width="8.5" height="35" rx="4.25"/>
+            <path d="M6 42 H47.5 V50 C47.5 64.5 38 74 26.5 74 C15 74 6 64.5 6 50 Z"/>
+            <path d="M60 28 C53 28 49 33 48 41 L47 52 C47 58 43 66 36 72 C49 71 60 60 60 44 Z"/>
+          </svg>
+        </div>
+        <p class="tri-copy">
+          <span id="txt-tri-line1"></span>
+          <strong id="txt-tri-bold"></strong>
+        </p>
+        <div class="tri-actions">
+          <button type="button" class="tri-btn tri-btn-skip" id="btn-skip-intro"></button>
+          <button type="button" class="tri-btn tri-btn-continue" id="btn-continue"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button type="button" class="skip-projects-btn" id="btn-just-projects"></button>
+</main>
+
+<!-- 视图 2：Continue 进入的星图作品浏览视图（无压图标签、无截断标题） -->
+<section class="constellation-view" id="constellation-view" aria-label="Interactive showcase">
+  <div class="const-head">
+    <div>
+      <div class="const-kicker" id="txt-const-kicker"></div>
+      <h2 class="const-title" id="txt-const-title"></h2>
+    </div>
+    <div class="nav-group">
+      <button type="button" class="const-switch-btn" id="btn-const-to-works"></button>
+    </div>
+  </div>
+  <div class="const-grid" id="const-grid"></div>
+</section>
+
+<!-- 视图 3：Works 极简作品墙（1:1 对标 bench-02-mid.jpg） -->
+<section class="works-view" id="works-view" aria-label="Works archive">
+  <div class="works-inner">
+    <h1 class="works-headline">
+      <span class="works-headline-primary" id="txt-works-h1"></span>
+      <span class="works-headline-muted" id="txt-works-h2"></span>
+    </h1>
+    <div class="filter-rows">
+      <div class="filter-row" id="format-filters"></div>
+      <div class="filter-row" id="skill-filters"></div>
+    </div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </div>
+</section>
+
+<!-- 右下角极简方框静音按钮 -->
+<button type="button" class="mute-btn" id="btn-mute" aria-label="Toggle sound">
+  <svg id="ico-mute" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+    <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+    <line x1="21" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="15" y1="9" x2="21" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+</button>
+
+<!-- 抽屉：项目档案 / About / Contact -->
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-top">
+    <span class="drawer-tag" id="drawer-tag"></span>
+    <button type="button" class="drawer-close" id="drawer-close"></button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+  <div class="drawer-foot" id="drawer-foot" style="display:none;">
+    <button type="button" class="drawer-nav-btn" id="drawer-prev"></button>
+    <button type="button" class="drawer-nav-btn" id="drawer-next"></button>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* 【个人数据区】修改下面 DATA 即可无痛替换全站文案、三角提示与作品 */
+(function () {
+  var THEMES = {"obsidian-grid":{"name":"Obsidian Grid","bg":"#111111","surface":"#1B1B1B","surfacePanel":"#151515","ink":"#F2F1EC","muted":"#8B8983","triangle":"#D8D6CF","triangleInk":"#161616","triangleBorder":"rgba(20, 20, 20, 0.28)","btnSolidBg":"#121212","btnSolidInk":"#F2F1EC","crosshair":"rgba(255, 255, 255, 0.72)","crosshairActive":"rgba(255, 255, 255, 1)","line":"rgba(255, 255, 255, 0.16)","lineStrong":"rgba(255, 255, 255, 0.42)","chipBg":"#1E1E1E","chipBorder":"rgba(255, 255, 255, 0.08)","accent":"#F2F1EC","accentInk":"#111111"},"phosphor-cobalt":{"name":"Phosphor Cobalt","bg":"#0B0E14","surface":"#141A24","surfacePanel":"#0F141D","ink":"#EBF2FF","muted":"#7D8DA6","triangle":"#DCE5F2","triangleInk":"#0C121E","triangleBorder":"rgba(12, 18, 30, 0.26)","btnSolidBg":"#0C121E","btnSolidInk":"#EBF2FF","crosshair":"rgba(198, 220, 255, 0.72)","crosshairActive":"rgba(96, 165, 250, 1)","line":"rgba(148, 184, 255, 0.18)","lineStrong":"rgba(96, 165, 250, 0.56)","chipBg":"#151D2B","chipBorder":"rgba(148, 184, 255, 0.14)","accent":"#60A5FA","accentInk":"#07101F"},"warm-chalk-dark":{"name":"Warm Chalk Dark","bg":"#141312","surface":"#201E1C","surfacePanel":"#191715","ink":"#F4EFE8","muted":"#968E84","triangle":"#E2D9CE","triangleInk":"#171513","triangleBorder":"rgba(23, 21, 19, 0.26)","btnSolidBg":"#171513","btnSolidInk":"#F4EFE8","crosshair":"rgba(244, 239, 232, 0.72)","crosshairActive":"rgba(232, 168, 124, 1)","line":"rgba(244, 239, 232, 0.16)","lineStrong":"rgba(232, 168, 124, 0.52)","chipBg":"#211E1B","chipBorder":"rgba(244, 239, 232, 0.10)","accent":"#E8A87C","accentInk":"#141312"}};
+  var DATA = {"theme":"obsidian-grid","siteTitle":"KUBE \u0026 PILL — Constellation Grid Folio","brand":"STARFIELD","introCard":{"notice":"This interactive constellation features crisp motion and high-contrast visuals built for mouse and touch.","emphasis":"Ready to enter the grid?","skipLabel":"Skip intro","continueLabel":"Continue","justProjectsLabel":"I just want to see projects"},"constellationKicker":"CONSTELLATION ARCHIVE // 2024—2026","constellationTitle":"Selected Spatial \u0026 Motion Projects","worksHeadline":"Bold Identities,","worksSubheadline":"Empathetic Motion.","navLabels":{"works":"Works","about":"About","contact":"Contact","worksFilterLabel":"Open Filterable Grid","allFormatsLabel":"All formats","allSkillsLabel":"All skills","closeLabel":"CLOSE [ESC]","prevLabel":"← PREV","nextLabel":"NEXT →","copyToast":"Copied to clipboard"},"projects":[{"id":"release-announcement","title":"Starfield Release Announcement","format":"Work","category":"3D Motion Design","year":"2026","client":"Starfield Studio","role":"Art Direction / 3D","aspect":"wide","summary":"Atmospheric red-horizon launch film crafted for our studio's new spatial portfolio identity. Volumetric light shafts and stark silhouettes establish immediate tension within the opening frame.","deliverables":"Launch Film, Key Visuals, Spatial Identity","image":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDk2MCA2MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgICA8ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJyaFNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMwZDBiMGMiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjU2JSIgc3RvcC1jb2xvcj0iIzI2MTExMCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iODIlIiBzdG9wLWNvbG9yPSIjN2MxZDEyIi8+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZmY2YjRhIi8+CiAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgIDxyYWRpYWxHcmFkaWVudCBpZD0icmhHbG93IiBjeD0iNTAlIiBjeT0iODglIiByPSI1OCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmU1ZDgiIHN0b3Atb3BhY2l0eT0iMC45NiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMjglIiBzdG9wLWNvbG9yPSIjZmY1MzJkIiBzdG9wLW9wYWNpdHk9IjAuODgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjY4JSIgc3RvcC1jb2xvcj0iIzdmMTMwZCIgc3RvcC1vcGFjaXR5PSIwLjI4Ii8+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMGMwYTBhIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPC9yYWRpYWxHcmFkaWVudD4KICAgICAgPGZpbHRlciBpZD0iYmx1clNvZnQiPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjIwIi8+PC9maWx0ZXI+CiAgICA8L2RlZnM+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjYwMCIgZmlsbD0idXJsKCNyaFNreSkiLz4KICAgIDxlbGxpcHNlIGN4PSI0ODAiIGN5PSI1NDAiIHJ4PSI1MjAiIHJ5PSIyMDAiIGZpbGw9InVybCgjcmhHbG93KSIvPgogICAgPGcgZmlsdGVyPSJ1cmwoI2JsdXJTb2Z0KSIgb3BhY2l0eT0iMC41OCI+CiAgICAgIDxyZWN0IHg9IjIwMCIgeT0iMTIwIiB3aWR0aD0iOTAiIGhlaWdodD0iNDAwIiBmaWxsPSIjZmYzYzFmIi8+CiAgICAgIDxyZWN0IHg9IjY1MCIgeT0iOTAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNDMwIiBmaWxsPSIjZmY0ZDI5Ii8+CiAgICAgIDxyZWN0IHg9IjQ0MCIgeT0iMjEwIiB3aWR0aD0iNDQiIGhlaWdodD0iMzEwIiBmaWxsPSIjZmY4NDYyIi8+CiAgICA8L2c+CiAgICA8cGF0aCBkPSJNMCA0NzUgTDE0MCA0NTggTDI2MCA0NzIgTDQwMCA0MzIgTDU0MCA0NDQgTDY5MCA0NjIgTDg0MCA0MzggTDk2MCA0NTQgTDk2MCA2MDAgTDAgNjAwIFoiIGZpbGw9IiMxNzA4MDYiIG9wYWNpdHk9IjAuNTUiLz4KICAgIDxwYXRoIGQ9Ik0xOTYgNDcyIEMxOTIgNDM4IDIwMiAzODUgMjE2IDM2NCBDMjIyIDM1NSAyMTUgMzQ0IDIxOCAzMzIgQzIyMiAzMjAgMjQyIDMyMCAyNDYgMzMyIEMyNTAgMzQ0IDI0NCAzNTggMjU4IDM3MiBDMjcwIDM4NSAyNjggNDQwIDI2NCA0NzIgWiIgZmlsbD0iI2ZmNGUyYiIvPgogICAgPHBhdGggZD0iTTQ2MCA0MzYgQzQ1OCA0MTYgNDYyIDM5NiA0NjggMzg2IEM0NzAgMzc5IDQ2OCAzNzIgNDc0IDM3MCBDNDgwIDM2OCA0ODUgMzczIDQ4NSAzODEgQzQ4NSAzODggNDkyIDM5NCA0OTEgNDEwIEw0ODggNDM4IFoiIGZpbGw9IiMxYTA5MDciIG9wYWNpdHk9IjAuODgiLz4KICAgIDxwYXRoIGQ9Ik02ODAgNDY4IEM2NzQgNDI2IDY4NiAzNzYgNzA0IDM1MiBDNzEwIDM0MiA3MDIgMzI4IDcxMiAzMTYgQzcyNCAzMDQgNzQ4IDMxMCA3NTIgMzI4IEM3NTUgMzQ0IDc0NiAzNTYgNzYyIDM3MiBDNzgwIDM5MiA3ODIgNDQwIDc3OCA0NjggWiIgZmlsbD0iI2ZmNjIzZiIvPgogICAgPHJlY3QgeT0iNTE2IiB3aWR0aD0iOTYwIiBoZWlnaHQ9Ijg0IiBmaWxsPSJ1cmwoI3JoR2xvdykiIG9wYWNpdHk9IjAuOCIvPgogICAgPGVsbGlwc2UgY3g9IjQ4MCIgY3k9IjU5NiIgcng9IjQ2MCIgcnk9IjYwIiBmaWxsPSIjZmZmMGU4IiBvcGFjaXR5PSIwLjQ2Ii8+CiAgPC9zdmc+"},{"id":"prism-modular","title":"Modular Prism Identity System","format":"Work","category":"Branding","year":"2026","client":"Forma Collective","role":"Brand Direction / CGI","aspect":"sq","summary":"Tactile studio-lit modular geometry anchored by an alabaster diamond aperture. Built to scale seamlessly across exhibition posters, web hero loops, and motion title cards.","deliverables":"Brand System, 3D Assets, Motion Toolkit","image":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjgwMCIgdmlld0JveD0iMCAwIDgwMCA4MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgICA8ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJwY0JnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2Y0ZjNlZiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2Q4ZDZjZiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImN1YmVBIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmNmI2YiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmOWY0MyIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImN1YmVCIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzQ4ZGJmYiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzVmMjdjZCIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImN1YmVDIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZlY2E1NyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmOWZmMyIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImN1YmVEIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzFkZDFhMSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzJlODZkZSIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InNwaEEiIGN4PSIzNSUiIGN5PSIzMiUiIHI9IjY1JSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iMzglIiBzdG9wLWNvbG9yPSIjZmY3OWM2Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjOGIyYzY4Ii8+CiAgICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ic3BoQiIgY3g9IjMyJSIgY3k9IjMwJSIgcj0iNjglIj4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmZmZWY1Ii8+PHN0b3Agb2Zmc2V0PSI0NSUiIHN0b3AtY29sb3I9IiM3ZWY5ZmYiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwZjVlOGEiLz4KICAgICAgPC9yYWRpYWxHcmFkaWVudD4KICAgICAgPHJhZGlhbEdyYWRpZW50IGlkPSJzcGhDIiBjeD0iMzUlIiBjeT0iMzAlIiByPSI2OCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmY0YzQiLz48c3RvcCBvZmZzZXQ9IjQ1JSIgc3RvcC1jb2xvcj0iI2ZmYWU0MiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2I4MzIyNyIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8ZmlsdGVyIGlkPSJkcm9wU2hhZG93Ij48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMTQiIHN0ZERldmlhdGlvbj0iMTYiIGZsb29kLWNvbG9yPSIjMTExMTExIiBmbG9vZC1vcGFjaXR5PSIwLjI0Ii8+PC9maWx0ZXI+CiAgICA8L2RlZnM+CiAgICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjgwMCIgZmlsbD0idXJsKCNwY0JnKSIvPgogICAgPGcgZmlsdGVyPSJ1cmwoI2Ryb3BTaGFkb3cpIj4KICAgICAgPHJlY3QgeD0iNDAiIHk9IjMwIiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjE3MCIgcng9IjIwIiBmaWxsPSJ1cmwoI2N1YmVCKSIgdHJhbnNmb3JtPSJyb3RhdGUoMTQgMTI1IDExNSkiLz4KICAgICAgPHJlY3QgeD0iMjYwIiB5PSIxMCIgd2lkdGg9IjE1MCIgaGVpZ2h0PSIxNTAiIHJ4PSIxOCIgZmlsbD0idXJsKCNjdWJlQykiIHRyYW5zZm9ybT0icm90YXRlKC0xNiAzMzUgODUpIi8+CiAgICAgIDxyZWN0IHg9IjUyMCIgeT0iMzAiIHdpZHRoPSIxOTAiIGhlaWdodD0iMTkwIiByeD0iMjIiIGZpbGw9InVybCgjY3ViZUQpIiB0cmFuc2Zvcm09InJvdGF0ZSgyMiA2MTUgMTI1KSIvPgogICAgICA8Y2lyY2xlIGN4PSIxMzUiIGN5PSIyODAiIHI9Ijg4IiBmaWxsPSJ1cmwoI3NwaEEpIi8+CiAgICAgIDxjaXJjbGUgY3g9IjY3MCIgY3k9IjMxMCIgcj0iOTgiIGZpbGw9InVybCgjc3BoQikiLz4KICAgICAgPHJlY3QgeD0iMTkwIiB5PSIxNTAiIHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiByeD0iMjIiIGZpbGw9InVybCgjY3ViZUEpIiB0cmFuc2Zvcm09InJvdGF0ZSgyOCAyODAgMjQwKSIvPgogICAgICA8cmVjdCB4PSI0MTAiIHk9IjE0MCIgd2lkdGg9IjE4NSIgaGVpZ2h0PSIxODUiIHJ4PSIyMiIgZmlsbD0idXJsKCNjdWJlQikiIHRyYW5zZm9ybT0icm90YXRlKC0xOCA1MDIgMjMyKSIvPgogICAgICA8Y2lyY2xlIGN4PSIxMTAiIGN5PSI1NDAiIHI9IjEwMiIgZmlsbD0idXJsKCNzcGhDKSIvPgogICAgICA8cmVjdCB4PSI1MTAiIHk9IjQ1MCIgd2lkdGg9IjIxMCIgaGVpZ2h0PSIyMTAiIHJ4PSIyNiIgZmlsbD0idXJsKCNjdWJlQSkiIHRyYW5zZm9ybT0icm90YXRlKC0yNCA2MTUgNTU1KSIvPgogICAgICA8Y2lyY2xlIGN4PSIzMzAiIGN5PSI2NTAiIHI9Ijk1IiBmaWxsPSJ1cmwoI3NwaEIpIi8+CiAgICAgIDxyZWN0IHg9IjE1MCIgeT0iNTQwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgcng9IjIwIiBmaWxsPSJ1cmwoI2N1YmVEKSIgdHJhbnNmb3JtPSJyb3RhdGUoMTggMjMwIDYyMCkiLz4KICAgICAgPGNpcmNsZSBjeD0iNjMwIiBjeT0iNjgwIiByPSI4NCIgZmlsbD0idXJsKCNzcGhBKSIvPgogICAgICA8cmVjdCB4PSIzNDAiIHk9IjQyMCIgd2lkdGg9IjE3NSIgaGVpZ2h0PSIxNzUiIHJ4PSIyMCIgZmlsbD0idXJsKCNjdWJlQykiIHRyYW5zZm9ybT0icm90YXRlKDMyIDQyNyA1MDcpIi8+CiAgICA8L2c+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MDAsNDkwKSByb3RhdGUoNDUpIiBmaWx0ZXI9InVybCgjZHJvcFNoYWRvdykiPgogICAgICA8cGF0aCBkPSJNLTEyOCwtMTI4IEgxMjggVjEyOCBILTEyOCBaIE0tNTgsLTU4IFY1OCBINTggVi01OCBaIiBmaWxsPSIjZGVkY2Q2IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz4KICAgIDwvZz4KICA8L3N2Zz4="},{"id":"cobalt-ev-cgi","title":"Veloce R4 Electric CGI Campaign","format":"Work","category":"3D Motion Design","year":"2026","client":"Veloce Electric","role":"CGI Direction / Lookdev","aspect":"tall","summary":"Full-CGI automotive launch visuals set inside a cool architectural glass atrium. Controlled studio reflections emphasize sculpted surfacing and crisp LED signature lighting.","deliverables":"Hero Renders, Studio Lighting, Press Stills","image":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjgyMCIgdmlld0JveD0iMCAwIDgwMCA4MjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgICA8ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJjYldhbGwiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjM2M4YTllIi8+PHN0b3Agb2Zmc2V0PSI1MCUiIHN0b3AtY29sb3I9IiMxZjU5NzAiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMDJiMzgiLz4KICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJjYkdsYXNzIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2E4ZGNlOCIgc3RvcC1vcGFjaXR5PSIwLjU1Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMWQ0ZjYzIiBzdG9wLW9wYWNpdHk9IjAuMSIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvZHlQYWludCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM4ZWMwZGYiLz48c3RvcCBvZmZzZXQ9IjQ4JSIgc3RvcC1jb2xvcj0iIzRlN2ZhMyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzIyM2I1MiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9IndpbmRzaGllbGQiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMjYzODQ3Ii8+PHN0b3Agb2Zmc2V0PSI0NSUiIHN0b3AtY29sb3I9IiM1ZDdmOTkiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMDE4MjAiLz4KICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iODIwIiBmaWxsPSJ1cmwoI2NiV2FsbCkiLz4KICAgIDxwb2x5Z29uIHBvaW50cz0iMCwwIDQxMCwwIDI0MCw4MjAgMCw4MjAiIGZpbGw9InVybCgjY2JHbGFzcykiLz4KICAgIDxwb2x5Z29uIHBvaW50cz0iMzYwLDAgNTkwLDAgNDgwLDM2MCAyODAsMzYwIiBmaWxsPSIjYmNlYmY1IiBvcGFjaXR5PSIwLjIyIi8+CiAgICA8ZWxsaXBzZSBjeD0iNDIwIiBjeT0iNzcwIiByeD0iMzQwIiByeT0iNDQiIGZpbGw9IiMwOTEzMWEiIG9wYWNpdHk9IjAuNjUiLz4KICAgIDxwYXRoIGQ9Ik01NSA2ODAgQzQ4IDUzMCwgODggMzcwLCAxNzUgMjY4IEMyNjUgMTgyLCA1OTUgMTY4LCA3NDAgMjQyIEM4MjAgMzMwLCA4MzUgNTQwLCA4MDAgNjgwIFoiIGZpbGw9InVybCgjYm9keVBhaW50KSIvPgogICAgPHBhdGggZD0iTTE2OCAyOTggQzI0MCAyMTgsIDU2MCAyMDIsIDY4NiAyNjYgTDcxMCAzODggQzU1MCAzNTYsIDI2MCAzNjgsIDEzNCA0MDUgWiIgZmlsbD0idXJsKCN3aW5kc2hpZWxkKSIgc3Ryb2tlPSIjMTQyMzMwIiBzdHJva2Utd2lkdGg9IjYiLz4KICAgIDxwYXRoIGQ9Ik0xMjggNDU0IEMyODAgNDE4LCA1NzAgNDA0LCA3NzAgNDM4IEw3ODggNTc1IEM2MDAgNTQ2LCAyODAgNTYyLCAxMTggNTk0IFoiIGZpbGw9IiMxNjFiMjAiIHN0cm9rZT0iIzllY2FlOCIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgICA8cmVjdCB4PSIyMDgiIHk9IjQ3NiIgd2lkdGg9IjEwMiIgaGVpZ2h0PSI2MiIgcng9IjE4IiBmaWxsPSIjMGMxMTE2IiBzdHJva2U9IiNkOGYyZmYiIHN0cm9rZS13aWR0aD0iNSIvPgogICAgPGNpcmNsZSBjeD0iMjU5IiBjeT0iNTA3IiByPSIxOCIgZmlsbD0iI2U2ZjdmZiIvPgogICAgPHJlY3QgeD0iNjUwIiB5PSI0NjAiIHdpZHRoPSI5NiIgaGVpZ2h0PSI1OCIgcng9IjE4IiBmaWxsPSIjMGMxMTE2IiBzdHJva2U9IiNkOGYyZmYiIHN0cm9rZS13aWR0aD0iNSIvPgogICAgPGNpcmNsZSBjeD0iNjk4IiBjeT0iNDg5IiByPSIxNiIgZmlsbD0iI2U2ZjdmZiIvPgogICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDk1LDQ4OCkgcm90YXRlKC00KSI+CiAgICAgIDxwb2x5Z29uIHBvaW50cz0iMCwtMzIgMjQsMCAwLDMyIC0yNCwwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlNGYzZmMiIHN0cm9rZS13aWR0aD0iNSIvPgogICAgICA8cG9seWdvbiBwb2ludHM9IjAsLTE2IDEyLDAgMCwxNiAtMTIsMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTRmM2ZjIiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDwvZz4KICAgIDxwYXRoIGQ9Ik0xNTAgNjE4IEw3NzAgNTgyIEw3NjUgNzEwIEM2MDAgNzI2LCAzMDAgNzQyLCAxNDAgNzMyIFoiIGZpbGw9IiMxZDI0MmMiLz4KICAgIDxyZWN0IHg9IjMzMCIgeT0iNjQ0IiB3aWR0aD0iMjM2IiBoZWlnaHQ9IjUyIiByeD0iNCIgZmlsbD0iI2Q4ZTNlYyIgdHJhbnNmb3JtPSJyb3RhdGUoLTMuMiA0NDggNjcwKSIvPgogICAgPHRleHQgeD0iNDQ4IiB5PSI2NzkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxMjE4MjAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyIiB0cmFuc2Zvcm09InJvdGF0ZSgtMy4yIDQ0OCA2NzApIj5OTy0wNDgtTFQ8L3RleHQ+CiAgPC9zdmc+"},{"id":"concrete-atrium","title":"Silent Atrium Spatial Study","format":"Experiments","category":"3D Motion Design","year":"2025","client":"Internal R\u0026D","role":"Lighting / Architecture","aspect":"wide","summary":"Minimalist brutalist concrete chamber lit purely by an overhead slit aperture. Explores stillness, proportion, and natural bounce light in real-time web spaces.","deliverables":"Real-Time Scene, Stills Series","image":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDk2MCA2MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgICA8ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJhdEJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzJjMmIyOSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE0MTMxMiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN1bkJlYW0iIHgxPSIwIiB5MT0iMCIgeDI9IjAuNCIgeTI9IjEiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmN2YyZTgiIHN0b3Atb3BhY2l0eT0iMC44OCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNjUlIiBzdG9wLWNvbG9yPSIjZDhkMmM3IiBzdG9wLW9wYWNpdHk9IjAuMjgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxNDEzMTIiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI2MDAiIGZpbGw9InVybCgjYXRCZykiLz4KICAgIDxwb2x5Z29uIHBvaW50cz0iMTgwLDAgNzgwLDAgOTIwLDYwMCA0MCw2MDAiIGZpbGw9IiMyMzIyMjAiLz4KICAgIDxwb2x5Z29uIHBvaW50cz0iMzQwLDAgNjIwLDAgNzYwLDYwMCAyMDAsNjAwIiBmaWxsPSJ1cmwoI3N1bkJlYW0pIi8+CiAgICA8cmVjdCB4PSIzNjgiIHk9IjIxMCIgd2lkdGg9IjIyNCIgaGVpZ2h0PSIyODgiIGZpbGw9IiMxMTEwMGYiLz4KICAgIDxyZWN0IHg9IjM5NCIgeT0iMjM2IiB3aWR0aD0iMTcyIiBoZWlnaHQ9IjI2MiIgZmlsbD0iI2U1ZGZkNSIgb3BhY2l0eT0iMC4xNiIvPgogICAgPHJlY3QgeD0iMCIgeT0iNDk4IiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjEwMiIgZmlsbD0iIzEwMTAwZiIvPgogICAgPHBvbHlnb24gcG9pbnRzPSIzNjgsNDk4IDU5Miw0OTggNzMwLDYwMCAyMzAsNjAwIiBmaWxsPSIjZWFlNGRhIiBvcGFjaXR5PSIwLjI4Ii8+CiAgPC9zdmc+"},{"id":"liquid-chrome-ux","title":"Fluid Chrome Design System","format":"Collabs","category":"Design System","year":"2025","client":"Nocturne Audio","role":"Creative Development","aspect":"sq","summary":"Sculptural metallic surface language translated into restrained UI tokens, motion curves, and interactive web shaders for an independent synthesizer brand.","deliverables":"Design Tokens, Web Shaders, Documentation","image":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjgwMCIgdmlld0JveD0iMCAwIDgwMCA4MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgICA8ZGVmcz4KICAgICAgPHJhZGlhbEdyYWRpZW50IGlkPSJsY0JnIiBjeD0iNTAlIiBjeT0iNDUlIiByPSI2MCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMyNzMyNDAiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwOTBiMGYiLz4KICAgICAgPC9yYWRpYWxHcmFkaWVudD4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJjaHJvbWUxIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2Y1ZjlmZiIvPjxzdG9wIG9mZnNldD0iNDAlIiBzdG9wLWNvbG9yPSIjOGRhNGJkIi8+PHN0b3Agb2Zmc2V0PSI3NSUiIHN0b3AtY29sb3I9IiMxZDJhMzgiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNkY2ViZmYiLz4KICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJjaHJvbWUyIiB4MT0iMSIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2E1ZDhmZiIvPjxzdG9wIG9mZnNldD0iNTAlIiBzdG9wLWNvbG9yPSIjMWUyOTNiIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZmZmZmZmIi8+CiAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8L2RlZnM+CiAgICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjgwMCIgZmlsbD0idXJsKCNsY0JnKSIvPgogICAgPHBhdGggZD0iTS00MCA0NjAgQzE2MCAxMjAsIDMyMCA2ODAsIDU2MCAyODAgQzY4MCA4MCwgNzYwIDIyMCwgODQwIDE2MCBMODQwIDUyMCBDNjgwIDY4MCwgNDIwIDI2MCwgMjIwIDU4MCBDMTAwIDc2MCwgMjAgNjQwLCAtNDAgNTgwIFoiIGZpbGw9InVybCgjY2hyb21lMSkiIG9wYWNpdHk9IjAuOTIiLz4KICAgIDxwYXRoIGQ9Ik0tMjAgMzQwIEMxOTAgNjAwLCA0MjAgODAsIDYyMCA0MjAgQzcyMCA1ODAsIDc4MCA0ODAsIDgzMCA0MzAgTDgzMCA2MjAgQzY0MCA3NjAsIDM5MCAyOTAsIDE2MCA2NjAgQzYwIDgwMCwgMTAgNjgwLCAtMjAgNjAwIFoiIGZpbGw9InVybCgjY2hyb21lMikiIG9wYWNpdHk9IjAuNjIiLz4KICAgIDxlbGxpcHNlIGN4PSIzODAiIGN5PSIzNjAiIHJ4PSIxNDAiIHJ5PSI2MCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC4xNiIgdHJhbnNmb3JtPSJyb3RhdGUoLTI0IDM4MCAzNjApIi8+CiAgPC9zdmc+"},{"id":"alpine-contour-map","title":"Alpine Contour Relief Maps","format":"Work","category":"Creative Development","year":"2025","client":"Nord Atlas Press","role":"Data Visuals / 3D","aspect":"wide","summary":"High-precision topographical relief slices rendered in obsidian stone and brushed warm bronze to accompany a long-form architectural documentary.","deliverables":"3D Relief Maps, Editorial Frames","image":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDk2MCA2MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgICA8ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJ0ckJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE4MTQxMCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzBiMDkwOCIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9InJpZGdlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzM2MjcxZCIvPjxzdG9wIG9mZnNldD0iNDglIiBzdG9wLWNvbG9yPSIjZDg5ZDcyIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMjIxOTEyIi8+CiAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8L2RlZnM+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjYwMCIgZmlsbD0idXJsKCN0ckJnKSIvPgogICAgPGc+CiAgICAgIDxwYXRoIGQ9Ik0wIDE5MCBRMjQwIDEyMCA0ODAgMjAwIFQ5NjAgMTc1IEw5NjAgNjAwIEwwIDYwMCBaIiBmaWxsPSIjMjExODEzIi8+CiAgICAgIDxwYXRoIGQ9Ik0wIDI0NSBRMjYwIDE1NSA1MDAgMjY1IFQ5NjAgMjIwIEw5NjAgNjAwIEwwIDYwMCBaIiBmaWxsPSIjMmYyMjFhIiBzdHJva2U9IiNlOGE4N2MiIHN0cm9rZS1vcGFjaXR5PSIwLjM1IiBzdHJva2Utd2lkdGg9IjEiLz4KICAgICAgPHBhdGggZD0iTTAgMzA1IFEyMjAgMjIwIDQ2MCAzMjUgVDk2MCAyODUgTDk2MCA2MDAgTDAgNjAwIFoiIGZpbGw9IiMzZjJkMjEiIHN0cm9rZT0iI2U4YTg3YyIgc3Ryb2tlLW9wYWNpdHk9IjAuNSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgIDxwYXRoIGQ9Ik0wIDM3MCBRMjgwIDI4MCA1NDAgMzgwIFQ5NjAgMzUwIEw5NjAgNjAwIEwwIDYwMCBaIiBmaWxsPSJ1cmwoI3JpZGdlKSIgb3BhY2l0eT0iMC42NSIvPgogICAgICA8cGF0aCBkPSJNMCA0NDAgUTI1MCAzNjUgNTEwIDQ1NSBUOTYwIDQyMCBMOTYwIDYwMCBMMCA2MDAgWiIgZmlsbD0iIzFiMTQxMCIgc3Ryb2tlPSIjZjVlZmU2IiBzdHJva2Utb3BhY2l0eT0iMC4yMiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgIDxwYXRoIGQ9Ik0wIDUxMCBRMjgwIDQ1NSA1NjAgNTIwIFQ5NjAgNDk1IEw5NjAgNjAwIEwwIDYwMCBaIiBmaWxsPSIjMGQwYjA5Ii8+CiAgICA8L2c+CiAgPC9zdmc+"},{"id":"signal-orange-object","title":"Signal Orange Acoustic Object","format":"Work","category":"Product Design","year":"2025","client":"Tactile Objects","role":"Art Direction / Industrial","aspect":"tall","summary":"Sculpted matte-plaster backdrop framing a bold signal-orange anodized acoustic disc. Stripped of clutter so material weight and shadow carry the entire frame.","deliverables":"Packaging, Campaign Stills, Web Launch","image":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjgyMCIgdmlld0JveD0iMCAwIDgwMCA4MjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgICA8ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJvZFdhbGwiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZTVlMWQ4Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjYzljM2I3Ii8+CiAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ib2RTcGhlcmUiIGN4PSIzNCUiIGN5PSIzMiUiIHI9IjcwJSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmOGU1YyIvPjxzdG9wIG9mZnNldD0iNTAlIiBzdG9wLWNvbG9yPSIjZjI0NDFkIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjOWUxZTA4Ii8+CiAgICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICAgIDxmaWx0ZXIgaWQ9Im9kQmx1ciI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMjQiLz48L2ZpbHRlcj4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iODIwIiBmaWxsPSJ1cmwoI29kV2FsbCkiLz4KICAgIDxlbGxpcHNlIGN4PSI0NzAiIGN5PSI0OTUiIHJ4PSIyMjAiIHJ5PSIyMDUiIGZpbGw9IiMxYjE4MTUiIG9wYWNpdHk9IjAuMzQiIGZpbHRlcj0idXJsKCNvZEJsdXIpIi8+CiAgICA8Y2lyY2xlIGN4PSIzODUiIGN5PSIzOTUiIHI9IjIyOCIgZmlsbD0idXJsKCNvZFNwaGVyZSkiLz4KICAgIDxjaXJjbGUgY3g9IjM4NSIgY3k9IjM5NSIgcj0iODgiIGZpbGw9IiNkZmRhY2YiLz4KICAgIDxlbGxpcHNlIGN4PSI0MTIiIGN5PSI0MjIiIHJ4PSI3NCIgcnk9IjcwIiBmaWxsPSIjMWExODE1IiBvcGFjaXR5PSIwLjE4IiBmaWx0ZXI9InVybCgjb2RCbHVyKSIvPgogIDwvc3ZnPg=="},{"id":"optical-prism-lab","title":"Optical Prism Dispersion Lab","format":"Experiments","category":"2D Motion Design","year":"2024","client":"Self-Initiated","role":"Motion Research","aspect":"wide","summary":"Controlled spectral dispersion study splitting a crisp warm light beam across dark studio glass planes for title sequence transitions.","deliverables":"Title Sequence, Shader Presets","image":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDk2MCA2MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgICA8ZGVmcz4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJzcGVjMSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZjRkNGQiIHN0b3Atb3BhY2l0eT0iMC44MiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmNGQ0ZCIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic3BlYzIiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIj4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmFjYzE1IiBzdG9wLW9wYWNpdHk9IjAuNzIiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNmYWNjMTUiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNwZWMzIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzM4YmRmOCIgc3RvcC1vcGFjaXR5PSIwLjgyIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMzhiZGY4IiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgPGxpbmVhckdyYWRpZW50IGlkPSJnbGFzc1RyaSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmZmZmYiIHN0b3Atb3BhY2l0eT0iMC4yOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzk0YTNiOCIgc3RvcC1vcGFjaXR5PSIwLjA2Ii8+CiAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8L2RlZnM+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjYwMCIgZmlsbD0iIzBlMGUxMCIvPgogICAgPHBvbHlnb24gcG9pbnRzPSIwLDMzMiA0MTUsMjg4IDQxNSwzMDIgMCwzNDYiIGZpbGw9IiNmZmY5ZWUiIG9wYWNpdHk9IjAuODIiLz4KICAgIDxwb2x5Z29uIHBvaW50cz0iNTM1LDI4MiA5NjAsMTc1IDk2MCwyNDUgNTM1LDI5NSIgZmlsbD0idXJsKCNzcGVjMSkiLz4KICAgIDxwb2x5Z29uIHBvaW50cz0iNTM1LDI5MiA5NjAsMjQ1IDk2MCwzMzUgNTM1LDMwOCIgZmlsbD0idXJsKCNzcGVjMikiLz4KICAgIDxwb2x5Z29uIHBvaW50cz0iNTM1LDMwNSA5NjAsMzM1IDk2MCw0NDAgNTM1LDMyMiIgZmlsbD0idXJsKCNzcGVjMykiLz4KICAgIDxwb2x5Z29uIHBvaW50cz0iNDgwLDEyMiA2NDIsNDI0IDMxOCw0MjQiIGZpbGw9InVybCgjZ2xhc3NUcmkpIiBzdHJva2U9IiNmMWVkZTkiIHN0cm9rZS1vcGFjaXR5PSIwLjc1IiBzdHJva2Utd2lkdGg9IjIiLz4KICAgIDxwb2x5Z29uIHBvaW50cz0iNDgwLDEyMiA2NDIsNDI0IDQ4MCwzNTAiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIi8+CiAgPC9zdmc+"},{"id":"swiss-monolith-press","title":"Monolith Quarterly Issue 04","format":"Collabs","category":"Branding","year":"2024","client":"Monolith Press","role":"Editorial / Identity","aspect":"sq","summary":"Strict geometric composition blending raw bone plaster stock with solid obsidian forms across print covers and digital reading interfaces.","deliverables":"Issue Identity, Print Layout, Digital Archive","image":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjgwMCIgdmlld0JveD0iMCAwIDgwMCA4MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjgwMCIgZmlsbD0iI2RjZDlkMCIvPgogICAgPHJlY3QgeD0iNzQiIHk9Ijc0IiB3aWR0aD0iMzI2IiBoZWlnaHQ9IjY1MiIgZmlsbD0iIzE0MTQxNCIvPgogICAgPGNpcmNsZSBjeD0iNTcwIiBjeT0iMjM4IiByPSIxNjQiIGZpbGw9IiMxNDE0MTQiLz4KICAgIDxyZWN0IHg9IjQyNiIgeT0iNDU0IiB3aWR0aD0iMzAwIiBoZWlnaHQ9IjI3MiIgZmlsbD0iI2M3YmZiMiIvPgogICAgPGNpcmNsZSBjeD0iNTc2IiBjeT0iNTkwIiByPSI3OCIgZmlsbD0iI2RjZDlkMCIvPgogICAgPHJlY3QgeD0iMjM2IiB5PSIyMzgiIHdpZHRoPSIxNjQiIGhlaWdodD0iMzI0IiBmaWxsPSIjZGNkOWQwIiBvcGFjaXR5PSIwLjEyIi8+CiAgPC9zdmc+"},{"id":"midnight-orbital-engine","title":"Chronos Orbital Web Experience","format":"Work","category":"Creative Development","year":"2024","client":"Observatory Lab","role":"Interactive Direction","aspect":"wide","summary":"Interactive celestial navigation prototype combining deep midnight cobalt atmosphere, glass orbital rings, and crisp zero-latency keyboard controls.","deliverables":"Interactive Prototype, Sound Direction","image":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTYwIiBoZWlnaHQ9IjYwMCIgdmlld0JveD0iMCAwIDk2MCA2MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgICA8ZGVmcz4KICAgICAgPHJhZGlhbEdyYWRpZW50IGlkPSJtb0JnIiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1OCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMxOTJhNGQiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwNzBhMTAiLz4KICAgICAgPC9yYWRpYWxHcmFkaWVudD4KICAgICAgPHJhZGlhbEdyYWRpZW50IGlkPSJwbGFuZXQiIGN4PSIzNCUiIGN5PSIzMiUiIHI9IjY4JSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iMjglIiBzdG9wLWNvbG9yPSIjOGVjNWZmIi8+PHN0b3Agb2Zmc2V0PSI3MiUiIHN0b3AtY29sb3I9IiMxZDM1NjYiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwOTExMjAiLz4KICAgICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDwvZGVmcz4KICAgIDxyZWN0IHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIiBmaWxsPSJ1cmwoI21vQmcpIi8+CiAgICA8ZWxsaXBzZSBjeD0iNDgwIiBjeT0iMzAwIiByeD0iMzQwIiByeT0iOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzllY2JmZiIgc3Ryb2tlLW9wYWNpdHk9IjAuNTIiIHN0cm9rZS13aWR0aD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTE0IDQ4MCAzMDApIi8+CiAgICA8Y2lyY2xlIGN4PSI0ODAiIGN5PSIzMDAiIHI9IjEzOCIgZmlsbD0idXJsKCNwbGFuZXQpIi8+CiAgICA8ZWxsaXBzZSBjeD0iNDgwIiBjeT0iMzAwIiByeD0iMzQwIiByeT0iOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U4ZjNmZiIgc3Ryb2tlLW9wYWNpdHk9IjAuNzIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iMjgwIDU2MCIgc3Ryb2tlLWRhc2hvZmZzZXQ9Ii0xNDAiIHRyYW5zZm9ybT0icm90YXRlKC0xNCA0ODAgMzAwKSIvPgogICAgPGNpcmNsZSBjeD0iNzYwIiBjeT0iMjE0IiByPSIxNiIgZmlsbD0iI2U4ZjNmZiIvPgogIDwvc3ZnPg=="}],"about":{"title":"Independent studio crafting precise visual systems and interactive worlds.","manifesto":"We pair architectural restraint with tactile 3D motion and crisp interactive engineering. Every project begins with structure, proportion, and light — stripping away noise until only the essential silhouette remains.","capabilities":["3D Motion Direction \u0026 CGI","Interactive Web \u0026 Creative Dev","Brand Identity Systems","Design Systems \u0026 UX Prototypes"],"clients":["Veloce Electric","Nocturne Audio","Nord Atlas","Monolith Press","Forma Collective","Observatory Lab"],"location":"Shanghai / Paris · Worldwide"},"contact":{"title":"Let's build something sharp together.","email":"hello@starfield-grid.studio","availability":"Available for Q2 2026 commissions","socials":[{"label":"Xiaohongshu","value":"@STARFIELD_LAB"},{"label":"WeChat","value":"starfield_grid"},{"label":"Instagram","value":"@starfield.grid"},{"label":"Behance","value":"behance.net/starfieldgrid"}]}};
+
+  var state = {
+    view: "hero",
+    formatFilter: "ALL",
+    skillFilter: "ALL",
+    drawerMode: null,
+    activeProjectIdx: 0,
+    soundOn: false,
+    audioCtx: null,
+    introStart: performance.now(),
+    pointerX: -9999,
+    pointerY: -9999,
+    pulses: []
+  };
+
+  var canvas = document.getElementById("crosshair-canvas");
+  var ctx = canvas.getContext("2d");
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var vw = window.innerWidth, vh = window.innerHeight;
+
+  var heroGate = document.getElementById("hero-gate");
+  var triTiltWrap = document.getElementById("tri-tilt-wrap");
+  var triCard = document.getElementById("tri-card");
+  var btnJustProjects = document.getElementById("btn-just-projects");
+  var constellationView = document.getElementById("constellation-view");
+  var constGrid = document.getElementById("const-grid");
+  var worksView = document.getElementById("works-view");
+  var formatFilters = document.getElementById("format-filters");
+  var skillFilters = document.getElementById("skill-filters");
+  var galleryGrid = document.getElementById("gallery-grid");
+  var btnMute = document.getElementById("btn-mute");
+  var icoMute = document.getElementById("ico-mute");
+  var drawer = document.getElementById("drawer");
+  var drawerBackdrop = document.getElementById("drawer-backdrop");
+  var drawerTag = document.getElementById("drawer-tag");
+  var drawerBody = document.getElementById("drawer-body");
+  var drawerFoot = document.getElementById("drawer-foot");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function isMobile() { return window.innerWidth <= 820; }
+  function getThemeObj() { return THEMES[DATA.theme] || THEMES["obsidian-grid"]; }
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("is-show"); }, 1800);
+  }
+
+  function copyText(val) {
+    var msg = (DATA.navLabels && DATA.navLabels.copyToast) || "Copied";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(function () { showToast(msg); }).catch(function () { fallbackCopy(val, msg); });
+    } else { fallbackCopy(val, msg); }
+  }
+  function fallbackCopy(val, msg) {
+    var ta = document.createElement("textarea");
+    ta.value = val; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    showToast(msg);
+  }
+
+  function playTick(freq) {
+    if (!state.soundOn) return;
+    try {
+      if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var c = state.audioCtx;
+      var osc = c.createOscillator();
+      var gain = c.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq || 420, c.currentTime);
+      gain.gain.setValueAtTime(0.05, c.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.14);
+      osc.connect(gain); gain.connect(c.destination);
+      osc.start(); osc.stop(c.currentTime + 0.15);
+    } catch (e) {}
+  }
+
+  function applyTheme() {
+    var t = getThemeObj();
+    var r = document.documentElement;
+    r.setAttribute("data-theme", DATA.theme || "obsidian-grid");
+    r.style.setProperty("--bg", t.bg);
+    r.style.setProperty("--surface", t.surface);
+    r.style.setProperty("--surface-panel", t.surfacePanel);
+    r.style.setProperty("--ink", t.ink);
+    r.style.setProperty("--muted", t.muted);
+    r.style.setProperty("--tri-bg", t.triangle);
+    r.style.setProperty("--tri-ink", t.triangleInk);
+    r.style.setProperty("--tri-border", t.triangleBorder);
+    r.style.setProperty("--btn-solid-bg", t.btnSolidBg);
+    r.style.setProperty("--btn-solid-ink", t.btnSolidInk);
+    r.style.setProperty("--line", t.line);
+    r.style.setProperty("--line-strong", t.lineStrong);
+    r.style.setProperty("--chip-bg", t.chipBg);
+    r.style.setProperty("--chip-border", t.chipBorder);
+    r.style.setProperty("--accent", t.accent);
+    r.style.setProperty("--accent-ink", t.accentInk);
+  }
+
+  function resizeCanvas() {
+    vw = window.innerWidth; vh = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(vw * dpr));
+    canvas.height = Math.max(1, Math.floor(vh * dpr));
+    canvas.style.width = vw + "px";
+    canvas.style.height = vh + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnPulse(x, y, strength) {
+    state.pulses.push({ x: x, y: y, start: performance.now(), strength: strength || 1 });
+    if (state.pulses.length > 5) state.pulses.shift();
+  }
+
+  function syncCopy() {
+    var nav = DATA.navLabels || {};
+    var ic = DATA.introCard || {};
+    document.title = DATA.siteTitle || DATA.brand || "Constellation Grid Folio";
+    document.getElementById("btn-brand").textContent = DATA.brand || "Kube & Pill";
+    document.getElementById("nav-works").textContent = nav.works || "Works";
+    document.getElementById("nav-about").textContent = nav.about || "About";
+    document.getElementById("nav-contact").textContent = nav.contact || "Contact";
+    document.getElementById("txt-tri-line1").textContent = ic.notice || "";
+    document.getElementById("txt-tri-bold").textContent = ic.emphasis || "";
+    document.getElementById("btn-skip-intro").textContent = ic.skipLabel || "Skip intro";
+    document.getElementById("btn-continue").textContent = ic.continueLabel || "Continue";
+    document.getElementById("btn-just-projects").textContent = ic.justProjectsLabel || "I just want to see projects";
+    document.getElementById("txt-const-kicker").textContent = DATA.constellationKicker || "CONSTELLATION INDEX";
+    document.getElementById("txt-const-title").textContent = DATA.constellationTitle || "Selected Projects";
+    document.getElementById("btn-const-to-works").textContent = nav.worksFilterLabel || "Filter Works Grid";
+    document.getElementById("txt-works-h1").textContent = DATA.worksHeadline || "Bold Identities,";
+    document.getElementById("txt-works-h2").textContent = DATA.worksSubheadline || "Empathetic Motion.";
+    document.getElementById("drawer-close").textContent = nav.closeLabel || "CLOSE [ESC]";
+    document.getElementById("drawer-prev").textContent = nav.prevLabel || "← PREV";
+    document.getElementById("drawer-next").textContent = nav.nextLabel || "NEXT →";
+    updateNavActive();
+  }
+
+  function updateNavActive() {
+    document.getElementById("nav-works").classList.toggle("is-active", state.view === "works" || state.view === "constellation");
+    document.getElementById("nav-about").classList.toggle("is-active", state.drawerMode === "about");
+    document.getElementById("nav-contact").classList.toggle("is-active", state.drawerMode === "contact");
+  }
+
+  function setView(mode) {
+    state.view = mode;
+    heroGate.classList.toggle("is-hidden", mode !== "hero");
+    constellationView.classList.toggle("is-open", mode === "constellation");
+    worksView.classList.toggle("is-open", mode === "works");
+    if (mode === "constellation") { constellationView.scrollTop = 0; spawnPulse(vw * 0.5, vh * 0.5, 1.1); }
+    if (mode === "works") { worksView.scrollTop = 0; renderWorksGallery(); }
+    updateNavActive();
+  }
+
+  function ratioClass(ratio) {
+    if (ratio === "sq") return "ratio-sq";
+    if (ratio === "tall") return "ratio-tall";
+    return "ratio-wide";
+  }
+
+  function renderConstellationGrid() {
+    var projects = DATA.projects || [];
+    constGrid.innerHTML = "";
+    projects.forEach(function (p, idx) {
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "const-card" + (idx % 3 === 1 ? " is-offset" : "");
+      card.innerHTML =
+        '<div class="work-media ' + ratioClass(p.aspect) + '">' +
+          '<img src="' + esc(p.image || "") + '" alt="' + esc(p.title || "") + '">' +
+        '</div>' +
+        '<div class="work-caption">' + esc(p.title || "") + '</div>';
+      card.addEventListener("click", function () { playTick(520); openProjectDrawer(idx); });
+      constGrid.appendChild(card);
+    });
+  }
+
+  function renderWorksGallery() {
+    var projects = DATA.projects || [];
+    var nav = DATA.navLabels || {};
+    var formatMeta = [
+      { key: "Work", color: "#ef4444" },
+      { key: "Collabs", color: "#a78bfa" },
+      { key: "Experiments", color: "#a3e635" }
+    ];
+
+    formatFilters.innerHTML = "";
+    var allFmtBtn = document.createElement("button");
+    allFmtBtn.type = "button";
+    allFmtBtn.className = "filter-chip" + (state.formatFilter === "ALL" ? " is-active" : "");
+    allFmtBtn.innerHTML = '<span>' + esc(nav.allFormatsLabel || "All formats") + '</span><span class="chip-count">' + pad2(projects.length) + '</span>';
+    allFmtBtn.addEventListener("click", function () { state.formatFilter = "ALL"; renderWorksGallery(); playTick(460); });
+    formatFilters.appendChild(allFmtBtn);
+
+    formatMeta.forEach(function (fm) {
+      var count = projects.filter(function (p) { return (p.format || "Work") === fm.key; }).length;
+      if (!count) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-chip" + (state.formatFilter === fm.key ? " is-active" : "");
+      btn.innerHTML = '<span class="chip-dot" style="background:' + fm.color + '"></span><span>' + esc(fm.key) + '</span><span class="chip-count">' + pad2(count) + '</span>';
+      btn.addEventListener("click", function () { state.formatFilter = fm.key; renderWorksGallery(); playTick(460); });
+      formatFilters.appendChild(btn);
+    });
+
+    var skillCounts = {};
+    var skillList = [];
+    projects.forEach(function (p) {
+      var cat = p.category || "Design";
+      if (!skillCounts[cat]) { skillCounts[cat] = 0; skillList.push(cat); }
+      skillCounts[cat]++;
+    });
+
+    skillFilters.innerHTML = "";
+    var allSkBtn = document.createElement("button");
+    allSkBtn.type = "button";
+    allSkBtn.className = "filter-chip" + (state.skillFilter === "ALL" ? " is-active" : "");
+    allSkBtn.innerHTML = '<span>' + esc(nav.allSkillsLabel || "All skills") + '</span><span class="chip-count">' + pad2(projects.length) + '</span>';
+    allSkBtn.addEventListener("click", function () { state.skillFilter = "ALL"; renderWorksGallery(); playTick(490); });
+    skillFilters.appendChild(allSkBtn);
+
+    skillList.forEach(function (sk) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-chip" + (state.skillFilter === sk ? " is-active" : "");
+      btn.innerHTML = '<span>' + esc(sk) + '</span><span class="chip-count">' + pad2(skillCounts[sk]) + '</span>';
+      btn.addEventListener("click", function () { state.skillFilter = sk; renderWorksGallery(); playTick(490); });
+      skillFilters.appendChild(btn);
+    });
+
+    galleryGrid.innerHTML = "";
+    projects.forEach(function (p, idx) {
+      if (state.formatFilter !== "ALL" && (p.format || "Work") !== state.formatFilter) return;
+      if (state.skillFilter !== "ALL" && (p.category || "Design") !== state.skillFilter) return;
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "gallery-card";
+      card.innerHTML =
+        '<div class="work-media ' + ratioClass(p.aspect) + '">' +
+          '<img src="' + esc(p.image || "") + '" alt="' + esc(p.title || "") + '">' +
+        '</div>' +
+        '<div class="work-caption">' + esc(p.title || "") + '</div>';
+      card.addEventListener("click", function () { playTick(520); openProjectDrawer(idx); });
+      galleryGrid.appendChild(card);
+    });
+  }
+
+  function openProjectDrawer(idx) {
+    var projects = DATA.projects || [];
+    if (!projects.length) return;
+    state.activeProjectIdx = ((idx % projects.length) + projects.length) % projects.length;
+    state.drawerMode = "project";
+    var p = projects[state.activeProjectIdx];
+    drawerTag.textContent = "PROJECT / " + pad2(state.activeProjectIdx + 1) + " — " + pad2(projects.length);
+    drawerBody.innerHTML =
+      '<div class="drawer-hero-img"><img src="' + esc(p.image || "") + '" alt="' + esc(p.title || "") + '"></div>' +
+      '<h2 class="drawer-title">' + esc(p.title || "") + '</h2>' +
+      '<div class="meta-grid">' +
+        '<div class="meta-cell"><div class="meta-label">FORMAT</div><div class="meta-val">' + esc(p.format || "Work") + '</div></div>' +
+        '<div class="meta-cell"><div class="meta-label">DISCIPLINE</div><div class="meta-val">' + esc(p.category || "-") + '</div></div>' +
+        '<div class="meta-cell"><div class="meta-label">CLIENT</div><div class="meta-val">' + esc(p.client || "-") + '</div></div>' +
+        '<div class="meta-cell"><div class="meta-label">YEAR</div><div class="meta-val">' + esc(p.year || "-") + '</div></div>' +
+      '</div>' +
+      '<p class="drawer-summary">' + esc(p.summary || "") + '</p>' +
+      (p.deliverables ? '<div class="section-block"><div class="section-kicker">DELIVERABLES</div><div class="client-tags">' + p.deliverables.split(/[,，\/]+/).map(function (d) { var s = d.trim(); return s ? '<span class="client-tag">' + esc(s) + '</span>' : ""; }).join("") + '</div></div>' : "");
+    drawerFoot.style.display = "grid";
+    openDrawerShell();
+  }
+
+  function openAboutDrawer() {
+    var ab = DATA.about || {};
+    state.drawerMode = "about";
+    drawerTag.textContent = "ABOUT / " + (ab.location || "");
+    var caps = (ab.capabilities || []).map(function (c) { return '<div class="cap-item">' + esc(c) + '</div>'; }).join("");
+    var clients = (ab.clients || []).map(function (c) { return '<span class="client-tag">' + esc(c) + '</span>'; }).join("");
+    drawerBody.innerHTML =
+      '<h2 class="drawer-title">' + esc(ab.title || "About") + '</h2>' +
+      '<p class="manifesto-text">' + esc(ab.manifesto || "") + '</p>' +
+      '<div class="section-block"><div class="section-kicker">CAPABILITIES</div><div class="cap-list">' + caps + '</div></div>' +
+      '<div class="section-block"><div class="section-kicker">SELECTED CLIENTS</div><div class="client-tags">' + clients + '</div></div>' +
+      '<div class="section-block"><div class="section-kicker">BASE</div><div class="meta-val">' + esc(ab.location || "") + '</div></div>';
+    drawerFoot.style.display = "none";
+    openDrawerShell();
+  }
+
+  function openContactDrawer() {
+    var ct = DATA.contact || {};
+    state.drawerMode = "contact";
+    drawerTag.textContent = "CONTACT / DIRECT";
+    var socials = (ct.socials || []).map(function (s) {
+      return '<button type="button" class="social-row" data-copy="' + esc(s.value || "") + '">' +
+        '<span class="social-lbl">' + esc(s.label || "") + '</span>' +
+        '<span class="social-val">' + esc(s.value || "") + ' ↗</span>' +
+      '</button>';
+    }).join("");
+    drawerBody.innerHTML =
+      '<div class="status-row"><span class="status-dot"></span><span>' + esc(ct.availability || "") + '</span></div>' +
+      '<h2 class="drawer-title">' + esc(ct.title || "Contact") + '</h2>' +
+      '<button type="button" class="email-big-btn" id="btn-copy-email"><span>' + esc(ct.email || "") + '</span><span style="font-family:var(--font-mono);font-size:12px;">COPY</span></button>' +
+      '<div class="section-block"><div class="section-kicker">CHANNELS</div><div style="display:flex;flex-direction:column;gap:8px;">' + socials + '</div></div>';
+    var emailBtn = document.getElementById("btn-copy-email");
+    if (emailBtn) emailBtn.addEventListener("click", function () { copyText(ct.email || ""); });
+    Array.from(drawerBody.querySelectorAll(".social-row")).forEach(function (el) {
+      el.addEventListener("click", function () { copyText(el.getAttribute("data-copy") || ""); });
+    });
+    drawerFoot.style.display = "none";
+    openDrawerShell();
+  }
+
+  function openDrawerShell() {
+    drawerBackdrop.classList.add("is-open");
+    drawer.classList.add("is-open");
+    drawer.setAttribute("aria-hidden", "false");
+    drawerBody.scrollTop = 0;
+    updateNavActive();
+  }
+
+  function closeDrawer() {
+    state.drawerMode = null;
+    drawerBackdrop.classList.remove("is-open");
+    drawer.classList.remove("is-open");
+    drawer.setAttribute("aria-hidden", "true");
+    updateNavActive();
+  }
+
+  function startIntro(forceReplay) {
+    state.introStart = performance.now();
+    if (forceReplay) {
+      closeDrawer();
+      setView("hero");
+      triCard.classList.remove("is-ready");
+      btnJustProjects.classList.remove("is-ready");
+    }
+    spawnPulse(vw * 0.5, vh * 0.5, 1.15);
+    setTimeout(function () { triCard.classList.add("is-ready"); }, forceReplay ? 180 : 120);
+    setTimeout(function () { btnJustProjects.classList.add("is-ready"); }, forceReplay ? 320 : 260);
+  }
+
+  /* 15 列 × 9 行 锐利纯白 + 准星矩阵（1:1 复刻 bench-01-hero.jpg） */
+  function drawFrame(now) {
+    var tObj = getThemeObj();
+    ctx.clearRect(0, 0, vw, vh);
+    ctx.fillStyle = tObj.bg;
+    ctx.fillRect(0, 0, vw, vh);
+
+    if (state.view !== "works") {
+      state.pulses = state.pulses.filter(function (pl) { return (now - pl.start) < 1600; });
+
+      var cols = isMobile() ? 5 : 15;
+      var rows = isMobile() ? 9 : 9;
+      var padX = isMobile() ? 38 : 22;
+      var padY = isMobile() ? 18 : 48;
+      var stepX = cols > 1 ? (vw - padX * 2) / (cols - 1) : vw;
+      var stepY = rows > 1 ? (vh - padY * 2) / (rows - 1) : vh;
+      var armBase = isMobile() ? 9.5 : 10.5;
+      var pointerActive = state.pointerX > -500 && state.pointerY > -500 && !isMobile();
+      var influenceR = 190;
+
+      ctx.lineWidth = isMobile() ? 1.2 : 1.15;
+      ctx.lineCap = "square";
+
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var bx = padX + c * stepX;
+          var by = padY + r * stepY;
+          var dx = 0, dy = 0, angle = 0, arm = armBase, activeBoost = 0;
+
+          /* 涟漪脉冲 */
+          for (var pi = 0; pi < state.pulses.length; pi++) {
+            var pl = state.pulses[pi];
+            var age = (now - pl.start) * 0.001;
+            var rad = age * 680;
+            var dist = Math.hypot(bx - pl.x, by - pl.y);
+            var wave = Math.exp(-Math.pow((dist - rad) / 85, 2)) * Math.max(0, 1 - age / 1.6) * pl.strength;
+            if (wave > 0.02) {
+              arm += wave * 3.2;
+              angle += wave * 0.55;
+              activeBoost += wave;
+            }
+          }
+
+          /* 鼠标克制磁力响应 */
+          if (pointerActive) {
+            var mdx = state.pointerX - bx;
+            var mdy = state.pointerY - by;
+            var md = Math.hypot(mdx, mdy);
+            if (md < influenceR) {
+              var f = Math.pow(1 - md / influenceR, 2);
+              dx += mdx * f * 0.12;
+              dy += mdy * f * 0.12;
+              arm += f * 3.2;
+              angle += f * 0.6 * (mdx >= 0 ? 1 : -1);
+              activeBoost += f * 0.9;
+            }
+          }
+
+          var cx = bx + dx;
+          var cy = by + dy;
+          var snapX = Math.round(cx) + 0.5;
+          var snapY = Math.round(cy) + 0.5;
+
+          ctx.strokeStyle = activeBoost > 0.25 ? tObj.crosshairActive : tObj.crosshair;
+          ctx.globalAlpha = state.view === "constellation" ? (0.34 + Math.min(0.66, activeBoost * 0.6)) : 1;
+
+          if (angle === 0) {
+            ctx.beginPath();
+            ctx.moveTo(snapX - arm, snapY); ctx.lineTo(snapX + arm, snapY);
+            ctx.moveTo(snapX, snapY - arm); ctx.lineTo(snapX, snapY + arm);
+            ctx.stroke();
+          } else {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.moveTo(-arm, 0); ctx.lineTo(arm, 0);
+            ctx.moveTo(0, -arm); ctx.lineTo(0, arm);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(drawFrame);
+  }
+
+  /* 鼠标驱动三角卡片轻盈 3D 倾角 */
+  window.addEventListener("pointermove", function (e) {
+    state.pointerX = e.clientX; state.pointerY = e.clientY;
+    if (!isMobile() && state.view === "hero") {
+      var nx = (e.clientX / vw - 0.5) * 2;
+      var ny = (e.clientY / vh - 0.5) * 2;
+      var rx = (-ny * 6.5).toFixed(2);
+      var ry = (nx * 7.5).toFixed(2);
+      triTiltWrap.style.transform = "perspective(1100px) rotateX(" + rx + "deg) rotateY(" + ry + "deg)";
+    }
+  });
+  window.addEventListener("pointerleave", function () {
+    state.pointerX = -9999; state.pointerY = -9999;
+    triTiltWrap.style.transform = "perspective(1100px) rotateX(0deg) rotateY(0deg)";
+  });
+  canvas.addEventListener("pointerdown", function (e) {
+    spawnPulse(e.clientX, e.clientY, 1.0);
+    playTick(360);
+  });
+  window.addEventListener("resize", resizeCanvas);
+
+  /* 按钮与导航绑定 */
+  document.getElementById("btn-brand").addEventListener("click", function () {
+    closeDrawer(); setView("hero"); spawnPulse(vw * 0.5, vh * 0.5, 1.0); playTick(380);
+  });
+  document.getElementById("nav-works").addEventListener("click", function () {
+    closeDrawer(); setView("works"); playTick(440);
+  });
+  document.getElementById("nav-about").addEventListener("click", function () {
+    if (state.drawerMode === "about") closeDrawer(); else openAboutDrawer();
+    playTick(440);
+  });
+  document.getElementById("nav-contact").addEventListener("click", function () {
+    if (state.drawerMode === "contact") closeDrawer(); else openContactDrawer();
+    playTick(440);
+  });
+  document.getElementById("btn-skip-intro").addEventListener("click", function () {
+    playTick(480); setView("works");
+  });
+  document.getElementById("btn-continue").addEventListener("click", function () {
+    playTick(560); setView("constellation");
+  });
+  document.getElementById("btn-just-projects").addEventListener("click", function () {
+    playTick(480); setView("works");
+  });
+  document.getElementById("btn-const-to-works").addEventListener("click", function () {
+    playTick(460); setView("works");
+  });
+  btnMute.addEventListener("click", function () {
+    state.soundOn = !state.soundOn;
+    btnMute.classList.toggle("is-on", state.soundOn);
+    if (state.soundOn) {
+      icoMute.innerHTML = '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+      playTick(540);
+    } else {
+      icoMute.innerHTML = '<path d="M11 5L6 9H3v6h3l5 4V5z"/><line x1="21" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="15" y1="9" x2="21" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+    }
+  });
+
+  drawerBackdrop.addEventListener("click", closeDrawer);
+  document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+  document.getElementById("drawer-prev").addEventListener("click", function () { openProjectDrawer(state.activeProjectIdx - 1); });
+  document.getElementById("drawer-next").addEventListener("click", function () { openProjectDrawer(state.activeProjectIdx + 1); });
+
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeDrawer(); return; }
+    if (state.drawerMode === "project") {
+      if (e.key === "ArrowLeft") openProjectDrawer(state.activeProjectIdx - 1);
+      if (e.key === "ArrowRight") openProjectDrawer(state.activeProjectIdx + 1);
+      return;
+    }
+    if (e.code === "Space" && !e.repeat && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+      e.preventDefault();
+      spawnPulse(vw * 0.5, vh * 0.5, 1.25);
+      playTick(400);
+    }
+  });
+
+  /* 制作器实时热更新 API（不重播开场、不跳转当前视角） */
+  window.__updateConstellationData = function (nextData) {
+    if (!nextData || typeof nextData !== "object") return;
+    DATA = nextData;
+    applyTheme();
+    syncCopy();
+    renderConstellationGrid();
+    renderWorksGallery();
+    if (state.drawerMode === "project") openProjectDrawer(state.activeProjectIdx);
+    if (state.drawerMode === "about") openAboutDrawer();
+    if (state.drawerMode === "contact") openContactDrawer();
+    triCard.classList.add("is-ready");
+    btnJustProjects.classList.add("is-ready");
+  };
+  window.__replayConstellationIntro = function () { startIntro(true); };
+
+  window.addEventListener("message", function (ev) {
+    var msg = ev && ev.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "FOLIO_DATA_UPDATE" && msg.data) {
+      window.__updateConstellationData(msg.data);
+    } else if (msg.type === "FOLIO_REPLAY_INTRO") {
+      window.__replayConstellationIntro();
+    } else if (msg.type === "FOLIO_SET_VIEW" && msg.view) {
+      setView(msg.view);
+    }
+  });
+
+  applyTheme();
+  resizeCanvas();
+  syncCopy();
+  renderConstellationGrid();
+  renderWorksGallery();
+  startIntro(false);
+  requestAnimationFrame(drawFrame);
+})();
+</script>
+</body>
+</html>

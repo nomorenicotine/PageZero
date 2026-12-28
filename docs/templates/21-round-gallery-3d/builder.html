@@ -1,0 +1,2602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>360° 环形美术馆 · 漫游画廊制作器</title>
+<style>
+  :root {
+    --bg: #121214;
+    --panel: #19191C;
+    --card: #222226;
+    --line: #313137;
+    --ink: #F4F4F5;
+    --mute: #9F9FA8;
+    --accent: #E4C590;
+    --accent-ink: #16171A;
+    --accent-soft: rgba(228, 197, 144, 0.16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Inter", system-ui, sans-serif;
+    font-size: 13px;
+  }
+  .app { display: grid; grid-template-rows: 54px 1fr; height: 100%; }
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; background: var(--panel); border-bottom: 1px solid var(--line); gap: 12px;
+    min-width: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .brand-pill {
+    padding: 2px 9px; background: var(--accent-soft); color: var(--accent);
+    border: 1px solid rgba(228, 197, 144, 0.42); border-radius: 999px; font-size: 11px; font-weight: 500;
+  }
+  .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; overflow-x: auto; }
+  .btn {
+    padding: 6px 11px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); cursor: pointer; font-size: 12px; white-space: nowrap; flex-shrink: 0;
+  }
+  .btn:hover { border-color: #5B5B66; background: #2D2D33; }
+  .btn.active { background: var(--ink); color: #111; border-color: var(--ink); font-weight: 600; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .main { display: grid; grid-template-columns: 420px 1fr; min-height: 0; height: 100%; }
+  .sidebar {
+    background: var(--panel); border-right: 1px solid var(--line);
+    height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    padding: 14px 14px 64px;
+  }
+  .sidebar::-webkit-scrollbar { width: 8px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+  .sidebar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.34); }
+  details.group {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    margin-bottom: 12px; overflow: hidden;
+  }
+  details.group > summary {
+    list-style: none; padding: 12px 14px; font-weight: 600; font-size: 13px;
+    background: rgba(255,255,255,0.03);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    cursor: pointer; user-select: none;
+  }
+  details.group > summary::-webkit-details-marker { display: none; }
+  details.group > summary::after { content: "▸"; font-size: 11px; color: var(--mute); transition: transform 0.2s ease; }
+  details.group[open] > summary { border-bottom: 1px solid var(--line); }
+  details.group[open] > summary::after { transform: rotate(90deg); }
+  .group-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field label { font-size: 11.5px; color: var(--mute); line-height: 1.35; }
+  .field input[type="text"], .field input[type="email"], .field select, .field textarea {
+    width: 100%; min-width: 0; padding: 8px 10px; border-radius: 6px;
+    border: 1px solid var(--line); background: #141416; color: var(--ink);
+    font-family: inherit; font-size: 12.5px; line-height: 1.45; outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .field textarea { min-height: 64px; resize: vertical; line-height: 1.5; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+  .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .theme-card {
+    padding: 9px 6px; border-radius: 6px; border: 1px solid var(--line);
+    background: #141416; color: var(--ink); cursor: pointer; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px;
+  }
+  .theme-card.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .swatch { width: 38px; height: 18px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.22); }
+  .item-card {
+    border: 1px solid var(--line); border-radius: 7px; padding: 10px;
+    background: #161619; display: flex; flex-direction: column; gap: 8px;
+  }
+  .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .thumb-mini { width: 56px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); background: #222; }
+  .upload-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .upload-label {
+    display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 5px;
+    border: 1px dashed #5B5B66; cursor: pointer; font-size: 11px; color: var(--ink); white-space: nowrap;
+  }
+  .upload-label:hover { border-color: var(--accent); color: var(--accent); }
+  .upload-label input { display: none; }
+  .danger-btn {
+    padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(255,90,90,0.38);
+    color: #FF8A8A; background: transparent; cursor: pointer; font-size: 11px; white-space: nowrap;
+  }
+  .toolbar-mini { display: flex; justify-content: flex-end; }
+  .preview-pane {
+    background: #0B0B0D; display: flex; align-items: center; justify-content: center;
+    padding: 14px; overflow: hidden; min-width: 0;
+  }
+  .preview-frame-wrap {
+    width: 100%; height: 100%; background: #BFBEBA; border-radius: 8px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55); border: 1px solid var(--line);
+    transition: width 0.25s ease, height 0.25s ease;
+  }
+  .preview-frame-wrap.mobile {
+    width: 390px; max-width: 100%; height: min(844px, 100%);
+    border-radius: 26px; border: 6px solid #2C2C32;
+  }
+  #preview-iframe { width: 100%; height: 100%; border: none; display: block; }
+  .status-tip { font-size: 11px; color: #86EFAC; white-space: nowrap; }
+  .status-tip:empty { display: none; }
+  @media (max-width: 960px) {
+    .main { grid-template-columns: 340px 1fr; }
+    .brand-pill { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <span>🏛 360° 环形美术馆制作器</span>
+      <span class="brand-pill">纯白石膏穹顶 · 地面倒影 · 实时热更新</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn active" id="btn-desktop">电脑端预览</button>
+      <button type="button" class="btn" id="btn-mobile">手机端预览</button>
+      <button type="button" class="btn" id="btn-replay">▶ 重播开场</button>
+      <button type="button" class="btn" id="btn-export-json">导出 JSON</button>
+      <label class="btn" style="cursor:pointer;">导入 JSON<input type="file" id="input-import-json" accept=".json" style="display:none"></label>
+      <button type="button" class="btn primary" id="btn-export-html">一键导出我的网站 (index.html)</button>
+      <span class="status-tip" id="builder-status"></span>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <!-- 1. 品牌与主题 -->
+      <details class="group" open>
+        <summary>1. 品牌与主题（3 套美术馆灯光皮肤）</summary>
+        <div class="group-body">
+          <div class="theme-grid">
+            <button type="button" class="theme-card" data-theme="plaster-pavilion">
+              <span class="swatch" style="background:linear-gradient(135deg,#F4F3EF 35%,#BFBEBA 70%,#18181B 100%)"></span>
+              <span>纯白石膏厅</span>
+            </button>
+            <button type="button" class="theme-card" data-theme="warm-limestone">
+              <span class="swatch" style="background:linear-gradient(135deg,#FBF8F3 35%,#D6CFC4 70%,#9A3412 100%)"></span>
+              <span>暖色石灰岩</span>
+            </button>
+            <button type="button" class="theme-card" data-theme="night-wing">
+              <span class="swatch" style="background:linear-gradient(135deg,#202226 35%,#16171A 70%,#E4C590 100%)"></span>
+              <span>暗夜金光翼</span>
+            </button>
+          </div>
+          <div class="row2">
+            <div class="field"><label>展厅/艺术家品牌名</label><input type="text" id="f-brand"></div>
+            <div class="field"><label>副标题</label><input type="text" id="f-subtitle"></div>
+          </div>
+          <div class="field"><label>墙面简介标语（支持换行）</label><textarea id="f-tagline"></textarea></div>
+        </div>
+      </details>
+
+      <!-- 2. 开场与导览文案 -->
+      <details class="group" open>
+        <summary>2. 开场与导览文案</summary>
+        <div class="group-body">
+          <div class="field"><label>开场帷幕提示词</label><input type="text" id="f-introLabel"></div>
+          <div class="row2">
+            <div class="field"><label>导航 ① 画廊</label><input type="text" id="f-navGallery"></div>
+            <div class="field"><label>导航 ② 列表</label><input type="text" id="f-navList"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>导航 ③ 艺术家</label><input type="text" id="f-navArtist"></div>
+            <div class="field"><label>导航 ④ 联系</label><input type="text" id="f-navContact"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>底部漫游提示</label><input type="text" id="f-walkHint"></div>
+            <div class="field"><label>点击赏析提示</label><input type="text" id="f-clickHint"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>展厅 1 名称</label><input type="text" id="f-room0"></div>
+            <div class="field"><label>展厅 2 名称</label><input type="text" id="f-room1"></div>
+          </div>
+          <div class="field"><label>下一展厅按钮文字</label><input type="text" id="f-nextRoom"></div>
+        </div>
+      </details>
+
+      <!-- 3. 展品画作管理 -->
+      <details class="group">
+        <summary>3. 展品画作管理（上传自动压缩防裂图）</summary>
+        <div class="group-body">
+          <div class="toolbar-mini">
+            <button type="button" class="btn" id="btn-add-work">+ 新增一幅展品</button>
+          </div>
+          <div id="works-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </details>
+
+      <!-- 4. 艺术家档案 -->
+      <details class="group">
+        <summary>4. 艺术家档案</summary>
+        <div class="group-body">
+          <div class="upload-row">
+            <img id="preview-portrait" class="thumb-mini" style="height:52px;width:44px;" alt="肖像">
+            <label class="upload-label">更换艺术家肖像照<input type="file" id="upload-portrait" accept="image/*"></label>
+          </div>
+          <div class="row2">
+            <div class="field"><label>姓名</label><input type="text" id="f-artistName"></div>
+            <div class="field"><label>身份 / 头衔</label><input type="text" id="f-artistRole"></div>
+          </div>
+          <div class="field"><label>所在城市</label><input type="text" id="f-artistLoc"></div>
+          <div class="field"><label>个人简介（支持换行）</label><textarea id="f-artistBio" style="min-height:96px;"></textarea></div>
+          <div class="field">
+            <label>历年展览（每行一条，格式：年份 | 展览名称与地点）</label>
+            <textarea id="f-artistExh" style="min-height:90px;"></textarea>
+          </div>
+        </div>
+      </details>
+
+      <!-- 5. 联系方式 -->
+      <details class="group">
+        <summary>5. 联系方式与询藏回执</summary>
+        <div class="group-body">
+          <div class="field"><label>抽屉主标题</label><input type="text" id="f-contactHead"></div>
+          <div class="field"><label>引导说明</label><textarea id="f-contactSub"></textarea></div>
+          <div class="field"><label>联络邮箱</label><input type="email" id="f-contactEmail"></div>
+          <div class="field"><label>社交账号（每行一条，格式：平台 | 账号）</label><textarea id="f-contactSocials"></textarea></div>
+          <div class="field"><label>提交留言后的确认文案</label><textarea id="f-contactAck"></textarea></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="preview-pane">
+      <div class="preview-frame-wrap" id="preview-wrap">
+        <iframe id="preview-iframe" title="360度环形美术馆实时预览"></iframe>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+
+function escapeHtmlStr(v) {
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function generateStandaloneHTML(inputData) {
+  var safeJson = JSON.stringify(inputData || {})
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+
+  var pageTitle = escapeHtmlStr((inputData && inputData.brand ? inputData.brand : "Round Gallery") + " — " + (inputData && inputData.subtitle ? inputData.subtitle : "360° 环形美术馆"));
+
+  return [
+'<!DOCTYPE html>',
+'<html lang="zh-CN">',
+'<head>',
+'<meta charset="UTF-8">',
+'<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">',
+'<title>' + pageTitle + '</title>',
+'<style>',
+'/* =========================================================',
+'   【配色区】可在 3 套策展主题间一键切换，或直接改 CSS 变量',
+'   ========================================================= */',
+':root {',
+'  --bg: #BFBEBA;',
+'  --surface: #F7F7F4;',
+'  --header-bg: rgba(255, 255, 255, 0.96);',
+'  --header-fade: rgba(255, 255, 255, 0);',
+'  --ink: #18181B;',
+'  --muted: #52525B;',
+'  --hud-ink: rgba(255, 255, 255, 0.80);',
+'  --hud-muted: rgba(255, 255, 255, 0.56);',
+'  --accent: #18181B;',
+'  --accent-ink: #F7F7F4;',
+'  --line: rgba(24, 24, 27, 0.12);',
+'  --line-strong: rgba(24, 24, 27, 0.28);',
+'  --curtain-bg: #EAE9E5;',
+'  --font-sans: "Inter", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", system-ui, -apple-system, sans-serif;',
+'  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;',
+'  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);',
+'}',
+'[data-theme="warm-limestone"] {',
+'  --bg: #D6CFC4;',
+'  --surface: #FBF8F3;',
+'  --header-bg: rgba(252, 249, 243, 0.96);',
+'  --header-fade: rgba(252, 249, 243, 0);',
+'  --ink: #1F1B17;',
+'  --muted: #6B6258;',
+'  --hud-ink: rgba(255, 250, 240, 0.84);',
+'  --hud-muted: rgba(255, 250, 240, 0.58);',
+'  --accent: #9A3412;',
+'  --accent-ink: #FBF8F3;',
+'  --line: rgba(31, 27, 23, 0.12);',
+'  --line-strong: rgba(31, 27, 23, 0.28);',
+'  --curtain-bg: #EFEAE0;',
+'}',
+'[data-theme="night-wing"] {',
+'  --bg: #16171A;',
+'  --surface: #202226;',
+'  --header-bg: rgba(20, 21, 25, 0.92);',
+'  --header-fade: rgba(20, 21, 25, 0);',
+'  --ink: #F4F4F5;',
+'  --muted: #A1A1AA;',
+'  --hud-ink: rgba(244, 244, 245, 0.78);',
+'  --hud-muted: rgba(244, 244, 245, 0.52);',
+'  --accent: #E4C590;',
+'  --accent-ink: #16171A;',
+'  --line: rgba(244, 244, 245, 0.14);',
+'  --line-strong: rgba(244, 244, 245, 0.28);',
+'  --curtain-bg: #111215;',
+'}',
+'*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }',
+'html, body {',
+'  width: 100%; height: 100%; overflow: hidden;',
+'  background: var(--bg); color: var(--ink);',
+'  font-family: var(--font-sans);',
+'  -webkit-font-smoothing: antialiased;',
+'  text-rendering: optimizeLegibility;',
+'  overscroll-behavior: none;',
+'}',
+'button, input, textarea { font-family: inherit; color: inherit; }',
+'button { background: none; border: none; cursor: pointer; }',
+'a { color: inherit; text-decoration: none; }',
+'img { display: block; max-width: 100%; }',
+
+'/* 主画布舞台 */',
+'.gallery-stage {',
+'  position: fixed; inset: 0; width: 100%; height: 100%;',
+'  overflow: hidden; user-select: none; touch-action: none;',
+'  background: var(--bg);',
+'}',
+'#gallery-canvas {',
+'  display: block; width: 100%; height: 100%;',
+'  cursor: grab;',
+'}',
+'#gallery-canvas.is-dragging { cursor: grabbing; }',
+'#gallery-canvas.is-hover-work { cursor: pointer; }',
+
+'/* 墙面丝网印字级语义化 H1（克制比例、低畸变、锐利清晰） */',
+'.wall-title-layer {',
+'  position: fixed; left: 0; top: 0;',
+'  pointer-events: none; z-index: 6;',
+'  transform-origin: center center;',
+'  max-width: 260px;',
+'}',
+'.wall-title-h1 {',
+'  font-size: 28px; line-height: 1.04;',
+'  font-weight: 500; letter-spacing: -0.025em; color: var(--ink);',
+'  white-space: pre-line;',
+'}',
+'.wall-title-sub {',
+'  margin-top: 5px; font-size: 10.5px;',
+'  line-height: 1.48; color: var(--muted);',
+'  white-space: pre-line; font-weight: 400;',
+'}',
+'.wall-title-meta {',
+'  margin-top: 7px; font-family: var(--font-mono);',
+'  font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase;',
+'  color: var(--muted); opacity: 0.72;',
+'}',
+
+'/* 顶部纯白柔光极简导航条（严格还原原站 1:1 比例与气韵） */',
+'.top-bar {',
+'  position: fixed; top: 0; left: 0; right: 0; z-index: 30;',
+'  height: 54px; padding: 0 clamp(18px, 2.2vw, 32px);',
+'  display: flex; align-items: center; justify-content: space-between; gap: 16px;',
+'  background: var(--header-bg);',
+'  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.045);',
+'  transition: opacity 0.7s var(--ease-expo), transform 0.7s var(--ease-expo);',
+'}',
+'.top-bar::after {',
+'  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 28px;',
+'  background: linear-gradient(to bottom, var(--header-bg), var(--header-fade));',
+'  opacity: 0.55; pointer-events: none;',
+'}',
+'[data-theme="night-wing"] .top-bar {',
+'  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);',
+'}',
+'.top-bar.is-intro-hidden { opacity: 0; transform: translateY(-10px); pointer-events: none; }',
+'.brand-btn {',
+'  font-size: 12.5px; font-weight: 500; letter-spacing: 0.06em;',
+'  text-transform: uppercase; white-space: nowrap;',
+'  overflow: hidden; text-overflow: ellipsis; max-width: 40vw;',
+'  color: var(--ink); flex-shrink: 1;',
+'}',
+'.nav-list {',
+'  display: flex; align-items: center; gap: clamp(14px, 1.8vw, 24px);',
+'  flex-shrink: 0;',
+'}',
+'.nav-btn {',
+'  position: relative; padding: 4px 0;',
+'  font-size: 11px; font-weight: 400; letter-spacing: 0.06em;',
+'  text-transform: uppercase; color: var(--muted);',
+'  transition: color 0.22s ease; white-space: nowrap;',
+'}',
+'.nav-btn::after {',
+'  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1.5px;',
+'  background: var(--accent); transform: scaleX(0); transform-origin: left;',
+'  transition: transform 0.32s var(--ease-expo);',
+'}',
+'.nav-btn:hover, .nav-btn.is-active { color: var(--ink); }',
+'.nav-btn.is-active::after { transform: scaleX(1); }',
+
+'/* 底部极轻量悬浮微字导览（彻底告别厚重药丸按钮噪音） */',
+'.bottom-hud {',
+'  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;',
+'  padding: 0 clamp(18px, 2.4vw, 34px) 16px;',
+'  display: flex; align-items: center; justify-content: space-between; gap: 16px;',
+'  pointer-events: none;',
+'  transition: opacity 0.7s var(--ease-expo), transform 0.7s var(--ease-expo);',
+'}',
+'.bottom-hud.is-intro-hidden { opacity: 0; transform: translateY(8px); }',
+'.hud-left, .hud-right {',
+'  display: flex; align-items: center; gap: 14px; pointer-events: auto; min-width: 0;',
+'  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.12em;',
+'  text-transform: uppercase; color: var(--hud-muted);',
+'  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.24);',
+'}',
+'.hud-sep { opacity: 0.45; pointer-events: none; user-select: none; }',
+'.hud-link {',
+'  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.12em;',
+'  text-transform: uppercase; color: var(--hud-ink);',
+'  white-space: nowrap; transition: opacity 0.2s ease;',
+'  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.26);',
+'  padding: 2px 0;',
+'}',
+'.hud-link:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }',
+'.hud-link.is-active { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }',
+'.hud-hint-static { white-space: nowrap; opacity: 0.88; }',
+
+'/* 桌面端建筑感自定义准星提示 */',
+'.gallery-cursor {',
+'  position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none;',
+'  transform: translate(-50%, -50%) scale(0.86); opacity: 0;',
+'  padding: 5px 11px; border-radius: 999px;',
+'  background: rgba(24, 24, 27, 0.82); color: #F7F7F4;',
+'  font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em;',
+'  text-transform: uppercase; white-space: nowrap;',
+'  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);',
+'  transition: opacity 0.18s ease, transform 0.2s var(--ease-expo);',
+'}',
+'.gallery-cursor.is-visible { opacity: 0.92; transform: translate(-50%, -50%) scale(1); }',
+'@media (hover: none), (pointer: coarse) { .gallery-cursor { display: none !important; } }',
+
+'/* 0-2.6s 建筑感开场帷幕（自动退场 pointer-events: none） */',
+'.intro-curtain {',
+'  position: fixed; inset: 0; z-index: 90; overflow: hidden;',
+'  pointer-events: auto;',
+'  transition: visibility 0.01s linear 2.65s;',
+'}',
+'.intro-curtain.is-done { pointer-events: none !important; visibility: hidden; }',
+'.intro-door {',
+'  position: absolute; top: 0; bottom: 0; width: 50.5%;',
+'  background: var(--curtain-bg);',
+'  transition: transform 1.25s var(--ease-expo);',
+'  will-change: transform;',
+'}',
+'.intro-door-left { left: 0; border-right: 1px solid var(--line); }',
+'.intro-door-right { right: 0; border-left: 1px solid var(--line); }',
+'.intro-curtain.is-opening .intro-door-left { transform: translateX(-102%); }',
+'.intro-curtain.is-opening .intro-door-right { transform: translateX(102%); }',
+'.intro-center {',
+'  position: absolute; inset: 0; z-index: 2;',
+'  display: flex; flex-direction: column; align-items: center; justify-content: center;',
+'  gap: 14px; padding: 24px; text-align: center;',
+'  transition: opacity 0.5s ease, transform 0.7s var(--ease-expo);',
+'}',
+'.intro-curtain.is-opening .intro-center { opacity: 0; transform: scale(1.03); }',
+'.intro-label {',
+'  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em;',
+'  text-transform: uppercase; color: var(--muted);',
+'}',
+'.intro-brand {',
+'  font-size: clamp(32px, 5vw, 68px); font-weight: 500; letter-spacing: -0.03em;',
+'  line-height: 1; color: var(--ink);',
+'}',
+'.intro-progress-wrap {',
+'  width: min(240px, 66vw); height: 1px; background: var(--line);',
+'  position: relative; overflow: hidden; margin-top: 6px;',
+'}',
+'.intro-progress-bar {',
+'  position: absolute; left: 0; top: 0; bottom: 0; width: 0%;',
+'  background: var(--accent); transition: width 0.58s var(--ease-expo);',
+'}',
+'.intro-degree {',
+'  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em;',
+'  color: var(--muted);',
+'}',
+
+'/* 通用遮罩与策展抽屉（Work Details / Artist / Contact） */',
+'.sheet-backdrop {',
+'  position: fixed; inset: 0; z-index: 50;',
+'  background: rgba(14, 14, 16, 0.24);',
+'  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);',
+'  opacity: 0; pointer-events: none;',
+'  transition: opacity 0.35s ease;',
+'}',
+'.sheet-backdrop.is-open { opacity: 1; pointer-events: auto; }',
+'.sheet-panel {',
+'  position: fixed; top: 0; right: 0; bottom: 0; z-index: 55;',
+'  width: min(560px, 100vw);',
+'  background: var(--surface); color: var(--ink);',
+'  border-left: 1px solid var(--line);',
+'  box-shadow: -24px 0 60px rgba(0,0,0,0.14);',
+'  display: flex; flex-direction: column;',
+'  transform: translateX(102%);',
+'  transition: transform 0.48s var(--ease-expo);',
+'}',
+'.sheet-panel.is-open { transform: translateX(0); }',
+'.sheet-head {',
+'  display: flex; align-items: center; justify-content: space-between; gap: 12px;',
+'  padding: 20px clamp(18px, 3vw, 32px); border-bottom: 1px solid var(--line);',
+'  flex-shrink: 0;',
+'}',
+'.sheet-head h2 { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }',
+'.sheet-close {',
+'  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);',
+'  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;',
+'  text-transform: uppercase; transition: background 0.2s ease;',
+'}',
+'.sheet-close:hover { background: var(--ink); color: var(--surface); }',
+'.sheet-body {',
+'  flex: 1; overflow-y: auto; padding: 24px clamp(18px, 3vw, 32px) 36px;',
+'  display: flex; flex-direction: column; gap: 20px;',
+'}',
+'.sheet-foot {',
+'  display: flex; align-items: center; justify-content: space-between; gap: 12px;',
+'  padding: 14px clamp(18px, 3vw, 32px); border-top: 1px solid var(--line);',
+'  flex-shrink: 0; background: var(--surface);',
+'}',
+'.work-frame {',
+'  background: rgba(0,0,0,0.03); padding: 18px; border: 1px solid var(--line);',
+'  display: flex; align-items: center; justify-content: center;',
+'}',
+'.work-frame img {',
+'  width: 100%; max-height: 360px; object-fit: contain;',
+'  box-shadow: 0 18px 40px rgba(0,0,0,0.14);',
+'}',
+'.meta-grid {',
+'  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));',
+'  gap: 12px 18px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);',
+'}',
+'.meta-item span {',
+'  display: block; font-family: var(--font-mono); font-size: 9.5px;',
+'  letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px;',
+'}',
+'.meta-item strong { font-size: 13px; font-weight: 500; }',
+'.work-desc { font-size: 14px; line-height: 1.72; color: var(--muted); }',
+'.primary-btn {',
+'  display: inline-flex; align-items: center; justify-content: center; gap: 8px;',
+'  padding: 12px 20px; border-radius: 3px;',
+'  background: var(--accent); color: var(--accent-ink);',
+'  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em;',
+'  text-transform: uppercase; font-weight: 500;',
+'  transition: opacity 0.2s ease, transform 0.2s ease;',
+'}',
+'.primary-btn:hover { opacity: 0.9; transform: translateY(-1px); }',
+'.ghost-btn {',
+'  display: inline-flex; align-items: center; gap: 6px;',
+'  padding: 9px 14px; border: 1px solid var(--line); border-radius: 3px;',
+'  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em;',
+'  text-transform: uppercase; transition: border-color 0.2s ease, background 0.2s ease;',
+'}',
+'.ghost-btn:hover { border-color: var(--ink); background: rgba(0,0,0,0.03); }',
+
+'/* 极简策展列表视图（Gallery ↔ List View） */',
+'.list-overlay {',
+'  position: fixed; inset: 0; z-index: 28; overflow-y: auto;',
+'  background: var(--surface);',
+'  padding: 84px clamp(18px, 4.5vw, 68px) 92px;',
+'  opacity: 0; pointer-events: none; transform: translateY(16px);',
+'  transition: opacity 0.4s var(--ease-expo), transform 0.4s var(--ease-expo);',
+'}',
+'.list-overlay.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }',
+'.list-inner { max-width: 1160px; margin: 0 auto; }',
+'.list-head {',
+'  display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;',
+'  flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid var(--line);',
+'}',
+'.list-head h2 {',
+'  font-size: clamp(32px, 4.8vw, 60px); font-weight: 500; letter-spacing: -0.03em; line-height: 1;',
+'}',
+'.list-kicker {',
+'  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em;',
+'  text-transform: uppercase; color: var(--muted); margin-bottom: 6px;',
+'}',
+'.list-filters { display: flex; gap: 8px; flex-wrap: wrap; }',
+'.filter-chip {',
+'  padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line);',
+'  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;',
+'  text-transform: uppercase; color: var(--muted);',
+'}',
+'.filter-chip.is-active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }',
+'.catalogue-row {',
+'  display: grid; grid-template-columns: 64px 96px minmax(0, 1.8fr) minmax(0, 1.2fr) 90px 36px;',
+'  align-items: center; gap: 18px;',
+'  padding: 18px 8px; border-bottom: 1px solid var(--line);',
+'  cursor: pointer; transition: background 0.25s ease, padding 0.25s ease;',
+'}',
+'.catalogue-row:hover { background: rgba(0,0,0,0.025); padding-left: 16px; }',
+'[data-theme="night-wing"] .catalogue-row:hover { background: rgba(255,255,255,0.04); }',
+'.cat-num { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }',
+'.cat-thumb { width: 96px; height: 68px; object-fit: cover; box-shadow: 0 6px 18px rgba(0,0,0,0.12); }',
+'.cat-title { font-size: 17px; font-weight: 500; letter-spacing: -0.015em; }',
+'.cat-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }',
+'.cat-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }',
+'.cat-arrow { font-size: 16px; text-align: right; color: var(--muted); transition: transform 0.25s ease; }',
+'.catalogue-row:hover .cat-arrow { transform: translateX(4px); color: var(--ink); }',
+
+'/* 艺术家与联系抽屉 */',
+'.artist-hero {',
+'  display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 18px; align-items: center;',
+'}',
+'.artist-portrait {',
+'  width: 128px; height: 156px; object-fit: cover;',
+'  border: 1px solid var(--line); box-shadow: 0 12px 26px rgba(0,0,0,0.12);',
+'}',
+'.artist-name { font-size: 26px; font-weight: 500; letter-spacing: -0.025em; }',
+'.artist-role { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 6px; }',
+'.exhibition-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }',
+'.exhibition-item {',
+'  display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px;',
+'  padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13px;',
+'}',
+'.exhibition-item span { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }',
+'.form-field { display: flex; flex-direction: column; gap: 6px; }',
+'.form-field label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }',
+'.form-field input, .form-field textarea {',
+'  width: 100%; padding: 11px 12px; border: 1px solid var(--line);',
+'  background: rgba(0,0,0,0.02); font-size: 13.5px; outline: none; border-radius: 3px;',
+'  transition: border-color 0.2s ease;',
+'}',
+'[data-theme="night-wing"] .form-field input, [data-theme="night-wing"] .form-field textarea { background: rgba(255,255,255,0.04); }',
+'.form-field input:focus, .form-field textarea:focus { border-color: var(--accent); }',
+'.form-field textarea { min-height: 96px; resize: vertical; line-height: 1.5; }',
+'.socials-row { display: flex; flex-wrap: wrap; gap: 8px; }',
+'.enquiry-ack {',
+'  padding: 20px; border: 1px solid var(--line); background: rgba(0,0,0,0.025);',
+'  font-size: 14px; line-height: 1.65;',
+'}',
+'.copy-toast {',
+'  position: fixed; left: 50%; bottom: 54px; transform: translate(-50%, 8px);',
+'  padding: 7px 14px; border-radius: 999px; background: var(--ink); color: var(--surface);',
+'  font-family: var(--font-mono); font-size: 10.5px; opacity: 0; pointer-events: none; z-index: 95;',
+'  transition: opacity 0.25s ease, transform 0.25s var(--ease-expo);',
+'}',
+'.copy-toast.is-show { opacity: 1; transform: translate(-50%, 0); }',
+
+'/* 响应式（严格保证 390×844 零横向溢出） */',
+'@media (max-width: 760px) {',
+'  .top-bar { height: auto; padding: 12px 14px 10px; flex-wrap: wrap; row-gap: 8px; }',
+'  .top-bar::after { height: 14px; }',
+'  .brand-btn { max-width: 100%; font-size: 12px; }',
+'  .nav-list { width: 100%; justify-content: space-between; gap: 8px; overflow: visible; }',
+'  .nav-btn { font-size: 9.5px; letter-spacing: 0.05em; }',
+'  .hide-nav-mobile { display: none; }',
+'  .bottom-hud { flex-direction: column; align-items: center; gap: 6px; padding: 0 12px 14px; }',
+'  .hud-left, .hud-right { justify-content: center; gap: 10px; font-size: 8.5px; }',
+'  .hud-link { font-size: 8.5px; }',
+'  .hud-hide-mobile { display: none !important; }',
+'  .catalogue-row { grid-template-columns: 42px 68px minmax(0, 1fr) 22px; gap: 10px; padding: 14px 2px; }',
+'  .cat-thumb { width: 68px; height: 52px; }',
+'  .cat-meta-col { display: none; }',
+'  .sheet-panel { top: 8vh; width: 100vw; border-left: none; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; transform: translateY(104%); }',
+'  .sheet-panel.is-open { transform: translateY(0); }',
+'  .artist-hero { grid-template-columns: 92px minmax(0, 1fr); }',
+'  .artist-portrait { width: 92px; height: 112px; }',
+'  .wall-title-layer { max-width: 160px; }',
+'}',
+'</style>',
+'</head>',
+'<body>',
+'<div class="gallery-stage" id="gallery-stage">',
+'  <canvas id="gallery-canvas" aria-label="360度环形美术馆交互空间"></canvas>',
+'</div>',
+
+'<!-- 实时贴合弧形白墙的丝网印字级语义化 H1 -->',
+'<div class="wall-title-layer" id="wall-title-layer">',
+'  <h1 class="wall-title-h1" id="wall-h1"></h1>',
+'  <p class="wall-title-sub" id="wall-sub"></p>',
+'  <div class="wall-title-meta" id="wall-meta"></div>',
+'</div>',
+
+'<!-- 顶部纯白极简导览条（6项纯文本导航） -->',
+'<header class="top-bar" id="top-bar">',
+'  <button type="button" class="brand-btn" id="nav-brand"></button>',
+'  <nav class="nav-list" aria-label="画廊导航">',
+'    <button type="button" class="nav-btn is-active" id="nav-gallery"></button>',
+'    <button type="button" class="nav-btn" id="nav-list"></button>',
+'    <button type="button" class="nav-btn hide-nav-mobile" id="nav-room-0"></button>',
+'    <button type="button" class="nav-btn hide-nav-mobile" id="nav-room-1"></button>',
+'    <button type="button" class="nav-btn" id="nav-artist"></button>',
+'    <button type="button" class="nav-btn" id="nav-contact"></button>',
+'  </nav>',
+'</header>',
+
+'<!-- 底部极轻量无背景悬浮微字导览 -->',
+'<footer class="bottom-hud" id="bottom-hud">',
+'  <div class="hud-left">',
+'    <span class="hud-hint-static" id="hud-walk-hint"></span>',
+'    <span class="hud-sep hud-hide-mobile">·</span>',
+'    <span class="hud-hint-static hud-hide-mobile" id="hud-click-hint"></span>',
+'  </div>',
+'  <div class="hud-right">',
+'    <button type="button" class="hud-link" id="btn-zoom-toggle">CLOSE VIEW</button>',
+'    <span class="hud-sep">·</span>',
+'    <button type="button" class="hud-link" id="btn-hud-list">LIST VIEW</button>',
+'    <span class="hud-sep">·</span>',
+'    <span class="hud-hint-static hud-hide-mobile" id="hud-ticker">NO. 01 · 012°</span>',
+'    <span class="hud-sep hud-hide-mobile">·</span>',
+'    <button type="button" class="hud-link" id="btn-next-room"></button>',
+'  </div>',
+'</footer>',
+
+'<!-- 桌面自定义建筑感准星 -->',
+'<div class="gallery-cursor" id="gallery-cursor">DRAG TO WALK</div>',
+
+'<!-- 极简策展列表视图 -->',
+'<section class="list-overlay" id="list-overlay" aria-label="展品目录列表">',
+'  <div class="list-inner">',
+'    <div class="list-head">',
+'      <div>',
+'        <div class="list-kicker" id="list-kicker"></div>',
+'        <h2 id="list-heading"></h2>',
+'      </div>',
+'      <div class="list-filters">',
+'        <button type="button" class="filter-chip is-active" data-filter="all" id="filter-all">ALL</button>',
+'        <button type="button" class="filter-chip" data-filter="0" id="filter-r0"></button>',
+'        <button type="button" class="filter-chip" data-filter="1" id="filter-r1"></button>',
+'        <button type="button" class="filter-chip" id="btn-close-list">← GALLERY</button>',
+'      </div>',
+'    </div>',
+'    <div id="catalogue-list"></div>',
+'  </div>',
+'</section>',
+
+'<!-- 右侧抽屉遮罩 -->',
+'<div class="sheet-backdrop" id="sheet-backdrop"></div>',
+
+'<!-- 展品详情抽屉 -->',
+'<aside class="sheet-panel" id="sheet-work" aria-label="展品详情">',
+'  <div class="sheet-head">',
+'    <h2 id="work-sheet-title">Work details</h2>',
+'    <button type="button" class="sheet-close" data-close-sheet>ESC / CLOSE</button>',
+'  </div>',
+'  <div class="sheet-body" id="work-sheet-body"></div>',
+'  <div class="sheet-foot">',
+'    <button type="button" class="ghost-btn" id="btn-work-prev">← PREV</button>',
+'    <button type="button" class="primary-btn" id="btn-work-enquire">ENQUIRE</button>',
+'    <button type="button" class="ghost-btn" id="btn-work-next">NEXT →</button>',
+'  </div>',
+'</aside>',
+
+'<!-- 艺术家档案抽屉 -->',
+'<aside class="sheet-panel" id="sheet-artist" aria-label="艺术家档案">',
+'  <div class="sheet-head">',
+'    <h2 id="artist-sheet-title">Artist</h2>',
+'    <button type="button" class="sheet-close" data-close-sheet>ESC / CLOSE</button>',
+'  </div>',
+'  <div class="sheet-body" id="artist-sheet-body"></div>',
+'</aside>',
+
+'<!-- 联系与询藏抽屉 -->',
+'<aside class="sheet-panel" id="sheet-contact" aria-label="联系与询藏">',
+'  <div class="sheet-head">',
+'    <h2 id="contact-sheet-title">Contact</h2>',
+'    <button type="button" class="sheet-close" data-close-sheet>ESC / CLOSE</button>',
+'  </div>',
+'  <div class="sheet-body" id="contact-sheet-body"></div>',
+'</aside>',
+
+'<!-- 0-2.6s 建筑感开场帷幕 -->',
+'<div class="intro-curtain" id="intro-curtain">',
+'  <div class="intro-door intro-door-left"></div>',
+'  <div class="intro-door intro-door-right"></div>',
+'  <div class="intro-center">',
+'    <div class="intro-label" id="intro-label"></div>',
+'    <div class="intro-brand" id="intro-brand"></div>',
+'    <div class="intro-progress-wrap"><div class="intro-progress-bar" id="intro-progress-bar"></div></div>',
+'    <div class="intro-degree" id="intro-degree">000° / 360°</div>',
+'  </div>',
+'</div>',
+
+'<div class="copy-toast" id="copy-toast"></div>',
+
+'<script>',
+'/* =========================================================',
+'   【个人数据区】100% 可编辑展厅文案、主题、画作与艺术家资料',
+'   ========================================================= */',
+'var SITE_DATA = ' + safeJson + ';',
+'',
+'(function () {',
+'  "use strict";',
+'',
+'  // ---------- 3 套 curated 主题色彩表（供 Canvas 3D 与 UI 同步读取） ----------',
+'  var PALETTES = {',
+'    "plaster-pavilion": {',
+'      roomBg: "#BEBEBA",',
+'      wallLight: [224, 224, 220],',
+'      wallMid: [198, 198, 194],',
+'      wallShade: [162, 162, 158],',
+'      ceilingOuter: [176, 176, 173],',
+'      ceilingInner: [212, 212, 208],',
+'      ceilingSeam: "rgba(30, 30, 34, 0.22)",',
+'      ceilingAO: "rgba(28, 28, 32, 0.14)",',
+'      skylightRimTop: "#F6F6F3",',
+'      skylightRimBot: "#DEDEDB",',
+'      skylightDrumA: "#E7E8EC",',
+'      skylightDrumB: "#FFFFFF",',
+'      skylightDrumC: "#CFD1D6",',
+'      skylightGlassA: "#E6ECF4",',
+'      skylightGlassB: "#F5F8FC",',
+'      skylightGrid: "rgba(122, 132, 148, 0.34)",',
+'      spotGlow: "rgba(255, 253, 248, 0.32)",',
+'      coveGlow: "rgba(255, 240, 206, 0.78)",',
+'      coveBounce: "rgba(255, 236, 194, 0.22)",',
+'      floorEdge: [108, 107, 103],',
+'      floorMid: [148, 147, 142],',
+'      floorPool: [236, 236, 233],',
+'      pedestalTop: "#9B9B99",',
+'      pedestalSideA: "#848482",',
+'      pedestalSideB: "#6D6D6C",',
+'      doorFace: "#ECECE9",',
+'      doorFrame: "rgba(40,40,44,0.22)",',
+'      plaqueBg: "#FAFAF7",',
+'      plaqueInk: "#222225",',
+'      plaqueMuted: "#6B6B72",',
+'      reflAlpha: 0.26,',
+'      shadowAlpha: 0.26',
+'    },',
+'    "warm-limestone": {',
+'      roomBg: "#D6CFC4",',
+'      wallLight: [242, 236, 226],',
+'      wallMid: [216, 207, 193],',
+'      wallShade: [176, 166, 152],',
+'      ceilingOuter: [194, 185, 172],',
+'      ceilingInner: [228, 220, 207],',
+'      ceilingSeam: "rgba(46, 36, 26, 0.22)",',
+'      ceilingAO: "rgba(46, 36, 26, 0.13)",',
+'      skylightRimTop: "#FBF8F1",',
+'      skylightRimBot: "#E6DDD0",',
+'      skylightDrumA: "#EFE6D8",',
+'      skylightDrumB: "#FFFBF3",',
+'      skylightDrumC: "#D4C8B7",',
+'      skylightGlassA: "#FBF2E2",',
+'      skylightGlassB: "#FFF9F0",',
+'      skylightGrid: "rgba(148, 128, 104, 0.30)",',
+'      spotGlow: "rgba(255, 246, 226, 0.36)",',
+'      coveGlow: "rgba(255, 228, 176, 0.85)",',
+'      coveBounce: "rgba(255, 220, 160, 0.24)",',
+'      floorEdge: [120, 108, 94],',
+'      floorMid: [164, 150, 134],',
+'      floorPool: [245, 238, 224],',
+'      pedestalTop: "#9B8F7E",',
+'      pedestalSideA: "#817565",',
+'      pedestalSideB: "#675B4C",',
+'      doorFace: "#F3EDE2",',
+'      doorFrame: "rgba(50,38,28,0.22)",',
+'      plaqueBg: "#FFFDF9",',
+'      plaqueInk: "#1F1B17",',
+'      plaqueMuted: "#6B6258",',
+'      reflAlpha: 0.25,',
+'      shadowAlpha: 0.26',
+'    },',
+'    "night-wing": {',
+'      roomBg: "#16171A",',
+'      wallLight: [56, 58, 66],',
+'      wallMid: [38, 40, 46],',
+'      wallShade: [22, 23, 27],',
+'      ceilingOuter: [18, 19, 23],',
+'      ceilingInner: [30, 32, 38],',
+'      ceilingSeam: "rgba(0, 0, 0, 0.55)",',
+'      ceilingAO: "rgba(0, 0, 0, 0.35)",',
+'      skylightRimTop: "#3B3E48",',
+'      skylightRimBot: "#202228",',
+'      skylightDrumA: "#292C36",',
+'      skylightDrumB: "#424655",',
+'      skylightDrumC: "#1B1D23",',
+'      skylightGlassA: "#1F2838",',
+'      skylightGlassB: "#2B364A",',
+'      skylightGrid: "rgba(228, 197, 144, 0.18)",',
+'      spotGlow: "rgba(244, 214, 158, 0.28)",',
+'      coveGlow: "rgba(228, 197, 144, 0.72)",',
+'      coveBounce: "rgba(228, 197, 144, 0.16)",',
+'      floorEdge: [12, 13, 16],',
+'      floorMid: [26, 28, 33],',
+'      floorPool: [66, 70, 82],',
+'      pedestalTop: "#3B3E47",',
+'      pedestalSideA: "#2B2D34",',
+'      pedestalSideB: "#1C1E23",',
+'      doorFace: "#24262C",',
+'      doorFrame: "rgba(244,244,245,0.16)",',
+'      plaqueBg: "#26282E",',
+'      plaqueInk: "#F4F4F5",',
+'      plaqueMuted: "#A1A1AA",',
+'      reflAlpha: 0.30,',
+'      shadowAlpha: 0.48',
+'    }',
+'  };',
+'',
+'  // ---------- 工具函数 ----------',
+'  function normAngle(a) {',
+'    var TWO = Math.PI * 2;',
+'    return ((a % TWO) + TWO) % TWO;',
+'  }',
+'  function shortestDelta(from, to) {',
+'    var d = normAngle(to - from);',
+'    if (d > Math.PI) d -= Math.PI * 2;',
+'    return d;',
+'  }',
+'  function lerp(a, b, t) { return a + (b - a) * t; }',
+'  function clamp(v, mn, mx) { return v < mn ? mn : v > mx ? mx : v; }',
+'  function esc(s) {',
+'    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");',
+'  }',
+'  function rgb(arr, alpha) {',
+'    if (alpha == null) return "rgb(" + Math.round(arr[0]) + "," + Math.round(arr[1]) + "," + Math.round(arr[2]) + ")";',
+'    return "rgba(" + Math.round(arr[0]) + "," + Math.round(arr[1]) + "," + Math.round(arr[2]) + "," + alpha + ")";',
+'  }',
+'  function mixRgb(a, b, t) {',
+'    return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];',
+'  }',
+'',
+'  // ---------- DOM 引用 ----------',
+'  var canvas = document.getElementById("gallery-canvas");',
+'  var ctx = canvas.getContext("2d");',
+'  var topBar = document.getElementById("top-bar");',
+'  var bottomHud = document.getElementById("bottom-hud");',
+'  var cursorEl = document.getElementById("gallery-cursor");',
+'  var wallTitleLayer = document.getElementById("wall-title-layer");',
+'  var wallH1 = document.getElementById("wall-h1");',
+'  var wallSub = document.getElementById("wall-sub");',
+'  var wallMeta = document.getElementById("wall-meta");',
+'  var introCurtain = document.getElementById("intro-curtain");',
+'  var introBar = document.getElementById("intro-progress-bar");',
+'  var introDegree = document.getElementById("intro-degree");',
+'  var listOverlay = document.getElementById("list-overlay");',
+'  var sheetBackdrop = document.getElementById("sheet-backdrop");',
+'  var sheetWork = document.getElementById("sheet-work");',
+'  var sheetArtist = document.getElementById("sheet-artist");',
+'  var sheetContact = document.getElementById("sheet-contact");',
+'  var hudTicker = document.getElementById("hud-ticker");',
+'  var btnZoomToggle = document.getElementById("btn-zoom-toggle");',
+'  var toastEl = document.getElementById("copy-toast");',
+'',
+'  // ---------- 程序化微水泥/石膏颗粒纹理（离屏缓存，60fps 零损耗） ----------',
+'  var plasterPatternCanvas = document.createElement("canvas");',
+'  plasterPatternCanvas.width = 256;',
+'  plasterPatternCanvas.height = 256;',
+'  (function buildNoise() {',
+'    var nctx = plasterPatternCanvas.getContext("2d");',
+'    var img = nctx.createImageData(256, 256);',
+'    var seed = 1337;',
+'    function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }',
+'    for (var i = 0; i < img.data.length; i += 4) {',
+'      var v = Math.floor(118 + rand() * 26);',
+'      img.data[i] = v; img.data[i+1] = v; img.data[i+2] = v - 1; img.data[i+3] = 10;',
+'    }',
+'    nctx.putImageData(img, 0, 0);',
+'  })();',
+'  var plasterPattern = null;',
+'',
+'  // 柔和斑驳微水泥地面贴图（无接缝镜像平铺，杜绝任何矩形砖缝！）',
+'  var floorMottleCanvas = document.createElement("canvas");',
+'  floorMottleCanvas.width = 480;',
+'  floorMottleCanvas.height = 320;',
+'  (function buildFloorMottle() {',
+'    var fctx = floorMottleCanvas.getContext("2d");',
+'    fctx.clearRect(0, 0, 480, 320);',
+'    var seed = 4242;',
+'    function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }',
+'    for (var i = 0; i < 36; i++) {',
+'      var x = rand() * 480, y = rand() * 320, r = 34 + rand() * 82;',
+'      var light = rand() > 0.5;',
+'      var col = light ? "rgba(255,255,252,0.065)" : "rgba(38,38,40,0.048)";',
+'      for (var dx = -480; dx <= 480; dx += 480) {',
+'        for (var dy = -320; dy <= 320; dy += 320) {',
+'          if (x + dx + r < 0 || x + dx - r > 480 || y + dy + r < 0 || y + dy - r > 320) continue;',
+'          var g = fctx.createRadialGradient(x + dx, y + dy, 2, x + dx, y + dy, r);',
+'          g.addColorStop(0, col);',
+'          g.addColorStop(1, "rgba(0,0,0,0)");',
+'          fctx.fillStyle = g;',
+'          fctx.beginPath(); fctx.arc(x + dx, y + dy, r, 0, Math.PI * 2); fctx.fill();',
+'        }',
+'      }',
+'    }',
+'  })();',
+'  var floorMottlePattern = null;',
+'',
+'  // ---------- 图片缓存 + 预模糊微水泥倒影缓存（柔焦无锐利方块边界！） ----------',
+'  var imageCache = {}; // src -> { img, loaded, failed, blurCanvas }',
+'  function makeBlurredReflectionCanvas(img) {',
+'    var c = document.createElement("canvas");',
+'    c.width = 96;',
+'    c.height = 96;',
+'    var bctx = c.getContext("2d");',
+'    // 多层柔和透明扩散 + 内缩边距 + 高斯模糊，彻底消除矩形硬边',
+'    try {',
+'      bctx.filter = "blur(9px) saturate(0.72)";',
+'      bctx.drawImage(img, 14, 10, 68, 68);',
+'      bctx.filter = "none";',
+'    } catch (e) {',
+'      // 兜底：无 ctx.filter 环境用低分辨率多遍抖动重绘实现柔和晕染',
+'      bctx.globalAlpha = 0.22;',
+'      for (var ox = -6; ox <= 6; ox += 3) {',
+'        for (var oy = -6; oy <= 6; oy += 3) {',
+'          bctx.drawImage(img, 14 + ox, 10 + oy, 68, 68);',
+'        }',
+'      }',
+'      bctx.globalAlpha = 1;',
+'    }',
+'    // 施加柔和垂直 + 左右羽化蒙版，让倒影自然溶入抛光水泥地面',
+'    bctx.globalCompositeOperation = "destination-in";',
+'    var vg = bctx.createLinearGradient(0, 0, 0, 96);',
+'    vg.addColorStop(0, "rgba(0,0,0,0)");',
+'    vg.addColorStop(0.28, "rgba(0,0,0,0.42)");',
+'    vg.addColorStop(0.68, "rgba(0,0,0,0.88)");',
+'    vg.addColorStop(1, "rgba(0,0,0,0.18)");',
+'    bctx.fillStyle = vg;',
+'    bctx.fillRect(0, 0, 96, 96);',
+'    var hg = bctx.createLinearGradient(0, 0, 96, 0);',
+'    hg.addColorStop(0, "rgba(0,0,0,0)");',
+'    hg.addColorStop(0.18, "rgba(0,0,0,1)");',
+'    hg.addColorStop(0.82, "rgba(0,0,0,1)");',
+'    hg.addColorStop(1, "rgba(0,0,0,0)");',
+'    bctx.fillStyle = hg;',
+'    bctx.fillRect(0, 0, 96, 96);',
+'    bctx.globalCompositeOperation = "source-over";',
+'    return c;',
+'  }',
+'',
+'  function getArtworkEntry(src) {',
+'    if (!src) return null;',
+'    var rec = imageCache[src];',
+'    if (!rec) {',
+'      var img = new Image();',
+'      rec = { img: img, loaded: false, failed: false, blurCanvas: null };',
+'      imageCache[src] = rec;',
+'      img.onload = function () {',
+'        rec.loaded = true;',
+'        rec.blurCanvas = makeBlurredReflectionCanvas(img);',
+'      };',
+'      img.onerror = function () { rec.failed = true; };',
+'      img.src = src;',
+'    }',
+'    return rec.loaded ? rec : null;',
+'  }',
+'  function getArtworkImage(src) {',
+'    var rec = getArtworkEntry(src);',
+'    return rec ? rec.img : null;',
+'  }',
+'',
+'  // ---------- 3D 圆柱形美术馆几何参数（1:1 复刻原站空间比例） ----------',
+'  var R = 11.4;',
+'  var FLOOR_Y = -1.16;',
+'  var CEIL_Y = 2.66;',
+'  var SKYLIGHT_R = 2.95;',
+'  var SKYLIGHT_OUTER_R = 3.68;',
+'  var SKYLIGHT_DEPTH = 0.54; // 深邃建筑感天窗内壁高度',
+'  var WALL_SEGS = 72;',
+'',
+'  var W = window.innerWidth;',
+'  var H = window.innerHeight;',
+'  var dpr = Math.min(window.devicePixelRatio || 1, 2);',
+'',
+'  var state = {',
+'    yaw: 0.14,',
+'    targetYaw: 0.14,',
+'    camBack: 8.2,',
+'    targetCamBack: 8.2,',
+'    camY: 0.04,',
+'    targetCamY: 0.04,',
+'    closeMode: false,',
+'    activeRoom: 0,',
+'    listFilter: "all",',
+'    activeWorkIdx: -1,',
+'    hoverWorkIdx: -1,',
+'    viewMode: "gallery",',
+'    openSheet: null,',
+'    enquirySubject: "",',
+'    enquirySubmitted: false,',
+'    dragging: false,',
+'    dragStartX: 0,',
+'    dragMoved: 0,',
+'    lastPointerX: 0,',
+'    mouseX: -999,',
+'    mouseY: -999,',
+'    pointerInside: false,',
+'    introRunning: true,',
+'    introTimers: [],',
+'    artworkHits: []',
+'  };',
+'',
+'  function getPalette() {',
+'    var key = SITE_DATA.theme || "plaster-pavilion";',
+'    return PALETTES[key] || PALETTES["plaster-pavilion"];',
+'  }',
+'',
+'  function resizeCanvas() {',
+'    W = Math.max(320, window.innerWidth);',
+'    H = Math.max(320, window.innerHeight);',
+'    dpr = Math.min(window.devicePixelRatio || 1, 2);',
+'    canvas.width = Math.round(W * dpr);',
+'    canvas.height = Math.round(H * dpr);',
+'    canvas.style.width = W + "px";',
+'    canvas.style.height = H + "px";',
+'    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);',
+'    plasterPattern = ctx.createPattern(plasterPatternCanvas, "repeat");',
+'    floorMottlePattern = ctx.createPattern(floorMottleCanvas, "repeat");',
+'  }',
+'  window.addEventListener("resize", resizeCanvas);',
+'  resizeCanvas();',
+'',
+'  // ---------- 360° 弧形墙面画作布局 ----------',
+'  function getGalleryPlacements() {',
+'    var works = SITE_DATA.artworks || [];',
+'    var r0 = [], r1 = [];',
+'    for (var i = 0; i < works.length; i++) {',
+'      if (String(works[i].room) === "2") r1.push({ w: works[i], idx: i });',
+'      else r0.push({ w: works[i], idx: i });',
+'    }',
+'    if (works.length > 0 && r1.length === 0) {',
+'      var half = Math.ceil(works.length / 2);',
+'      r0 = []; r1 = [];',
+'      for (var k = 0; k < works.length; k++) {',
+'        if (k < half) r0.push({ w: works[k], idx: k });',
+'        else r1.push({ w: works[k], idx: k });',
+'      }',
+'    }',
+'    var items = [];',
+'    var r0Angles = [0.28, 0.56, 0.85, 1.15, -0.82, -1.16, 1.48, -1.48];',
+'    for (var a = 0; a < r0.length; a++) {',
+'      items.push({ work: r0[a].w, idx: r0[a].idx, angle: r0Angles[a % r0Angles.length] + Math.floor(a / 8) * 0.14, room: 0 });',
+'    }',
+'    var r1Angles = [Math.PI + 0.28, Math.PI + 0.56, Math.PI + 0.85, Math.PI + 1.15, Math.PI - 0.82, Math.PI - 1.16];',
+'    for (var b = 0; b < r1.length; b++) {',
+'      items.push({ work: r1[b].w, idx: r1[b].idx, angle: r1Angles[b % r1Angles.length] + Math.floor(b / 6) * 0.14, room: 1 });',
+'    }',
+'    // 安全门左侧布置克制的浅灰建筑留白浮雕展框，还原原站左右呼吸节奏',
+'    return items;',
+'  }',
+'',
+'  // ---------- 相机投影 ----------',
+'  function getCameraParams() {',
+'    var isMobile = W <= 760;',
+'    var focal = isMobile ? Math.min(W * 1.18, H * 0.62) : Math.min(W * 0.52, H * 0.84);',
+'    var horizonY = isMobile ? H * 0.56 : H * 0.59;',
+'    var cx = -Math.sin(state.yaw) * state.camBack;',
+'    var cz = -Math.cos(state.yaw) * state.camBack;',
+'    return { cx: cx, cy: state.camY, cz: cz, sinY: Math.sin(state.yaw), cosY: Math.cos(state.yaw), focal: focal, horizonY: horizonY, isMobile: isMobile };',
+'  }',
+'',
+'  function project(wx, wy, wz, cam) {',
+'    var dx = wx - cam.cx;',
+'    var dy = wy - cam.cy;',
+'    var dz = wz - cam.cz;',
+'    var rx = dx * cam.cosY - dz * cam.sinY;',
+'    var rz = dx * cam.sinY + dz * cam.cosY;',
+'    if (rz <= 0.18) return null;',
+'    var s = cam.focal / rz;',
+'    return { x: W * 0.5 + rx * s, y: cam.horizonY - dy * s, z: rz, s: s };',
+'  }',
+'',
+'  function projectWall(theta, y, radius, cam) {',
+'    var r = radius == null ? R : radius;',
+'    return project(Math.sin(theta) * r, y, Math.cos(theta) * r, cam);',
+'  }',
+'',
+'  // ---------- Canvas 主渲染循环 ----------',
+'  function renderFrame() {',
+'    var lerpRate = state.dragging ? 0.24 : 0.085;',
+'    state.yaw += (state.targetYaw - state.yaw) * lerpRate;',
+'    state.camBack = lerp(state.camBack, state.targetCamBack, 0.08);',
+'    state.camY = lerp(state.camY, state.targetCamY, 0.08);',
+'',
+'    var pal = getPalette();',
+'    var cam = getCameraParams();',
+'    var isRoom2 = Math.abs(shortestDelta(state.yaw, Math.PI)) < Math.PI * 0.5;',
+'    if ((isRoom2 ? 1 : 0) !== state.activeRoom && !state.introRunning) {',
+'      state.activeRoom = isRoom2 ? 1 : 0;',
+'      updateRoomButtons();',
+'    }',
+'',
+'    ctx.clearRect(0, 0, W, H);',
+'    ctx.fillStyle = pal.roomBg;',
+'    ctx.fillRect(0, 0, W, H);',
+'',
+'    var placements = getGalleryPlacements();',
+'    var doors = [-0.46, Math.PI - 0.46];',
+'',
+'    // 1. 顶部灰泥天花板基底',
+'    drawCeilingBackdrop(pal, cam);',
+'',
+'    // 2. 抛光微水泥地面 + 中央天窗柔和漫反射光晕 + 柔焦画作倒影光斑',
+'    drawFloor(pal, cam, placements);',
+'',
+'    // 3. 360° 弧形石膏展墙（柔和顶缝暗影 AO、洗墙光斑、底部暖光暗藏灯槽）',
+'    drawCurvedWall(pal, cam, placements, isRoom2);',
+'',
+'    // 4. 带真实圆柱凹槽景深阴影的圆形格栅天窗',
+'    drawSkylight(pal, cam);',
+'',
+'    // 5. 安全门左侧优雅浅色留白展框（呼应原站左侧建筑留白节奏）',
+'    drawQuietPanels([-0.74, -1.04, Math.PI - 0.74, Math.PI - 1.04], pal, cam);',
+'',
+'    // 6. 画廊安全门与绿色 EXIT 标志',
+'    for (var d = 0; d < doors.length; d++) {',
+'      drawGalleryDoor(doors[d], pal, cam);',
+'    }',
+'',
+'    // 7. 地面中央哑光灰低矮圆形展台',
+'    if (state.camBack > 2.4) {',
+'      drawPedestal(pal, cam);',
+'    }',
+'',
+'    // 8. 悬挂画作（按深度排序）',
+'    state.artworkHits = [];',
+'    var drawList = placements.map(function (p) {',
+'      var wx = Math.sin(p.angle) * (R - 0.14);',
+'      var wz = Math.cos(p.angle) * (R - 0.14);',
+'      var pr = project(wx, 0.35, wz, cam);',
+'      return { p: p, z: pr ? pr.z : 9999, visible: !!pr };',
+'    }).filter(function (x) { return x.visible && x.z > 0.6; });',
+'',
+'    drawList.sort(function (a, b) { return b.z - a.z; });',
+'    for (var i = 0; i < drawList.length; i++) {',
+'      drawArtwork(drawList[i].p, pal, cam);',
+'    }',
+'',
+'    // 9. 全屏极细建筑微颗粒质感',
+'    if (plasterPattern) {',
+'      ctx.save();',
+'      ctx.globalAlpha = SITE_DATA.theme === "night-wing" ? 0.16 : 0.22;',
+'      ctx.fillStyle = plasterPattern;',
+'      ctx.fillRect(0, 0, W, H);',
+'      ctx.restore();',
+'    }',
+'',
+'    // 10. 同步墙面丝网印字级 <h1> 与底部微字刻度',
+'    updateWallTitleProjection(cam, isRoom2);',
+'    updateTicker();',
+'  }',
+'',
+'  function drawCeilingBackdrop(pal, cam) {',
+'    var g = ctx.createLinearGradient(0, 0, 0, cam.horizonY);',
+'    g.addColorStop(0, rgb(pal.ceilingOuter));',
+'    g.addColorStop(0.32, rgb(pal.ceilingInner));',
+'    g.addColorStop(0.84, rgb(mixRgb(pal.ceilingInner, pal.wallMid, 0.48)));',
+'    g.addColorStop(1, rgb(pal.wallShade));',
+'    ctx.fillStyle = g;',
+'    ctx.fillRect(0, 0, W, Math.max(0, cam.horizonY + 8));',
+'  }',
+'',
+'  function drawFloor(pal, cam, placements) {',
+'    var topFloor = cam.horizonY - 2;',
+'    var g = ctx.createLinearGradient(0, topFloor, 0, H);',
+'    g.addColorStop(0, rgb(pal.floorMid));',
+'    g.addColorStop(0.30, rgb(mixRgb(pal.floorMid, pal.floorPool, 0.16)));',
+'    g.addColorStop(0.76, rgb(mixRgb(pal.floorMid, pal.floorEdge, 0.65)));',
+'    g.addColorStop(1, rgb(pal.floorEdge));',
+'    ctx.fillStyle = g;',
+'    ctx.fillRect(0, topFloor, W, H - topFloor + 4);',
+'',
+'    // 细腻斑驳抛光微水泥质感层',
+'    if (floorMottlePattern) {',
+'      ctx.save();',
+'      ctx.globalAlpha = SITE_DATA.theme === "night-wing" ? 0.55 : 0.82;',
+'      ctx.fillStyle = floorMottlePattern;',
+'      ctx.fillRect(0, topFloor, W, H - topFloor + 4);',
+'      ctx.restore();',
+'    }',
+'',
+'    // 正下方大片柔和圆形天窗主漫反射光晕（1:1 复刻原站圆台周围光池）',
+'    var poolCenter = project(0, FLOOR_Y, 0, cam);',
+'    if (poolCenter && poolCenter.z > 0.8 && poolCenter.y > cam.horizonY - 20 && poolCenter.y < H + 300) {',
+'      var rx = (SKYLIGHT_OUTER_R * 1.92) * poolCenter.s;',
+'      var ry = rx * clamp(0.18 + (state.camBack / 22) * 0.08, 0.16, 0.28);',
+'      ctx.save();',
+'      ctx.translate(poolCenter.x, poolCenter.y + 8);',
+'      ctx.scale(1, ry / Math.max(1, rx));',
+'      // 第一层：宽幅极柔环境漫反射光圈',
+'      var pg1 = ctx.createRadialGradient(0, 0, rx * 0.04, 0, 0, rx);',
+'      pg1.addColorStop(0, rgb(pal.floorPool, SITE_DATA.theme === "night-wing" ? 0.44 : 0.82));',
+'      pg1.addColorStop(0.32, rgb(pal.floorPool, SITE_DATA.theme === "night-wing" ? 0.26 : 0.56));',
+'      pg1.addColorStop(0.62, rgb(pal.floorPool, SITE_DATA.theme === "night-wing" ? 0.10 : 0.22));',
+'      pg1.addColorStop(1, rgb(pal.floorPool, 0));',
+'      ctx.fillStyle = pg1;',
+'      ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();',
+'      ctx.restore();',
+'    }',
+'',
+'    // 抛光微水泥柔和晕染彩色倒影光斑（零硬边矩形！）',
+'    for (var i = 0; i < placements.length; i++) {',
+'      drawArtworkReflection(placements[i], pal, cam);',
+'    }',
+'  }',
+'',
+'  function drawCurvedWall(pal, cam, placements, isRoom2) {',
+'    var step = (Math.PI * 2) / WALL_SEGS;',
+'    var seamPts = [];',
+'    var covePts = [];',
+'',
+'    for (var i = 0; i < WALL_SEGS; i++) {',
+'      var a0 = i * step;',
+'      var a1 = a0 + step;',
+'      var pTL = projectWall(a0, CEIL_Y, R, cam);',
+'      var pTR = projectWall(a1, CEIL_Y, R, cam);',
+'      var pBL = projectWall(a0, FLOOR_Y, R, cam);',
+'      var pBR = projectWall(a1, FLOOR_Y, R, cam);',
+'      if (!pTL || !pTR || !pBL || !pBR) continue;',
+'      if (Math.max(pTL.x, pTR.x, pBL.x, pBR.x) < -120 || Math.min(pTL.x, pTR.x, pBL.x, pBR.x) > W + 120) continue;',
+'',
+'      var midA = (a0 + a1) * 0.5;',
+'      var lightFactor = 0.42 + 0.50 * Math.cos(shortestDelta(midA, state.yaw));',
+'      if (isRoom2) lightFactor = clamp(lightFactor - 0.04, 0.08, 1);',
+'      // 顶部柔和 AO 暗部过渡到明亮中段石膏墙',
+'      var baseTop = mixRgb(pal.wallShade, pal.wallMid, lightFactor * 0.65);',
+'      var baseMid = mixRgb(pal.wallMid, pal.wallLight, lightFactor * 0.85);',
+'      var baseBot = mixRgb(pal.wallMid, pal.wallLight, lightFactor * 0.58);',
+'',
+'      var wg = ctx.createLinearGradient(0, Math.min(pTL.y, pTR.y), 0, Math.max(pBL.y, pBR.y));',
+'      wg.addColorStop(0, rgb(baseTop));',
+'      wg.addColorStop(0.16, rgb(mixRgb(baseTop, baseMid, 0.72)));',
+'      wg.addColorStop(0.55, rgb(baseMid));',
+'      wg.addColorStop(0.92, rgb(baseBot));',
+'      wg.addColorStop(1, rgb(mixRgb(baseBot, pal.wallLight, 0.45)));',
+'',
+'      ctx.fillStyle = wg;',
+'      ctx.beginPath();',
+'      ctx.moveTo(pTL.x - 0.6, pTL.y);',
+'      ctx.lineTo(pTR.x + 0.6, pTR.y);',
+'      ctx.lineTo(pBR.x + 0.6, pBR.y);',
+'      ctx.lineTo(pBL.x - 0.6, pBL.y);',
+'      ctx.closePath();',
+'      ctx.fill();',
+'',
+'      seamPts.push([pTL, pTR]);',
+'      covePts.push([pBL, pBR]);',
+'    }',
+'',
+'    // 每幅画作与主标题上方的柔和扇贝洗墙射灯光斑',
+'    var spotAngles = placements.map(function (p) { return p.angle; });',
+'    spotAngles.push(-0.04, Math.PI - 0.04);',
+'    for (var s = 0; s < spotAngles.length; s++) {',
+'      var sp = projectWall(spotAngles[s], CEIL_Y - 0.65, R - 0.04, cam);',
+'      var sb = projectWall(spotAngles[s], FLOOR_Y + 0.4, R - 0.04, cam);',
+'      if (!sp || !sb || sp.x < -280 || sp.x > W + 280) continue;',
+'      var coneW = Math.max(24, Math.abs(sb.y - sp.y) * 0.64);',
+'      var coneH = Math.max(36, Math.abs(sb.y - sp.y) * 1.15);',
+'      ctx.save();',
+'      ctx.translate(sp.x, sp.y + coneH * 0.25);',
+'      ctx.scale(1, coneH / coneW);',
+'      var sg = ctx.createRadialGradient(0, -coneW * 0.14, coneW * 0.04, 0, 0, coneW);',
+'      sg.addColorStop(0, pal.spotGlow);',
+'      sg.addColorStop(0.55, SITE_DATA.theme === "night-wing" ? "rgba(228,197,144,0.10)" : "rgba(255,253,246,0.14)");',
+'      sg.addColorStop(1, "rgba(255,255,255,0)");',
+'      ctx.fillStyle = sg;',
+'      ctx.beginPath(); ctx.arc(0, 0, coneW, 0, Math.PI * 2); ctx.fill();',
+'      ctx.restore();',
+'    }',
+'',
+'    // 墙顶与天花板交界处：连续整条平滑贝塞尔/折线路径（彻底杜绝分段圆帽黑点！）',
+'    function strokeContinuous(pts, yOffset, color, lw) {',
+'      if (!pts.length) return;',
+'      ctx.strokeStyle = color;',
+'      ctx.lineWidth = lw;',
+'      ctx.lineJoin = "round";',
+'      ctx.lineCap = "round";',
+'      ctx.beginPath();',
+'      var started = false;',
+'      for (var k = 0; k < pts.length; k++) {',
+'        var s = pts[k];',
+'        if (k > 0 && Math.abs(s[0].x - pts[k-1][1].x) > 120) {',
+'          ctx.stroke(); ctx.beginPath(); started = false;',
+'        }',
+'        if (!started) { ctx.moveTo(s[0].x, s[0].y + yOffset); started = true; }',
+'        ctx.lineTo(s[1].x, s[1].y + yOffset);',
+'      }',
+'      ctx.stroke();',
+'    }',
+'    // 按屏幕 x 坐标排序，保证无缝连续描边',
+'    seamPts.sort(function (a, b) { return a[0].x - b[0].x; });',
+'    covePts.sort(function (a, b) { return a[0].x - b[0].x; });',
+'    ctx.save();',
+'    strokeContinuous(seamPts, 2, pal.ceilingAO, cam.isMobile ? 4.5 : 6.5);',
+'    strokeContinuous(seamPts, 0, pal.ceilingSeam, 1.0);',
+'    ctx.restore();',
+'',
+'    // 墙脚连续暖色暗藏灯带与地面漫反射光晕',
+'    ctx.save();',
+'    strokeContinuous(covePts, 2, pal.coveBounce, cam.isMobile ? 8 : 13);',
+'    strokeContinuous(covePts, 0, pal.coveGlow, 1.65);',
+'    ctx.restore();',
+'  }',
+'',
+'  // 带真实 3D 圆柱凹槽内壁深度渐变的圆形格栅天窗',
+'  function drawSkylight(pal, cam) {',
+'    var SEGS = 64;',
+'    var outer = [], inner = [], innerUp = [];',
+'    var valid = true;',
+'    for (var i = 0; i < SEGS; i++) {',
+'      var a = (i / SEGS) * Math.PI * 2;',
+'      var po = project(Math.sin(a) * SKYLIGHT_OUTER_R, CEIL_Y, Math.cos(a) * SKYLIGHT_OUTER_R, cam);',
+'      var pi = project(Math.sin(a) * SKYLIGHT_R, CEIL_Y, Math.cos(a) * SKYLIGHT_R, cam);',
+'      var pu = project(Math.sin(a) * SKYLIGHT_R, CEIL_Y + SKYLIGHT_DEPTH, Math.cos(a) * SKYLIGHT_R, cam);',
+'      if (!po || !pi || !pu) { valid = false; break; }',
+'      outer.push(po); inner.push(pi); innerUp.push(pu);',
+'    }',
+'    if (!valid) return;',
+'    var skyAlpha = clamp((state.camBack - 3.6) / 3.2, 0, 1);',
+'    if (skyAlpha <= 0.02) return;',
+'',
+'    ctx.save();',
+'    ctx.globalAlpha = skyAlpha;',
+'',
+'    // 1. 外环白色建筑平收边倒角（无生硬描边，柔和融入天花灰泥）',
+'    var yTop = outer[Math.floor(SEGS/2)].y, yBot = outer[0].y;',
+'    var rimGrad = ctx.createLinearGradient(0, yTop, 0, yBot);',
+'    rimGrad.addColorStop(0, pal.skylightRimTop);',
+'    rimGrad.addColorStop(0.55, pal.skylightRimTop);',
+'    rimGrad.addColorStop(1, pal.skylightRimBot);',
+'    ctx.beginPath();',
+'    outer.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });',
+'    ctx.closePath();',
+'    ctx.fillStyle = rimGrad;',
+'    ctx.fill();',
+'',
+'    // 2. 真实 3D 圆柱凹槽内壁（从内开口边缘 inner 垂直抬升至 innerUp，带左右明暗体积过渡）',
+'    ctx.save();',
+'    ctx.beginPath();',
+'    inner.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });',
+'    ctx.closePath();',
+'    var drumXMin = inner[0].x, drumXMax = inner[0].x;',
+'    inner.forEach(function (p) { if (p.x < drumXMin) drumXMin = p.x; if (p.x > drumXMax) drumXMax = p.x; });',
+'    var drumGrad = ctx.createLinearGradient(drumXMin, 0, drumXMax, 0);',
+'    drumGrad.addColorStop(0, pal.skylightDrumC);',
+'    drumGrad.addColorStop(0.28, pal.skylightDrumA);',
+'    drumGrad.addColorStop(0.54, pal.skylightDrumB);',
+'    drumGrad.addColorStop(0.80, pal.skylightDrumA);',
+'    drumGrad.addColorStop(1, pal.skylightDrumC);',
+'    ctx.fillStyle = drumGrad;',
+'    ctx.fill();',
+'    ctx.clip();',
+'',
+'    // 凹槽上缘柔和内阴影，凸显垂直壁厚',
+'    var innerSh = ctx.createLinearGradient(0, inner[Math.floor(SEGS/2)].y, 0, inner[0].y);',
+'    innerSh.addColorStop(0, SITE_DATA.theme === "night-wing" ? "rgba(0,0,0,0.42)" : "rgba(95,102,115,0.16)");',
+'    innerSh.addColorStop(0.45, "rgba(255,255,255,0)");',
+'    innerSh.addColorStop(1, SITE_DATA.theme === "night-wing" ? "rgba(0,0,0,0.22)" : "rgba(120,124,132,0.14)");',
+'    ctx.fillStyle = innerSh;',
+'    ctx.fillRect(drumXMin - 10, inner[Math.floor(SEGS/2)].y - 10, drumXMax - drumXMin + 20, inner[0].y - inner[Math.floor(SEGS/2)].y + 20);',
+'',
+'    // 3. 高处深嵌透光格栅天窗玻璃面（裁剪至 innerUp，露出下方厚实的白色弧形凹槽壁！）',
+'    ctx.beginPath();',
+'    innerUp.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });',
+'    ctx.closePath();',
+'    var glassGrad = ctx.createLinearGradient(0, innerUp[Math.floor(SEGS/2)].y, 0, innerUp[0].y);',
+'    glassGrad.addColorStop(0, pal.skylightGlassA);',
+'    glassGrad.addColorStop(1, pal.skylightGlassB);',
+'    ctx.fillStyle = glassGrad;',
+'    ctx.fill();',
+'    ctx.save();',
+'    ctx.clip();',
+'',
+'    // 真 3D 透视正方形采光格栅',
+'    ctx.strokeStyle = pal.skylightGrid;',
+'    ctx.lineWidth = 1.1;',
+'    var gridSteps = 7;',
+'    for (var g = -gridSteps; g <= gridSteps; g++) {',
+'      var coord = g * (SKYLIGHT_R * 2 / 7);',
+'      var pA = project(coord, CEIL_Y + SKYLIGHT_DEPTH, -SKYLIGHT_R * 1.15, cam);',
+'      var pB = project(coord, CEIL_Y + SKYLIGHT_DEPTH, SKYLIGHT_R * 1.15, cam);',
+'      if (pA && pB) { ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke(); }',
+'      var qA = project(-SKYLIGHT_R * 1.15, CEIL_Y + SKYLIGHT_DEPTH, coord, cam);',
+'      var qB = project(SKYLIGHT_R * 1.15, CEIL_Y + SKYLIGHT_DEPTH, coord, cam);',
+'      if (qA && qB) { ctx.beginPath(); ctx.moveTo(qA.x, qA.y); ctx.lineTo(qB.x, qB.y); ctx.stroke(); }',
+'    }',
+'    ctx.restore();',
+'',
+'    // 天窗玻璃与垂直内壁交界处的精致细线',
+'    ctx.beginPath();',
+'    innerUp.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });',
+'    ctx.closePath();',
+'    ctx.strokeStyle = SITE_DATA.theme === "night-wing" ? "rgba(228,197,144,0.22)" : "rgba(110,118,132,0.28)";',
+'    ctx.lineWidth = 1.15;',
+'    ctx.stroke();',
+'    ctx.restore();',
+'',
+'    // 天窗下口极柔和阴影边线',
+'    ctx.beginPath();',
+'    inner.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });',
+'    ctx.closePath();',
+'    ctx.strokeStyle = SITE_DATA.theme === "night-wing" ? "rgba(0,0,0,0.4)" : "rgba(110,110,114,0.16)";',
+'    ctx.lineWidth = 1;',
+'    ctx.stroke();',
+'    ctx.restore();',
+'  }',
+'',
+'  // 安全门左侧克制浅灰留白展框（1:1 呼应原站左侧冷静的建筑节奏）',
+'  function drawQuietPanels(angles, pal, cam) {',
+'    var isNight = SITE_DATA.theme === "night-wing";',
+'    for (var i = 0; i < angles.length; i++) {',
+'      var a = angles[i];',
+'      var halfA = 0.056;',
+'      var yTop = 0.90, yBot = -0.34;',
+'      var pTL = projectWall(a - halfA, yTop, R - 0.12, cam);',
+'      var pTR = projectWall(a + halfA, yTop, R - 0.12, cam);',
+'      var pBL = projectWall(a - halfA, yBot, R - 0.12, cam);',
+'      var pBR = projectWall(a + halfA, yBot, R - 0.12, cam);',
+'      if (!pTL || !pTR || !pBL || !pBR) continue;',
+'      if (Math.max(pTL.x, pTR.x) < -100 || Math.min(pTL.x, pTR.x) > W + 100) continue;',
+'',
+'      // 柔和墙面投影',
+'      ctx.save();',
+'      ctx.fillStyle = isNight ? "rgba(0,0,0,0.34)" : "rgba(24,24,28,0.10)";',
+'      ctx.beginPath();',
+'      ctx.moveTo(pTL.x - 2, pTL.y + 4); ctx.lineTo(pTR.x + 5, pTR.y + 4);',
+'      ctx.lineTo(pBR.x + 5, pBR.y + 9); ctx.lineTo(pBL.x - 2, pBL.y + 9);',
+'      ctx.closePath(); ctx.fill();',
+'',
+'      // 浅色石膏留白画布面',
+'      ctx.fillStyle = isNight ? "#2D3038" : "#E5E5E1";',
+'      ctx.beginPath();',
+'      ctx.moveTo(pTL.x, pTL.y); ctx.lineTo(pTR.x, pTR.y);',
+'      ctx.lineTo(pBR.x, pBR.y); ctx.lineTo(pBL.x, pBL.y);',
+'      ctx.closePath(); ctx.fill();',
+'      ctx.strokeStyle = isNight ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.55)";',
+'      ctx.lineWidth = 1;',
+'      ctx.stroke();',
+'',
+'      // 右侧极简小白展签',
+'      var bTL = projectWall(a + halfA + 0.016, yBot + 0.22, R - 0.05, cam);',
+'      var bTR = projectWall(a + halfA + 0.056, yBot + 0.22, R - 0.05, cam);',
+'      var bBL = projectWall(a + halfA + 0.016, yBot - 0.04, R - 0.05, cam);',
+'      var bBR = projectWall(a + halfA + 0.056, yBot - 0.04, R - 0.05, cam);',
+'      if (bTL && bTR && bBL && bBR) {',
+'        ctx.fillStyle = pal.plaqueBg;',
+'        ctx.beginPath();',
+'        ctx.moveTo(bTL.x, bTL.y); ctx.lineTo(bTR.x, bTR.y);',
+'        ctx.lineTo(bBR.x, bBR.y); ctx.lineTo(bBL.x, bBL.y);',
+'        ctx.closePath(); ctx.fill();',
+'      }',
+'      ctx.restore();',
+'    }',
+'  }',
+'',
+'  function drawPedestal(pal, cam) {',
+'    var pr = 1.40;',
+'    var ph = 0.34;',
+'    var SEGS = 44;',
+'    var bot = [], top = [];',
+'    for (var i = 0; i < SEGS; i++) {',
+'      var a = (i / SEGS) * Math.PI * 2;',
+'      var pb = project(Math.sin(a) * pr, FLOOR_Y, Math.cos(a) * pr, cam);',
+'      var pt = project(Math.sin(a) * pr, FLOOR_Y + ph, Math.cos(a) * pr, cam);',
+'      if (!pb || !pt) return;',
+'      bot.push(pb); top.push(pt);',
+'    }',
+'    var pc = project(0, FLOOR_Y, 0, cam);',
+'    if (!pc || pc.z < 1.2) return;',
+'',
+'    // 极柔和接触阴影',
+'    var shR = pr * 1.18 * pc.s;',
+'    ctx.save();',
+'    ctx.translate(pc.x, pc.y + 3);',
+'    ctx.scale(1, 0.20);',
+'    var shg = ctx.createRadialGradient(0, 0, shR * 0.24, 0, 0, shR);',
+'    shg.addColorStop(0, "rgba(0,0,0,0.22)");',
+'    shg.addColorStop(1, "rgba(0,0,0,0)");',
+'    ctx.fillStyle = shg;',
+'    ctx.beginPath(); ctx.arc(0, 0, shR, 0, Math.PI * 2); ctx.fill();',
+'    ctx.restore();',
+'',
+'    var minX = bot[0].x, maxX = bot[0].x, topMidY = top[0].y, botMidY = bot[0].y;',
+'    var botMinY = bot[0].y, botMaxY = bot[0].y, topMinY = top[0].y, topMaxY = top[0].y;',
+'    for (var j = 0; j < SEGS; j++) {',
+'      if (bot[j].x < minX) minX = bot[j].x;',
+'      if (bot[j].x > maxX) maxX = bot[j].x;',
+'      if (bot[j].y < botMinY) botMinY = bot[j].y;',
+'      if (bot[j].y > botMaxY) botMaxY = bot[j].y;',
+'      if (top[j].y < topMinY) topMinY = top[j].y;',
+'      if (top[j].y > topMaxY) topMaxY = top[j].y;',
+'    }',
+'    topMidY = (topMinY + topMaxY) * 0.5;',
+'    botMidY = (botMinY + botMaxY) * 0.5;',
+'    var rx = (maxX - minX) * 0.5;',
+'    var ryBot = Math.max(2, (botMaxY - botMinY) * 0.5);',
+'    var ryTop = Math.max(2, (topMaxY - topMinY) * 0.5);',
+'    var midX = (minX + maxX) * 0.5;',
+'    var sg = ctx.createLinearGradient(minX, 0, maxX, 0);',
+'    sg.addColorStop(0, pal.pedestalSideB);',
+'    sg.addColorStop(0.45, pal.pedestalSideA);',
+'    sg.addColorStop(1, pal.pedestalSideB);',
+'    ctx.fillStyle = sg;',
+'    // 平滑无缺口的几何圆柱侧壁：椭圆底 + 中间矩形 + 顶椭圆',
+'    ctx.beginPath();',
+'    ctx.ellipse(midX, botMidY, rx, ryBot, 0, 0, Math.PI, false);',
+'    ctx.lineTo(minX, topMidY);',
+'    ctx.lineTo(maxX, topMidY);',
+'    ctx.closePath();',
+'    ctx.fill();',
+'    ctx.fillStyle = pal.pedestalTop;',
+'    ctx.beginPath();',
+'    ctx.ellipse(midX, topMidY, rx, ryTop, 0, 0, Math.PI * 2);',
+'    ctx.fill();',
+'    ctx.strokeStyle = "rgba(255,255,255,0.22)";',
+'    ctx.lineWidth = 0.85;',
+'    ctx.stroke();',
+'  }',
+'',
+'  function drawGalleryDoor(theta, pal, cam) {',
+'    var halfA = 0.042;',
+'    var topY = 0.96;',
+'    var pTL = projectWall(theta - halfA, topY, R - 0.04, cam);',
+'    var pTR = projectWall(theta + halfA, topY, R - 0.04, cam);',
+'    var pBL = projectWall(theta - halfA, FLOOR_Y, R - 0.04, cam);',
+'    var pBR = projectWall(theta + halfA, FLOOR_Y, R - 0.04, cam);',
+'    if (!pTL || !pTR || !pBL || !pBR) return;',
+'    if (Math.max(pTL.x, pTR.x) < -60 || Math.min(pTL.x, pTR.x) > W + 60) return;',
+'',
+'    ctx.save();',
+'    ctx.fillStyle = pal.doorFace;',
+'    ctx.beginPath();',
+'    ctx.moveTo(pTL.x, pTL.y); ctx.lineTo(pTR.x, pTR.y);',
+'    ctx.lineTo(pBR.x, pBR.y); ctx.lineTo(pBL.x, pBL.y);',
+'    ctx.closePath(); ctx.fill();',
+'    ctx.strokeStyle = pal.doorFrame;',
+'    ctx.lineWidth = 1.2;',
+'    ctx.stroke();',
+'',
+'    var handle = projectWall(theta + halfA * 0.65, FLOOR_Y + 0.95, R - 0.08, cam);',
+'    if (handle) {',
+'      ctx.fillStyle = "rgba(80,82,88,0.62)";',
+'      ctx.fillRect(handle.x - 3.5, handle.y - 1.2, 5.5, 2.4);',
+'    }',
+'',
+'    var exTL = projectWall(theta - 0.015, topY + 0.24, R - 0.06, cam);',
+'    var exTR = projectWall(theta + 0.015, topY + 0.24, R - 0.06, cam);',
+'    var exBL = projectWall(theta - 0.015, topY + 0.09, R - 0.06, cam);',
+'    var exBR = projectWall(theta + 0.015, topY + 0.09, R - 0.06, cam);',
+'    if (exTL && exTR && exBL && exBR) {',
+'      ctx.fillStyle = "#1F9D55";',
+'      ctx.beginPath();',
+'      ctx.moveTo(exTL.x, exTL.y); ctx.lineTo(exTR.x, exTR.y);',
+'      ctx.lineTo(exBR.x, exBR.y); ctx.lineTo(exBL.x, exBL.y);',
+'      ctx.closePath(); ctx.fill();',
+'      var cx = (exTL.x + exBR.x) * 0.5, cy = (exTL.y + exBR.y) * 0.5;',
+'      var ew = Math.abs(exTR.x - exTL.x);',
+'      if (ew > 12) {',
+'        ctx.fillStyle = "#FFFFFF";',
+'        ctx.font = "600 " + clamp(ew * 0.34, 5, 10) + "px sans-serif";',
+'        ctx.textAlign = "center"; ctx.textBaseline = "middle";',
+'        ctx.fillText("EXIT", cx, cy);',
+'      }',
+'    }',
+'    ctx.restore();',
+'  }',
+'',
+'  function getWorkDimensions(item) {',
+'    var img = getArtworkImage(item.work.image);',
+'    var aspect = 1.28;',
+'    if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {',
+'      aspect = clamp(img.naturalWidth / img.naturalHeight, 0.65, 1.55);',
+'    } else if (item.idx % 3 === 1) {',
+'      aspect = 0.78;',
+'    }',
+'    var h = aspect < 0.9 ? 1.48 : 1.26;',
+'    var w = h * aspect;',
+'    var halfAngle = Math.atan((w * 0.5) / R);',
+'    var centerY = 0.24;',
+'    return { halfA: halfAngle, yBot: centerY - h * 0.5, yTop: centerY + h * 0.5, w: w, h: h, aspect: aspect };',
+'  }',
+'',
+'  // 抛光微水泥柔和晕染彩色倒影光斑（预模糊离屏缓存，60fps + 零硬边！）',
+'  function drawArtworkReflection(item, pal, cam) {',
+'    var dim = getWorkDimensions(item);',
+'    var rec = getArtworkEntry(item.work.image);',
+'    if (!rec || !rec.blurCanvas) return;',
+'    var padA = dim.halfA * 0.42;',
+'    var ryTop = FLOOR_Y - 0.16;',
+'    var ryBot = ryTop - dim.h * 1.48;',
+'    var pTL = projectWall(item.angle - dim.halfA - padA, ryTop, R - 0.14, cam);',
+'    var pTR = projectWall(item.angle + dim.halfA + padA, ryTop, R - 0.14, cam);',
+'    var pBL = projectWall(item.angle - dim.halfA - padA, ryBot, R - 0.14, cam);',
+'    var pBR = projectWall(item.angle + dim.halfA + padA, ryBot, R - 0.14, cam);',
+'    if (!pTL || !pTR || !pBL || !pBR) return;',
+'    if (Math.max(pTL.x, pTR.x) < -100 || Math.min(pTL.x, pTR.x) > W + 100) return;',
+'    if (pTL.y < cam.horizonY - 4 || pTR.y < cam.horizonY - 4) return;',
+'',
+'    var strips = 5;',
+'    ctx.save();',
+'    ctx.globalAlpha = pal.reflAlpha;',
+'    for (var i = 0; i < strips; i++) {',
+'      var t0 = i / strips, t1 = (i + 1) / strips;',
+'      var a0 = lerp(item.angle - dim.halfA - padA, item.angle + dim.halfA + padA, t0);',
+'      var a1 = lerp(item.angle - dim.halfA - padA, item.angle + dim.halfA + padA, t1);',
+'      // 垂直翻转映射：画底近墙脚，画顶向观众方向柔和晕散',
+'      var q0 = projectWall(a0, ryBot, R - 0.14, cam);',
+'      var q1 = projectWall(a1, ryBot, R - 0.14, cam);',
+'      var q2 = projectWall(a0, ryTop, R - 0.14, cam);',
+'      if (!q0 || !q1 || !q2) continue;',
+'      ctx.save();',
+'      ctx.transform(q1.x - q0.x, q1.y - q0.y, q2.x - q0.x, q2.y - q0.y, q0.x, q0.y);',
+'      ctx.drawImage(rec.blurCanvas, t0 * 96, 0, Math.max(1, (t1 - t0) * 96), 96, -0.02, 0, 1.04, 1);',
+'      ctx.restore();',
+'    }',
+'    ctx.restore();',
+'  }',
+'',
+'  function drawArtwork(item, pal, cam) {',
+'    var dim = getWorkDimensions(item);',
+'    var isHovered = state.hoverWorkIdx === item.idx;',
+'    var popOffset = isHovered ? 0.26 : 0.13;',
+'    var rFront = R - popOffset;',
+'    var rWall = R - 0.02;',
+'',
+'    var pTL = projectWall(item.angle - dim.halfA, dim.yTop, rFront, cam);',
+'    var pTR = projectWall(item.angle + dim.halfA, dim.yTop, rFront, cam);',
+'    var pBL = projectWall(item.angle - dim.halfA, dim.yBot, rFront, cam);',
+'    var pBR = projectWall(item.angle + dim.halfA, dim.yBot, rFront, cam);',
+'    if (!pTL || !pTR || !pBL || !pBR) return;',
+'    if (Math.max(pTL.x, pTR.x) < -120 || Math.min(pTL.x, pTR.x) > W + 120) return;',
+'',
+'    var minX = Math.min(pTL.x, pTR.x, pBL.x, pBR.x);',
+'    var maxX = Math.max(pTL.x, pTR.x, pBL.x, pBR.x);',
+'    var minY = Math.min(pTL.y, pTR.y, pBL.y, pBR.y);',
+'    var maxY = Math.max(pTL.y, pTR.y, pBL.y, pBR.y);',
+'    if (maxX - minX > 12 && maxY - minY > 12) {',
+'      state.artworkHits.push({ idx: item.idx, minX: minX, maxX: maxX + 42, minY: minY, maxY: maxY, angle: item.angle });',
+'    }',
+'',
+'    // 双层柔和墙面投影',
+'    var shTL = projectWall(item.angle - dim.halfA + 0.002, dim.yTop - 0.08, rWall, cam);',
+'    var shTR = projectWall(item.angle + dim.halfA + 0.004, dim.yTop - 0.08, rWall, cam);',
+'    var shBL = projectWall(item.angle - dim.halfA + 0.002, dim.yBot - 0.12, rWall, cam);',
+'    var shBR = projectWall(item.angle + dim.halfA + 0.004, dim.yBot - 0.12, rWall, cam);',
+'    if (shTL && shTR && shBL && shBR) {',
+'      ctx.save();',
+'      ctx.fillStyle = "rgba(18,18,22," + (pal.shadowAlpha * 0.65 * (isHovered ? 1.25 : 1)) + ")";',
+'      ctx.beginPath();',
+'      ctx.moveTo(shTL.x - 2, shTL.y + 2); ctx.lineTo(shTR.x + 4, shTR.y + 2);',
+'      ctx.lineTo(shBR.x + 4, shBR.y + 6); ctx.lineTo(shBL.x - 2, shBL.y + 6);',
+'      ctx.closePath(); ctx.fill();',
+'      ctx.fillStyle = "rgba(18,18,22," + (pal.shadowAlpha * 0.30) + ")";',
+'      ctx.beginPath();',
+'      ctx.moveTo(shTL.x - 6, shTL.y + 4); ctx.lineTo(shTR.x + 9, shTR.y + 4);',
+'      ctx.lineTo(shBR.x + 9, shBR.y + 11); ctx.lineTo(shBL.x - 6, shBL.y + 11);',
+'      ctx.closePath(); ctx.fill();',
+'      ctx.restore();',
+'    }',
+'',
+'    // 画布侧边厚度',
+'    var wTL = projectWall(item.angle - dim.halfA, dim.yTop, rWall, cam);',
+'    var wTR = projectWall(item.angle + dim.halfA, dim.yTop, rWall, cam);',
+'    var wBL = projectWall(item.angle - dim.halfA, dim.yBot, rWall, cam);',
+'    var wBR = projectWall(item.angle + dim.halfA, dim.yBot, rWall, cam);',
+'    if (wTL && wBL && pTL.x > wTL.x) {',
+'      ctx.fillStyle = SITE_DATA.theme === "night-wing" ? "#3A3C42" : "#D6D5CE";',
+'      ctx.beginPath();',
+'      ctx.moveTo(wTL.x, wTL.y); ctx.lineTo(pTL.x, pTL.y);',
+'      ctx.lineTo(pBL.x, pBL.y); ctx.lineTo(wBL.x, wBL.y);',
+'      ctx.closePath(); ctx.fill();',
+'    }',
+'    if (wTR && wBR && pTR.x < wTR.x) {',
+'      ctx.fillStyle = SITE_DATA.theme === "night-wing" ? "#2E3036" : "#C8C6BF";',
+'      ctx.beginPath();',
+'      ctx.moveTo(pTR.x, pTR.y); ctx.lineTo(wTR.x, wTR.y);',
+'      ctx.lineTo(wBR.x, wBR.y); ctx.lineTo(pBR.x, pBR.y);',
+'      ctx.closePath(); ctx.fill();',
+'    }',
+'',
+'    var img = getArtworkImage(item.work.image);',
+'    if (img) {',
+'      var strips = 10;',
+'      for (var i = 0; i < strips; i++) {',
+'        var t0 = i / strips, t1 = (i + 1) / strips;',
+'        var a0 = lerp(item.angle - dim.halfA, item.angle + dim.halfA, t0);',
+'        var a1 = lerp(item.angle - dim.halfA, item.angle + dim.halfA, t1);',
+'        var q0 = projectWall(a0, dim.yTop, rFront, cam);',
+'        var q1 = projectWall(a1, dim.yTop, rFront, cam);',
+'        var q2 = projectWall(a0, dim.yBot, rFront, cam);',
+'        if (!q0 || !q1 || !q2) continue;',
+'        ctx.save();',
+'        ctx.transform(q1.x - q0.x, q1.y - q0.y, q2.x - q0.x, q2.y - q0.y, q0.x, q0.y);',
+'        ctx.drawImage(img, t0 * img.naturalWidth, 0, Math.max(1, (t1 - t0) * img.naturalWidth), img.naturalHeight, -0.015, 0, 1.03, 1);',
+'        ctx.restore();',
+'      }',
+'    } else {',
+'      ctx.fillStyle = "#E8E6E1";',
+'      ctx.beginPath();',
+'      ctx.moveTo(pTL.x, pTL.y); ctx.lineTo(pTR.x, pTR.y);',
+'      ctx.lineTo(pBR.x, pBR.y); ctx.lineTo(pBL.x, pBL.y);',
+'      ctx.closePath(); ctx.fill();',
+'    }',
+'',
+'    if (isHovered || state.activeWorkIdx === item.idx) {',
+'      ctx.save();',
+'      ctx.strokeStyle = SITE_DATA.theme === "night-wing" ? "#E4C590" : "#18181B";',
+'      ctx.lineWidth = isHovered ? 2 : 1.4;',
+'      ctx.beginPath();',
+'      ctx.moveTo(pTL.x, pTL.y); ctx.lineTo(pTR.x, pTR.y);',
+'      ctx.lineTo(pBR.x, pBR.y); ctx.lineTo(pBL.x, pBL.y);',
+'      ctx.closePath(); ctx.stroke();',
+'      ctx.restore();',
+'    }',
+'',
+'    // 右侧精致小白展签',
+'    var plA0 = item.angle + dim.halfA + 0.014;',
+'    var plA1 = plA0 + 0.042;',
+'    var plTop = dim.yBot + 0.22;',
+'    var plBot = dim.yBot - 0.06;',
+'    var bTL = projectWall(plA0, plTop, R - 0.05, cam);',
+'    var bTR = projectWall(plA1, plTop, R - 0.05, cam);',
+'    var bBL = projectWall(plA0, plBot, R - 0.05, cam);',
+'    var bBR = projectWall(plA1, plBot, R - 0.05, cam);',
+'    if (bTL && bTR && bBL && bBR) {',
+'      ctx.save();',
+'      ctx.fillStyle = pal.plaqueBg;',
+'      ctx.shadowColor = "rgba(0,0,0,0.08)";',
+'      ctx.shadowBlur = 3;',
+'      ctx.beginPath();',
+'      ctx.moveTo(bTL.x, bTL.y); ctx.lineTo(bTR.x, bTR.y);',
+'      ctx.lineTo(bBR.x, bBR.y); ctx.lineTo(bBL.x, bBL.y);',
+'      ctx.closePath(); ctx.fill();',
+'      ctx.shadowBlur = 0;',
+'      var pw = Math.abs(bTR.x - bTL.x);',
+'      if (pw > 18) {',
+'        ctx.fillStyle = pal.plaqueInk;',
+'        ctx.font = "500 " + clamp(pw * 0.16, 4.5, 10) + "px sans-serif";',
+'        ctx.textAlign = "left"; ctx.textBaseline = "top";',
+'        ctx.fillText(item.work.number || ("0" + (item.idx + 1)), bTL.x + pw * 0.12, bTL.y + pw * 0.14);',
+'        if (pw > 30) {',
+'          ctx.fillStyle = pal.plaqueMuted;',
+'          ctx.font = "400 " + clamp(pw * 0.13, 4.5, 9) + "px sans-serif";',
+'          ctx.fillText(String(item.work.title || "").slice(0, 7), bTL.x + pw * 0.12, bTL.y + pw * 0.36);',
+'        }',
+'      }',
+'      ctx.restore();',
+'    }',
+'  }',
+'',
+'  // ---------- 克制锐利、低畸变的美术馆墙面丝网印字 <h1> ----------',
+'  function updateWallTitleProjection(cam, isRoom2) {',
+'    var anchorAngle = isRoom2 ? Math.PI - 0.04 : -0.04;',
+'    var p = projectWall(anchorAngle, 0.24, R - 0.08, cam);',
+'    if (!p || p.z < 1.8 || state.viewMode === "list") {',
+'      wallTitleLayer.style.opacity = "0";',
+'      return;',
+'    }',
+'    var delta = shortestDelta(state.yaw, anchorAngle);',
+'    var vis = clamp(1 - Math.max(0, Math.abs(delta) - 0.68) / 0.42, 0, 1);',
+'    // 严格保持文字矢量锐利：放大态改用字号原生比例，不做模糊位图放大',
+'    var scale = clamp(p.s / (cam.isMobile ? 42 : 46), 0.72, 1.0);',
+'    var fontMul = clamp(p.s / 46, 0.92, 1.32);',
+'    var skewY = clamp(delta * 1.8, -2.5, 2.5);',
+'    wallTitleLayer.style.opacity = String(vis * (state.openSheet ? 0.22 : 0.95));',
+'    wallTitleLayer.style.transform = "translate3d(" + Math.round(p.x) + "px," + Math.round(p.y) + "px,0) translate(-50%,-50%) scale(" + scale.toFixed(3) + ") skewY(" + skewY.toFixed(2) + "deg)";',
+'    wallH1.style.fontSize = Math.round(28 * fontMul) + "px";',
+'    wallSub.style.fontSize = (10.5 * fontMul).toFixed(1) + "px";',
+'',
+'    var count = (SITE_DATA.artworks || []).length;',
+'    wallMeta.textContent = count + " WORKS · ONE ROUND";',
+'  }',
+'',
+'  function updateTicker() {',
+'    var deg = Math.round((normAngle(state.yaw) * 180) / Math.PI);',
+'    var degStr = String(deg).padStart(3, "0") + "°";',
+'    var works = SITE_DATA.artworks || [];',
+'    var best = 0, bestD = 99;',
+'    var placements = getGalleryPlacements();',
+'    for (var i = 0; i < placements.length; i++) {',
+'      var d = Math.abs(shortestDelta(state.yaw, placements[i].angle));',
+'      if (d < bestD) { bestD = d; best = placements[i].idx; }',
+'    }',
+'    var label = works[best] ? (works[best].number || ("NO. " + String(best + 1).padStart(2, "0"))) : "NO. 01";',
+'    hudTicker.textContent = label + " · " + degStr;',
+'  }',
+'',
+'  // ---------- DOM 数据渲染（100% 由 SITE_DATA 驱动） ----------',
+'  function renderStaticCopy() {',
+'    var theme = SITE_DATA.theme || "plaster-pavilion";',
+'    if (theme === "plaster-pavilion") document.documentElement.removeAttribute("data-theme");',
+'    else document.documentElement.setAttribute("data-theme", theme);',
+'',
+'    document.title = (SITE_DATA.brand || "Round Gallery") + " — " + (SITE_DATA.subtitle || "360° 环形美术馆");',
+'    document.getElementById("nav-brand").textContent = SITE_DATA.brand || "ROUND GALLERY";',
+'    var nav = SITE_DATA.navLabels || {};',
+'    var hints = SITE_DATA.hudHints || {};',
+'    var roomNames = hints.roomNames || ["ROOM 01", "ROOM 02"];',
+'    document.getElementById("nav-gallery").textContent = nav.gallery || "GALLERY";',
+'    document.getElementById("nav-list").textContent = nav.list || "LIST VIEW";',
+'    document.getElementById("nav-room-0").textContent = roomNames[0] || "ROOM 01";',
+'    document.getElementById("nav-room-1").textContent = roomNames[1] || "ROOM 02";',
+'    document.getElementById("nav-artist").textContent = nav.artist || "ARTIST";',
+'    document.getElementById("nav-contact").textContent = nav.contact || "CONTACT";',
+'',
+'    document.getElementById("hud-walk-hint").textContent = hints.walkHint || "SCROLL TO WALK THE ROOM";',
+'    document.getElementById("hud-click-hint").textContent = hints.clickHint || "CLICK A PAINTING";',
+'    document.getElementById("btn-hud-list").textContent = nav.list || "LIST VIEW";',
+'    document.getElementById("btn-next-room").textContent = hints.nextRoomLabel || "NEXT ROOM →";',
+'    document.getElementById("filter-r0").textContent = roomNames[0] || "ROOM 01";',
+'    document.getElementById("filter-r1").textContent = roomNames[1] || "ROOM 02";',
+'',
+'    wallH1.textContent = SITE_DATA.brand || "Round Gallery";',
+'    wallSub.textContent = SITE_DATA.tagline || SITE_DATA.subtitle || "";',
+'',
+'    document.getElementById("intro-label").textContent = SITE_DATA.introLabel || "OPENING THE GALLERY";',
+'    document.getElementById("intro-brand").textContent = SITE_DATA.brand || "Round Gallery";',
+'',
+'    document.getElementById("list-kicker").textContent = SITE_DATA.subtitle || "EXHIBITION INDEX";',
+'    document.getElementById("list-heading").textContent = (nav.list || "LIST VIEW") + " · " + (SITE_DATA.artworks || []).length;',
+'',
+'    (SITE_DATA.artworks || []).forEach(function (w) { if (w && w.image) getArtworkEntry(w.image); });',
+'    if (SITE_DATA.artist && SITE_DATA.artist.portrait) getArtworkEntry(SITE_DATA.artist.portrait);',
+'',
+'    renderCatalogueList();',
+'    if (state.openSheet === "work" && state.activeWorkIdx >= 0) renderWorkSheet(state.activeWorkIdx);',
+'    if (state.openSheet === "artist") renderArtistSheet();',
+'    if (state.openSheet === "contact") renderContactSheet();',
+'  }',
+'',
+'  function updateRoomButtons() {',
+'    var r0 = document.getElementById("nav-room-0");',
+'    var r1 = document.getElementById("nav-room-1");',
+'    if (r0) r0.classList.toggle("is-active", state.viewMode === "gallery" && !state.openSheet && state.activeRoom === 0);',
+'    if (r1) r1.classList.toggle("is-active", state.viewMode === "gallery" && !state.openSheet && state.activeRoom === 1);',
+'  }',
+'',
+'  function updateNavActive() {',
+'    document.getElementById("nav-gallery").classList.toggle("is-active", state.viewMode === "gallery" && !state.openSheet);',
+'    document.getElementById("nav-list").classList.toggle("is-active", state.viewMode === "list" && !state.openSheet);',
+'    document.getElementById("nav-artist").classList.toggle("is-active", state.openSheet === "artist");',
+'    document.getElementById("nav-contact").classList.toggle("is-active", state.openSheet === "contact");',
+'    updateRoomButtons();',
+'  }',
+'',
+'  function renderCatalogueList() {',
+'    var wrap = document.getElementById("catalogue-list");',
+'    var works = SITE_DATA.artworks || [];',
+'    var names = (SITE_DATA.hudHints && SITE_DATA.hudHints.roomNames) || ["ROOM 01", "ROOM 02"];',
+'    var html = "";',
+'    for (var i = 0; i < works.length; i++) {',
+'      var w = works[i];',
+'      var rIdx = String(w.room) === "2" ? 1 : (i >= Math.ceil(works.length / 2) && works.every(function (x) { return String(x.room) !== "2"; }) ? 1 : 0);',
+'      if (state.listFilter !== "all" && String(rIdx) !== state.listFilter) continue;',
+'      html +=',
+'        \'<div class="catalogue-row" data-open-work="\' + i + \'">\' +',
+'          \'<div class="cat-num">\' + esc(w.number || ("NO. " + String(i+1).padStart(2,"0"))) + \'</div>\' +',
+'          \'<img class="cat-thumb" src="\' + esc(w.image || "") + \'" alt="\' + esc(w.title || "") + \'">\' +',
+'          \'<div><div class="cat-title">\' + esc(w.title || "Untitled") + \'</div><div class="cat-sub">\' + esc(w.medium || "") + \' · \' + esc(w.size || "") + \'</div></div>\' +',
+'          \'<div class="cat-meta cat-meta-col">\' + esc(names[rIdx] || "ROOM 01") + \'</div>\' +',
+'          \'<div class="cat-meta cat-meta-col">\' + esc(w.year || "") + \'</div>\' +',
+'          \'<div class="cat-arrow">→</div>\' +',
+'        \'</div>\';',
+'    }',
+'    wrap.innerHTML = html;',
+'    Array.from(wrap.querySelectorAll("[data-open-work]")).forEach(function (row) {',
+'      row.addEventListener("click", function () {',
+'        openWorkDetail(parseInt(row.getAttribute("data-open-work"), 10));',
+'      });',
+'    });',
+'  }',
+'',
+'  function renderWorkSheet(idx) {',
+'    var works = SITE_DATA.artworks || [];',
+'    if (!works.length) return;',
+'    idx = (idx + works.length) % works.length;',
+'    state.activeWorkIdx = idx;',
+'    var w = works[idx];',
+'    var names = (SITE_DATA.hudHints && SITE_DATA.hudHints.roomNames) || ["ROOM 01", "ROOM 02"];',
+'    var rIdx = String(w.room) === "2" ? 1 : 0;',
+'    document.getElementById("work-sheet-title").textContent = (w.number || ("NO. " + String(idx+1).padStart(2,"0"))) + " — " + (w.title || "Work details");',
+'    document.getElementById("work-sheet-body").innerHTML =',
+'      \'<div class="work-frame"><img src="\' + esc(w.image || "") + \'" alt="\' + esc(w.title || "") + \'"></div>\' +',
+'      \'<div class="meta-grid">\' +',
+'        \'<div class="meta-item"><span>YEAR / 年份</span><strong>\' + esc(w.year || "2026") + \'</strong></div>\' +',
+'        \'<div class="meta-item"><span>ROOM / 展厅</span><strong>\' + esc(names[rIdx] || "ROOM 01") + \'</strong></div>\' +',
+'        \'<div class="meta-item"><span>MEDIUM / 媒介</span><strong>\' + esc(w.medium || "-") + \'</strong></div>\' +',
+'        \'<div class="meta-item"><span>SIZE / 尺寸</span><strong>\' + esc(w.size || "-") + \'</strong></div>\' +',
+'      \'</div>\' +',
+'      \'<p class="work-desc">\' + esc(w.description || "") + \'</p>\';',
+'  }',
+'',
+'  function renderArtistSheet() {',
+'    var a = SITE_DATA.artist || {};',
+'    document.getElementById("artist-sheet-title").textContent = (SITE_DATA.navLabels && SITE_DATA.navLabels.artist) || "ARTIST";',
+'    var exh = (a.exhibitions || []).map(function (item) {',
+'      if (typeof item === "string") {',
+'        var parts = item.split("|");',
+'        return \'<div class="exhibition-item"><span>\' + esc((parts[0] || "").trim()) + \'</span><div>\' + esc((parts[1] || item).trim()) + \'</div></div>\';',
+'      }',
+'      return \'<div class="exhibition-item"><span>\' + esc(item.year || "") + \'</span><div>\' + esc(item.title || "") + \'</div></div>\';',
+'    }).join("");',
+'    document.getElementById("artist-sheet-body").innerHTML =',
+'      \'<div class="artist-hero">\' +',
+'        \'<img class="artist-portrait" src="\' + esc(a.portrait || "") + \'" alt="\' + esc(a.name || "") + \'">\' +',
+'        \'<div><div class="artist-name">\' + esc(a.name || SITE_DATA.brand || "") + \'</div>\' +',
+'        \'<div class="artist-role">\' + esc(a.role || "") + \' · \' + esc(a.location || "") + \'</div></div>\' +',
+'      \'</div>\' +',
+'      \'<p class="work-desc" style="white-space:pre-line;">\' + esc(a.bio || "") + \'</p>\' +',
+'      \'<div><div class="list-kicker" style="margin-bottom:8px;">SELECTED EXHIBITIONS / 历年展览</div>\' +',
+'      \'<div class="exhibition-list">\' + exh + \'</div></div>\';',
+'  }',
+'',
+'  function renderContactSheet() {',
+'    var c = SITE_DATA.contact || {};',
+'    document.getElementById("contact-sheet-title").textContent = c.heading || "CONTACT / ENQUIRY";',
+'    var body = document.getElementById("contact-sheet-body");',
+'    if (state.enquirySubmitted) {',
+'      body.innerHTML =',
+'        \'<div class="enquiry-ack">\' + esc(c.enquiryAck || "Your enquiry has been received. 我们将在 24 小时内通过邮件与您联系。") + \'</div>\' +',
+'        \'<button type="button" class="ghost-btn" id="btn-enquiry-reset">SEND ANOTHER ENQUIRY</button>\';',
+'      document.getElementById("btn-enquiry-reset").addEventListener("click", function () {',
+'        state.enquirySubmitted = false; renderContactSheet();',
+'      });',
+'      return;',
+'    }',
+'    var socials = (c.socials || []).map(function (s) {',
+'      return \'<button type="button" class="ghost-btn" data-copy="\' + esc(s.value || s.label || "") + \'">\' + esc(s.label || "") + \' · \' + esc(s.value || "") + \'</button>\';',
+'    }).join("");',
+'    body.innerHTML =',
+'      \'<p class="work-desc">\' + esc(c.subtext || "") + \'</p>\' +',
+'      \'<form id="enquiry-form" style="display:flex;flex-direction:column;gap:14px;">\' +',
+'        \'<div class="form-field"><label>NAME / 称呼</label><input type="text" required placeholder="您的姓名或机构"></div>\' +',
+'        \'<div class="form-field"><label>EMAIL / 邮箱</label><input type="email" required placeholder="you@studio.com"></div>\' +',
+'        \'<div class="form-field"><label>ARTWORK / 作品意向</label><input type="text" id="enquiry-subject" value="\' + esc(state.enquirySubject) + \'" placeholder="画廊收藏 / 策展合作 / 委托创作"></div>\' +',
+'        \'<div class="form-field"><label>MESSAGE / 留言</label><textarea required placeholder="请简单说明您感兴趣的作品或合作需求..."></textarea></div>\' +',
+'        \'<button type="submit" class="primary-btn">SEND ENQUIRY →</button>\' +',
+'      \'</form>\' +',
+'      \'<div style="border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px;">\' +',
+'        \'<div class="list-kicker">DIRECT / 直连方式</div>\' +',
+'        \'<button type="button" class="ghost-btn" style="align-self:flex-start;" data-copy="\' + esc(c.email || "") + \'">✉ \' + esc(c.email || "gallery@studio.cn") + \' (点击复制)</button>\' +',
+'        \'<div class="socials-row">\' + socials + \'</div>\' +',
+'      \'</div>\';',
+'',
+'    document.getElementById("enquiry-form").addEventListener("submit", function (e) {',
+'      e.preventDefault(); state.enquirySubmitted = true; renderContactSheet();',
+'    });',
+'    Array.from(body.querySelectorAll("[data-copy]")).forEach(function (btn) {',
+'      btn.addEventListener("click", function () {',
+'        var val = btn.getAttribute("data-copy") || "";',
+'        try { navigator.clipboard.writeText(val); } catch (err) {}',
+'        showToast("已复制: " + val);',
+'      });',
+'    });',
+'  }',
+'',
+'  function showToast(msg) {',
+'    toastEl.textContent = msg;',
+'    toastEl.classList.add("is-show");',
+'    setTimeout(function () { toastEl.classList.remove("is-show"); }, 2000);',
+'  }',
+'',
+'  // ---------- 视图与抽屉开关 ----------',
+'  function closeAllSheets() {',
+'    state.openSheet = null;',
+'    sheetBackdrop.classList.remove("is-open");',
+'    sheetWork.classList.remove("is-open");',
+'    sheetArtist.classList.remove("is-open");',
+'    sheetContact.classList.remove("is-open");',
+'    if (!state.closeMode) state.targetCamBack = 8.2;',
+'    updateNavActive();',
+'  }',
+'',
+'  function openWorkDetail(idx) {',
+'    var placements = getGalleryPlacements();',
+'    var match = placements.find(function (p) { return p.idx === idx; });',
+'    if (match) {',
+'      state.targetYaw = state.yaw + shortestDelta(state.yaw, match.angle);',
+'      state.targetCamBack = 1.6;',
+'    }',
+'    closeAllSheets();',
+'    state.openSheet = "work";',
+'    renderWorkSheet(idx);',
+'    sheetBackdrop.classList.add("is-open");',
+'    sheetWork.classList.add("is-open");',
+'    updateNavActive();',
+'  }',
+'',
+'  function openArtist() {',
+'    closeAllSheets();',
+'    state.openSheet = "artist";',
+'    renderArtistSheet();',
+'    sheetBackdrop.classList.add("is-open");',
+'    sheetArtist.classList.add("is-open");',
+'    updateNavActive();',
+'  }',
+'',
+'  function openContact(subject) {',
+'    closeAllSheets();',
+'    if (subject != null) state.enquirySubject = subject;',
+'    state.enquirySubmitted = false;',
+'    state.openSheet = "contact";',
+'    renderContactSheet();',
+'    sheetBackdrop.classList.add("is-open");',
+'    sheetContact.classList.add("is-open");',
+'    updateNavActive();',
+'  }',
+'',
+'  function setViewMode(mode) {',
+'    state.viewMode = mode;',
+'    if (mode === "list") {',
+'      state.openSheet = null;',
+'      sheetBackdrop.classList.remove("is-open");',
+'      sheetWork.classList.remove("is-open");',
+'      sheetArtist.classList.remove("is-open");',
+'      sheetContact.classList.remove("is-open");',
+'    } else {',
+'      closeAllSheets();',
+'    }',
+'    listOverlay.classList.toggle("is-open", mode === "list");',
+'    updateNavActive();',
+'  }',
+'',
+'  function goToRoom(roomIdx) {',
+'    state.activeRoom = roomIdx;',
+'    var goal = roomIdx === 1 ? Math.PI + 0.14 : 0.14;',
+'    state.targetYaw = state.yaw + shortestDelta(state.yaw, goal);',
+'    state.targetCamBack = state.closeMode ? 1.5 : 8.2;',
+'    if (state.viewMode === "list") setViewMode("gallery");',
+'    updateNavActive();',
+'  }',
+'',
+'  // ---------- 0-2.6s 建筑感开场动画（自动退场 + 支持重播） ----------',
+'  function clearIntroTimers() {',
+'    while (state.introTimers.length) clearTimeout(state.introTimers.pop());',
+'  }',
+'  function playIntro() {',
+'    clearIntroTimers();',
+'    state.introRunning = true;',
+'    introCurtain.classList.remove("is-done", "is-opening");',
+'    topBar.classList.add("is-intro-hidden");',
+'    bottomHud.classList.add("is-intro-hidden");',
+'    introBar.style.transition = "none";',
+'    introBar.style.width = "0%";',
+'    introDegree.textContent = "000° / 360°";',
+'',
+'    state.camBack = 9.4;',
+'    state.targetCamBack = state.closeMode ? 1.5 : 8.2;',
+'    state.yaw = -0.14;',
+'    state.targetYaw = 0.14;',
+'',
+'    requestAnimationFrame(function () {',
+'      introBar.style.transition = "width 0.56s cubic-bezier(0.16, 1, 0.3, 1)";',
+'      introBar.style.width = "100%";',
+'    });',
+'    var t0 = Date.now();',
+'    var sweepId = setInterval(function () {',
+'      var p = clamp((Date.now() - t0) / 560, 0, 1);',
+'      introDegree.textContent = String(Math.round(p * 360)).padStart(3, "0") + "° / 360°";',
+'      if (p >= 1) clearInterval(sweepId);',
+'    }, 32);',
+'',
+'    state.introTimers.push(setTimeout(function () { introCurtain.classList.add("is-opening"); }, 620));',
+'    state.introTimers.push(setTimeout(function () {',
+'      topBar.classList.remove("is-intro-hidden");',
+'      bottomHud.classList.remove("is-intro-hidden");',
+'    }, 1550));',
+'    state.introTimers.push(setTimeout(function () {',
+'      introCurtain.classList.add("is-done");',
+'      state.introRunning = false;',
+'    }, 2480));',
+'  }',
+'  window.__replayRoundGalleryIntro = playIntro;',
+'',
+'  // ---------- 交互绑定 ----------',
+'  function findHitArtwork(x, y) {',
+'    for (var i = state.artworkHits.length - 1; i >= 0; i--) {',
+'      var h = state.artworkHits[i];',
+'      if (x >= h.minX && x <= h.maxX && y >= h.minY && y <= h.maxY) return h.idx;',
+'    }',
+'    return -1;',
+'  }',
+'',
+'  canvas.addEventListener("pointerdown", function (e) {',
+'    state.dragging = true;',
+'    state.dragStartX = e.clientX;',
+'    state.lastPointerX = e.clientX;',
+'    state.dragMoved = 0;',
+'    canvas.classList.add("is-dragging");',
+'  });',
+'  window.addEventListener("pointermove", function (e) {',
+'    state.mouseX = e.clientX;',
+'    state.mouseY = e.clientY;',
+'    state.pointerInside = true;',
+'    if (state.dragging) {',
+'      var dx = e.clientX - state.lastPointerX;',
+'      state.lastPointerX = e.clientX;',
+'      state.dragMoved += Math.abs(dx);',
+'      state.targetYaw -= dx * 0.0046;',
+'    } else if (!state.openSheet && state.viewMode === "gallery") {',
+'      var hit = findHitArtwork(e.clientX, e.clientY);',
+'      state.hoverWorkIdx = hit;',
+'      canvas.classList.toggle("is-hover-work", hit >= 0);',
+'      cursorEl.textContent = hit >= 0 ? "CLICK TO INSPECT" : "DRAG TO WALK";',
+'      cursorEl.style.left = e.clientX + "px";',
+'      cursorEl.style.top = e.clientY + "px";',
+'      cursorEl.classList.add("is-visible");',
+'    } else {',
+'      cursorEl.classList.remove("is-visible");',
+'    }',
+'  });',
+'  window.addEventListener("pointerup", function (e) {',
+'    if (!state.dragging) return;',
+'    state.dragging = false;',
+'    canvas.classList.remove("is-dragging");',
+'    if (state.dragMoved < 8 && !state.openSheet && state.viewMode === "gallery") {',
+'      var hit = findHitArtwork(e.clientX, e.clientY);',
+'      if (hit >= 0) openWorkDetail(hit);',
+'    }',
+'  });',
+'  window.addEventListener("pointerleave", function () { cursorEl.classList.remove("is-visible"); });',
+'',
+'  canvas.addEventListener("wheel", function (e) {',
+'    if (state.viewMode === "list" || state.openSheet) return;',
+'    e.preventDefault();',
+'    var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;',
+'    state.targetYaw += delta * 0.0018;',
+'  }, { passive: false });',
+'',
+'  window.addEventListener("keydown", function (e) {',
+'    if (e.key === "Escape") {',
+'      if (state.openSheet) closeAllSheets();',
+'      else if (state.viewMode === "list") setViewMode("gallery");',
+'      return;',
+'    }',
+'    if (state.openSheet === "work") {',
+'      if (e.key === "ArrowLeft") renderWorkSheet(state.activeWorkIdx - 1);',
+'      if (e.key === "ArrowRight") renderWorkSheet(state.activeWorkIdx + 1);',
+'      return;',
+'    }',
+'    if (state.viewMode === "gallery" && !state.openSheet) {',
+'      if (e.key === "ArrowRight") state.targetYaw += 0.28;',
+'      if (e.key === "ArrowLeft") state.targetYaw -= 0.28;',
+'    }',
+'  });',
+'',
+'  document.getElementById("nav-brand").addEventListener("click", function () { setViewMode("gallery"); goToRoom(0); });',
+'  document.getElementById("nav-gallery").addEventListener("click", function () { setViewMode("gallery"); });',
+'  document.getElementById("nav-list").addEventListener("click", function () { setViewMode("list"); });',
+'  document.getElementById("btn-hud-list").addEventListener("click", function () { setViewMode("list"); });',
+'  document.getElementById("nav-room-0").addEventListener("click", function () { goToRoom(0); });',
+'  document.getElementById("nav-room-1").addEventListener("click", function () { goToRoom(1); });',
+'  document.getElementById("nav-artist").addEventListener("click", openArtist);',
+'  document.getElementById("nav-contact").addEventListener("click", function () { openContact(""); });',
+'  document.getElementById("btn-close-list").addEventListener("click", function () { setViewMode("gallery"); });',
+'  document.getElementById("btn-next-room").addEventListener("click", function () { goToRoom(state.activeRoom === 0 ? 1 : 0); });',
+'  btnZoomToggle.addEventListener("click", function () {',
+'    state.closeMode = !state.closeMode;',
+'    state.targetCamBack = state.closeMode ? 1.5 : 8.2;',
+'    btnZoomToggle.textContent = state.closeMode ? "WIDE VIEW" : "CLOSE VIEW";',
+'    btnZoomToggle.classList.toggle("is-active", state.closeMode);',
+'  });',
+'  sheetBackdrop.addEventListener("click", closeAllSheets);',
+'  Array.from(document.querySelectorAll("[data-close-sheet]")).forEach(function (b) {',
+'    b.addEventListener("click", closeAllSheets);',
+'  });',
+'  document.getElementById("btn-work-prev").addEventListener("click", function () { openWorkDetail(state.activeWorkIdx - 1); });',
+'  document.getElementById("btn-work-next").addEventListener("click", function () { openWorkDetail(state.activeWorkIdx + 1); });',
+'  document.getElementById("btn-work-enquire").addEventListener("click", function () {',
+'    var w = (SITE_DATA.artworks || [])[state.activeWorkIdx];',
+'    openContact(w ? ((w.number || "") + " " + (w.title || "")) : "");',
+'  });',
+'  Array.from(document.querySelectorAll("[data-filter]")).forEach(function (btn) {',
+'    btn.addEventListener("click", function () {',
+'      state.listFilter = btn.getAttribute("data-filter") || "all";',
+'      Array.from(document.querySelectorAll("[data-filter]")).forEach(function (b) {',
+'        b.classList.toggle("is-active", b === btn);',
+'      });',
+'      renderCatalogueList();',
+'    });',
+'  });',
+'',
+'  window.addEventListener("message", function (e) {',
+'    var msg = e.data;',
+'    if (!msg || typeof msg !== "object") return;',
+'    if (msg.type === "ROUND_GALLERY_UPDATE" && msg.data) {',
+'      SITE_DATA = msg.data;',
+'      renderStaticCopy();',
+'    } else if (msg.type === "ROUND_GALLERY_REPLAY") {',
+'      playIntro();',
+'    }',
+'  });',
+'',
+'  window.__roundGalleryAPI = {',
+'    replayIntro: playIntro,',
+'    goToRoom: goToRoom,',
+'    openWork: openWorkDetail,',
+'    setListView: function (on) { setViewMode(on ? "list" : "gallery"); },',
+'    setCloseView: function (on) {',
+'      state.closeMode = !!on;',
+'      state.targetCamBack = state.closeMode ? 1.5 : 8.2;',
+'      btnZoomToggle.textContent = state.closeMode ? "WIDE VIEW" : "CLOSE VIEW";',
+'      btnZoomToggle.classList.toggle("is-active", state.closeMode);',
+'    }',
+'  };',
+'',
+'  renderStaticCopy();',
+'  playIntro();',
+'  function loop() {',
+'    renderFrame();',
+'    requestAnimationFrame(loop);',
+'  }',
+'  requestAnimationFrame(loop);',
+'})();',
+'<\/script>',
+'</body>',
+'</html>'
+  ].join("\n");
+}
+
+
+(function () {
+  var state = {"brand":"LIN ZHOU","subtitle":"360° 环形美术馆 · 漫游画廊","tagline":"当代绘画与建筑感数字展厅。\n生活与创作于上海 / 巴黎。","theme":"plaster-pavilion","introLabel":"OPENING THE GALLERY · 展厅启幕中","navLabels":{"gallery":"GALLERY","list":"LIST VIEW","artist":"ARTIST","contact":"CONTACT"},"hudHints":{"walkHint":"滚轮 / 拖拽 360° 漫步展厅","clickHint":"点击画作放大赏析","nextRoomLabel":"NEXT ROOM →","roomNames":["ROOM 01","ROOM 02"]},"artist":{"name":"林周 Lin Zhou","role":"当代视觉艺术家 / 空间策展人","location":"上海 · 巴黎","bio":"林周的绘画关注建筑光线、公共记忆与高饱和色块之间的张力。作品常置于极简石灰石与清水混凝土空间中，借助自然天窗与地面漫反射构成第二层画面。\n\n本数字展厅复刻了一座 360° 环形石膏美术馆：无需插件即可在浏览器中漫步环视八件最新丙烯与综合材料作品，并随时切换至策展列表视图查阅尺寸与收藏信息。","exhibitions":[{"year":"2026","title":"《未竟的圆厅》个人数字回顾展 · 上海西岸"},{"year":"2025","title":"《色彩即建筑》双城联展 · 巴黎玛黑区"},{"year":"2024","title":"《日光与石膏》秋季新作展 · 北京 798"},{"year":"2023","title":"《低饱和以外》当代青年绘画提名展 · 深圳"}],"portrait":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNzYwIiB2aWV3Qm94PSIwIDAgNjAwIDc2MCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InBnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNEOUQ3RDEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjQjdCNUFFIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9Ijc2MCIgZmlsbD0idXJsKCNwZykiLz4KICA8Y2lyY2xlIGN4PSI0MzAiIGN5PSIxNTAiIHI9IjExMCIgZmlsbD0iI0VGRUNFNiIgb3BhY2l0eT0iMC43Ii8+CiAgPHBhdGggZD0iTTg1IDc2MCBDOTUgNTM1IDE5MCA0NTAgMzAwIDQ1MCBDNDEwIDQ1MCA1MDUgNTM1IDUxNSA3NjAgWiIgZmlsbD0iIzFFMUUyMiIvPgogIDxwYXRoIGQ9Ik0yNDAgNDY1IEwzMDAgNTg1IEwzNjAgNDY1IiBmaWxsPSIjRjRGM0VGIi8+CiAgPHJlY3QgeD0iMjYyIiB5PSIzODgiIHdpZHRoPSI3NiIgaGVpZ2h0PSI5MiIgcng9IjM0IiBmaWxsPSIjRDVCODlFIi8+CiAgPGVsbGlwc2UgY3g9IjMwMCIgY3k9IjI5NiIgcng9IjEwOCIgcnk9IjEzMiIgZmlsbD0iI0RFQzNBQSIvPgogIDxwYXRoIGQ9Ik0xODggMjY4IEMxODYgMTY4IDI1MCAxMzIgMzA4IDEzNCBDMzcyIDEzNiA0MTQgMTc2IDQxNCAyNTIgQzM4NCAyMjIgMzMyIDIwOCAyNjIgMjIyIEMyMjYgMjMwIDIwMiAyNDggMTg4IDI2OCBaIiBmaWxsPSIjMTgxODFCIi8+CiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjkyIiByPSIyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTgxODFCIiBzdHJva2Utd2lkdGg9IjUiLz4KICA8Y2lyY2xlIGN4PSIzNDQiIGN5PSIyOTIiIHI9IjI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxODE4MUIiIHN0cm9rZS13aWR0aD0iNSIvPgogIDxsaW5lIHgxPSIyODAiIHkxPSIyOTIiIHgyPSIzMjAiIHkyPSIyOTIiIHN0cm9rZT0iIzE4MTgxQiIgc3Ryb2tlLXdpZHRoPSI1Ii8+CiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjkyIiByPSI1IiBmaWxsPSIjMTgxODFCIi8+CiAgPGNpcmNsZSBjeD0iMzQ0IiBjeT0iMjkyIiByPSI1IiBmaWxsPSIjMTgxODFCIi8+CiAgPHBhdGggZD0iTTI3NCAzNjIgUTMwMCAzNzggMzI4IDM2MCIgc3Ryb2tlPSIjOUI2QjU0IiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4="},"artworks":[{"id":"work-01","number":"NO. 01","title":"钴蓝夜奏 Cobalt Nocturne","year":"2026","medium":"布面丙烯与油画棒","size":"120 × 90 cm","room":"1","description":"高饱和钴蓝与朱砂红在极简拱门下形成剧烈对撞，画面左下角的手绘编号保留了艺术家在工作室完成的最后一道笔触。","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNzIwIiB2aWV3Qm94PSIwIDAgOTYwIDcyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImcxIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMxRTNBOEEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiMxRDRFRDgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMTcyNTU0Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyMSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRUY0NDQ0Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0I5MUMxQyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI3MjAiIGZpbGw9InVybCgjZzEpIi8+CiAgPHBhdGggZD0iTTAgNDQwIFEyNDAgMzEwIDQ4MCA0MjAgVDk2MCAzNjAgTDk2MCA3MjAgTDAgNzIwIFoiIGZpbGw9IiNDODNFMkIiIG9wYWNpdHk9IjAuOTIiLz4KICA8cGF0aCBkPSJNNjAgNzIwIEw2MCAyMjAgQzYwIDExMCAyNTAgMTEwIDI1MCAyMjAgTDI1MCA3MjAgWiIgZmlsbD0iI0Y0RjFFQSIvPgogIDxjaXJjbGUgY3g9IjE1NSIgY3k9IjI4NSIgcj0iNDYiIGZpbGw9IiMxODE4MUIiLz4KICA8Y2lyY2xlIGN4PSIxNTUiIGN5PSIyODUiIHI9IjE5IiBmaWxsPSIjRjRGMUVBIi8+CiAgPHBhdGggZD0iTTEyOCA0MTUgUTE1NSA0NjAgMTgyIDQxNSIgc3Ryb2tlPSIjMTgxODFCIiBzdHJva2Utd2lkdGg9IjEwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cmVjdCB4PSIzMzAiIHk9Ijk2IiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjI5MCIgcng9IjE4IiBmaWxsPSJ1cmwoI3IxKSIvPgogIDxjaXJjbGUgY3g9IjQzNSIgY3k9IjIxNSIgcj0iNjgiIGZpbGw9IiNGQkJGMjQiLz4KICA8cGF0aCBkPSJNMzU1IDMxNSBMNTE1IDE2NSIgc3Ryb2tlPSIjMTgxODFCIiBzdHJva2Utd2lkdGg9IjE0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI3MTUiIGN5PSIyNjAiIHI9IjEzOCIgZmlsbD0iI0Y1OUUwQiIvPgogIDxjaXJjbGUgY3g9IjcxNSIgY3k9IjI2MCIgcj0iODgiIGZpbGw9IiMxRDRFRDgiLz4KICA8cGF0aCBkPSJNNTgwIDUxMCBDNjQwIDQzMCA3OTAgNDMwIDg1MCA1MTAgQzc5MCA1OTAgNjQwIDU5MCA1ODAgNTEwIFoiIGZpbGw9IiNGNEYxRUEiLz4KICA8Y2lyY2xlIGN4PSI3MTUiIGN5PSI1MTAiIHI9IjQyIiBmaWxsPSIjMTgxODFCIi8+CiAgPGNpcmNsZSBjeD0iNzI4IiBjeT0iNDk4IiByPSIxMiIgZmlsbD0iI0Y0RjFFQSIvPgogIDxwYXRoIGQ9Ik0zMTAgNTMwIFE0MzUgNDUwIDUzMCA1NjAgVDg5MCA2MzAiIHN0cm9rZT0iI0Y0RjFFQSIgc3Ryb2tlLXdpZHRoPSIxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHJlY3QgeD0iNDgiIHk9IjQ4IiB3aWR0aD0iODY0IiBoZWlnaHQ9IjYyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTgxODFCIiBzdHJva2Utd2lkdGg9IjgiIG9wYWNpdHk9IjAuMjIiLz4KICA8dGV4dCB4PSI2NCIgeT0iNjYwIiBmaWxsPSIjRjRGMUVBIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSIzOCIgbGV0dGVyLXNwYWNpbmc9IjQiPk5PLjAxPC90ZXh0Pgo8L3N2Zz4="},{"id":"work-02","number":"NO. 02","title":"午后剪影 Solar Figure","year":"2026","medium":"布面综合材料","size":"95 × 125 cm","room":"1","description":"竖构图人物拼贴借助翡翠绿、明黄与绯红大色块重新分割空间，抛光水泥地面上的竖向倒影让这幅作品成为展厅中轴线的视觉锚点。","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iODQwIiB2aWV3Qm94PSIwIDAgNjQwIDg0MCI+CiAgPHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSI4NDAiIGZpbGw9IiMxMEI5ODEiLz4KICA8cGF0aCBkPSJNMCAwIEwzNDAgMCBMMjQwIDg0MCBMMCA4NDAgWiIgZmlsbD0iIzA2QjZENCIvPgogIDxjaXJjbGUgY3g9IjQ4NSIgY3k9IjE4MCIgcj0iMTcwIiBmaWxsPSIjRUY0NDQ0Ii8+CiAgPHBhdGggZD0iTTI5MCA4NDAgQzI2MCA1NDAgMzYwIDM2MCA2NDAgMzAwIEw2NDAgODQwIFoiIGZpbGw9IiNGQUNDMTUiLz4KICA8cGF0aCBkPSJNMTIwIDE0MCBDMTIwIDcwIDI1MCA3MCAyODAgMTgwIEMzMDAgMjYwIDIyMCAzNDAgMTY1IDM0MCBDMTA1IDM0MCA5MCAyNDAgMTIwIDE0MCBaIiBmaWxsPSIjRjRGM0VGIiBzdHJva2U9IiMxODE4MUIiIHN0cm9rZS13aWR0aD0iMTAiLz4KICA8Y2lyY2xlIGN4PSIxNzYiIGN5PSIxOTgiIHI9IjE1IiBmaWxsPSIjMTgxODFCIi8+CiAgPGNpcmNsZSBjeD0iMjIyIiBjeT0iMTkwIiByPSIxMyIgZmlsbD0iIzE4MTgxQiIvPgogIDxwYXRoIGQ9Ik0xNTAgMjY1IFExOTUgMjkyIDIzOCAyNTgiIHN0cm9rZT0iI0VGNDQ0NCIgc3Ryb2tlLXdpZHRoPSIxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTExMCAzODUgUTIxMCAzMjUgMzIwIDQwNSBMMzUwIDc0MCBMOTAgNzQwIFoiIGZpbGw9IiMxODE4MUIiLz4KICA8Y2lyY2xlIGN4PSIxOTUiIGN5PSI1MTAiIHI9IjQ2IiBmaWxsPSIjRjRGM0VGIi8+CiAgPGNpcmNsZSBjeD0iMTk1IiBjeT0iNTEwIiByPSIyMiIgZmlsbD0iIzI1NjNFQiIvPgogIDxjaXJjbGUgY3g9IjQ0NSIgY3k9IjUyMCIgcj0iNjgiIGZpbGw9IiMxODE4MUIiLz4KICA8Y2lyY2xlIGN4PSI0NDUiIGN5PSI1MjAiIHI9IjM0IiBmaWxsPSIjRjRGM0VGIi8+CiAgPGNpcmNsZSBjeD0iNDQ1IiBjeT0iNTIwIiByPSIxNCIgZmlsbD0iI0VGNDQ0NCIvPgogIDxwYXRoIGQ9Ik00MCA3MjAgUTE2MCA2NjAgMjkwIDc0MCBUNjEwIDcwMCIgc3Ryb2tlPSIjRjRGM0VGIiBzdHJva2Utd2lkdGg9IjE0IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cmVjdCB4PSIzODAiIHk9Ijk2IiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiMxODE4MUIiLz4KICA8Y2lyY2xlIGN4PSI1MjAiIGN5PSI2OTAiIHI9IjI2IiBmaWxsPSIjRUY0NDQ0Ii8+CiAgPGNpcmNsZSBjeD0iMTE1IiBjeT0iNjQ1IiByPSIyMiIgZmlsbD0iI0ZBQ0MxNSIvPgo8L3N2Zz4="},{"id":"work-03","number":"NO. 03","title":"红室构图 Crimson Studio","year":"2025","medium":"布面丙烯","size":"130 × 95 cm","room":"1","description":"以画室内部的棋盘格地面与画中画作为叙事线索，把观察者与被观察者的视角并置在同一平面上。","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNzAwIiB2aWV3Qm94PSIwIDAgOTYwIDcwMCI+CiAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI3MDAiIGZpbGw9IiNEQzI2MjYiLz4KICA8cmVjdCB4PSIwIiB5PSI1NDAiIHdpZHRoPSI5NjAiIGhlaWdodD0iMTYwIiBmaWxsPSIjMjU2M0VCIi8+CiAgPGcgZmlsbD0iI0Y0RjNFRiIgb3BhY2l0eT0iMC45Ij4KICAgIDxyZWN0IHg9IjAiIHk9IjU0MCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIi8+PHJlY3QgeD0iMTYwIiB5PSI1NDAiIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIvPgogICAgPHJlY3QgeD0iMzIwIiB5PSI1NDAiIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIvPjxyZWN0IHg9IjQ4MCIgeT0iNTQwIiB3aWR0aD0iODAiIGhlaWdodD0iODAiLz4KICAgIDxyZWN0IHg9IjY0MCIgeT0iNTQwIiB3aWR0aD0iODAiIGhlaWdodD0iODAiLz48cmVjdCB4PSI4MDAiIHk9IjU0MCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIi8+CiAgICA8cmVjdCB4PSI4MCIgeT0iNjIwIiB3aWR0aD0iODAiIGhlaWdodD0iODAiLz48cmVjdCB4PSIyNDAiIHk9IjYyMCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIi8+CiAgICA8cmVjdCB4PSI0MDAiIHk9IjYyMCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIi8+PHJlY3QgeD0iNTYwIiB5PSI2MjAiIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIvPgogICAgPHJlY3QgeD0iNzIwIiB5PSI2MjAiIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIvPjxyZWN0IHg9Ijg4MCIgeT0iNjIwIiB3aWR0aD0iODAiIGhlaWdodD0iODAiLz4KICA8L2c+CiAgPHJlY3QgeD0iNTgiIHk9Ijg4IiB3aWR0aD0iNDQwIiBoZWlnaHQ9IjQxMCIgZmlsbD0iIzE4MTgxQiIvPgogIDxjaXJjbGUgY3g9IjIwNSIgY3k9IjIxNSIgcj0iNjgiIGZpbGw9IiNGQUNDMTUiLz4KICA8Y2lyY2xlIGN4PSIzNDUiIGN5PSIyMTUiIHI9IjY4IiBmaWxsPSIjRjRGM0VGIi8+CiAgPGNpcmNsZSBjeD0iMjA1IiBjeT0iMjE1IiByPSIyNCIgZmlsbD0iIzE4MTgxQiIvPgogIDxjaXJjbGUgY3g9IjM0NSIgY3k9IjIxNSIgcj0iMjQiIGZpbGw9IiMxODE4MUIiLz4KICA8cGF0aCBkPSJNMTY1IDM2NSBDMjIwIDQzNSAzMzAgNDM1IDM5MCAzNjUiIHN0cm9rZT0iI0VGNDQ0NCIgc3Ryb2tlLXdpZHRoPSIyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHJlY3QgeD0iNTYwIiB5PSIxMzAiIHdpZHRoPSIzMzAiIGhlaWdodD0iMzYwIiBmaWxsPSIjRjRGM0VGIi8+CiAgPHJlY3QgeD0iNjAwIiB5PSIxNzAiIHdpZHRoPSIyNTAiIGhlaWdodD0iMjgwIiBmaWxsPSIjMTgxODFCIi8+CiAgPHBhdGggZD0iTTYyMCA0MDAgTDcyNSAyMTUgTDgzMCA0MDAgWiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxjaXJjbGUgY3g9IjcyNSIgY3k9IjI5OCIgcj0iMzQiIGZpbGw9IiMyNTYzRUIiLz4KICA8cGF0aCBkPSJNNTEwIDU2IEM1NTAgMjYgNTk1IDU2IDU5NSA5NiBDNTk1IDE0MCA1MTAgMTc2IDUxMCAxNzYgQzUxMCAxNzYgNDI1IDE0MCA0MjUgOTYgQzQyNSA1NiA0NzAgMjYgNTEwIDU2IFoiIGZpbGw9IiNGQUNDMTUiIHN0cm9rZT0iIzE4MTgxQiIgc3Ryb2tlLXdpZHRoPSI4Ii8+Cjwvc3ZnPg=="},{"id":"work-04","number":"NO. 04","title":"碧空行旅 Azure Horizon","year":"2025","medium":"亚麻布丙烯","size":"140 × 100 cm","room":"1","description":"在天蓝色晴空与赤陶山丘之间，三组极简几何人物构成了一场超现实的徒步队伍，呼应东翼展厅充沛的自然天窗光感。","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjgwIiB2aWV3Qm94PSIwIDAgOTYwIDY4MCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNreTQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBFQTVFOSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjY4JSIgc3RvcC1jb2xvcj0iIzM4QkRGOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNCQUU2RkQiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI5NjAiIGhlaWdodD0iNjgwIiBmaWxsPSJ1cmwoI3NreTQpIi8+CiAgPGNpcmNsZSBjeD0iNzQ1IiBjeT0iMTQ4IiByPSI3NiIgZmlsbD0iI0ZERTA0NyIvPgogIDxwYXRoIGQ9Ik0wIDQ3MCBRMjEwIDM4NSA0NTAgNDU1IFQ5NjAgNDE1IEw5NjAgNjgwIEwwIDY4MCBaIiBmaWxsPSIjRUFCMzA4Ii8+CiAgPHBhdGggZD0iTTAgNTMwIFEzMDAgNDcwIDU5MCA1NDAgVDk2MCA0OTUgTDk2MCA2ODAgTDAgNjgwIFoiIGZpbGw9IiNDMjQxMEMiLz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTAsMjQwKSI+CiAgICA8cmVjdCB4PSIzMCIgeT0iOTUiIHdpZHRoPSI3NiIgaGVpZ2h0PSIxNTAiIHJ4PSIxNCIgZmlsbD0iIzFFMjkzQiIvPgogICAgPGNpcmNsZSBjeD0iNjgiIGN5PSI1MiIgcj0iNDQiIGZpbGw9IiNGNEYzRUYiIHN0cm9rZT0iIzFFMjkzQiIgc3Ryb2tlLXdpZHRoPSI4Ii8+CiAgICA8Y2lyY2xlIGN4PSI4MCIgY3k9IjQ4IiByPSI4IiBmaWxsPSIjMUUyOTNCIi8+CiAgICA8cGF0aCBkPSJNMTIgMTMwIEwxMjIgMTA4IiBzdHJva2U9IiNFRjQ0NDQiIHN0cm9rZS13aWR0aD0iMjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwvZz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MjAsMjEwKSI+CiAgICA8cGF0aCBkPSJNNDAgMjcwIEw5NSA5NSBMMTY1IDI3MCBaIiBmaWxsPSIjRUY0NDQ0Ii8+CiAgICA8Y2lyY2xlIGN4PSIxMDIiIGN5PSI2MCIgcj0iNDIiIGZpbGw9IiMxODE4MUIiLz4KICAgIDxwYXRoIGQ9Ik01NiAxNzAgTDE3OCAxMzUiIHN0cm9rZT0iI0ZERTA0NyIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9nPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY5MCwyNjApIj4KICAgIDxyZWN0IHg9IjIwIiB5PSI2MCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjE3NSIgcng9IjQ1IiBmaWxsPSIjMUU0MEFGIi8+CiAgICA8Y2lyY2xlIGN4PSI2NSIgY3k9IjI0IiByPSIzMiIgZmlsbD0iI0Y0RjNFRiIvPgogICAgPHBhdGggZD0iTTAgMTIwIEwxMzAgOTgiIHN0cm9rZT0iI0Y0RjNFRiIgc3Ryb2tlLXdpZHRoPSIxNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9nPgogIDxwYXRoIGQ9Ik05MCAxMzAgQzEzMCA5MCAxOTAgOTAgMjIwIDEzMCBDMjUwIDEzMCAyNzUgMTU1IDI1NSAxODAgTDk1IDE4MCBDNjUgMTgwIDY1IDEzNSA5MCAxMzAgWiIgZmlsbD0iI0Y0RjNFRiIgb3BhY2l0eT0iMC45MiIvPgogIDxwYXRoIGQ9Ik00MzAgOTIgQzQ2NSA2MiA1MTUgNjIgNTQyIDk1IEM1NjUgOTUgNTg1IDExOCA1NzAgMTM1IEw0MzUgMTM1IEM0MTIgMTM1IDQxMCA5OCA0MzAgOTIgWiIgZmlsbD0iI0Y0RjNFRiIgb3BhY2l0eT0iMC44MiIvPgo8L3N2Zz4="},{"id":"work-05","number":"NO. 05","title":"静默拱廊 Silent Archway","year":"2026","medium":"石灰浆肌理与丙烯","size":"100 × 124 cm","room":"2","description":"以建筑剖面般的对称拱廊表现光线在午后缓缓退潮的瞬间，赤陶底座稳稳托住深靛青的天空穹顶。","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NjAiIGhlaWdodD0iODIwIiB2aWV3Qm94PSIwIDAgNjYwIDgyMCI+CiAgPHJlY3Qgd2lkdGg9IjY2MCIgaGVpZ2h0PSI4MjAiIGZpbGw9IiNFRkVBRTAiLz4KICA8cmVjdCB4PSI0NCIgeT0iNDQiIHdpZHRoPSI1NzIiIGhlaWdodD0iNzMyIiBmaWxsPSIjRDZDN0IyIi8+CiAgPHBhdGggZD0iTTEyMCA3NzYgTDEyMCAyNjAgQzEyMCAxMTAgNTQwIDExMCA1NDAgMjYwIEw1NDAgNzc2IFoiIGZpbGw9IiMxRTNBNUYiLz4KICA8Y2lyY2xlIGN4PSIzMzAiIGN5PSIyOTUiIHI9IjEwMiIgZmlsbD0iI0UwN0E1RiIvPgogIDxwYXRoIGQ9Ik0yMTAgNzc2IEwyMTAgNDIwIEMyMTAgMzMwIDQ1MCAzMzAgNDUwIDQyMCBMNDUwIDc3NiBaIiBmaWxsPSIjRkJGOEYzIi8+CiAgPHBhdGggZD0iTTI5NSA3NzYgTDI5NSA1MjAgQzI5NSA0NzAgMzY1IDQ3MCAzNjUgNTIwIEwzNjUgNzc2IFoiIGZpbGw9IiMxRjFCMTciLz4KICA8cmVjdCB4PSI0NCIgeT0iNjQwIiB3aWR0aD0iNTcyIiBoZWlnaHQ9IjEzNiIgZmlsbD0iIzlBMzQxMiIgb3BhY2l0eT0iMC44NiIvPgogIDxwYXRoIGQ9Ik00NCA2NDAgTDMzMCA1NjAgTDYxNiA2NDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZCRjhGMyIgc3Ryb2tlLXdpZHRoPSI2Ii8+CiAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iNzA4IiByPSIyNCIgZmlsbD0iI0ZCRjhGMyIvPgogIDxjaXJjbGUgY3g9IjUxMCIgY3k9IjcwOCIgcj0iMjQiIGZpbGw9IiNFMDdBNUYiLz4KPC9zdmc+"},{"id":"work-06","number":"NO. 06","title":"植物律动 Botanical Pulse","year":"2025","medium":"布面丙烯与金箔线","size":"120 × 94 cm","room":"2","description":"深林绿底色上漂浮着乳白与明黄叶片轮廓，珊瑚粉花蕊在轨道射灯照射下呈现温润的呼吸感。","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MjAiIGhlaWdodD0iNzIwIiB2aWV3Qm94PSIwIDAgOTIwIDcyMCI+CiAgPHJlY3Qgd2lkdGg9IjkyMCIgaGVpZ2h0PSI3MjAiIGZpbGw9IiMxNDUzMkQiLz4KICA8Y2lyY2xlIGN4PSIyMzAiIGN5PSIyNDAiIHI9IjE2MCIgZmlsbD0iIzIyQzU1RSIgb3BhY2l0eT0iMC4zMiIvPgogIDxwYXRoIGQ9Ik0xMjAgNjgwIEMxMjAgNDIwIDI5MCAyMjAgNDcwIDE1MCBDMzkwIDM2MCAzMjAgNTMwIDIyMCA2ODAgWiIgZmlsbD0iI0Y0RjNFRiIvPgogIDxwYXRoIGQ9Ik00NjAgNjgwIEM0OTAgNDMwIDYyMCAyNTAgODEwIDE0MCBDNzcwIDM3MCA2ODAgNTQwIDU2MCA2ODAgWiIgZmlsbD0iI0ZERTA0NyIvPgogIDxjaXJjbGUgY3g9IjI2MCIgY3k9IjI0NSIgcj0iNTgiIGZpbGw9IiNGOTczMTYiLz4KICA8Y2lyY2xlIGN4PSI2MzUiIGN5PSIyNzAiIHI9Ijc2IiBmaWxsPSIjRkI3MTg1Ii8+CiAgPGNpcmNsZSBjeD0iNDY1IiBjeT0iNDk1IiByPSI4OCIgZmlsbD0iIzE4MTgxQiIvPgogIDxjaXJjbGUgY3g9IjQ2NSIgY3k9IjQ5NSIgcj0iNDIiIGZpbGw9IiNGNEYzRUYiLz4KICA8cGF0aCBkPSJNNzAgNTkwIFE0NjAgMzYwIDg1MCA1OTAiIHN0cm9rZT0iI0U0QzU5MCIgc3Ryb2tlLXdpZHRoPSI4IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTExMCAxNDAgUTQ2MCA0MCA4MTAgMTQwIiBzdHJva2U9IiNGNEYzRUYiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iMC42Ii8+Cjwvc3ZnPg=="},{"id":"work-07","number":"NO. 07","title":"黑曜和弦 Obsidian Chord","year":"2026","medium":"矿物质颜料与亚麻布","size":"100 × 100 cm","room":"2","description":"专为夜间展厅（Night Wing）主题创作的正方构图，哑光炭黑与香槟金圆环形成极具建筑纪律感的视觉平衡。","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NjAiIGhlaWdodD0iNzYwIiB2aWV3Qm94PSIwIDAgNzYwIDc2MCI+CiAgPHJlY3Qgd2lkdGg9Ijc2MCIgaGVpZ2h0PSI3NjAiIGZpbGw9IiMxODE4MUIiLz4KICA8cmVjdCB4PSI2NCIgeT0iNjQiIHdpZHRoPSI2MzIiIGhlaWdodD0iNjMyIiBmaWxsPSIjMjcyNzJBIi8+CiAgPGNpcmNsZSBjeD0iMzgwIiBjeT0iMzgwIiByPSIyNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U0QzU5MCIgc3Ryb2tlLXdpZHRoPSIxOCIvPgogIDxwYXRoIGQ9Ik0xMzIgMzgwIEEyNDggMjQ4IDAgMCAxIDYyOCAzODAgWiIgZmlsbD0iI0U0QzU5MCIvPgogIDxyZWN0IHg9IjIxMCIgeT0iMjEwIiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjM0MCIgZmlsbD0iIzE4MTgxQiIgb3BhY2l0eT0iMC44NiIvPgogIDxjaXJjbGUgY3g9IjM4MCIgY3k9IjM4MCIgcj0iOTYiIGZpbGw9IiNGNEY0RjUiLz4KICA8cGF0aCBkPSJNMzgwIDI4NCBBOTYgOTYgMCAwIDEgMzgwIDQ3NiBaIiBmaWxsPSIjQjQ1MzA5Ii8+CiAgPGxpbmUgeDE9IjY0IiB5MT0iMzgwIiB4Mj0iNjk2IiB5Mj0iMzgwIiBzdHJva2U9IiNGNEY0RjUiIHN0cm9rZS13aWR0aD0iNCIgb3BhY2l0eT0iMC40NSIvPgogIDxsaW5lIHgxPSIzODAiIHkxPSI2NCIgeDI9IjM4MCIgeTI9IjY5NiIgc3Ryb2tlPSIjRjRGNEY1IiBzdHJva2Utd2lkdGg9IjQiIG9wYWNpdHk9IjAuNDUiLz4KICA8Y2lyY2xlIGN4PSIxNTIiIGN5PSIxNTIiIHI9IjIyIiBmaWxsPSIjRTRDNTkwIi8+CiAgPGNpcmNsZSBjeD0iNjA4IiBjeT0iNjA4IiByPSIyMiIgZmlsbD0iI0U0QzU5MCIvPgo8L3N2Zz4="},{"id":"work-08","number":"NO. 08","title":"赤陶网格 Terracotta Grid","year":"2024","medium":"布面丙烯","size":"135 × 96 cm","room":"2","description":"对包豪斯原色秩序的当代转译，克制的米白网格线把赤陶、钴蓝与炭黑锁进严谨的展览比例之中。","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NDAiIGhlaWdodD0iNjgwIiB2aWV3Qm94PSIwIDAgOTQwIDY4MCI+CiAgPHJlY3Qgd2lkdGg9Ijk0MCIgaGVpZ2h0PSI2ODAiIGZpbGw9IiNGNUYwRTYiLz4KICA8cmVjdCB4PSI0NCIgeT0iNDQiIHdpZHRoPSIyNzAiIGhlaWdodD0iMjgwIiBmaWxsPSIjQjQ1MzA5Ii8+CiAgPHJlY3QgeD0iMzM2IiB5PSI0NCIgd2lkdGg9IjI3MCIgaGVpZ2h0PSIyODAiIGZpbGw9IiMxODE4MUIiLz4KICA8cmVjdCB4PSI2MjgiIHk9IjQ0IiB3aWR0aD0iMjY4IiBoZWlnaHQ9IjI4MCIgZmlsbD0iIzFENEVEOCIvPgogIDxyZWN0IHg9IjQ0IiB5PSIzNDgiIHdpZHRoPSI0MjAiIGhlaWdodD0iMjg4IiBmaWxsPSIjMTgxODFCIi8+CiAgPHJlY3QgeD0iNDg4IiB5PSIzNDgiIHdpZHRoPSI0MDgiIGhlaWdodD0iMjg4IiBmaWxsPSIjQzI0MTBDIi8+CiAgPGNpcmNsZSBjeD0iMTc5IiBjeT0iMTg0IiByPSI4OCIgZmlsbD0iI0Y1RjBFNiIvPgogIDxwYXRoIGQ9Ik0zNzAgMjg0IEw0NzEgODQgTDU3MiAyODQgWiIgZmlsbD0iI0Y1OUUwQiIvPgogIDxjaXJjbGUgY3g9Ijc2MiIgY3k9IjE4NCIgcj0iNzYiIGZpbGw9IiNGNEYzRUYiLz4KICA8Y2lyY2xlIGN4PSI3NjIiIGN5PSIxODQiIHI9IjMyIiBmaWxsPSIjMTgxODFCIi8+CiAgPHJlY3QgeD0iMTIwIiB5PSI0MjQiIHdpZHRoPSIyNjgiIGhlaWdodD0iMTM2IiByeD0iNjgiIGZpbGw9IiNGNUYwRTYiLz4KICA8Y2lyY2xlIGN4PSI2OTIiIGN5PSI0OTIiIHI9Ijk4IiBmaWxsPSIjRkRFMDQ3Ii8+CiAgPHJlY3QgeD0iNjM0IiB5PSI0MzQiIHdpZHRoPSIxMTYiIGhlaWdodD0iMTE2IiBmaWxsPSIjMTgxODFCIi8+Cjwvc3ZnPg=="}],"contact":{"heading":"收藏询价与策展联络","subtext":"如对画作收藏、数字展厅定制、空间联名或线下巡展合作感兴趣，请填写下方表单或直接发送邮件至工作室。","email":"curator@linzhou-gallery.cn","socials":[{"label":"小红书","value":"@林周的环形美术馆"},{"label":"微信","value":"linzhou_gallery"},{"label":"Instagram","value":"@linzhou.studio"}],"enquiryAck":"您的询藏 / 合作留言已收到，画廊策展人将在 24 小时内通过邮件与您取得联系。"}};
+  var iframe = document.getElementById("preview-iframe");
+  var statusEl = document.getElementById("builder-status");
+  var updateTimer = null;
+  var iframeReady = false;
+
+  function setStatus(msg) {
+    statusEl.textContent = msg;
+    setTimeout(function () { if (statusEl.textContent === msg) statusEl.textContent = ""; }, 2200);
+  }
+
+  function compressImageFile(file, maxSize, quality, cb) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var longSide = Math.max(img.width, img.height);
+        var scale = longSide > maxSize ? maxSize / longSide : 1;
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        var out = c.toDataURL("image/webp", quality);
+        if (out.indexOf("data:image/webp") !== 0) out = c.toDataURL("image/jpeg", quality);
+        cb(out);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // 通过 postMessage 实时热更新，绝不重播开场动画！
+  function pushLiveUpdate() {
+    if (iframeReady && iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ type: "ROUND_GALLERY_UPDATE", data: JSON.parse(JSON.stringify(state)) }, "*");
+    } else {
+      iframe.srcdoc = generateStandaloneHTML(state);
+    }
+  }
+  function scheduleUpdate() {
+    clearTimeout(updateTimer);
+    updateTimer = setTimeout(pushLiveUpdate, 120);
+  }
+
+  iframe.addEventListener("load", function () { iframeReady = true; });
+  iframe.srcdoc = generateStandaloneHTML(state);
+
+  function bindField(id, getter, setter) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.value = getter() == null ? "" : getter();
+    el.oninput = function () { setter(el.value); scheduleUpdate(); };
+  }
+
+  function updateThemeBtns() {
+    Array.from(document.querySelectorAll(".theme-card")).forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-theme") === state.theme);
+    });
+  }
+
+  function syncSimpleFields() {
+    bindField("f-brand", function () { return state.brand; }, function (v) { state.brand = v; });
+    bindField("f-subtitle", function () { return state.subtitle; }, function (v) { state.subtitle = v; });
+    bindField("f-tagline", function () { return state.tagline; }, function (v) { state.tagline = v; });
+    bindField("f-introLabel", function () { return state.introLabel; }, function (v) { state.introLabel = v; });
+
+    bindField("f-navGallery", function () { return state.navLabels.gallery; }, function (v) { state.navLabels.gallery = v; });
+    bindField("f-navList", function () { return state.navLabels.list; }, function (v) { state.navLabels.list = v; });
+    bindField("f-navArtist", function () { return state.navLabels.artist; }, function (v) { state.navLabels.artist = v; });
+    bindField("f-navContact", function () { return state.navLabels.contact; }, function (v) { state.navLabels.contact = v; });
+
+    bindField("f-walkHint", function () { return state.hudHints.walkHint; }, function (v) { state.hudHints.walkHint = v; });
+    bindField("f-clickHint", function () { return state.hudHints.clickHint; }, function (v) { state.hudHints.clickHint = v; });
+    bindField("f-room0", function () { return state.hudHints.roomNames[0]; }, function (v) { state.hudHints.roomNames[0] = v; });
+    bindField("f-room1", function () { return state.hudHints.roomNames[1]; }, function (v) { state.hudHints.roomNames[1] = v; });
+    bindField("f-nextRoom", function () { return state.hudHints.nextRoomLabel; }, function (v) { state.hudHints.nextRoomLabel = v; });
+
+    bindField("f-artistName", function () { return state.artist.name; }, function (v) { state.artist.name = v; });
+    bindField("f-artistRole", function () { return state.artist.role; }, function (v) { state.artist.role = v; });
+    bindField("f-artistLoc", function () { return state.artist.location; }, function (v) { state.artist.location = v; });
+    bindField("f-artistBio", function () { return state.artist.bio; }, function (v) { state.artist.bio = v; });
+    bindField("f-artistExh",
+      function () {
+        return (state.artist.exhibitions || []).map(function (it) {
+          return typeof it === "string" ? it : ((it.year || "") + " | " + (it.title || ""));
+        }).join("\n");
+      },
+      function (v) {
+        state.artist.exhibitions = v.split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (l) {
+          var p = l.split("|");
+          return { year: (p[0] || "").trim(), title: p.slice(1).join("|").trim() || l.trim() };
+        });
+      }
+    );
+
+    bindField("f-contactHead", function () { return state.contact.heading; }, function (v) { state.contact.heading = v; });
+    bindField("f-contactSub", function () { return state.contact.subtext; }, function (v) { state.contact.subtext = v; });
+    bindField("f-contactEmail", function () { return state.contact.email; }, function (v) { state.contact.email = v; });
+    bindField("f-contactSocials",
+      function () {
+        return (state.contact.socials || []).map(function (s) { return (s.label || "") + " | " + (s.value || ""); }).join("\n");
+      },
+      function (v) {
+        state.contact.socials = v.split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (l) {
+          var p = l.split("|");
+          return { label: (p[0] || "").trim(), value: p.slice(1).join("|").trim() };
+        });
+      }
+    );
+    bindField("f-contactAck", function () { return state.contact.enquiryAck; }, function (v) { state.contact.enquiryAck = v; });
+
+    document.getElementById("preview-portrait").src = state.artist.portrait || "";
+    updateThemeBtns();
+  }
+
+  Array.from(document.querySelectorAll(".theme-card")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.theme = btn.getAttribute("data-theme") || "plaster-pavilion";
+      updateThemeBtns();
+      pushLiveUpdate();
+      setStatus("已切换展厅主题");
+    });
+  });
+
+  document.getElementById("upload-portrait").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0]; if (!file) return;
+    compressImageFile(file, 900, 0.82, function (dataUrl) {
+      state.artist.portrait = dataUrl;
+      document.getElementById("preview-portrait").src = dataUrl;
+      pushLiveUpdate();
+      setStatus("肖像已压缩内嵌");
+    });
+  });
+
+  function renderWorksEditor() {
+    var wrap = document.getElementById("works-list");
+    wrap.innerHTML = "";
+    (state.artworks || []).forEach(function (w, idx) {
+      var card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML =
+        '<div class="item-head">' +
+          '<div class="upload-row"><img class="thumb-mini" alt=""><label class="upload-label">更换画作图片<input type="file" class="w-file" accept="image/*"></label></div>' +
+          '<button type="button" class="danger-btn">删除</button>' +
+        '</div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>编号</label><input type="text" class="w-num"></div>' +
+          '<div class="field"><label>所属展厅</label><select class="w-room"><option value="1">ROOM 01</option><option value="2">ROOM 02</option></select></div>' +
+        '</div>' +
+        '<div class="field"><label>作品标题</label><input type="text" class="w-title"></div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>年份</label><input type="text" class="w-year"></div>' +
+          '<div class="field"><label>尺寸</label><input type="text" class="w-size"></div>' +
+        '</div>' +
+        '<div class="field"><label>媒介 / 材质</label><input type="text" class="w-med"></div>' +
+        '<div class="field"><label>策展说明</label><textarea class="w-desc"></textarea></div>';
+
+      var imgEl = card.querySelector(".thumb-mini");
+      imgEl.src = w.image || "";
+      card.querySelector(".w-num").value = w.number || "";
+      card.querySelector(".w-room").value = String(w.room || "1");
+      card.querySelector(".w-title").value = w.title || "";
+      card.querySelector(".w-year").value = w.year || "";
+      card.querySelector(".w-size").value = w.size || "";
+      card.querySelector(".w-med").value = w.medium || "";
+      card.querySelector(".w-desc").value = w.description || "";
+
+      card.querySelector(".w-num").addEventListener("input", function (e) { w.number = e.target.value; scheduleUpdate(); });
+      card.querySelector(".w-room").addEventListener("change", function (e) { w.room = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".w-title").addEventListener("input", function (e) { w.title = e.target.value; scheduleUpdate(); });
+      card.querySelector(".w-year").addEventListener("input", function (e) { w.year = e.target.value; scheduleUpdate(); });
+      card.querySelector(".w-size").addEventListener("input", function (e) { w.size = e.target.value; scheduleUpdate(); });
+      card.querySelector(".w-med").addEventListener("input", function (e) { w.medium = e.target.value; scheduleUpdate(); });
+      card.querySelector(".w-desc").addEventListener("input", function (e) { w.description = e.target.value; scheduleUpdate(); });
+      card.querySelector(".w-file").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0]; if (!file) return;
+        compressImageFile(file, 1200, 0.82, function (dataUrl) {
+          w.image = dataUrl; imgEl.src = dataUrl; pushLiveUpdate(); setStatus("画作已压缩内嵌");
+        });
+      });
+      card.querySelector(".danger-btn").addEventListener("click", function () {
+        if (state.artworks.length <= 1) return;
+        state.artworks.splice(idx, 1);
+        renderWorksEditor();
+        pushLiveUpdate();
+      });
+      wrap.appendChild(card);
+    });
+  }
+
+  document.getElementById("btn-add-work").addEventListener("click", function () {
+    var n = state.artworks.length + 1;
+    state.artworks.push({
+      id: "work-" + Date.now(),
+      number: "NO. " + String(n).padStart(2, "0"),
+      title: "新展品作品 " + n,
+      year: "2026",
+      medium: "布面丙烯",
+      size: "100 × 80 cm",
+      room: n % 2 === 0 ? "2" : "1",
+      description: "请在这里输入这件作品的策展说明与创作背景。",
+      image: state.artworks[0] ? state.artworks[0].image : "",
+    });
+    renderWorksEditor();
+    pushLiveUpdate();
+    setStatus("已新增展品");
+  });
+
+  var wrapEl = document.getElementById("preview-wrap");
+  var btnD = document.getElementById("btn-desktop");
+  var btnM = document.getElementById("btn-mobile");
+  btnD.addEventListener("click", function () { wrapEl.classList.remove("mobile"); btnD.classList.add("active"); btnM.classList.remove("active"); });
+  btnM.addEventListener("click", function () { wrapEl.classList.add("mobile"); btnM.classList.add("active"); btnD.classList.remove("active"); });
+
+  document.getElementById("btn-replay").addEventListener("click", function () {
+    if (iframe.contentWindow) {
+      if (typeof iframe.contentWindow.__replayRoundGalleryIntro === "function") {
+        iframe.contentWindow.__replayRoundGalleryIntro();
+      } else {
+        iframe.contentWindow.postMessage({ type: "ROUND_GALLERY_REPLAY" }, "*");
+      }
+    }
+  });
+
+  document.getElementById("btn-export-html").addEventListener("click", function () {
+    var blob = new Blob([generateStandaloneHTML(state)], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "index.html";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus("已导出 index.html");
+  });
+
+  document.getElementById("btn-export-json").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "round-gallery-config.json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus("已导出 JSON");
+  });
+
+  document.getElementById("input-import-json").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0]; if (!file) return;
+    var r = new FileReader();
+    r.onload = function (ev) {
+      try {
+        var parsed = JSON.parse(ev.target.result);
+        state = Object.assign({}, state, parsed);
+        syncSimpleFields();
+        renderWorksEditor();
+        pushLiveUpdate();
+        setStatus("JSON 已导入");
+      } catch (err) { setStatus("JSON 格式有误"); }
+    };
+    r.readAsText(file, "utf-8");
+  });
+
+  window.__getBuilderState = function () { return state; };
+  window.__exportStandaloneHtml = function () { return generateStandaloneHTML(state); };
+
+  syncSimpleFields();
+  renderWorksEditor();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>包豪斯撞色 · 巨型排版个人站制作器</title>
+<style>
+  :root {
+    --bg: #111112;
+    --panel: #18181a;
+    --card: #212124;
+    --line: #323237;
+    --ink: #f5f5f7;
+    --mute: #9b9ba3;
+    --accent: #1d4ed8;
+    --accent-soft: rgba(29, 78, 216, 0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+    font-size: 13px;
+  }
+  .app { display: grid; grid-template-rows: 52px 1fr; height: 100%; }
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line); gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; min-width: 0; white-space: nowrap; }
+  .brand-pill {
+    padding: 2px 8px; background: var(--accent-soft); color: #93b4ff;
+    border: 1px solid rgba(59, 130, 246, 0.45); border-radius: 999px; font-size: 11px;
+  }
+  .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; overflow-x: auto; }
+  .btn {
+    padding: 7px 11px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); cursor: pointer; font-size: 12px; white-space: nowrap; flex-shrink: 0;
+  }
+  .btn:hover { border-color: #5b5b66; background: #2c2c31; }
+  .btn.active { background: var(--ink); color: #111; border-color: var(--ink); font-weight: 600; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn.primary:hover { background: #1e40af; }
+  .status-tip { font-size: 11px; color: #7be0a0; min-width: 68px; text-align: right; white-space: nowrap; flex-shrink: 0; }
+
+  .main { display: grid; grid-template-columns: 430px minmax(0, 1fr); min-height: 0; height: 100%; }
+  .sidebar {
+    background: var(--panel); border-right: 1px solid var(--line);
+    height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    padding: 14px 14px 56px;
+  }
+  .sidebar::-webkit-scrollbar { width: 8px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 4px; }
+  .sidebar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.38); }
+
+  details.group {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  details.group > summary {
+    padding: 12px 14px; font-weight: 600; font-size: 13px;
+    background: rgba(255,255,255,0.03);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    cursor: pointer; user-select: none; list-style: none;
+  }
+  details.group > summary::-webkit-details-marker { display: none; }
+  details.group > summary::after { content: "▸"; font-size: 11px; color: var(--mute); transition: transform 0.18s ease; }
+  details.group[open] > summary { border-bottom: 1px solid var(--line); }
+  details.group[open] > summary::after { transform: rotate(90deg); }
+  details.group > summary:hover { background: rgba(255,255,255,0.06); }
+  .group-body { padding: 14px; display: flex; flex-direction: column; gap: 11px; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field label { font-size: 12px; color: var(--mute); line-height: 1.35; }
+  .field input[type="text"], .field input[type="number"], .field textarea {
+    width: 100%; min-width: 0; padding: 8px 10px; border-radius: 6px;
+    border: 1px solid var(--line); background: #141416; color: var(--ink);
+    font-family: inherit; font-size: 13px; line-height: 1.45; outline: none;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .field textarea { min-height: 68px; resize: vertical; line-height: 1.5; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+  .theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .theme-card {
+    padding: 9px 6px; border-radius: 7px; border: 1px solid var(--line);
+    background: #141416; color: var(--ink); cursor: pointer; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px;
+  }
+  .theme-card.on { border-color: #3b82f6; background: var(--accent-soft); }
+  .swatch { width: 40px; height: 18px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.22); }
+
+  .item-card {
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+    background: #161618; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  }
+  .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .thumb-mini { width: 64px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); background: #0d0d0c; flex-shrink: 0; }
+  .upload-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .upload-label {
+    display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 5px;
+    border: 1px dashed #5b5b66; cursor: pointer; font-size: 11px; color: var(--ink); white-space: nowrap;
+  }
+  .upload-label:hover { border-color: #3b82f6; color: #93b4ff; }
+  .upload-label input { display: none; }
+  .danger-btn {
+    padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(255,80,80,0.38);
+    color: #ff8585; background: transparent; cursor: pointer; font-size: 11px; white-space: nowrap;
+  }
+  .add-btn {
+    align-self: flex-start; padding: 6px 11px; border-radius: 6px;
+    border: 1px dashed #5b5b66; background: transparent; color: var(--ink);
+    cursor: pointer; font-size: 12px;
+  }
+  .add-btn:hover { border-color: #3b82f6; color: #93b4ff; }
+
+  .preview-pane {
+    background: #0a0a0c; display: flex; align-items: center; justify-content: center;
+    padding: 14px; overflow: hidden; min-width: 0;
+  }
+  .preview-frame-wrap {
+    width: 100%; height: 100%; background: #f3f2ee; border-radius: 8px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55); border: 1px solid var(--line);
+    transition: width 0.25s ease, height 0.25s ease;
+  }
+  .preview-frame-wrap.mobile { width: 390px; height: min(844px, 100%); border-radius: 26px; border: 6px solid #2c2c31; }
+  #preview-iframe { width: 100%; height: 100%; border: none; display: block; }
+  .hint-note { font-size: 11px; color: var(--mute); line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <span>包豪斯撞色 · 巨型排版个人站制作器</span>
+      <span class="brand-pill">动态几何画布 · DOS 彩蛋</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn active" id="btn-desktop">电脑端预览</button>
+      <button type="button" class="btn" id="btn-mobile">手机端预览</button>
+      <button type="button" class="btn" id="btn-replay">▶ 重播开场</button>
+      <button type="button" class="btn" id="btn-dos">DOS 彩蛋</button>
+      <button type="button" class="btn" id="btn-export-json">导出 JSON</button>
+      <label class="btn" style="cursor:pointer;">导入 JSON<input type="file" id="input-import-json" accept=".json" style="display:none"></label>
+      <button type="button" class="btn primary" id="btn-export-html">导出单文件网站</button>
+      <span class="status-tip" id="builder-status"></span>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <!-- 1. 基本信息与主题 -->
+      <details class="group" open>
+        <summary><span>1. 基本信息与主题</span></summary>
+        <div class="group-body">
+          <div class="theme-grid">
+            <button type="button" class="theme-card" data-theme="bauhaus-paper">
+              <span class="swatch" style="background:linear-gradient(135deg,#F3F2EE 35%,#1D4ED8 35%,#1D4ED8 68%,#FACC15 68%)"></span>
+              <span>包豪斯美术纸</span>
+            </button>
+            <button type="button" class="theme-card" data-theme="swiss-vermilion">
+              <span class="swatch" style="background:linear-gradient(135deg,#F6F4EF 35%,#111111 35%,#111111 68%,#D9381E 68%)"></span>
+              <span>瑞士朱砂红</span>
+            </button>
+            <button type="button" class="theme-card" data-theme="brutalist-ink">
+              <span class="swatch" style="background:linear-gradient(135deg,#111110 35%,#3B82F6 35%,#3B82F6 68%,#FACC15 68%)"></span>
+              <span>粗野炭黑墨</span>
+            </button>
+          </div>
+          <div class="field"><label>网页标题（浏览器标签栏）</label><input type="text" id="f-siteTitle"></div>
+          <div class="row2">
+            <div class="field"><label>姓名 / 品牌名</label><input type="text" id="f-name"></div>
+            <div class="field"><label>联系邮箱</label><input type="text" id="f-email"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>头衔 / 一句话定位</label><input type="text" id="f-title"></div>
+            <div class="field"><label>所在城市</label><input type="text" id="f-location"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>导航：作品</label><input type="text" id="f-navWork"></div>
+            <div class="field"><label>导航：文章</label><input type="text" id="f-navArticles"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>导航：关于</label><input type="text" id="f-navAbout"></div>
+            <div class="field"><label>DOS 按钮文字</label><input type="text" id="f-navDos"></div>
+          </div>
+          <div class="field"><label>搜索框占位提示词</label><input type="text" id="f-navSearch"></div>
+        </div>
+      </details>
+
+      <!-- 2. 巨型宣言与画布 -->
+      <details class="group" open>
+        <summary><span>2. 巨型宣言与画布</span></summary>
+        <div class="group-body">
+          <div class="field"><label>首屏巨型宣言（支持换行，自动大写排版）</label><textarea id="f-heroStatement"></textarea></div>
+          <div class="row2">
+            <div class="field"><label>画布右下角作品标签</label><input type="text" id="f-canvasLabel"></div>
+            <div class="field"><label>循环时长（秒）</label><input type="number" id="f-canvasDuration" min="4" max="120" step="0.2"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>重播按钮文字</label><input type="text" id="f-replayLabel"></div>
+            <div class="field"><label>页脚版权文案</label><input type="text" id="f-footerNote"></div>
+          </div>
+          <p class="hint-note">提示：修改文字会即时同步到右侧预览且不会重播开场动画；如需观看开场，请点击顶栏「▶ 重播开场」。</p>
+        </div>
+      </details>
+
+      <!-- 3. 核心数据与简介 -->
+      <details class="group">
+        <summary><span>3. 核心数据与简介</span></summary>
+        <div class="group-body">
+          <div class="field"><label>ABOUT 章节眉标</label><input type="text" id="f-aboutEyebrow"></div>
+          <div class="field"><label>个人简介正文</label><textarea id="f-aboutBio" style="min-height:92px;"></textarea></div>
+          <div class="field"><label>简介底部行动链接</label><input type="text" id="f-aboutCta"></div>
+          <div id="stats-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" class="add-btn" id="btn-add-stat">+ 新增核心数据</button>
+        </div>
+      </details>
+
+      <!-- 4. 精选案例管理 -->
+      <details class="group">
+        <summary><span>4. 精选案例管理（支持上传封面图）</span></summary>
+        <div class="group-body">
+          <div class="row2">
+            <div class="field"><label>作品区眉标</label><input type="text" id="f-workEyebrow"></div>
+            <div class="field"><label>作品区角标</label><input type="text" id="f-workMeta"></div>
+          </div>
+          <div id="works-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <button type="button" class="add-btn" id="btn-add-work">+ 新增案例</button>
+        </div>
+      </details>
+
+      <!-- 5. 文章与问答 -->
+      <details class="group">
+        <summary><span>5. 文章与问答（ASK 互动检索）</span></summary>
+        <div class="group-body">
+          <div class="field"><label>文章区眉标</label><input type="text" id="f-articlesEyebrow"></div>
+          <div id="articles-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" class="add-btn" id="btn-add-article">+ 新增文章</button>
+          <hr style="border:none;border-top:1px solid var(--line);margin:6px 0;">
+          <div class="field"><label>问答区眉标</label><input type="text" id="f-askEyebrow"></div>
+          <div class="field"><label>问答区副标题</label><input type="text" id="f-askSubtitle"></div>
+          <div class="row2">
+            <div class="field"><label>输入框提示词</label><input type="text" id="f-askPlaceholder"></div>
+            <div class="field"><label>提交按钮文字</label><input type="text" id="f-askButton"></div>
+          </div>
+          <div id="qa-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" class="add-btn" id="btn-add-qa">+ 新增问答卡片</button>
+        </div>
+      </details>
+
+      <!-- 6. 社交链接 -->
+      <details class="group">
+        <summary><span>6. 社交链接</span></summary>
+        <div class="group-body">
+          <div id="socials-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" class="add-btn" id="btn-add-social">+ 新增社交链接</button>
+        </div>
+      </details>
+    </aside>
+
+    <main class="preview-pane">
+      <div class="preview-frame-wrap" id="preview-wrap">
+        <iframe id="preview-iframe" title="实时预览"></iframe>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+
+function escapeHtml(val) {
+  return String(val == null ? "" : val)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escapeAttr(val) {
+  return escapeHtml(val);
+}
+
+function safeUrl(val) {
+  var s = String(val == null ? "" : val).trim();
+  if (!s) return "#";
+  if (/^(https?:|mailto:|tel:|#|data:image\/)/i.test(s)) return s;
+  return "#";
+}
+
+function formatDuration(sec) {
+  var n = Number(sec);
+  if (!isFinite(n) || n <= 0) n = 22.8;
+  var mins = Math.floor(n / 60);
+  var rem = (n - mins * 60).toFixed(1);
+  if (Number(rem) < 10) rem = "0" + rem;
+  return (mins < 10 ? "0" + mins : String(mins)) + ":" + rem;
+}
+
+function normalizeSiteData(raw) {
+  var d = raw && typeof raw === "object" ? JSON.parse(JSON.stringify(raw)) : {};
+  d.theme = d.theme || "bauhaus-paper";
+  d.siteTitle = d.siteTitle || "Bauhaus Editorial Folio";
+  d.email = d.email || "oi@linmo-studio.com";
+  d.name = d.name || "Lin Mo";
+  d.title = d.title || "Principal Designer, AI & Brand Systems";
+  d.location = d.location || "Seattle / Shanghai";
+  d.navLabels = Object.assign({
+    work: "Work",
+    articles: "Articles",
+    about: "About",
+    dosToggle: "DOS →",
+    searchPlaceholder: "Search work, articles or ask a question…"
+  }, d.navLabels || {});
+  d.heroStatement = d.heroStatement || "I’M A MULTIDISCIPLINARY CREATIVE BEING,\nDESIGNING PRODUCT, FOR PEOPLE.";
+  d.canvasLabel = d.canvasLabel || "BAUHAUS KINETIC STUDY 04";
+  d.canvasDuration = Number(d.canvasDuration) > 2 ? Number(d.canvasDuration) : 22.8;
+  d.aboutEyebrow = d.aboutEyebrow || "ABOUT";
+  d.aboutBio = d.aboutBio || "";
+  d.aboutCta = d.aboutCta || "MORE ABOUT ME →";
+  d.workEyebrow = d.workEyebrow || "SELECTED WORK";
+  d.workMeta = d.workMeta || "Five cases.";
+  d.articlesEyebrow = d.articlesEyebrow || "ARTICLES";
+  d.askEyebrow = d.askEyebrow || "ASK";
+  d.askSubtitle = d.askSubtitle || "Ask about the designer and the work. Answered from this site.";
+  d.askPlaceholder = d.askPlaceholder || "Ask about DOS, prototypes, systems, or rebrand…";
+  d.askButton = d.askButton || "Ask →";
+  d.footerNote = d.footerNote || "© 2026 Lin Mo · Bauhaus Editorial Folio";
+  d.replayLabel = d.replayLabel || "Replay intro";
+  d.stats = Array.isArray(d.stats) ? d.stats : [];
+  d.works = Array.isArray(d.works) ? d.works : [];
+  d.articles = Array.isArray(d.articles) ? d.articles : [];
+  d.qaItems = Array.isArray(d.qaItems) ? d.qaItems : [];
+  d.socials = Array.isArray(d.socials) ? d.socials : [];
+  return d;
+}
+
+function generateStandaloneHTML(inputData) {
+  var data = normalizeSiteData(inputData);
+  var safeJson = JSON.stringify(data).replace(/<\/script>/gi, "<\\/script>");
+
+  var heroLines = String(data.heroStatement || "")
+    .split(/\n+/)
+    .map(function (line) { return line.trim(); })
+    .filter(Boolean);
+  if (!heroLines.length) heroLines = ["BAUHAUS EDITORIAL FOLIO"];
+
+  var heroLinesHtml = heroLines.map(function (line, i) {
+    var delay = (0.58 + i * 0.14).toFixed(2);
+    return '<span class="hero-line-mask"><span class="hero-line-inner" style="animation-delay:' + delay + 's">' + escapeHtml(line) + '</span></span>';
+  }).join("");
+
+  var statsHtml = data.stats.map(function (st) {
+    return (
+      '<div class="stat-cell">' +
+        '<div class="stat-val">' + escapeHtml(st.value) + '</div>' +
+        '<div class="stat-label">' + escapeHtml(st.label) + '</div>' +
+      '</div>'
+    );
+  }).join("");
+
+  var socialsHtml = data.socials.map(function (s) {
+    var href = safeUrl(s.url);
+    var target = /^https?:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+    return '<a class="social-link" href="' + escapeAttr(href) + '"' + target + '>' + escapeHtml(s.label) + ' <span aria-hidden="true">↗</span></a>';
+  }).join("");
+
+  var workRowsHtml = data.works.map(function (w, idx) {
+    var num = w.number || String(idx + 1).padStart(2, "0");
+    return (
+      '<button type="button" class="work-row" data-work-idx="' + idx + '">' +
+        '<span class="work-num">' + escapeHtml(num) + '</span>' +
+        '<span class="work-title-wrap">' +
+          '<span class="work-title">' + escapeHtml(w.title) + '</span>' +
+          '<span class="work-sub">' + escapeHtml(w.summary) + '</span>' +
+        '</span>' +
+        '<span class="work-meta-col">' +
+          '<span class="work-cat">' + escapeHtml(w.category) + '</span>' +
+          '<span class="work-year">' + escapeHtml(w.year) + '</span>' +
+        '</span>' +
+        '<span class="work-arrow" aria-hidden="true">→</span>' +
+      '</button>'
+    );
+  }).join("");
+
+  var workCardsHtml = data.works.map(function (w, idx) {
+    var num = w.number || String(idx + 1).padStart(2, "0");
+    var isFeature = idx === 0;
+    return (
+      '<article class="work-card' + (isFeature ? " is-feature" : "") + '" data-work-idx="' + idx + '" tabindex="0" role="button">' +
+        '<div class="work-card-media">' +
+          '<img src="' + escapeAttr(w.image || "") + '" alt="' + escapeAttr(w.title || "") + '">' +
+          '<span class="work-card-badge">' + escapeHtml(num) + '</span>' +
+        '</div>' +
+        '<div class="work-card-body">' +
+          '<div class="work-card-top">' +
+            '<span class="work-card-cat">' + escapeHtml(w.category) + '</span>' +
+            '<span class="work-card-year">' + escapeHtml(w.year) + '</span>' +
+          '</div>' +
+          '<h3 class="work-card-title">' + escapeHtml(w.title) + '</h3>' +
+          '<p class="work-card-desc">' + escapeHtml(w.summary) + '</p>' +
+        '</div>' +
+      '</article>'
+    );
+  }).join("");
+
+  var articlesHtml = data.articles.map(function (a, idx) {
+    return (
+      '<button type="button" class="article-row" data-article-idx="' + idx + '">' +
+        '<span class="article-date">' + escapeHtml(a.date) + '</span>' +
+        '<span class="article-body">' +
+          '<span class="article-title">' + escapeHtml(a.title) + '</span>' +
+          '<span class="article-excerpt">' + escapeHtml(a.excerpt) + '</span>' +
+        '</span>' +
+        '<span class="article-time">' + escapeHtml(a.readTime) + '</span>' +
+      '</button>'
+    );
+  }).join("");
+
+  var qaChipsHtml = data.qaItems.map(function (q, idx) {
+    return (
+      '<button type="button" class="qa-chip' + (idx === 0 ? " is-active" : "") + '" data-qa-idx="' + idx + '">' +
+        '<span>' + escapeHtml(q.question) + '</span>' +
+        '<span class="qa-arrow" aria-hidden="true">→</span>' +
+      '</button>'
+    );
+  }).join("");
+
+  var firstQa = data.qaItems[0] || { question: "", answer: "" };
+  var totalDurText = formatDuration(data.canvasDuration);
+
+  return '<!DOCTYPE html>\n' +
+'<html lang="zh-CN" data-theme="' + escapeAttr(data.theme) + '">\n' +
+'<head>\n' +
+'<meta charset="UTF-8">\n' +
+'<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+'<title>' + escapeHtml(data.siteTitle) + '</title>\n' +
+'<style>\n' +
+'  /* ===========================================================\n' +
+'     【配色区】三套高定包豪斯/瑞士主题（默认 1:1 复刻基准站暖米纸底）\n' +
+'     =========================================================== */\n' +
+'  :root,\n' +
+'  html[data-theme="bauhaus-paper"] {\n' +
+'    --bg: #F4F3EE;\n' +
+'    --surface: #ECEAE2;\n' +
+'    --card: #FAF9F6;\n' +
+'    --ink: #111110;\n' +
+'    --muted: #57564F;\n' +
+'    --accent: #DC261C;\n' +
+'    --geo-primary: #1B4BE7;\n' +
+'    --geo-secondary: #F5E22D;\n' +
+'    --geo-lilac: #B1A6D6;\n' +
+'    --geo-cream: #EFECE2;\n' +
+'    --line: rgba(17, 17, 16, 0.12);\n' +
+'    --pill-bg: #050505;\n' +
+'    --pill-ink: #FFFFFF;\n' +
+'    --pill-active-bg: #FFFFFF;\n' +
+'    --pill-active-ink: #0D0D0C;\n' +
+'  }\n' +
+'  html[data-theme="swiss-vermilion"] {\n' +
+'    --bg: #F6F4EF;\n' +
+'    --surface: #ECE8DF;\n' +
+'    --card: #FFFFFF;\n' +
+'    --ink: #111111;\n' +
+'    --muted: #5F5B53;\n' +
+'    --accent: #D9381E;\n' +
+'    --geo-primary: #111111;\n' +
+'    --geo-secondary: #F59E0B;\n' +
+'    --geo-lilac: #DECBB7;\n' +
+'    --geo-cream: #F2EEE6;\n' +
+'    --line: rgba(17, 17, 17, 0.14);\n' +
+'    --pill-bg: #111111;\n' +
+'    --pill-ink: #F6F4EF;\n' +
+'    --pill-active-bg: #D9381E;\n' +
+'    --pill-active-ink: #FFFFFF;\n' +
+'  }\n' +
+'  html[data-theme="brutalist-ink"] {\n' +
+'    --bg: #111110;\n' +
+'    --surface: #1B1B19;\n' +
+'    --card: #161614;\n' +
+'    --ink: #F4F3EE;\n' +
+'    --muted: #9A9890;\n' +
+'    --accent: #F5E22D;\n' +
+'    --geo-primary: #3B82F6;\n' +
+'    --geo-secondary: #EF4444;\n' +
+'    --geo-lilac: #5E5A82;\n' +
+'    --geo-cream: #1F1F1D;\n' +
+'    --line: rgba(244, 243, 238, 0.15);\n' +
+'    --pill-bg: #F4F3EE;\n' +
+'    --pill-ink: #111110;\n' +
+'    --pill-active-bg: #F5E22D;\n' +
+'    --pill-active-ink: #111110;\n' +
+'  }\n' +
+'\n' +
+'  /* ===========================================================\n' +
+'     基础排版与重置（纯本地系统字体栈，0 外部 CDN，极简隐藏滚动条）\n' +
+'     =========================================================== */\n' +
+'  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }\n' +
+'  html {\n' +
+'    scroll-behavior: smooth;\n' +
+'    background: var(--bg);\n' +
+'    color: var(--ink);\n' +
+'    font-family: "Helvetica Neue", Helvetica, "Inter", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;\n' +
+'    -webkit-font-smoothing: antialiased;\n' +
+'    -moz-osx-font-smoothing: grayscale;\n' +
+'    scrollbar-width: none;\n' +
+'  }\n' +
+'  html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; display: none; }\n' +
+'  body {\n' +
+'    background: var(--bg);\n' +
+'    color: var(--ink);\n' +
+'    min-height: 100vh;\n' +
+'    overflow-x: hidden;\n' +
+'    transition: background 0.3s ease, color 0.3s ease;\n' +
+'  }\n' +
+'  button, input, textarea { font-family: inherit; color: inherit; }\n' +
+'  a { color: inherit; text-decoration: none; }\n' +
+'  .mono {\n' +
+'    font-family: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;\n' +
+'    font-variant-numeric: tabular-nums;\n' +
+'  }\n' +
+'\n' +
+'  /* 与原站顶栏左右边距严格对齐（24px） */\n' +
+'  .page-pad {\n' +
+'    width: 100%;\n' +
+'    max-width: 1680px;\n' +
+'    margin: 0 auto;\n' +
+'    padding-left: clamp(16px, 1.67vw, 28px);\n' +
+'    padding-right: clamp(16px, 1.67vw, 28px);\n' +
+'  }\n' +
+'\n' +
+'  /* ===========================================================\n' +
+'     0-1.9s 包豪斯三色网格开场（自动收束，不遮挡首屏截图）\n' +
+'     =========================================================== */\n' +
+'  .intro-curtain {\n' +
+'    position: fixed; inset: 0; z-index: 900;\n' +
+'    pointer-events: none;\n' +
+'    display: grid; grid-template-columns: 37.6% 37.6% 24.8%;\n' +
+'    visibility: visible; opacity: 1;\n' +
+'    transition: opacity 0.24s ease, visibility 0.24s ease;\n' +
+'  }\n' +
+'  .intro-curtain.is-done { opacity: 0; visibility: hidden; }\n' +
+'  .intro-slab { height: 100%; transform-origin: top center; }\n' +
+'  .intro-slab.s1 { background: var(--geo-primary); animation: slabSlideUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards; }\n' +
+'  .intro-slab.s2 { background: var(--geo-secondary); animation: slabSlideUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards; }\n' +
+'  .intro-slab.s3 { background: var(--geo-lilac); animation: slabSlideUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards; }\n' +
+'  @keyframes slabSlideUp {\n' +
+'    0% { transform: translateY(0%); }\n' +
+'    100% { transform: translateY(-102%); }\n' +
+'  }\n' +
+'  body.skip-intro .intro-curtain { display: none !important; }\n' +
+'  body.skip-intro .hero-line-inner,\n' +
+'  body.skip-intro .hero-subtitle,\n' +
+'  body.skip-intro .pill-nav-shell { animation: none !important; transform: translateY(0) !important; opacity: 1 !important; }\n' +
+'\n' +
+'  /* ===========================================================\n' +
+'     顶部微导航栏（1:1 复刻：左细小邮箱 · 中纯黑胶囊 · 右孤立红方标）\n' +
+'     =========================================================== */\n' +
+'  .top-header {\n' +
+'    position: sticky; top: 0; z-index: 200;\n' +
+'    width: 100%;\n' +
+'    height: 62px;\n' +
+'    padding: 0 clamp(16px, 1.67vw, 28px);\n' +
+'    display: grid;\n' +
+'    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);\n' +
+'    align-items: center;\n' +
+'    gap: 12px;\n' +
+'    background: var(--bg);\n' +
+'  }\n' +
+'  .header-email {\n' +
+'    justify-self: start;\n' +
+'    font-size: 13px;\n' +
+'    font-weight: 400;\n' +
+'    letter-spacing: -0.005em;\n' +
+'    color: var(--ink);\n' +
+'    border: none; background: transparent; cursor: pointer;\n' +
+'    padding: 6px 0;\n' +
+'    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;\n' +
+'    transition: opacity 0.18s ease;\n' +
+'  }\n' +
+'  .header-email:hover { opacity: 0.55; }\n' +
+'\n' +
+'  .pill-nav-shell {\n' +
+'    justify-self: center;\n' +
+'    animation: navDrop 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;\n' +
+'  }\n' +
+'  @keyframes navDrop {\n' +
+'    from { opacity: 0; transform: translateY(-14px); }\n' +
+'    to { opacity: 1; transform: translateY(0); }\n' +
+'  }\n' +
+'  .pill-nav {\n' +
+'    display: inline-flex; align-items: center; gap: 2px;\n' +
+'    height: 46px;\n' +
+'    padding: 4px;\n' +
+'    background: var(--pill-bg); color: var(--pill-ink);\n' +
+'    border-radius: 12px;\n' +
+'    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);\n' +
+'  }\n' +
+'  .pill-home {\n' +
+'    width: 40px; height: 38px; border-radius: 8px;\n' +
+'    display: inline-flex; align-items: center; justify-content: center;\n' +
+'    background: var(--pill-active-bg); color: var(--pill-active-ink);\n' +
+'    border: none; cursor: pointer; flex-shrink: 0;\n' +
+'    margin-right: 4px;\n' +
+'    transition: transform 0.16s ease;\n' +
+'  }\n' +
+'  .pill-home:hover { transform: scale(0.95); }\n' +
+'  .pill-link {\n' +
+'    height: 38px;\n' +
+'    padding: 0 14px;\n' +
+'    border-radius: 8px;\n' +
+'    display: inline-flex; align-items: center;\n' +
+'    font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em;\n' +
+'    white-space: nowrap;\n' +
+'    transition: background 0.16s ease, color 0.16s ease;\n' +
+'  }\n' +
+'  .pill-link:hover { background: rgba(255, 255, 255, 0.14); }\n' +
+'  html[data-theme="brutalist-ink"] .pill-link:hover { background: rgba(0, 0, 0, 0.12); }\n' +
+'  .pill-search {\n' +
+'    width: 38px; height: 38px; border-radius: 8px;\n' +
+'    display: inline-flex; align-items: center; justify-content: center;\n' +
+'    background: transparent; color: var(--pill-ink);\n' +
+'    border: none; cursor: pointer; flex-shrink: 0;\n' +
+'    margin-left: 2px;\n' +
+'    transition: background 0.16s ease;\n' +
+'  }\n' +
+'  .pill-search:hover { background: rgba(255, 255, 255, 0.14); }\n' +
+'  html[data-theme="brutalist-ink"] .pill-search:hover { background: rgba(0, 0, 0, 0.12); }\n' +
+'\n' +
+'  .header-right {\n' +
+'    justify-self: end;\n' +
+'    display: flex; align-items: center;\n' +
+'  }\n' +
+'  /* 孤立一枚红色圆角小方标（点击翻转 Backend DOS 模式彩蛋） */\n' +
+'  .red-badge {\n' +
+'    width: 28px; height: 28px; border-radius: 6px;\n' +
+'    border: none; background: var(--accent); color: #FFFFFF;\n' +
+'    display: inline-flex; align-items: center; justify-content: center;\n' +
+'    cursor: pointer; flex-shrink: 0;\n' +
+'    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);\n' +
+'  }\n' +
+'  html[data-theme="brutalist-ink"] .red-badge { color: #111110; }\n' +
+'  .red-badge:hover { transform: scale(1.08); }\n' +
+'\n' +
+'  /* ===========================================================\n' +
+'     首屏 35% : 65% 黄金比例（严格 2 行 Regular 400 + 左对齐单行副标）\n' +
+'     =========================================================== */\n' +
+'  .hero-fold {\n' +
+'    min-height: calc(100svh - 62px);\n' +
+'    display: flex;\n' +
+'    flex-direction: column;\n' +
+'    padding-bottom: 0;\n' +
+'  }\n' +
+'  .hero-copy {\n' +
+'    padding: clamp(32px, 5.2vw, 54px) clamp(16px, 9.8vw, 142px) clamp(26px, 3.6vw, 48px);\n' +
+'  }\n' +
+'  .hero-statement {\n' +
+'    font-size: clamp(24px, 3.52vw, 51px);\n' +
+'    font-weight: 400;\n' +
+'    line-height: 1.1;\n' +
+'    letter-spacing: -0.022em;\n' +
+'    text-transform: uppercase;\n' +
+'    color: var(--ink);\n' +
+'    max-width: 1160px;\n' +
+'  }\n' +
+'  .hero-line-mask { display: block; overflow: hidden; padding-bottom: 0.04em; }\n' +
+'  .hero-line-inner {\n' +
+'    display: block;\n' +
+'    transform: translateY(105%);\n' +
+'    opacity: 0;\n' +
+'    animation: heroUnmask 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;\n' +
+'  }\n' +
+'  @keyframes heroUnmask {\n' +
+'    to { transform: translateY(0%); opacity: 1; }\n' +
+'  }\n' +
+'  .hero-subtitle {\n' +
+'    margin-top: clamp(10px, 1.3vw, 18px);\n' +
+'    font-size: 13.5px;\n' +
+'    font-weight: 400;\n' +
+'    line-height: 1.4;\n' +
+'    letter-spacing: -0.005em;\n' +
+'    color: var(--ink);\n' +
+'    opacity: 0;\n' +
+'    animation: fadeUp 0.55s ease 0.85s forwards;\n' +
+'  }\n' +
+'  @keyframes fadeUp {\n' +
+'    from { opacity: 0; transform: translateY(8px); }\n' +
+'    to { opacity: 1; transform: translateY(0); }\n' +
+'  }\n' +
+'\n' +
+'  /* 下半屏包豪斯主视觉画布（占首屏约 62%–65% 高度，圆角 10px，左右与顶栏对齐） */\n' +
+'  .canvas-stage {\n' +
+'    position: relative;\n' +
+'    width: 100%;\n' +
+'    flex: 1 1 auto;\n' +
+'    min-height: clamp(320px, 60svh, 588px);\n' +
+'    height: clamp(340px, 64.8svh, 600px);\n' +
+'    border-radius: 10px;\n' +
+'    overflow: hidden;\n' +
+'    background: var(--geo-cream);\n' +
+'  }\n' +
+'  #bauhaus-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }\n' +
+'\n' +
+'  /* 画布下方极简播放控制条（位于首屏折叠线下方，不污染首屏 1:1 构图） */\n' +
+'  .canvas-bar {\n' +
+'    margin-top: 12px;\n' +
+'    padding: 12px 0 14px;\n' +
+'    border-bottom: 1px solid var(--line);\n' +
+'    display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px;\n' +
+'    font-size: 12px;\n' +
+'  }\n' +
+'  .ctrl-btn {\n' +
+'    padding: 5px 11px; border-radius: 6px;\n' +
+'    border: 1px solid var(--line); background: var(--surface);\n' +
+'    font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap;\n' +
+'    transition: background 0.16s ease, color 0.16s ease;\n' +
+'  }\n' +
+'  .ctrl-btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }\n' +
+'  .ctrl-time { font-size: 12px; color: var(--muted); white-space: nowrap; }\n' +
+'  .ctrl-scrubber {\n' +
+'    flex: 1 1 140px; min-width: 100px; height: 3px;\n' +
+'    accent-color: var(--geo-primary); cursor: pointer;\n' +
+'  }\n' +
+'  .ctrl-label {\n' +
+'    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;\n' +
+'    color: var(--muted); white-space: nowrap;\n' +
+'  }\n' +
+'\n' +
+'  /* ===========================================================\n' +
+'     通用章节布局（瑞士画册留白与细线秩序）\n' +
+'     =========================================================== */\n' +
+'  .section {\n' +
+'    padding: clamp(56px, 7vw, 108px) 0;\n' +
+'    border-bottom: 1px solid var(--line);\n' +
+'  }\n' +
+'  .section-head {\n' +
+'    display: flex; align-items: baseline; justify-content: space-between;\n' +
+'    gap: 12px; margin-bottom: clamp(24px, 3vw, 40px);\n' +
+'  }\n' +
+'  .eyebrow {\n' +
+'    font-size: 14px; font-weight: 400; letter-spacing: 0.04em;\n' +
+'    text-transform: uppercase;\n' +
+'  }\n' +
+'  .section-meta { font-size: 13px; color: var(--muted); }\n' +
+'\n' +
+'  /* ABOUT + 3 栏核心数据 */\n' +
+'  .about-grid {\n' +
+'    display: grid;\n' +
+'    grid-template-columns: minmax(180px, 0.3fr) minmax(0, 0.7fr);\n' +
+'    gap: 28px clamp(24px, 5vw, 72px);\n' +
+'  }\n' +
+'  .about-side { display: flex; flex-direction: column; gap: 14px; }\n' +
+'  .about-loc-line { font-size: 14px; font-weight: 500; }\n' +
+'  .socials-list { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }\n' +
+'  .social-link {\n' +
+'    font-size: 13px; color: var(--muted); border-bottom: 1px solid transparent;\n' +
+'    padding-bottom: 2px; transition: color 0.16s ease, border-color 0.16s ease;\n' +
+'  }\n' +
+'  .social-link:hover { color: var(--ink); border-color: var(--ink); }\n' +
+'  .about-bio {\n' +
+'    font-size: clamp(20px, 2.2vw, 30px);\n' +
+'    line-height: 1.4; letter-spacing: -0.02em; font-weight: 400;\n' +
+'    max-width: 780px;\n' +
+'  }\n' +
+'  .about-cta-btn {\n' +
+'    margin-top: 24px; display: inline-flex; align-items: center; gap: 8px;\n' +
+'    padding: 0 0 4px; border: none; border-bottom: 1px solid var(--ink);\n' +
+'    background: transparent; font-size: 12.5px; font-weight: 500;\n' +
+'    letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;\n' +
+'    transition: opacity 0.18s ease;\n' +
+'  }\n' +
+'  .about-cta-btn:hover { opacity: 0.55; }\n' +
+'  .stats-ledger {\n' +
+'    margin-top: clamp(36px, 5vw, 64px);\n' +
+'    padding-top: clamp(24px, 3vw, 36px);\n' +
+'    border-top: 1px solid var(--line);\n' +
+'    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;\n' +
+'  }\n' +
+'  .stat-val {\n' +
+'    font-size: clamp(34px, 4.4vw, 62px);\n' +
+'    font-weight: 400; line-height: 0.98; letter-spacing: -0.035em;\n' +
+'  }\n' +
+'  .stat-label { margin-top: 8px; font-size: 13px; color: var(--muted); }\n' +
+'\n' +
+'  /* SELECTED WORK */\n' +
+'  .work-index {\n' +
+'    border-top: 1px solid var(--line);\n' +
+'    margin-bottom: clamp(32px, 4vw, 52px);\n' +
+'  }\n' +
+'  .work-row {\n' +
+'    width: 100%; border: none; border-bottom: 1px solid var(--line);\n' +
+'    background: transparent; padding: 18px 10px;\n' +
+'    display: grid; grid-template-columns: 52px minmax(0, 1fr) auto 28px;\n' +
+'    align-items: center; gap: 12px; text-align: left; cursor: pointer;\n' +
+'    transition: background 0.18s ease, color 0.18s ease, padding-left 0.18s ease;\n' +
+'  }\n' +
+'  .work-row:hover { background: var(--ink); color: var(--bg); padding-left: 18px; }\n' +
+'  .work-row:hover .work-sub, .work-row:hover .work-meta-col { color: var(--bg); opacity: 0.78; }\n' +
+'  .work-num { font-size: 13px; font-weight: 500; font-family: ui-monospace, monospace; }\n' +
+'  .work-title-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; }\n' +
+'  .work-title { font-size: clamp(18px, 1.9vw, 24px); font-weight: 400; letter-spacing: -0.02em; text-transform: uppercase; }\n' +
+'  .work-sub { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n' +
+'  .work-meta-col { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--muted); white-space: nowrap; }\n' +
+'  .work-arrow { font-size: 16px; text-align: right; }\n' +
+'\n' +
+'  .work-grid {\n' +
+'    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));\n' +
+'    gap: 20px;\n' +
+'  }\n' +
+'  .work-card {\n' +
+'    grid-column: span 6;\n' +
+'    background: var(--surface); border: 1px solid var(--line);\n' +
+'    border-radius: 10px; overflow: hidden; cursor: pointer;\n' +
+'    display: flex; flex-direction: column;\n' +
+'    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;\n' +
+'  }\n' +
+'  .work-card.is-feature { grid-column: span 12; display: grid; grid-template-columns: 1.35fr 0.65fr; }\n' +
+'  .work-card:hover { transform: translateY(-4px); border-color: var(--ink); }\n' +
+'  .work-card-media {\n' +
+'    position: relative; aspect-ratio: 16 / 10; background: var(--geo-cream); overflow: hidden;\n' +
+'  }\n' +
+'  .work-card.is-feature .work-card-media { aspect-ratio: 16 / 9; height: 100%; }\n' +
+'  .work-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }\n' +
+'  .work-card:hover .work-card-media img { transform: scale(1.03); }\n' +
+'  .work-card-badge {\n' +
+'    position: absolute; left: 12px; top: 12px;\n' +
+'    padding: 4px 8px; border-radius: 4px;\n' +
+'    background: var(--ink); color: var(--bg);\n' +
+'    font-family: ui-monospace, monospace; font-size: 11px; font-weight: 600;\n' +
+'  }\n' +
+'  .work-card-body {\n' +
+'    padding: 22px; display: flex; flex-direction: column; justify-content: center; gap: 8px;\n' +
+'  }\n' +
+'  .work-card-top {\n' +
+'    display: flex; justify-content: space-between; font-size: 11px;\n' +
+'    text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);\n' +
+'  }\n' +
+'  .work-card-title { font-size: clamp(20px, 2vw, 26px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; }\n' +
+'  .work-card-desc { font-size: 14px; color: var(--muted); line-height: 1.55; }\n' +
+'\n' +
+'  /* ARTICLES */\n' +
+'  .article-list { border-top: 1px solid var(--line); }\n' +
+'  .article-row {\n' +
+'    width: 100%; border: none; border-bottom: 1px solid var(--line);\n' +
+'    background: transparent; padding: 20px 8px;\n' +
+'    display: grid; grid-template-columns: 110px minmax(0, 1fr) auto;\n' +
+'    gap: 16px; align-items: baseline; text-align: left; cursor: pointer;\n' +
+'    transition: background 0.16s ease, padding-left 0.16s ease;\n' +
+'  }\n' +
+'  .article-row:hover { background: var(--surface); padding-left: 16px; }\n' +
+'  .article-date { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); }\n' +
+'  .article-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }\n' +
+'  .article-title { font-size: 18px; font-weight: 400; letter-spacing: -0.015em; }\n' +
+'  .article-excerpt { font-size: 13px; color: var(--muted); line-height: 1.5; }\n' +
+'  .article-time { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); white-space: nowrap; }\n' +
+'\n' +
+'  /* ASK */\n' +
+'  .ask-layout {\n' +
+'    display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);\n' +
+'    gap: 28px clamp(24px, 4vw, 56px); align-items: start;\n' +
+'  }\n' +
+'  .ask-sub { font-size: clamp(20px, 2.1vw, 26px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.3; margin-bottom: 18px; }\n' +
+'  .ask-form { display: flex; gap: 8px; margin-bottom: 18px; }\n' +
+'  .ask-input {\n' +
+'    flex: 1 1 auto; min-width: 0; padding: 12px 14px; border-radius: 8px;\n' +
+'    border: 1px solid var(--line); background: var(--card); font-size: 14px; outline: none;\n' +
+'  }\n' +
+'  .ask-input:focus { border-color: var(--ink); }\n' +
+'  .ask-submit {\n' +
+'    padding: 12px 18px; border-radius: 8px; border: none;\n' +
+'    background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500;\n' +
+'    cursor: pointer; white-space: nowrap;\n' +
+'  }\n' +
+'  .ask-submit:hover { opacity: 0.85; }\n' +
+'  .qa-chips { display: flex; flex-direction: column; gap: 8px; }\n' +
+'  .qa-chip {\n' +
+'    width: 100%; padding: 12px 14px; border-radius: 8px;\n' +
+'    border: 1px solid var(--line); background: var(--surface);\n' +
+'    display: flex; align-items: center; justify-content: space-between; gap: 12px;\n' +
+'    font-size: 14px; font-weight: 400; text-align: left; cursor: pointer;\n' +
+'    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;\n' +
+'  }\n' +
+'  .qa-chip:hover, .qa-chip.is-active {\n' +
+'    background: var(--ink); color: var(--bg); border-color: var(--ink);\n' +
+'  }\n' +
+'  .ask-answer-panel {\n' +
+'    padding: clamp(22px, 3vw, 34px); border-radius: 10px;\n' +
+'    background: var(--surface); border: 1px solid var(--line);\n' +
+'    min-height: 210px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;\n' +
+'  }\n' +
+'  .ask-answer-kicker {\n' +
+'    font-family: ui-monospace, monospace; font-size: 11px;\n' +
+'    letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600;\n' +
+'  }\n' +
+'  .ask-answer-q { font-size: 20px; font-weight: 400; letter-spacing: -0.02em; line-height: 1.25; }\n' +
+'  .ask-answer-a { font-size: 15px; line-height: 1.65; color: var(--muted); }\n' +
+'  .ask-answer-foot { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); }\n' +
+'\n' +
+'  /* 页脚 */\n' +
+'  .site-footer {\n' +
+'    padding: clamp(40px, 5vw, 72px) 0 clamp(28px, 3.5vw, 48px);\n' +
+'    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;\n' +
+'    font-size: 13px; color: var(--muted);\n' +
+'  }\n' +
+'  .footer-left { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }\n' +
+'  .footer-email { font-weight: 500; color: var(--ink); border: none; background: transparent; cursor: pointer; font-size: 14px; }\n' +
+'  .footer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }\n' +
+'\n' +
+'  /* 弹窗（案例详情 & 文章 & 搜索抽屉） */\n' +
+'  .modal-backdrop {\n' +
+'    position: fixed; inset: 0; z-index: 500;\n' +
+'    background: rgba(13, 13, 12, 0.72);\n' +
+'    display: none; align-items: center; justify-content: center;\n' +
+'    padding: 20px;\n' +
+'  }\n' +
+'  .modal-backdrop.is-open { display: flex; }\n' +
+'  .modal-box {\n' +
+'    width: 100%; max-width: 820px; max-height: 88vh; overflow-y: auto;\n' +
+'    background: var(--bg); color: var(--ink);\n' +
+'    border: 1px solid var(--line); border-radius: 12px;\n' +
+'    padding: clamp(20px, 3vw, 32px);\n' +
+'    display: flex; flex-direction: column; gap: 16px;\n' +
+'    scrollbar-width: thin;\n' +
+'  }\n' +
+'  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }\n' +
+'  .modal-kicker { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent); font-weight: 600; text-transform: uppercase; }\n' +
+'  .modal-title { font-size: clamp(22px, 3vw, 34px); font-weight: 400; letter-spacing: -0.025em; line-height: 1.15; margin-top: 4px; }\n' +
+'  .modal-close {\n' +
+'    padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line);\n' +
+'    background: var(--surface); font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;\n' +
+'  }\n' +
+'  .modal-close:hover { background: var(--ink); color: var(--bg); }\n' +
+'  .modal-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }\n' +
+'  .modal-metrics { display: flex; flex-wrap: wrap; gap: 8px; }\n' +
+'  .metric-pill {\n' +
+'    padding: 5px 10px; border-radius: 5px; background: var(--surface);\n' +
+'    border: 1px solid var(--line); font-family: ui-monospace, monospace; font-size: 12px; font-weight: 500;\n' +
+'  }\n' +
+'  .modal-text { font-size: 15px; line-height: 1.72; color: var(--ink); white-space: pre-line; }\n' +
+'  .search-results { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }\n' +
+'  .search-hit {\n' +
+'    padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line);\n' +
+'    background: var(--surface); text-align: left; cursor: pointer;\n' +
+'    display: flex; flex-direction: column; gap: 3px;\n' +
+'  }\n' +
+'  .search-hit:hover { border-color: var(--ink); background: var(--card); }\n' +
+'  .search-hit-tag { font-family: ui-monospace, monospace; font-size: 10px; color: var(--accent); text-transform: uppercase; font-weight: 600; }\n' +
+'  .search-hit-title { font-size: 14px; font-weight: 500; }\n' +
+'  .search-hit-desc { font-size: 12px; color: var(--muted); }\n' +
+'\n' +
+'  /* Toast 通知 */\n' +
+'  .toast {\n' +
+'    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);\n' +
+'    padding: 9px 16px; border-radius: 999px;\n' +
+'    background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 500;\n' +
+'    opacity: 0; pointer-events: none; z-index: 950;\n' +
+'    transition: opacity 0.2s ease, transform 0.2s ease;\n' +
+'  }\n' +
+'  .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }\n' +
+'\n' +
+'  /* ===========================================================\n' +
+'     彩蛋：点击右上角红色方标翻转 Backend DOS 模式检视器\n' +
+'     =========================================================== */\n' +
+'  .dos-banner {\n' +
+'    display: none;\n' +
+'    position: sticky; top: 0; z-index: 350;\n' +
+'    background: #07140A; color: #52FF7E;\n' +
+'    border-bottom: 1px dashed #52FF7E;\n' +
+'    padding: 10px clamp(16px, 1.67vw, 28px);\n' +
+'    font-family: ui-monospace, "JetBrains Mono", Menlo, monospace;\n' +
+'    font-size: 12px; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;\n' +
+'  }\n' +
+'  .dos-json-panel {\n' +
+'    display: none; margin: 18px 0 12px;\n' +
+'    padding: 18px; border: 1px dashed #52FF7E; background: #071209; color: #52FF7E;\n' +
+'    font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; font-size: 12px;\n' +
+'  }\n' +
+'  .dos-json-pre {\n' +
+'    margin-top: 10px; max-height: 260px; overflow: auto;\n' +
+'    white-space: pre-wrap; word-break: break-word; line-height: 1.5; color: #A6FFBC;\n' +
+'  }\n' +
+'  .dos-btn {\n' +
+'    padding: 4px 10px; border: 1px solid #52FF7E; background: transparent;\n' +
+'    color: #52FF7E; font-family: ui-monospace, monospace; font-size: 11px; cursor: pointer;\n' +
+'  }\n' +
+'  .dos-btn:hover { background: #52FF7E; color: #07140A; }\n' +
+'  body.dos-mode {\n' +
+'    --bg: #0A0E0A;\n' +
+'    --surface: #0D160E;\n' +
+'    --card: #0A120B;\n' +
+'    --ink: #52FF7E;\n' +
+'    --muted: #34B456;\n' +
+'    --accent: #F5E22D;\n' +
+'    --geo-primary: #52FF7E;\n' +
+'    --geo-secondary: #0D160E;\n' +
+'    --geo-lilac: #1B3B22;\n' +
+'    --geo-cream: #070C07;\n' +
+'    --line: rgba(82, 255, 126, 0.38);\n' +
+'    --pill-bg: #0A120B;\n' +
+'    --pill-ink: #52FF7E;\n' +
+'    --pill-active-bg: #52FF7E;\n' +
+'    --pill-active-ink: #07140A;\n' +
+'    font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace !important;\n' +
+'    background-image: repeating-linear-gradient(0deg, rgba(82, 255, 126, 0.03) 0px, rgba(82, 255, 126, 0.03) 1px, transparent 1px, transparent 3px);\n' +
+'  }\n' +
+'  body.dos-mode .dos-banner { display: flex; }\n' +
+'  body.dos-mode .dos-json-panel { display: block; }\n' +
+'  body.dos-mode .top-header { top: 44px; background: #0A0E0A; border-bottom: 1px dashed rgba(82, 255, 126, 0.45); }\n' +
+'  body.dos-mode .pill-nav { border: 1px solid #52FF7E; border-radius: 0; }\n' +
+'  body.dos-mode .pill-home, body.dos-mode .pill-link, body.dos-mode .pill-search, body.dos-mode .red-badge,\n' +
+'  body.dos-mode .canvas-stage, body.dos-mode .work-card, body.dos-mode .ask-answer-panel, body.dos-mode .qa-chip, body.dos-mode .modal-box {\n' +
+'    border-radius: 0 !important;\n' +
+'  }\n' +
+'  body.dos-mode .work-card, body.dos-mode .ask-answer-panel, body.dos-mode .canvas-stage {\n' +
+'    border: 1px dashed rgba(82, 255, 126, 0.45) !important;\n' +
+'  }\n' +
+'  body.dos-mode .work-card-media img { filter: grayscale(100%) contrast(1.25) brightness(0.85); }\n' +
+'  body.dos-mode .hero-statement { font-family: ui-monospace, Menlo, monospace; }\n' +
+'\n' +
+'  /* ===========================================================\n' +
+'     响应式布局（1440×900 与 390×844 均 0 横向溢出）\n' +
+'     =========================================================== */\n' +
+'  @media (max-width: 900px) {\n' +
+'    .hero-copy { padding-left: clamp(16px, 4vw, 32px); padding-right: clamp(16px, 4vw, 32px); }\n' +
+'    .about-grid, .ask-layout { grid-template-columns: 1fr; }\n' +
+'    .work-card, .work-card.is-feature { grid-column: span 12; grid-template-columns: 1fr; display: flex; }\n' +
+'    .work-card.is-feature .work-card-media { aspect-ratio: 16 / 10; height: auto; }\n' +
+'  }\n' +
+'  @media (max-width: 720px) {\n' +
+'    .top-header {\n' +
+'      height: auto;\n' +
+'      grid-template-columns: minmax(0, 1fr) auto;\n' +
+'      grid-template-areas: "email right" "nav nav";\n' +
+'      padding: 10px 14px 10px;\n' +
+'      gap: 8px;\n' +
+'    }\n' +
+'    .header-email { grid-area: email; font-size: 12.5px; padding: 4px 0; }\n' +
+'    .header-right { grid-area: right; }\n' +
+'    .pill-nav-shell { grid-area: nav; justify-self: center; width: 100%; display: flex; justify-content: center; }\n' +
+'    .pill-nav { width: 100%; height: 42px; justify-content: space-between; padding: 4px; gap: 2px; }\n' +
+'    .pill-link { height: 34px; padding: 0 10px; font-size: 13px; }\n' +
+'    .pill-home, .pill-search { width: 34px; height: 34px; }\n' +
+'    .red-badge { width: 28px; height: 28px; }\n' +
+'    .hero-fold { min-height: auto; }\n' +
+'    .hero-copy { padding: 24px 0 22px; }\n' +
+'    .hero-statement { font-size: clamp(21px, 6.2vw, 34px); line-height: 1.14; letter-spacing: -0.02em; }\n' +
+'    .hero-subtitle { margin-top: 10px; font-size: 12.5px; }\n' +
+'    .canvas-stage { height: auto; min-height: 240px; aspect-ratio: 4 / 3; border-radius: 8px; }\n' +
+'    .stats-ledger { grid-template-columns: 1fr; gap: 18px; }\n' +
+'    .work-row { grid-template-columns: 36px minmax(0, 1fr) 22px; }\n' +
+'    .work-meta-col { display: none; }\n' +
+'    .article-row { grid-template-columns: 1fr; gap: 6px; }\n' +
+'    .ask-form { flex-direction: column; }\n' +
+'  }\n' +
+'</style>\n' +
+'</head>\n' +
+'<body>\n' +
+'  <!-- 0-1.9s 包豪斯三色网格开场遮罩 -->\n' +
+'  <div class="intro-curtain" id="intro-curtain" aria-hidden="true">\n' +
+'    <div class="intro-slab s1"></div>\n' +
+'    <div class="intro-slab s2"></div>\n' +
+'    <div class="intro-slab s3"></div>\n' +
+'  </div>\n' +
+'\n' +
+'  <!-- DOS 模式顶部状态栏 -->\n' +
+'  <div class="dos-banner" id="dos-banner">\n' +
+'    <span id="dos-metrics">BACKEND://DOS_INSPECTOR v2.4 | VIEWPORT 1440x900 | NODES 0</span>\n' +
+'    <div style="display:flex;gap:8px;align-items:center;">\n' +
+'      <button type="button" class="dos-btn" id="btn-dos-copy">COPY JSON</button>\n' +
+'      <button type="button" class="dos-btn" id="btn-dos-exit">EXIT DOS →</button>\n' +
+'    </div>\n' +
+'  </div>\n' +
+'\n' +
+'  <!-- 顶部微导航栏（1:1 复刻：左细小邮箱 · 中纯黑圆角胶囊 · 右孤立红方标） -->\n' +
+'  <header class="top-header" id="top">\n' +
+'    <button type="button" class="header-email" id="js-email-top" title="Click to copy email">' + escapeHtml(data.email) + '</button>\n' +
+'    <div class="pill-nav-shell">\n' +
+'      <nav class="pill-nav" id="pill-nav" aria-label="Primary navigation">\n' +
+'        <button type="button" class="pill-home" id="js-home-btn" title="Home" aria-label="Home">\n' +
+'          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3.2l8.5 7.3"/><path d="M6 9.8V20h4.2v-5.2h3.6V20H18V9.8"/></svg>\n' +
+'        </button>\n' +
+'        <a class="pill-link" href="#work" id="js-nav-work">' + escapeHtml(data.navLabels.work) + '</a>\n' +
+'        <a class="pill-link" href="#articles" id="js-nav-articles">' + escapeHtml(data.navLabels.articles) + '</a>\n' +
+'        <a class="pill-link" href="#about" id="js-nav-about">' + escapeHtml(data.navLabels.about) + '</a>\n' +
+'        <button type="button" class="pill-search" id="js-search-open" title="Search the site" aria-label="Search">\n' +
+'          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M19.8 19.8l-4-4"/></svg>\n' +
+'        </button>\n' +
+'      </nav>\n' +
+'    </div>\n' +
+'    <div class="header-right">\n' +
+'      <button type="button" class="red-badge" id="js-red-badge" title="Backend: turn the site over (DOS Mode)" aria-label="Toggle DOS Mode">\n' +
+'        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6.5" y="6.5" width="11" height="11" rx="1.4"/><rect x="10" y="10" width="4" height="4" rx="0.5"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg>\n' +
+'      </button>\n' +
+'    </div>\n' +
+'  </header>\n' +
+'\n' +
+'  <main class="page-pad">\n' +
+'    <!-- DOS JSON 检视器（仅 DOS 模式展开） -->\n' +
+'    <section class="dos-json-panel" id="dos-json-panel">\n' +
+'      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">\n' +
+'        <span>&gt; SITE_DATA.SCHEMA [READONLY INSPECTOR]</span>\n' +
+'        <span id="dos-theme-readout">THEME: ' + escapeHtml(data.theme) + '</span>\n' +
+'      </div>\n' +
+'      <pre class="dos-json-pre" id="dos-json-pre"></pre>\n' +
+'    </section>\n' +
+'\n' +
+'    <!-- 首屏 35% : 65% 黄金比例（严格 2 行轻盈 Regular + 孤立副标 + 巨型包豪斯画布） -->\n' +
+'    <div class="hero-fold">\n' +
+'      <section class="hero-copy">\n' +
+'        <h1 class="hero-statement" id="js-hero-statement">' + heroLinesHtml + '</h1>\n' +
+'        <p class="hero-subtitle" id="js-hero-title">' + escapeHtml(data.title) + '</p>\n' +
+'      </section>\n' +
+'\n' +
+'      <div class="canvas-stage">\n' +
+'        <canvas id="bauhaus-canvas"></canvas>\n' +
+'      </div>\n' +
+'    </div>\n' +
+'\n' +
+'    <!-- 画布下方时间码与控制条 -->\n' +
+'    <div class="canvas-bar">\n' +
+'      <button type="button" class="ctrl-btn mono" id="js-play-toggle">Pause</button>\n' +
+'      <span class="ctrl-time mono" id="js-timecode">00:00.0 / ' + escapeHtml(totalDurText) + '</span>\n' +
+'      <input type="range" class="ctrl-scrubber" id="js-scrubber" min="0" max="1000" value="0" aria-label="Canvas timecode scrubber">\n' +
+'      <span class="ctrl-label mono" id="js-canvas-label">' + escapeHtml(data.canvasLabel) + '</span>\n' +
+'      <button type="button" class="ctrl-btn mono" id="js-dos-bar">' + escapeHtml(data.navLabels.dosToggle) + '</button>\n' +
+'      <button type="button" class="ctrl-btn" id="js-replay-btn">' + escapeHtml(data.replayLabel) + '</button>\n' +
+'    </div>\n' +
+'\n' +
+'    <!-- ABOUT + 3 栏核心数据 -->\n' +
+'    <section class="section" id="about">\n' +
+'      <div class="section-head">\n' +
+'        <h2 class="eyebrow" id="js-about-eyebrow">' + escapeHtml(data.aboutEyebrow) + '</h2>\n' +
+'        <span class="section-meta mono" id="js-about-loc-top">' + escapeHtml(data.location) + '</span>\n' +
+'      </div>\n' +
+'      <div class="about-grid">\n' +
+'        <div class="about-side">\n' +
+'          <div class="about-loc-line" id="js-about-loc">' + escapeHtml(data.location) + '</div>\n' +
+'          <div class="socials-list" id="js-socials">' + socialsHtml + '</div>\n' +
+'        </div>\n' +
+'        <div>\n' +
+'          <p class="about-bio" id="js-about-bio">' + escapeHtml(data.aboutBio) + '</p>\n' +
+'          <button type="button" class="about-cta-btn" id="js-about-cta">' + escapeHtml(data.aboutCta) + '</button>\n' +
+'        </div>\n' +
+'      </div>\n' +
+'      <div class="stats-ledger" id="js-stats">' + statsHtml + '</div>\n' +
+'    </section>\n' +
+'\n' +
+'    <!-- SELECTED WORK：编号列表 + 非对称大卡片 -->\n' +
+'    <section class="section" id="work">\n' +
+'      <div class="section-head">\n' +
+'        <h2 class="eyebrow" id="js-work-eyebrow">' + escapeHtml(data.workEyebrow) + '</h2>\n' +
+'        <span class="section-meta mono" id="js-work-meta">' + escapeHtml(data.workMeta) + '</span>\n' +
+'      </div>\n' +
+'      <div class="work-index" id="js-work-index">' + workRowsHtml + '</div>\n' +
+'      <div class="work-grid" id="js-work-grid">' + workCardsHtml + '</div>\n' +
+'    </section>\n' +
+'\n' +
+'    <!-- ARTICLES -->\n' +
+'    <section class="section" id="articles">\n' +
+'      <div class="section-head">\n' +
+'        <h2 class="eyebrow" id="js-articles-eyebrow">' + escapeHtml(data.articlesEyebrow) + '</h2>\n' +
+'        <span class="section-meta mono" id="js-articles-count">' + data.articles.length + ' Notes</span>\n' +
+'      </div>\n' +
+'      <div class="article-list" id="js-article-list">' + articlesHtml + '</div>\n' +
+'    </section>\n' +
+'\n' +
+'    <!-- ASK 互动问答 -->\n' +
+'    <section class="section" id="ask">\n' +
+'      <div class="section-head">\n' +
+'        <h2 class="eyebrow" id="js-ask-eyebrow">' + escapeHtml(data.askEyebrow) + '</h2>\n' +
+'        <span class="section-meta mono">LOCAL KNOWLEDGE INDEX</span>\n' +
+'      </div>\n' +
+'      <div class="ask-layout">\n' +
+'        <div>\n' +
+'          <p class="ask-sub" id="js-ask-subtitle">' + escapeHtml(data.askSubtitle) + '</p>\n' +
+'          <form class="ask-form" id="js-ask-form">\n' +
+'            <input type="text" class="ask-input" id="js-ask-input" placeholder="' + escapeAttr(data.askPlaceholder) + '">\n' +
+'            <button type="submit" class="ask-submit" id="js-ask-submit">' + escapeHtml(data.askButton) + '</button>\n' +
+'          </form>\n' +
+'          <div class="qa-chips" id="js-qa-chips">' + qaChipsHtml + '</div>\n' +
+'        </div>\n' +
+'        <div class="ask-answer-panel">\n' +
+'          <div class="ask-answer-kicker">SITE ANSWER</div>\n' +
+'          <div class="ask-answer-q" id="js-answer-q">' + escapeHtml(firstQa.question) + '</div>\n' +
+'          <p class="ask-answer-a" id="js-answer-a">' + escapeHtml(firstQa.answer) + '</p>\n' +
+'          <div class="ask-answer-foot" id="js-answer-foot">Answered from local SITE_DATA index.</div>\n' +
+'        </div>\n' +
+'      </div>\n' +
+'    </section>\n' +
+'\n' +
+'    <!-- 页脚 -->\n' +
+'    <footer class="site-footer">\n' +
+'      <div class="footer-left">\n' +
+'        <button type="button" class="footer-email" id="js-email-foot">' + escapeHtml(data.email) + '</button>\n' +
+'        <span id="js-footer-note">' + escapeHtml(data.footerNote) + '</span>\n' +
+'      </div>\n' +
+'      <div class="footer-actions">\n' +
+'        <button type="button" class="ctrl-btn mono" id="js-dos-foot">' + escapeHtml(data.navLabels.dosToggle) + '</button>\n' +
+'        <button type="button" class="ctrl-btn" id="js-replay-foot">' + escapeHtml(data.replayLabel) + '</button>\n' +
+'      </div>\n' +
+'    </footer>\n' +
+'  </main>\n' +
+'\n' +
+'  <!-- 案例详情 / 文章阅读弹窗 -->\n' +
+'  <div class="modal-backdrop" id="js-detail-modal" role="dialog" aria-modal="true">\n' +
+'    <div class="modal-box">\n' +
+'      <div class="modal-head">\n' +
+'        <div>\n' +
+'          <div class="modal-kicker" id="js-modal-kicker"></div>\n' +
+'          <h3 class="modal-title" id="js-modal-title"></h3>\n' +
+'        </div>\n' +
+'        <button type="button" class="modal-close mono" id="js-modal-close">CLOSE [ESC]</button>\n' +
+'      </div>\n' +
+'      <img class="modal-img" id="js-modal-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" style="display:none;">\n' +
+'      <div class="modal-metrics" id="js-modal-metrics"></div>\n' +
+'      <div class="modal-text" id="js-modal-text"></div>\n' +
+'    </div>\n' +
+'  </div>\n' +
+'\n' +
+'  <!-- 搜索与快捷提问抽屉 -->\n' +
+'  <div class="modal-backdrop" id="js-search-modal" role="dialog" aria-modal="true">\n' +
+'    <div class="modal-box">\n' +
+'      <div class="modal-head">\n' +
+'        <div>\n' +
+'          <div class="modal-kicker">SEARCH &amp; ASK</div>\n' +
+'          <h3 class="modal-title">Search the site</h3>\n' +
+'        </div>\n' +
+'        <button type="button" class="modal-close mono" id="js-search-close">ESC</button>\n' +
+'      </div>\n' +
+'      <input type="text" class="ask-input" id="js-search-input" placeholder="' + escapeAttr(data.navLabels.searchPlaceholder) + '">\n' +
+'      <div class="search-results" id="js-search-results"></div>\n' +
+'    </div>\n' +
+'  </div>\n' +
+'\n' +
+'  <div class="toast" id="js-toast"></div>\n' +
+'\n' +
+'  <script>\n' +
+'    /* 【个人数据区】修改此处字段即可自定义整站文案与案例 */\n' +
+'    window.__SITE_DATA__ = ' + safeJson + ';\n' +
+'  <\/script>\n' +
+'  <script>\n' +
+'  (function () {\n' +
+'    var STATE = window.__SITE_DATA__;\n' +
+'    var introTimer = null;\n' +
+'    var isPlaying = true;\n' +
+'    var elapsed = 0;\n' +
+'    var lastTs = 0;\n' +
+'    var ptrX = 0.5, ptrY = 0.5;\n' +
+'    var targetPtrX = 0.5, targetPtrY = 0.5;\n' +
+'\n' +
+'    function $(id) { return document.getElementById(id); }\n' +
+'    function esc(s) {\n' +
+'      return String(s == null ? "" : s)\n' +
+'        .replace(/&/g, "&amp;").replace(/</g, "&lt;")\n' +
+'        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");\n' +
+'    }\n' +
+'    function safeHref(u) {\n' +
+'      var s = String(u == null ? "" : u).trim();\n' +
+'      return /^(https?:|mailto:|tel:|#|data:image\\/)/i.test(s) ? s : "#";\n' +
+'    }\n' +
+'    function fmtTime(sec) {\n' +
+'      var n = Math.max(0, Number(sec) || 0);\n' +
+'      var m = Math.floor(n / 60);\n' +
+'      var r = (n - m * 60).toFixed(1);\n' +
+'      if (Number(r) < 10) r = "0" + r;\n' +
+'      return (m < 10 ? "0" + m : String(m)) + ":" + r;\n' +
+'    }\n' +
+'    function showToast(msg) {\n' +
+'      var t = $("js-toast");\n' +
+'      if (!t) return;\n' +
+'      t.textContent = msg;\n' +
+'      t.classList.add("is-show");\n' +
+'      clearTimeout(showToast._t);\n' +
+'      showToast._t = setTimeout(function () { t.classList.remove("is-show"); }, 1800);\n' +
+'    }\n' +
+'    function copyText(txt, label) {\n' +
+'      if (navigator.clipboard && navigator.clipboard.writeText) {\n' +
+'        navigator.clipboard.writeText(txt).then(function () { showToast(label || "Copied"); }, function () { showToast(txt); });\n' +
+'      } else {\n' +
+'        var ta = document.createElement("textarea");\n' +
+'        ta.value = txt; document.body.appendChild(ta); ta.select();\n' +
+'        try { document.execCommand("copy"); showToast(label || "Copied"); } catch (e) { showToast(txt); }\n' +
+'        document.body.removeChild(ta);\n' +
+'      }\n' +
+'    }\n' +
+'\n' +
+'    /* 开场动画自动收束（0 - 1.2s 内完成） */\n' +
+'    function settleIntroSoon() {\n' +
+'      clearTimeout(introTimer);\n' +
+'      introTimer = setTimeout(function () {\n' +
+'        var cur = $("intro-curtain");\n' +
+'        if (cur) cur.classList.add("is-done");\n' +
+'      }, 1150);\n' +
+'    }\n' +
+'    settleIntroSoon();\n' +
+'\n' +
+'    function replayIntro() {\n' +
+'      document.body.classList.remove("skip-intro");\n' +
+'      window.scrollTo({ top: 0, behavior: "smooth" });\n' +
+'      var cur = $("intro-curtain");\n' +
+'      if (cur) {\n' +
+'        cur.classList.remove("is-done");\n' +
+'        var cloneCur = cur.cloneNode(true);\n' +
+'        cur.parentNode.replaceChild(cloneCur, cur);\n' +
+'      }\n' +
+'      var h1 = $("js-hero-statement");\n' +
+'      if (h1) {\n' +
+'        h1.querySelectorAll(".hero-line-inner").forEach(function (el) {\n' +
+'          el.style.animation = "none";\n' +
+'          void el.offsetWidth;\n' +
+'          el.style.animation = "";\n' +
+'        });\n' +
+'      }\n' +
+'      elapsed = 0;\n' +
+'      settleIntroSoon();\n' +
+'    }\n' +
+'    window.__replayBauhausIntro = replayIntro;\n' +
+'\n' +
+'    /* ===========================================================\n' +
+'       包豪斯动态几何画布 — 1:1 像素级复刻 bench-01-hero.jpg\n' +
+'       =========================================================== */\n' +
+'    var canvas = $("bauhaus-canvas");\n' +
+'    var ctx = canvas ? canvas.getContext("2d") : null;\n' +
+'\n' +
+'    function getPalette() {\n' +
+'      var cs = getComputedStyle(document.documentElement);\n' +
+'      return {\n' +
+'        primary: cs.getPropertyValue("--geo-primary").trim() || "#1B4BE7",\n' +
+'        secondary: cs.getPropertyValue("--geo-secondary").trim() || "#F5E22D",\n' +
+'        lilac: cs.getPropertyValue("--geo-lilac").trim() || "#B1A6D6",\n' +
+'        cream: cs.getPropertyValue("--geo-cream").trim() || "#EFECE2"\n' +
+'      };\n' +
+'    }\n' +
+'\n' +
+'    function resizeCanvas() {\n' +
+'      if (!canvas) return;\n' +
+'      var dpr = Math.min(window.devicePixelRatio || 1, 2);\n' +
+'      var rect = canvas.getBoundingClientRect();\n' +
+'      var w = Math.max(10, Math.round(rect.width * dpr));\n' +
+'      var h = Math.max(10, Math.round(rect.height * dpr));\n' +
+'      if (canvas.width !== w || canvas.height !== h) {\n' +
+'        canvas.width = w;\n' +
+'        canvas.height = h;\n' +
+'      }\n' +
+'    }\n' +
+'    window.addEventListener("resize", resizeCanvas);\n' +
+'\n' +
+'    function drawBauhaus(ts) {\n' +
+'      if (!canvas || !ctx) return;\n' +
+'      resizeCanvas();\n' +
+'      var dur = Number(STATE.canvasDuration) > 2 ? Number(STATE.canvasDuration) : 22.8;\n' +
+'      if (!lastTs) lastTs = ts;\n' +
+'      var dt = Math.min(0.08, Math.max(0, (ts - lastTs) / 1000));\n' +
+'      lastTs = ts;\n' +
+'      if (isPlaying) {\n' +
+'        elapsed = (elapsed + dt) % dur;\n' +
+'      }\n' +
+'      ptrX += (targetPtrX - ptrX) * 0.08;\n' +
+'      ptrY += (targetPtrY - ptrY) * 0.08;\n' +
+'\n' +
+'      var w = canvas.width;\n' +
+'      var h = canvas.height;\n' +
+'      var pal = getPalette();\n' +
+'      var dos = document.body.classList.contains("dos-mode");\n' +
+'      var phase = (elapsed / dur) * Math.PI * 2;\n' +
+'      var px = (ptrX - 0.5) * 10;\n' +
+'      var py = (ptrY - 0.5) * 8;\n' +
+'      var blue = dos ? "#52FF7E" : pal.primary;\n' +
+'      var blueDark = dos ? "#132916" : pal.primary;\n' +
+'      var yellow = dos ? "#52FF7E" : pal.secondary;\n' +
+'      var lilac = dos ? "#1B3B22" : pal.lilac;\n' +
+'      var cream = dos ? "#070C07" : pal.cream;\n' +
+'\n' +
+'      /* 精确网格比例（与 bench-01-hero.jpg 逐像素对齐） */\n' +
+'      var x1 = w * 0.376;   /* 左侧条纹列右边界 */\n' +
+'      var x2 = w * 0.750;   /* 中央大蓝弧右边界 / 紫方块左边界 */\n' +
+'      var yR = h * 0.580;   /* 右上薰衣草方块底边界 */\n' +
+'      var yB = h * 0.892;   /* 中央底部拱形色条顶边界 */\n' +
+'      var rw = w - x2;\n' +
+'\n' +
+'      /* 1. 底色：暖米奶油 */\n' +
+'      ctx.fillStyle = cream;\n' +
+'      ctx.fillRect(0, 0, w, h);\n' +
+'\n' +
+'      /* 2. 左侧克莱因蓝底 + 4 条等距水平亮柠檬黄横条（上下蓝条严格等距） */\n' +
+'      ctx.fillStyle = dos ? "#0D160E" : blue;\n' +
+'      ctx.fillRect(0, 0, x1 + 1, h);\n' +
+'      var stripeH = h / 9;\n' +
+'      for (var i = 0; i < 4; i++) {\n' +
+'        var sy = stripeH * (1 + i * 2);\n' +
+'        var ripple = Math.sin(phase + i * 0.45) * (w * 0.008) + px * 0.25;\n' +
+'        var sw = Math.max(x1 * 0.90, Math.min(x1, x1 + ripple));\n' +
+'        ctx.fillStyle = yellow;\n' +
+'        ctx.fillRect(0, sy, sw, stripeH);\n' +
+'      }\n' +
+'\n' +
+'      /* 3. 中央巨型克莱因蓝 1/4 椭圆弧（从 (x2, 0) 顺滑扫至 (x1, yB)，无任何红点！） */\n' +
+'      ctx.save();\n' +
+'      ctx.beginPath();\n' +
+'      ctx.rect(x1, 0, x2 - x1 + 1, yB + 1);\n' +
+'      ctx.clip();\n' +
+'      var rx = (x2 - x1) * (1.0 + Math.sin(phase) * 0.014);\n' +
+'      var ry = yB * (1.0 + Math.cos(phase) * 0.012);\n' +
+'      ctx.beginPath();\n' +
+'      ctx.moveTo(x1, 0);\n' +
+'      ctx.lineTo(x1 + rx, 0);\n' +
+'      ctx.ellipse(x1, 0, rx, ry, 0, 0, Math.PI * 0.5, false);\n' +
+'      ctx.closePath();\n' +
+'      ctx.fillStyle = blueDark;\n' +
+'      ctx.fill();\n' +
+'      ctx.restore();\n' +
+'\n' +
+'      /* 4. 底部中央：黄紫同心圆弧顶部露出（严格平切在 yB） */\n' +
+'      ctx.save();\n' +
+'      ctx.beginPath();\n' +
+'      ctx.rect(x1, yB, x2 - x1, h - yB);\n' +
+'      ctx.clip();\n' +
+'      ctx.fillStyle = lilac;\n' +
+'      ctx.fillRect(x1, yB, x2 - x1, h - yB);\n' +
+'      var cx = x1 + (x2 - x1) * 0.50 + Math.sin(phase * 0.5) * (w * 0.008);\n' +
+'      var cy = h * 1.18;\n' +
+'      var baseSpan = x2 - x1;\n' +
+'      ctx.beginPath();\n' +
+'      ctx.ellipse(cx, cy, baseSpan * 0.49, h * 0.34, 0, Math.PI, 0, false);\n' +
+'      ctx.fillStyle = yellow;\n' +
+'      ctx.fill();\n' +
+'      ctx.beginPath();\n' +
+'      ctx.ellipse(cx, cy, baseSpan * 0.34, h * 0.255, 0, Math.PI, 0, false);\n' +
+'      ctx.fillStyle = lilac;\n' +
+'      ctx.fill();\n' +
+'      ctx.beginPath();\n' +
+'      ctx.ellipse(cx, cy, baseSpan * 0.14, h * 0.19, 0, Math.PI, 0, false);\n' +
+'      ctx.fillStyle = yellow;\n' +
+'      ctx.fill();\n' +
+'      ctx.restore();\n' +
+'\n' +
+'      /* 5. 右上薰衣草紫方块 + 紧贴左边界 45° 斜切蓝色半圆 */\n' +
+'      ctx.save();\n' +
+'      ctx.beginPath();\n' +
+'      ctx.rect(x2, 0, rw, yR);\n' +
+'      ctx.clip();\n' +
+'      ctx.fillStyle = lilac;\n' +
+'      ctx.fillRect(x2, 0, rw, yR);\n' +
+'      var semiCx = x2 + rw * 0.09 + px * 0.25;\n' +
+'      var semiCy = yR * 0.78 + py * 0.2;\n' +
+'      var semiR = Math.min(rw, yR) * 0.52;\n' +
+'      var semiAngle = 0.79 + Math.sin(phase) * 0.08; /* 约 45° 斜切张力 */\n' +
+'      ctx.save();\n' +
+'      ctx.translate(semiCx, semiCy);\n' +
+'      ctx.rotate(semiAngle);\n' +
+'      ctx.beginPath();\n' +
+'      ctx.arc(0, 0, semiR, Math.PI, 0, false);\n' +
+'      ctx.closePath();\n' +
+'      ctx.fillStyle = blue;\n' +
+'      ctx.fill();\n' +
+'      ctx.restore();\n' +
+'      ctx.restore();\n' +
+'\n' +
+'      /* 6. 右下：3 条宽克莱因蓝垂直柱（等距节奏，最右侧贴边露出细奶油缝） */\n' +
+'      ctx.fillStyle = cream;\n' +
+'      ctx.fillRect(x2, yR, rw, h - yR);\n' +
+'      var colOffsets = [0.18, 0.52, 0.86];\n' +
+'      var colW = rw * 0.175;\n' +
+'      for (var j = 0; j < 3; j++) {\n' +
+'        var bx = x2 + rw * colOffsets[j];\n' +
+'        var bhShift = Math.sin(phase * 1.5 + j * 0.8) * (h * 0.012);\n' +
+'        ctx.fillStyle = blue;\n' +
+'        ctx.fillRect(bx, yR + Math.max(0, bhShift), colW, h - yR);\n' +
+'      }\n' +
+'\n' +
+'      /* DOS 模式叠加工程网格线框 */\n' +
+'      if (dos) {\n' +
+'        ctx.strokeStyle = "rgba(82,255,126,0.5)";\n' +
+'        ctx.lineWidth = 1.5;\n' +
+'        ctx.setLineDash([6, 4]);\n' +
+'        ctx.strokeRect(1, 1, w - 2, h - 2);\n' +
+'        ctx.beginPath();\n' +
+'        ctx.moveTo(x1, 0); ctx.lineTo(x1, h);\n' +
+'        ctx.moveTo(x2, 0); ctx.lineTo(x2, h);\n' +
+'        ctx.moveTo(x1, yB); ctx.lineTo(x2, yB);\n' +
+'        ctx.moveTo(x2, yR); ctx.lineTo(w, yR);\n' +
+'        ctx.stroke();\n' +
+'        ctx.setLineDash([]);\n' +
+'      }\n' +
+'\n' +
+'      var tc = $("js-timecode");\n' +
+'      var scrub = $("js-scrubber");\n' +
+'      if (tc) tc.textContent = fmtTime(elapsed) + " / " + fmtTime(dur);\n' +
+'      if (scrub && document.activeElement !== scrub) {\n' +
+'        scrub.value = String(Math.round((elapsed / dur) * 1000));\n' +
+'      }\n' +
+'\n' +
+'      requestAnimationFrame(drawBauhaus);\n' +
+'    }\n' +
+'    if (canvas) {\n' +
+'      canvas.addEventListener("pointermove", function (e) {\n' +
+'        var r = canvas.getBoundingClientRect();\n' +
+'        if (!r.width || !r.height) return;\n' +
+'        targetPtrX = (e.clientX - r.left) / r.width;\n' +
+'        targetPtrY = (e.clientY - r.top) / r.height;\n' +
+'      });\n' +
+'      canvas.addEventListener("pointerleave", function () {\n' +
+'        targetPtrX = 0.5; targetPtrY = 0.5;\n' +
+'      });\n' +
+'      requestAnimationFrame(drawBauhaus);\n' +
+'    }\n' +
+'\n' +
+'    /* 黑色悬浮胶囊微磁吸反馈 */\n' +
+'    var pillNav = $("pill-nav");\n' +
+'    if (pillNav) {\n' +
+'      pillNav.addEventListener("pointermove", function (e) {\n' +
+'        if (window.innerWidth <= 720) return;\n' +
+'        var r = pillNav.getBoundingClientRect();\n' +
+'        var dx = ((e.clientX - r.left) / r.width - 0.5) * 5;\n' +
+'        var dy = ((e.clientY - r.top) / r.height - 0.5) * 3;\n' +
+'        pillNav.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px)";\n' +
+'      });\n' +
+'      pillNav.addEventListener("pointerleave", function () {\n' +
+'        pillNav.style.transform = "translate(0px,0px)";\n' +
+'      });\n' +
+'    }\n' +
+'\n' +
+'    /* DOS 模式切换与指标刷新 */\n' +
+'    function updateDosInspector() {\n' +
+'      var m = $("dos-metrics");\n' +
+'      var pre = $("dos-json-pre");\n' +
+'      var th = $("dos-theme-readout");\n' +
+'      if (m) {\n' +
+'        var nodes = document.querySelectorAll("*").length;\n' +
+'        m.textContent = "BACKEND://DOS_INSPECTOR v2.4 | " + window.innerWidth + "x" + window.innerHeight + " | DOM " + nodes + " | WORKS " + (STATE.works || []).length;\n' +
+'      }\n' +
+'      if (th) th.textContent = "THEME: " + (STATE.theme || "bauhaus-paper");\n' +
+'      if (pre) {\n' +
+'        var summary = {\n' +
+'          name: STATE.name,\n' +
+'          title: STATE.title,\n' +
+'          email: STATE.email,\n' +
+'          theme: STATE.theme,\n' +
+'          stats: STATE.stats,\n' +
+'          worksCount: (STATE.works || []).length,\n' +
+'          workTitles: (STATE.works || []).map(function (w) { return w.number + " " + w.title; }),\n' +
+'          articlesCount: (STATE.articles || []).length,\n' +
+'          qaCount: (STATE.qaItems || []).length\n' +
+'        };\n' +
+'        pre.textContent = JSON.stringify(summary, null, 2);\n' +
+'      }\n' +
+'    }\n' +
+'    function toggleDosMode(force) {\n' +
+'      var next = typeof force === "boolean" ? force : !document.body.classList.contains("dos-mode");\n' +
+'      document.body.classList.toggle("dos-mode", next);\n' +
+'      if (next) updateDosInspector();\n' +
+'      showToast(next ? "Backend DOS Mode ON" : "Returned to Editorial View");\n' +
+'    }\n' +
+'\n' +
+'    /* 弹窗与搜索抽屉 */\n' +
+'    function openWorkModal(idx) {\n' +
+'      var w = (STATE.works || [])[idx];\n' +
+'      if (!w) return;\n' +
+'      $("js-modal-kicker").textContent = (w.number || String(idx + 1).padStart(2, "0")) + " / " + (w.category || "") + " · " + (w.year || "");\n' +
+'      $("js-modal-title").textContent = w.title || "";\n' +
+'      var img = $("js-modal-img");\n' +
+'      if (w.image) { img.src = w.image; img.alt = w.title || ""; img.style.display = "block"; }\n' +
+'      else { img.style.display = "none"; }\n' +
+'      var metricsWrap = $("js-modal-metrics");\n' +
+'      metricsWrap.innerHTML = "";\n' +
+'      String(w.metrics || "").split(/[|,/·]+/).map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (item) {\n' +
+'        var span = document.createElement("span");\n' +
+'        span.className = "metric-pill";\n' +
+'        span.textContent = item;\n' +
+'        metricsWrap.appendChild(span);\n' +
+'      });\n' +
+'      $("js-modal-text").textContent = (w.summary ? w.summary + "\\n\\n" : "") + (w.story || "");\n' +
+'      $("js-detail-modal").classList.add("is-open");\n' +
+'    }\n' +
+'    function openArticleModal(idx) {\n' +
+'      var a = (STATE.articles || [])[idx];\n' +
+'      if (!a) return;\n' +
+'      $("js-modal-kicker").textContent = "ARTICLE / " + (a.date || "") + " · " + (a.readTime || "");\n' +
+'      $("js-modal-title").textContent = a.title || "";\n' +
+'      $("js-modal-img").style.display = "none";\n' +
+'      $("js-modal-metrics").innerHTML = "";\n' +
+'      $("js-modal-text").textContent = a.body || a.excerpt || "";\n' +
+'      $("js-detail-modal").classList.add("is-open");\n' +
+'    }\n' +
+'    function openAboutModal() {\n' +
+'      $("js-modal-kicker").textContent = "ABOUT / " + (STATE.location || "");\n' +
+'      $("js-modal-title").textContent = STATE.name || "";\n' +
+'      $("js-modal-img").style.display = "none";\n' +
+'      $("js-modal-metrics").innerHTML = "";\n' +
+'      (STATE.stats || []).forEach(function (st) {\n' +
+'        var sp = document.createElement("span");\n' +
+'        sp.className = "metric-pill";\n' +
+'        sp.textContent = st.value + " " + st.label;\n' +
+'        $("js-modal-metrics").appendChild(sp);\n' +
+'      });\n' +
+'      $("js-modal-text").textContent = (STATE.title || "") + "\\n\\n" + (STATE.aboutBio || "") + "\\n\\nEmail: " + (STATE.email || "");\n' +
+'      $("js-detail-modal").classList.add("is-open");\n' +
+'    }\n' +
+'\n' +
+'    function showQaAnswer(qText, aText, footText) {\n' +
+'      $("js-answer-q").textContent = qText || "No exact match found";\n' +
+'      $("js-answer-a").textContent = aText || "";\n' +
+'      $("js-answer-foot").textContent = footText || "Answered from local SITE_DATA index.";\n' +
+'    }\n' +
+'    function queryLocalSite(rawQ) {\n' +
+'      var q = String(rawQ || "").trim().toLowerCase();\n' +
+'      if (!q) return;\n' +
+'      var qaMatch = (STATE.qaItems || []).find(function (item) {\n' +
+'        return (item.question + " " + item.answer).toLowerCase().indexOf(q) >= 0;\n' +
+'      });\n' +
+'      if (qaMatch) {\n' +
+'        showQaAnswer(qaMatch.question, qaMatch.answer, "Source: ASK Q&A");\n' +
+'        return;\n' +
+'      }\n' +
+'      var wMatch = (STATE.works || []).find(function (w) {\n' +
+'        return (w.title + " " + w.category + " " + w.summary + " " + w.story).toLowerCase().indexOf(q) >= 0;\n' +
+'      });\n' +
+'      if (wMatch) {\n' +
+'        showQaAnswer("Case: " + wMatch.title, wMatch.summary + " " + (wMatch.story || ""), "Source: SELECTED WORK");\n' +
+'        return;\n' +
+'      }\n' +
+'      var aMatch = (STATE.articles || []).find(function (a) {\n' +
+'        return (a.title + " " + a.excerpt + " " + (a.body || "")).toLowerCase().indexOf(q) >= 0;\n' +
+'      });\n' +
+'      if (aMatch) {\n' +
+'        showQaAnswer("Article: " + aMatch.title, aMatch.excerpt, "Source: ARTICLES");\n' +
+'        return;\n' +
+'      }\n' +
+'      showQaAnswer("About \\"" + rawQ + "\\"", "No direct hit in this local site index. Try a suggested chip or reach out via " + (STATE.email || "") + ".", "Tip: Search project titles, DOS, prototypes, or systems.");\n' +
+'    }\n' +
+'\n' +
+'    function renderSearchResults(rawQ) {\n' +
+'      var q = String(rawQ || "").trim().toLowerCase();\n' +
+'      var wrap = $("js-search-results");\n' +
+'      if (!wrap) return;\n' +
+'      wrap.innerHTML = "";\n' +
+'      var hits = [];\n' +
+'      (STATE.works || []).forEach(function (w, idx) {\n' +
+'        if (!q || (w.title + " " + w.category + " " + w.summary).toLowerCase().indexOf(q) >= 0) {\n' +
+'          hits.push({ tag: "WORK " + (w.number || ""), title: w.title, desc: w.summary, open: function () { $("js-search-modal").classList.remove("is-open"); openWorkModal(idx); } });\n' +
+'        }\n' +
+'      });\n' +
+'      (STATE.articles || []).forEach(function (a, idx) {\n' +
+'        if (!q || (a.title + " " + a.excerpt).toLowerCase().indexOf(q) >= 0) {\n' +
+'          hits.push({ tag: "ARTICLE · " + a.date, title: a.title, desc: a.excerpt, open: function () { $("js-search-modal").classList.remove("is-open"); openArticleModal(idx); } });\n' +
+'        }\n' +
+'      });\n' +
+'      (STATE.qaItems || []).forEach(function (item) {\n' +
+'        if (!q || (item.question + " " + item.answer).toLowerCase().indexOf(q) >= 0) {\n' +
+'          hits.push({ tag: "ASK", title: item.question, desc: item.answer, open: function () {\n' +
+'            $("js-search-modal").classList.remove("is-open");\n' +
+'            showQaAnswer(item.question, item.answer, "Source: ASK Q&A");\n' +
+'            var el = $("ask"); if (el) el.scrollIntoView({ behavior: "smooth" });\n' +
+'          }});\n' +
+'        }\n' +
+'      });\n' +
+'      if (!hits.length) {\n' +
+'        wrap.innerHTML = "<div class=\\"search-hit-desc\\">No matching entries found.</div>";\n' +
+'        return;\n' +
+'      }\n' +
+'      hits.slice(0, 10).forEach(function (h) {\n' +
+'        var b = document.createElement("button");\n' +
+'        b.type = "button";\n' +
+'        b.className = "search-hit";\n' +
+'        b.innerHTML = "<span class=\\"search-hit-tag\\">" + esc(h.tag) + "</span><span class=\\"search-hit-title\\">" + esc(h.title) + "</span><span class=\\"search-hit-desc\\">" + esc(h.desc) + "</span>";\n' +
+'        b.addEventListener("click", h.open);\n' +
+'        wrap.appendChild(b);\n' +
+'      });\n' +
+'    }\n' +
+'\n' +
+'    function bindDynamicLists() {\n' +
+'      document.querySelectorAll("[data-work-idx]").forEach(function (el) {\n' +
+'        el.addEventListener("click", function () { openWorkModal(Number(el.getAttribute("data-work-idx"))); });\n' +
+'        el.addEventListener("keydown", function (e) {\n' +
+'          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openWorkModal(Number(el.getAttribute("data-work-idx"))); }\n' +
+'        });\n' +
+'      });\n' +
+'      document.querySelectorAll("[data-article-idx]").forEach(function (el) {\n' +
+'        el.addEventListener("click", function () { openArticleModal(Number(el.getAttribute("data-article-idx"))); });\n' +
+'      });\n' +
+'      document.querySelectorAll("[data-qa-idx]").forEach(function (el) {\n' +
+'        el.addEventListener("click", function () {\n' +
+'          var idx = Number(el.getAttribute("data-qa-idx"));\n' +
+'          var item = (STATE.qaItems || [])[idx];\n' +
+'          document.querySelectorAll(".qa-chip").forEach(function (c) { c.classList.remove("is-active"); });\n' +
+'          el.classList.add("is-active");\n' +
+'          if (item) showQaAnswer(item.question, item.answer, "Source: ASK Q&A");\n' +
+'        });\n' +
+'      });\n' +
+'    }\n' +
+'\n' +
+'    function applyLiveData(nextData) {\n' +
+'      if (!nextData || typeof nextData !== "object") return;\n' +
+'      STATE = Object.assign({}, STATE, nextData);\n' +
+'      document.body.classList.add("skip-intro");\n' +
+'      var cur = $("intro-curtain");\n' +
+'      if (cur) cur.classList.add("is-done");\n' +
+'      document.documentElement.setAttribute("data-theme", STATE.theme || "bauhaus-paper");\n' +
+'      document.title = STATE.siteTitle || "Bauhaus Editorial Folio";\n' +
+'      $("js-email-top").textContent = STATE.email || "";\n' +
+'      $("js-email-foot").textContent = STATE.email || "";\n' +
+'      var nav = STATE.navLabels || {};\n' +
+'      $("js-nav-work").textContent = nav.work || "Work";\n' +
+'      $("js-nav-articles").textContent = nav.articles || "Articles";\n' +
+'      $("js-nav-about").textContent = nav.about || "About";\n' +
+'      $("js-dos-bar").textContent = nav.dosToggle || "DOS →";\n' +
+'      $("js-dos-foot").textContent = nav.dosToggle || "DOS →";\n' +
+'      $("js-search-input").placeholder = nav.searchPlaceholder || "Search…";\n' +
+'\n' +
+'      var hLines = String(STATE.heroStatement || "").split(/\\n+/).map(function (s) { return s.trim(); }).filter(Boolean);\n' +
+'      if (!hLines.length) hLines = ["BAUHAUS EDITORIAL FOLIO"];\n' +
+'      $("js-hero-statement").innerHTML = hLines.map(function (l) {\n' +
+'        return "<span class=\\"hero-line-mask\\"><span class=\\"hero-line-inner\\" style=\\"animation:none;transform:translateY(0);opacity:1\\">" + esc(l) + "</span></span>";\n' +
+'      }).join("");\n' +
+'      $("js-hero-title").textContent = STATE.title || "";\n' +
+'      $("js-canvas-label").textContent = STATE.canvasLabel || "";\n' +
+'      $("js-replay-btn").textContent = STATE.replayLabel || "Replay intro";\n' +
+'      $("js-replay-foot").textContent = STATE.replayLabel || "Replay intro";\n' +
+'      $("js-about-eyebrow").textContent = STATE.aboutEyebrow || "ABOUT";\n' +
+'      $("js-about-loc-top").textContent = STATE.location || "";\n' +
+'      $("js-about-loc").textContent = STATE.location || "";\n' +
+'      $("js-about-bio").textContent = STATE.aboutBio || "";\n' +
+'      $("js-about-cta").textContent = STATE.aboutCta || "";\n' +
+'      $("js-work-eyebrow").textContent = STATE.workEyebrow || "SELECTED WORK";\n' +
+'      $("js-work-meta").textContent = STATE.workMeta || "";\n' +
+'      $("js-articles-eyebrow").textContent = STATE.articlesEyebrow || "ARTICLES";\n' +
+'      $("js-articles-count").textContent = (STATE.articles || []).length + " Notes";\n' +
+'      $("js-ask-eyebrow").textContent = STATE.askEyebrow || "ASK";\n' +
+'      $("js-ask-subtitle").textContent = STATE.askSubtitle || "";\n' +
+'      $("js-ask-input").placeholder = STATE.askPlaceholder || "";\n' +
+'      $("js-ask-submit").textContent = STATE.askButton || "Ask →";\n' +
+'      $("js-footer-note").textContent = STATE.footerNote || "";\n' +
+'\n' +
+'      $("js-socials").innerHTML = (STATE.socials || []).map(function (s) {\n' +
+'        var href = safeHref(s.url);\n' +
+'        var target = /^https?:/i.test(href) ? " target=\\"_blank\\" rel=\\"noopener noreferrer\\"" : "";\n' +
+'        return "<a class=\\"social-link\\" href=\\"" + esc(href) + "\\"" + target + ">" + esc(s.label) + " ↗</a>";\n' +
+'      }).join("");\n' +
+'      $("js-stats").innerHTML = (STATE.stats || []).map(function (st) {\n' +
+'        return "<div class=\\"stat-cell\\"><div class=\\"stat-val\\">" + esc(st.value) + "</div><div class=\\"stat-label\\">" + esc(st.label) + "</div></div>";\n' +
+'      }).join("");\n' +
+'      $("js-work-index").innerHTML = (STATE.works || []).map(function (w, idx) {\n' +
+'        var num = w.number || String(idx + 1).padStart(2, "0");\n' +
+'        return "<button type=\\"button\\" class=\\"work-row\\" data-work-idx=\\"" + idx + "\\">" +\n' +
+'          "<span class=\\"work-num\\">" + esc(num) + "</span>" +\n' +
+'          "<span class=\\"work-title-wrap\\"><span class=\\"work-title\\">" + esc(w.title) + "</span><span class=\\"work-sub\\">" + esc(w.summary) + "</span></span>" +\n' +
+'          "<span class=\\"work-meta-col\\"><span>" + esc(w.category) + "</span><span>" + esc(w.year) + "</span></span>" +\n' +
+'          "<span class=\\"work-arrow\\">→</span></button>";\n' +
+'      }).join("");\n' +
+'      $("js-work-grid").innerHTML = (STATE.works || []).map(function (w, idx) {\n' +
+'        var num = w.number || String(idx + 1).padStart(2, "0");\n' +
+'        return "<article class=\\"work-card" + (idx === 0 ? " is-feature" : "") + "\\" data-work-idx=\\"" + idx + "\\" tabindex=\\"0\\" role=\\"button\\">" +\n' +
+'          "<div class=\\"work-card-media\\"><img src=\\"" + esc(w.image || "") + "\\" alt=\\"" + esc(w.title || "") + "\\"><span class=\\"work-card-badge\\">" + esc(num) + "</span></div>" +\n' +
+'          "<div class=\\"work-card-body\\"><div class=\\"work-card-top\\"><span>" + esc(w.category) + "</span><span>" + esc(w.year) + "</span></div>" +\n' +
+'          "<h3 class=\\"work-card-title\\">" + esc(w.title) + "</h3><p class=\\"work-card-desc\\">" + esc(w.summary) + "</p></div></article>";\n' +
+'      }).join("");\n' +
+'      $("js-article-list").innerHTML = (STATE.articles || []).map(function (a, idx) {\n' +
+'        return "<button type=\\"button\\" class=\\"article-row\\" data-article-idx=\\"" + idx + "\\">" +\n' +
+'          "<span class=\\"article-date\\">" + esc(a.date) + "</span>" +\n' +
+'          "<span class=\\"article-body\\"><span class=\\"article-title\\">" + esc(a.title) + "</span><span class=\\"article-excerpt\\">" + esc(a.excerpt) + "</span></span>" +\n' +
+'          "<span class=\\"article-time\\">" + esc(a.readTime) + "</span></button>";\n' +
+'      }).join("");\n' +
+'      $("js-qa-chips").innerHTML = (STATE.qaItems || []).map(function (q, idx) {\n' +
+'        return "<button type=\\"button\\" class=\\"qa-chip" + (idx === 0 ? " is-active" : "") + "\\" data-qa-idx=\\"" + idx + "\\"><span>" + esc(q.question) + "</span><span class=\\"qa-arrow\\">→</span></button>";\n' +
+'      }).join("");\n' +
+'      if ((STATE.qaItems || [])[0]) {\n' +
+'        showQaAnswer(STATE.qaItems[0].question, STATE.qaItems[0].answer, "Source: ASK Q&A");\n' +
+'      }\n' +
+'      bindDynamicLists();\n' +
+'      if (document.body.classList.contains("dos-mode")) updateDosInspector();\n' +
+'    }\n' +
+'    window.__applySiteData = applyLiveData;\n' +
+'    window.addEventListener("message", function (ev) {\n' +
+'      var msg = ev.data;\n' +
+'      if (!msg || typeof msg !== "object") return;\n' +
+'      if (msg.type === "FOLIOCRAFT_UPDATE") applyLiveData(msg.data);\n' +
+'      if (msg.type === "FOLIOCRAFT_REPLAY") replayIntro();\n' +
+'      if (msg.type === "FOLIOCRAFT_DOS") toggleDosMode(msg.value);\n' +
+'    });\n' +
+'\n' +
+'    /* 事件绑定 */\n' +
+'    $("js-home-btn").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });\n' +
+'    $("js-email-top").addEventListener("click", function () { copyText(STATE.email || "", "Copied: " + (STATE.email || "")); });\n' +
+'    $("js-email-foot").addEventListener("click", function () { copyText(STATE.email || "", "Copied: " + (STATE.email || "")); });\n' +
+'    $("js-red-badge").addEventListener("click", function () { toggleDosMode(); });\n' +
+'    $("js-dos-bar").addEventListener("click", function () { toggleDosMode(); });\n' +
+'    $("js-dos-foot").addEventListener("click", function () { toggleDosMode(); });\n' +
+'    $("btn-dos-exit").addEventListener("click", function () { toggleDosMode(false); });\n' +
+'    $("btn-dos-copy").addEventListener("click", function () { copyText($("dos-json-pre").textContent || "", "JSON copied"); });\n' +
+'    $("js-replay-btn").addEventListener("click", replayIntro);\n' +
+'    $("js-replay-foot").addEventListener("click", replayIntro);\n' +
+'    $("js-about-cta").addEventListener("click", openAboutModal);\n' +
+'\n' +
+'    $("js-play-toggle").addEventListener("click", function () {\n' +
+'      isPlaying = !isPlaying;\n' +
+'      this.textContent = isPlaying ? "Pause" : "Play";\n' +
+'    });\n' +
+'    $("js-scrubber").addEventListener("input", function () {\n' +
+'      var dur = Number(STATE.canvasDuration) > 2 ? Number(STATE.canvasDuration) : 22.8;\n' +
+'      elapsed = (Number(this.value) / 1000) * dur;\n' +
+'    });\n' +
+'\n' +
+'    $("js-ask-form").addEventListener("submit", function (e) {\n' +
+'      e.preventDefault();\n' +
+'      queryLocalSite($("js-ask-input").value);\n' +
+'    });\n' +
+'\n' +
+'    $("js-search-open").addEventListener("click", function () {\n' +
+'      $("js-search-modal").classList.add("is-open");\n' +
+'      renderSearchResults($("js-search-input").value);\n' +
+'      setTimeout(function () { $("js-search-input").focus(); }, 60);\n' +
+'    });\n' +
+'    $("js-search-input").addEventListener("input", function () {\n' +
+'      renderSearchResults(this.value);\n' +
+'    });\n' +
+'    $("js-search-close").addEventListener("click", function () { $("js-search-modal").classList.remove("is-open"); });\n' +
+'    $("js-modal-close").addEventListener("click", function () { $("js-detail-modal").classList.remove("is-open"); });\n' +
+'    $("js-detail-modal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("is-open"); });\n' +
+'    $("js-search-modal").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("is-open"); });\n' +
+'    document.addEventListener("keydown", function (e) {\n' +
+'      if (e.key === "Escape") {\n' +
+'        $("js-detail-modal").classList.remove("is-open");\n' +
+'        $("js-search-modal").classList.remove("is-open");\n' +
+'      }\n' +
+'    });\n' +
+'\n' +
+'    bindDynamicLists();\n' +
+'  })();\n' +
+'  <\/script>\n' +
+'</body>\n' +
+'</html>';
+}
+
+
+(function () {
+  var state = {"theme":"bauhaus-paper","siteTitle":"Lin Mo — Bauhaus Editorial Folio","email":"oi@linmo-studio.com","name":"Lin Mo","title":"Principal Designer, AI & Brand Systems","location":"Seattle / Shanghai","navLabels":{"work":"Work","articles":"Articles","about":"About","dosToggle":"DOS →","searchPlaceholder":"Search work, articles or ask a question…"},"heroStatement":"I’M A MULTIDISCIPLINARY CREATIVE BEING,\nDESIGNING PRODUCT, FOR PEOPLE.","canvasLabel":"BAUHAUS KINETIC STUDY 04","canvasDuration":22.8,"aboutEyebrow":"ABOUT","aboutBio":"我是一名跨学科设计总监，长期聚焦 AI 产品体验、可交互原型与大型品牌设计系统。早期从独立品牌工作室起步，随后参与全球出行平台核心品牌重构，并转向科技大厂主导产品与设计系统。如今我设计的大多数方案，都会亲手写成可运行的代码原型。","aboutCta":"MORE ABOUT ME →","workEyebrow":"SELECTED WORK","workMeta":"Five cases · 2021–2026","articlesEyebrow":"ARTICLES","askEyebrow":"ASK","askSubtitle":"Ask about the designer and the work. Answered from this site.","askPlaceholder":"Ask about DOS, prototypes, systems, or rebrand…","askButton":"Ask →","footerNote":"© 2026 Lin Mo · Bauhaus Editorial Folio","replayLabel":"Replay intro","stats":[{"value":"20","label":"年产品与品牌设计经验"},{"value":"100+","label":"主导发布并落地的商业品牌"},{"value":"10+","label":"设计系统覆盖的国家与地区"}],"works":[{"number":"01","title":"KUROKO 01","category":"AI PRODUCT / 硬件交互","year":"2026","summary":"面向创意工作者的极简模块化 AI 控制台与实时视觉编排语言。","story":"项目从一张包豪斯网格草图出发：我们砍掉了传统 AI 工具里冗余的聊天框与三级折叠菜单，用 4 个可触控几何模块统一承接「采样、排版、动效、导出」。\n\n设计阶段直接以 HTML/Canvas 可运行原型替代静态线框图，内部评审周期缩短 58%，首批种子用户日均停留时长达到 42 分钟。","metrics":"留存提升 +46% / 评审周期 -58% / 60fps 实时画布","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjMEQwRDBDIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjQ2MCIgaGVpZ2h0PSI3NTAiIGZpbGw9IiMxRDRFRDgiLz4KICA8cmVjdCB4PSIwIiB5PSI5MCIgd2lkdGg9IjQyMCIgaGVpZ2h0PSI3MiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxyZWN0IHg9IjAiIHk9IjI0MCIgd2lkdGg9IjM4MCIgaGVpZ2h0PSI3MiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxyZWN0IHg9IjAiIHk9IjM5MCIgd2lkdGg9IjQ0MCIgaGVpZ2h0PSI3MiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxyZWN0IHg9IjAiIHk9IjU0MCIgd2lkdGg9IjM0MCIgaGVpZ2h0PSI3MiIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxwYXRoIGQ9Ik00NjAsMCBBNDYwLDQ2MCAwIDAsMSA5MjAsNDYwIEw0NjAsNDYwIFoiIGZpbGw9IiNCOUI0REMiLz4KICA8Y2lyY2xlIGN4PSI4MjAiIGN5PSI0OTAiIHI9IjE5MCIgZmlsbD0iI0UwMjgxQSIvPgogIDxjaXJjbGUgY3g9IjgyMCIgY3k9IjQ5MCIgcj0iODgiIGZpbGw9IiNGM0YyRUUiLz4KICA8cmVjdCB4PSI5MjAiIHk9IjAiIHdpZHRoPSIyODAiIGhlaWdodD0iMjgwIiBmaWxsPSIjRjNGMkVFIi8+CiAgPGNpcmNsZSBjeD0iMTA2MCIgY3k9IjE0MCIgcj0iNzgiIGZpbGw9IiMwRDBEMEMiLz4KICA8dGV4dCB4PSI1OCIgeT0iNzA0IiBmaWxsPSIjRjNGMkVFIiBmb250LWZhbWlseT0iSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzNCIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjQiPktVUk9LTyAwMTwvdGV4dD4KPC9zdmc+"},{"number":"02","title":"DOS SYSTEM","category":"DESIGN SYSTEM / 复古彩蛋","year":"2025","summary":"把复杂的多端组件库浓缩成可翻转检视的等宽线框规范系统。","story":"为什么设计师与工程师总在「像素对齐」上反复扯皮？DOS 系统的解法是给界面装上「一键翻面」开关——正面是精致的瑞士画册排版，点击右上角即可切换至等宽线框视图，实时查看 Token、间距倍率与组件 JSON 结构。\n\n本网站右上角的 DOS → 按钮正是这一思路的轻量复刻。","metrics":"覆盖 120+ 组件 / 走查效率 3.2x / 零外链","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjMEExMDBCIi8+CiAgPGcgc3Ryb2tlPSIjNTJGRjdFIiBzdHJva2Utb3BhY2l0eT0iMC4yNCIgc3Ryb2tlLXdpZHRoPSIyIj4KICAgIDxsaW5lIHgxPSIwIiB5MT0iMTUwIiB4Mj0iMTIwMCIgeTI9IjE1MCIvPgogICAgPGxpbmUgeDE9IjAiIHkxPSIzMDAiIHgyPSIxMjAwIiB5Mj0iMzAwIi8+CiAgICA8bGluZSB4MT0iMCIgeTE9IjQ1MCIgeDI9IjEyMDAiIHkyPSI0NTAiLz4KICAgIDxsaW5lIHgxPSIwIiB5MT0iNjAwIiB4Mj0iMTIwMCIgeTI9IjYwMCIvPgogICAgPGxpbmUgeDE9IjI0MCIgeTE9IjAiIHgyPSIyNDAiIHkyPSI3NTAiLz4KICAgIDxsaW5lIHgxPSI0ODAiIHkxPSIwIiB4Mj0iNDgwIiB5Mj0iNzUwIi8+CiAgICA8bGluZSB4MT0iNzIwIiB5MT0iMCIgeDI9IjcyMCIgeTI9Ijc1MCIvPgogICAgPGxpbmUgeDE9Ijk2MCIgeTE9IjAiIHgyPSI5NjAiIHkyPSI3NTAiLz4KICA8L2c+CiAgPHJlY3QgeD0iMTEwIiB5PSIxMTAiIHdpZHRoPSI5ODAiIGhlaWdodD0iNTMwIiBmaWxsPSJub25lIiBzdHJva2U9IiM1MkZGN0UiIHN0cm9rZS13aWR0aD0iNCIvPgogIDxyZWN0IHg9IjE1MCIgeT0iMTUwIiB3aWR0aD0iNDIwIiBoZWlnaHQ9IjE5MCIgZmlsbD0iIzUyRkY3RSIvPgogIDxyZWN0IHg9IjYxMCIgeT0iMTUwIiB3aWR0aD0iNDQwIiBoZWlnaHQ9IjMxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkFDQzE1IiBzdHJva2Utd2lkdGg9IjQiLz4KICA8Y2lyY2xlIGN4PSI4MzAiIGN5PSIzMDUiIHI9Ijk1IiBmaWxsPSIjRkFDQzE1Ii8+CiAgPHJlY3QgeD0iMTUwIiB5PSIzODAiIHdpZHRoPSI0MjAiIGhlaWdodD0iMjIwIiBmaWxsPSIjMUQ0RUQ4Ii8+CiAgPHRleHQgeD0iMTgwIiB5PSIyNzUiIGZpbGw9IiMwQTEwMEIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iODYiIGZvbnQtd2VpZ2h0PSI3MDAiPkRPUzovLzwvdGV4dD4KICA8dGV4dCB4PSIxODAiIHk9IjUxMCIgZmlsbD0iI0YzRjJFRSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIzOCIgZm9udC13ZWlnaHQ9IjcwMCI+U1lTVEVNIHYyLjQ8L3RleHQ+CiAgPHRleHQgeD0iNjQwIiB5PSI1NTUiIGZpbGw9IiM1MkZGN0UiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMjgiPlNQRUMgSU5TUEVDVE9SIMK3IDYwRlBTPC90ZXh0Pgo8L3N2Zz4="},{"number":"03","title":"METRO REBRAND","category":"BRAND / 全球识别重构","year":"2024","summary":"跨越 10+ 城市的品牌视觉重塑，用克制黑白与高对比信号色建立统一秩序。","story":"面对历史包袱沉重的旧版视觉，我们没有推翻一切另起炉灶，而是保留高辨识度的几何轮廓，重构字体字阶、网格比例与夜间屏幕可读性。\n\n最终交付了一套同时覆盖车机大屏、移动端 APP、线下导视牌和印刷画册的单一事实源规范。","metrics":"10+ 国家同步上线 / 识别度 +39% / 400+ 版式资产","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjRjNGMkVFIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjYwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9IiMxMTExMTEiLz4KICA8cGF0aCBkPSJNNjAwLDAgQTM3NSwzNzUgMCAwLDEgNjAwLDc1MCBaIiBmaWxsPSIjRTAyODFBIi8+CiAgPHJlY3QgeD0iOTAiIHk9IjE2MCIgd2lkdGg9IjQyMCIgaGVpZ2h0PSI0MjAiIHJ4PSIyMTAiIGZpbGw9IiNGM0YyRUUiLz4KICA8cmVjdCB4PSIyMDAiIHk9IjI3MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiIHJ4PSIyMCIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjAiIHk9IjM0NiIgd2lkdGg9IjIyMCIgaGVpZ2h0PSI1OCIgZmlsbD0iIzExMTExMSIvPgogIDxjaXJjbGUgY3g9Ijk0MCIgY3k9IjIxMCIgcj0iOTYiIGZpbGw9IiNGQUNDMTUiLz4KICA8cmVjdCB4PSI4NTAiIHk9IjQyMCIgd2lkdGg9IjI1MCIgaGVpZ2h0PSIyMjAiIGZpbGw9IiMxRDRFRDgiLz4KICA8dGV4dCB4PSI4NiIgeT0iMTEwIiBmaWxsPSIjRjNGMkVFIiBmb250LWZhbWlseT0iSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MCIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9IjMiPklERU5USVRZIDIwMjY8L3RleHQ+Cjwvc3ZnPg=="},{"number":"04","title":"DOTETSU","category":"EDITORIAL / 图形实验","year":"2024","summary":"以铁道时刻表为灵感的包豪斯动态排版刊物与数字海报系列。","story":"把冷峻的等宽时刻表数字、荧光黄圆点与丁香紫区块叠加，探索「信息密度极高，但第一眼依然赏心悦目」的版式平衡点。\n\n该系列在设计社区引发广泛二次创作，并被收录为年度数字刊物精选案例。","metrics":"阅读量 180W+ / 12 期动态特辑 / 开源字阶模板","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjQjlCNERDIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEyMDAiIGhlaWdodD0iMzc1IiBmaWxsPSIjRkFDQzE1Ii8+CiAgPGcgZmlsbD0iIzBEMEQwQyI+CiAgICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxODciIHI9Ijc4Ii8+CiAgICA8Y2lyY2xlIGN4PSI0NjAiIGN5PSIxODciIHI9Ijc4Ii8+CiAgICA8Y2lyY2xlIGN4PSI3MjAiIGN5PSIxODciIHI9Ijc4Ii8+CiAgICA8Y2lyY2xlIGN4PSI5ODAiIGN5PSIxODciIHI9Ijc4Ii8+CiAgPC9nPgogIDxyZWN0IHg9IjkwIiB5PSI0NDUiIHdpZHRoPSIyMjAiIGhlaWdodD0iMzA1IiBmaWxsPSIjMUQ0RUQ4Ii8+CiAgPHJlY3QgeD0iMzcwIiB5PSI0OTUiIHdpZHRoPSIyMjAiIGhlaWdodD0iMjU1IiBmaWxsPSIjRTAyODFBIi8+CiAgPHJlY3QgeD0iNjUwIiB5PSI0MTAiIHdpZHRoPSIyMjAiIGhlaWdodD0iMzQwIiBmaWxsPSIjMEQwRDBDIi8+CiAgPHJlY3QgeD0iOTMwIiB5PSI1MjAiIHdpZHRoPSIxODAiIGhlaWdodD0iMjMwIiBmaWxsPSIjRjNGMkVFIi8+CiAgPGNpcmNsZSBjeD0iNDYwIiBjeT0iMTg3IiByPSIzMCIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxjaXJjbGUgY3g9Ijk4MCIgY3k9IjE4NyIgcj0iMzAiIGZpbGw9IiNFMDI4MUEiLz4KICA8dGV4dCB4PSIxMTIiIHk9IjcwNCIgZmlsbD0iI0YzRjJFRSIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzYiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSI1Ij5ET1RFVFNVPC90ZXh0Pgo8L3N2Zz4="},{"number":"05","title":"BEACON SIGNAL","category":"HARDWARE / 信号系统","year":"2023","summary":"让城市夜间出行一眼辨认的动态光效标识与色彩语言。","story":"在嘈杂的街头视觉环境中，复杂的渐变和插画毫无意义。我们回到三原色与基础几何形，为车载发光标识定义了 6 组高对比信号节奏，即使在 50 米外的雨夜也能瞬间识别。\n\n上线后用户找车平均耗时下降 27%。","metrics":"找车耗时 -27% / 50m 清晰识别 / 6 组信号动效","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSIjRUZFQ0UzIi8+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI3NTAiIGZpbGw9IiMxRDRFRDgiLz4KICA8cmVjdCB4PSIyNDAiIHk9IjAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNzUwIiBmaWxsPSIjRTAyODFBIi8+CiAgPHJlY3QgeD0iMzYwIiB5PSIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9Ijc1MCIgZmlsbD0iI0ZBQ0MxNSIvPgogIDxjaXJjbGUgY3g9Ijg0MCIgY3k9IjM3NSIgcj0iMjUwIiBmaWxsPSIjMEQwRDBDIi8+CiAgPGNpcmNsZSBjeD0iODQwIiBjeT0iMzc1IiByPSIxNjUiIGZpbGw9IiNFRkVDRTMiLz4KICA8cGF0aCBkPSJNODQwLDIxMCBBMTY1LDE2NSAwIDAsMSAxMDA1LDM3NSBMODQwLDM3NSBaIiBmaWxsPSIjMUQ0RUQ4Ii8+CiAgPHBhdGggZD0iTTg0MCwzNzUgTDg0MCw1NDAgQTE2NSwxNjUgMCAwLDEgNjc1LDM3NSBaIiBmaWxsPSIjRkFDQzE1Ii8+CiAgPHJlY3QgeD0iNzQwIiB5PSIzNDAiIHdpZHRoPSIyMDAiIGhlaWdodD0iNzAiIHJ4PSIzNSIgZmlsbD0iI0UwMjgxQSIvPgogIDx0ZXh0IHg9IjcyIiB5PSI5NiIgZmlsbD0iI0YzRjJFRSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIzMCIgZm9udC13ZWlnaHQ9IjcwMCI+MDU8L3RleHQ+CiAgPHRleHQgeD0iNTMwIiB5PSI3MDYiIGZpbGw9IiMwRDBEMEMiIGZvbnQtZmFtaWx5PSJIZWx2ZXRpY2EsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iNCI+QkVBQ09OIFNJR05BTDwvdGV4dD4KPC9zdmc+"}],"articles":[{"date":"2026-03","readTime":"6 min","title":"为什么我不再只交 Figma 静态稿，而是直接写可运行原型","excerpt":"静态设计稿只能解释布局，无法解释节奏、阻尼和真实文本长度下的崩溃边界。","body":"过去五年里，设计团队花在标注箭头和红线说明上的时间，往往超过了打磨真实交互手感的精力。\n\n当我开始用原生 HTML/CSS/Canvas 直接搭出高保真单文件原型后，评审会上的问题从「这个圆角多少像素」变成了「这里拖拽的惯性是不是太飘了」。当所有人都能亲手操作真实画面时，好的决策会自然浮出水面。"},{"date":"2025-11","readTime":"5 min","title":"瑞士网格与包豪斯撞色：如何做到「色彩很炸但不廉价」","excerpt":"关键从来不是降低饱和度，而是把 75% 的画面还给安静的暖米纸底和严谨对齐。","body":"很多人尝试高饱和撞色时容易显得像廉价促销页，根本原因在于缺少留白锚点与字体秩序。\n\n在「包豪斯撞色」系统里，暖米白纸底 #F3F2EE 承担了绝大多数呼吸空间，所有大色块严格对齐垂直栏线，正文字号保持克制，只让巨型宣言和动态几何画布负责制造视觉高潮。"},{"date":"2025-06","readTime":"4 min","title":"给个人网站藏一个「一键翻转后台」的 DOS 彩蛋","excerpt":"克制的专业感负责赢得信任，出人意料的幽默感负责让人记住你。","body":"大部分作品集网站在 10 秒后看起来都大同小异。我们在右上角放了一个看似普通的小红点与 DOS → 开关——点下去整站瞬间切换为复古等宽线框视图，展示当前页面 DOM 节点数、视口尺寸和数据结构摘要。\n\n它没有任何夸张的弹窗打扰，却能精准击中设计师与工程师群体的会心一笑。"}],"qaItems":[{"question":"DOS 系统最初设计时，哪里最先翻车了？","answer":"最初版本把所有调试参数都默认浮在页面上，导致首屏信息噪音爆表，完全破坏了瑞士排版的秩序感。后来我们果断把检视功能藏进右上角的「一键翻面」彩蛋开关里，平时极简克制，需要时一秒显形。"},{"question":"为什么你的个人站坚持用暖米白纸底配巨型大写字？","answer":"纯白底容易显得冰冷像后台文档，而暖米白 #F3F2EE 带有实体画册与美术纸的质感，能把钴蓝、荧光黄和朱砂红托举得更高级。配合紧凑行距的巨型宣言，0.5 秒就能建立鲜明的作者态度。"},{"question":"现在最推荐怎样的产品设计与交付协作方式？","answer":"少做静态 PPT，多交能直接双击打开、能点能玩的单文件原型。哪怕是一个简单的网页作品集，只要文案可实时编辑、动效节奏丝滑、手机端不溢出，它传达的专业度远超十页自我介绍。"},{"question":"这个网站的动态几何画布会影响加载速度吗？","answer":"完全不会。整幅包豪斯动态作品由纯本地原生 Canvas 实时渲染，零外链视频、零第三方动画库、零网络字体依赖，断网双击也能以 60fps 丝滑运行，还能随时拖动进度条暂停定格。"}],"socials":[{"label":"LinkedIn","url":"https://linkedin.com"},{"label":"Behance","url":"https://behance.net"},{"label":"Instagram","url":"https://instagram.com"}]};
+  var iframe = document.getElementById("preview-iframe");
+  var statusEl = document.getElementById("builder-status");
+  var iframeReady = false;
+  var pushTimer = null;
+
+  function setStatus(msg) {
+    statusEl.textContent = msg;
+    clearTimeout(setStatus._t);
+    setStatus._t = setTimeout(function () {
+      if (statusEl.textContent === msg) statusEl.textContent = "";
+    }, 2200);
+  }
+
+  function compressImageFile(file, maxW, quality, cb) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var scale = img.width > maxW ? maxW / img.width : 1;
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        var out = canvas.toDataURL("image/webp", quality);
+        if (out.indexOf("data:image/webp") !== 0) out = canvas.toDataURL("image/jpeg", quality);
+        cb(out);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function mountIframeInitial() {
+    iframeReady = false;
+    iframe.onload = function () { iframeReady = true; };
+    iframe.srcdoc = generateStandaloneHTML(state);
+  }
+
+  function pushLiveUpdate(immediate) {
+    var send = function () {
+      if (iframeReady && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: "FOLIOCRAFT_UPDATE", data: state }, "*");
+      } else {
+        mountIframeInitial();
+      }
+    };
+    clearTimeout(pushTimer);
+    if (immediate) send();
+    else pushTimer = setTimeout(send, 80);
+  }
+
+  function bindField(id, getter, setter, isNumber) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.value = getter() == null ? "" : getter();
+    el.oninput = function () {
+      setter(isNumber ? (Number(el.value) || 22.8) : el.value);
+      pushLiveUpdate(false);
+    };
+  }
+
+  function updateThemeBtns() {
+    document.querySelectorAll(".theme-card").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-theme") === state.theme);
+    });
+  }
+
+  function syncSimpleFields() {
+    bindField("f-siteTitle", function () { return state.siteTitle; }, function (v) { state.siteTitle = v; });
+    bindField("f-name", function () { return state.name; }, function (v) { state.name = v; });
+    bindField("f-email", function () { return state.email; }, function (v) { state.email = v; });
+    bindField("f-title", function () { return state.title; }, function (v) { state.title = v; });
+    bindField("f-location", function () { return state.location; }, function (v) { state.location = v; });
+    bindField("f-navWork", function () { return state.navLabels.work; }, function (v) { state.navLabels.work = v; });
+    bindField("f-navArticles", function () { return state.navLabels.articles; }, function (v) { state.navLabels.articles = v; });
+    bindField("f-navAbout", function () { return state.navLabels.about; }, function (v) { state.navLabels.about = v; });
+    bindField("f-navDos", function () { return state.navLabels.dosToggle; }, function (v) { state.navLabels.dosToggle = v; });
+    bindField("f-navSearch", function () { return state.navLabels.searchPlaceholder; }, function (v) { state.navLabels.searchPlaceholder = v; });
+    bindField("f-heroStatement", function () { return state.heroStatement; }, function (v) { state.heroStatement = v; });
+    bindField("f-canvasLabel", function () { return state.canvasLabel; }, function (v) { state.canvasLabel = v; });
+    bindField("f-canvasDuration", function () { return state.canvasDuration; }, function (v) { state.canvasDuration = v; }, true);
+    bindField("f-replayLabel", function () { return state.replayLabel; }, function (v) { state.replayLabel = v; });
+    bindField("f-footerNote", function () { return state.footerNote; }, function (v) { state.footerNote = v; });
+    bindField("f-aboutEyebrow", function () { return state.aboutEyebrow; }, function (v) { state.aboutEyebrow = v; });
+    bindField("f-aboutBio", function () { return state.aboutBio; }, function (v) { state.aboutBio = v; });
+    bindField("f-aboutCta", function () { return state.aboutCta; }, function (v) { state.aboutCta = v; });
+    bindField("f-workEyebrow", function () { return state.workEyebrow; }, function (v) { state.workEyebrow = v; });
+    bindField("f-workMeta", function () { return state.workMeta; }, function (v) { state.workMeta = v; });
+    bindField("f-articlesEyebrow", function () { return state.articlesEyebrow; }, function (v) { state.articlesEyebrow = v; });
+    bindField("f-askEyebrow", function () { return state.askEyebrow; }, function (v) { state.askEyebrow = v; });
+    bindField("f-askSubtitle", function () { return state.askSubtitle; }, function (v) { state.askSubtitle = v; });
+    bindField("f-askPlaceholder", function () { return state.askPlaceholder; }, function (v) { state.askPlaceholder = v; });
+    bindField("f-askButton", function () { return state.askButton; }, function (v) { state.askButton = v; });
+    updateThemeBtns();
+  }
+
+  document.querySelectorAll(".theme-card").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.theme = b.getAttribute("data-theme") || "bauhaus-paper";
+      updateThemeBtns();
+      pushLiveUpdate(true);
+      setStatus("主题已切换");
+    });
+  });
+
+  function renderStatsEditor() {
+    var wrap = document.getElementById("stats-list");
+    wrap.innerHTML = "";
+    (state.stats || []).forEach(function (st, idx) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML =
+        '<div class="item-head"><span style="font-size:11px;color:var(--mute);">数据 #' + (idx + 1) + '</span><button type="button" class="danger-btn">删除</button></div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>数字</label><input type="text" class="st-val"></div>' +
+          '<div class="field"><label>说明标签</label><input type="text" class="st-lbl"></div>' +
+        '</div>';
+      box.querySelector(".st-val").value = st.value || "";
+      box.querySelector(".st-lbl").value = st.label || "";
+      box.querySelector(".st-val").addEventListener("input", function (e) { st.value = e.target.value; pushLiveUpdate(false); });
+      box.querySelector(".st-lbl").addEventListener("input", function (e) { st.label = e.target.value; pushLiveUpdate(false); });
+      box.querySelector(".danger-btn").addEventListener("click", function () {
+        if (state.stats.length <= 1) return;
+        state.stats.splice(idx, 1); renderStatsEditor(); pushLiveUpdate(true);
+      });
+      wrap.appendChild(box);
+    });
+  }
+  document.getElementById("btn-add-stat").addEventListener("click", function () {
+    state.stats.push({ value: "30+", label: "新核心指标" });
+    renderStatsEditor(); pushLiveUpdate(true);
+  });
+
+  function renderWorksEditor() {
+    var wrap = document.getElementById("works-list");
+    wrap.innerHTML = "";
+    (state.works || []).forEach(function (w, idx) {
+      var card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML =
+        '<div class="item-head">' +
+          '<div class="upload-row"><img class="thumb-mini" alt=""><label class="upload-label">上传封面<input type="file" class="w-file" accept="image/*"></label></div>' +
+          '<button type="button" class="danger-btn">删除</button>' +
+        '</div>' +
+        '<div class="row3">' +
+          '<div class="field"><label>编号</label><input type="text" class="w-num"></div>' +
+          '<div class="field"><label>年份</label><input type="text" class="w-year"></div>' +
+          '<div class="field"><label>分类</label><input type="text" class="w-cat"></div>' +
+        '</div>' +
+        '<div class="field"><label>案例标题</label><input type="text" class="w-title"></div>' +
+        '<div class="field"><label>一句话摘要</label><input type="text" class="w-sum"></div>' +
+        '<div class="field"><label>成果指标（用 / 分隔）</label><input type="text" class="w-metrics"></div>' +
+        '<div class="field"><label>弹窗详情故事</label><textarea class="w-story"></textarea></div>';
+      var imgEl = card.querySelector(".thumb-mini");
+      imgEl.src = w.image || "";
+      card.querySelector(".w-num").value = w.number || "";
+      card.querySelector(".w-year").value = w.year || "";
+      card.querySelector(".w-cat").value = w.category || "";
+      card.querySelector(".w-title").value = w.title || "";
+      card.querySelector(".w-sum").value = w.summary || "";
+      card.querySelector(".w-metrics").value = w.metrics || "";
+      card.querySelector(".w-story").value = w.story || "";
+      card.querySelector(".w-num").addEventListener("input", function (e) { w.number = e.target.value; pushLiveUpdate(false); });
+      card.querySelector(".w-year").addEventListener("input", function (e) { w.year = e.target.value; pushLiveUpdate(false); });
+      card.querySelector(".w-cat").addEventListener("input", function (e) { w.category = e.target.value; pushLiveUpdate(false); });
+      card.querySelector(".w-title").addEventListener("input", function (e) { w.title = e.target.value; pushLiveUpdate(false); });
+      card.querySelector(".w-sum").addEventListener("input", function (e) { w.summary = e.target.value; pushLiveUpdate(false); });
+      card.querySelector(".w-metrics").addEventListener("input", function (e) { w.metrics = e.target.value; pushLiveUpdate(false); });
+      card.querySelector(".w-story").addEventListener("input", function (e) { w.story = e.target.value; pushLiveUpdate(false); });
+      card.querySelector(".w-file").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0]; if (!file) return;
+        compressImageFile(file, 1200, 0.82, function (dataUrl) {
+          w.image = dataUrl; imgEl.src = dataUrl; pushLiveUpdate(true); setStatus("封面已压缩内嵌");
+        });
+      });
+      card.querySelector(".danger-btn").addEventListener("click", function () {
+        if (state.works.length <= 1) return;
+        state.works.splice(idx, 1); renderWorksEditor(); pushLiveUpdate(true);
+      });
+      wrap.appendChild(card);
+    });
+  }
+  document.getElementById("btn-add-work").addEventListener("click", function () {
+    var n = state.works.length + 1;
+    state.works.push({
+      number: String(n).padStart(2, "0"),
+      title: "NEW PROJECT " + String(n).padStart(2, "0"),
+      category: "BRAND / SYSTEM",
+      year: "2026",
+      summary: "一句话概括这个新案例的设计亮点与价值。",
+      story: "在这里展开记录背景挑战、设计决策与最终结果。",
+      metrics: "转化 +25% / 零外链",
+      image: state.works[0] ? state.works[0].image : ""
+    });
+    renderWorksEditor(); pushLiveUpdate(true);
+  });
+
+  function renderArticlesEditor() {
+    var wrap = document.getElementById("articles-list");
+    wrap.innerHTML = "";
+    (state.articles || []).forEach(function (a, idx) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML =
+        '<div class="item-head"><span style="font-size:11px;color:var(--mute);">文章 #' + (idx + 1) + '</span><button type="button" class="danger-btn">删除</button></div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>日期</label><input type="text" class="a-date"></div>' +
+          '<div class="field"><label>阅读时长</label><input type="text" class="a-time"></div>' +
+        '</div>' +
+        '<div class="field"><label>标题</label><input type="text" class="a-title"></div>' +
+        '<div class="field"><label>摘要</label><input type="text" class="a-excerpt"></div>' +
+        '<div class="field"><label>正文</label><textarea class="a-body"></textarea></div>';
+      box.querySelector(".a-date").value = a.date || "";
+      box.querySelector(".a-time").value = a.readTime || "";
+      box.querySelector(".a-title").value = a.title || "";
+      box.querySelector(".a-excerpt").value = a.excerpt || "";
+      box.querySelector(".a-body").value = a.body || "";
+      box.querySelector(".a-date").addEventListener("input", function (e) { a.date = e.target.value; pushLiveUpdate(false); });
+      box.querySelector(".a-time").addEventListener("input", function (e) { a.readTime = e.target.value; pushLiveUpdate(false); });
+      box.querySelector(".a-title").addEventListener("input", function (e) { a.title = e.target.value; pushLiveUpdate(false); });
+      box.querySelector(".a-excerpt").addEventListener("input", function (e) { a.excerpt = e.target.value; pushLiveUpdate(false); });
+      box.querySelector(".a-body").addEventListener("input", function (e) { a.body = e.target.value; pushLiveUpdate(false); });
+      box.querySelector(".danger-btn").addEventListener("click", function () {
+        if (state.articles.length <= 1) return;
+        state.articles.splice(idx, 1); renderArticlesEditor(); pushLiveUpdate(true);
+      });
+      wrap.appendChild(box);
+    });
+  }
+  document.getElementById("btn-add-article").addEventListener("click", function () {
+    state.articles.push({ date: "2026-04", readTime: "4 min", title: "新设计笔记标题", excerpt: "简要概括核心观点。", body: "在这里撰写完整内容。" });
+    renderArticlesEditor(); pushLiveUpdate(true);
+  });
+
+  function renderQaEditor() {
+    var wrap = document.getElementById("qa-list");
+    wrap.innerHTML = "";
+    (state.qaItems || []).forEach(function (q, idx) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML =
+        '<div class="item-head"><span style="font-size:11px;color:var(--mute);">问答 #' + (idx + 1) + '</span><button type="button" class="danger-btn">删除</button></div>' +
+        '<div class="field"><label>问题</label><input type="text" class="q-q"></div>' +
+        '<div class="field"><label>回答</label><textarea class="q-a"></textarea></div>';
+      box.querySelector(".q-q").value = q.question || "";
+      box.querySelector(".q-a").value = q.answer || "";
+      box.querySelector(".q-q").addEventListener("input", function (e) { q.question = e.target.value; pushLiveUpdate(false); });
+      box.querySelector(".q-a").addEventListener("input", function (e) { q.answer = e.target.value; pushLiveUpdate(false); });
+      box.querySelector(".danger-btn").addEventListener("click", function () {
+        if (state.qaItems.length <= 1) return;
+        state.qaItems.splice(idx, 1); renderQaEditor(); pushLiveUpdate(true);
+      });
+      wrap.appendChild(box);
+    });
+  }
+  document.getElementById("btn-add-qa").addEventListener("click", function () {
+    state.qaItems.push({ question: "你平时怎么接新项目合作？", answer: "欢迎直接复制顶部邮箱沟通需求与时间表，我通常会在 24 小时内回复。" });
+    renderQaEditor(); pushLiveUpdate(true);
+  });
+
+  function renderSocialsEditor() {
+    var wrap = document.getElementById("socials-list");
+    wrap.innerHTML = "";
+    (state.socials || []).forEach(function (s, idx) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML =
+        '<div class="item-head"><span style="font-size:11px;color:var(--mute);">链接 #' + (idx + 1) + '</span><button type="button" class="danger-btn">删除</button></div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>平台名</label><input type="text" class="s-lbl"></div>' +
+          '<div class="field"><label>地址 URL</label><input type="text" class="s-url"></div>' +
+        '</div>';
+      box.querySelector(".s-lbl").value = s.label || "";
+      box.querySelector(".s-url").value = s.url || "";
+      box.querySelector(".s-lbl").addEventListener("input", function (e) { s.label = e.target.value; pushLiveUpdate(false); });
+      box.querySelector(".s-url").addEventListener("input", function (e) { s.url = e.target.value; pushLiveUpdate(false); });
+      box.querySelector(".danger-btn").addEventListener("click", function () {
+        if (state.socials.length <= 1) return;
+        state.socials.splice(idx, 1); renderSocialsEditor(); pushLiveUpdate(true);
+      });
+      wrap.appendChild(box);
+    });
+  }
+  document.getElementById("btn-add-social").addEventListener("click", function () {
+    state.socials.push({ label: "小红书", url: "https://xiaohongshu.com" });
+    renderSocialsEditor(); pushLiveUpdate(true);
+  });
+
+  var wrapEl = document.getElementById("preview-wrap");
+  var btnD = document.getElementById("btn-desktop"), btnM = document.getElementById("btn-mobile");
+  btnD.addEventListener("click", function () { wrapEl.classList.remove("mobile"); btnD.classList.add("active"); btnM.classList.remove("active"); });
+  btnM.addEventListener("click", function () { wrapEl.classList.add("mobile"); btnM.classList.add("active"); btnD.classList.remove("active"); });
+
+  document.getElementById("btn-replay").addEventListener("click", function () {
+    if (iframeReady && iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ type: "FOLIOCRAFT_REPLAY" }, "*");
+    } else mountIframeInitial();
+  });
+  document.getElementById("btn-dos").addEventListener("click", function () {
+    if (iframeReady && iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ type: "FOLIOCRAFT_DOS" }, "*");
+    }
+  });
+  document.getElementById("btn-export-html").addEventListener("click", function () {
+    var blob = new Blob([generateStandaloneHTML(state)], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "index.html";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus("已导出 index.html");
+  });
+  document.getElementById("btn-export-json").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "bauhaus-folio-config.json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus("已导出 JSON");
+  });
+  document.getElementById("input-import-json").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0]; if (!file) return;
+    var r = new FileReader();
+    r.onload = function (ev) {
+      try {
+        state = normalizeSiteData(JSON.parse(ev.target.result));
+        syncSimpleFields(); renderStatsEditor(); renderWorksEditor(); renderArticlesEditor(); renderQaEditor(); renderSocialsEditor();
+        pushLiveUpdate(true);
+        setStatus("JSON 已导入");
+      } catch (err) { setStatus("JSON 格式有误"); }
+    };
+    r.readAsText(file, "utf-8");
+  });
+
+  window.__getBuilderState = function () { return state; };
+  window.__exportStandaloneHtml = function () { return generateStandaloneHTML(state); };
+
+  syncSimpleFields();
+  renderStatsEditor();
+  renderWorksEditor();
+  renderArticlesEditor();
+  renderQaEditor();
+  renderSocialsEditor();
+  mountIframeInitial();
+})();
+</script>
+</body>
+</html>

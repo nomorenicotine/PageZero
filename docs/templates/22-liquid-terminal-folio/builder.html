@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>液态棱镜终端个人站制作器 · Liquid Terminal Folio</title>
+<style>
+  :root {
+    --bg: #0f1013;
+    --panel: #16171b;
+    --card: #1e2026;
+    --line: #2e313a;
+    --ink: #f4f4f6;
+    --mute: #969aa6;
+    --accent: #2563eb;
+    --accent-soft: rgba(37, 99, 235, 0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+    font-size: 13px;
+  }
+  .app { display: grid; grid-template-rows: 54px 1fr; height: 100%; }
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; background: var(--panel); border-bottom: 1px solid var(--line); gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; min-width: 0; }
+  .brand-pill {
+    padding: 2px 9px; background: var(--accent-soft); color: #93c5fd;
+    border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 999px; font-size: 11px; white-space: nowrap;
+  }
+  .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .btn {
+    padding: 6px 11px; border-radius: 7px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); cursor: pointer; font-size: 12px; white-space: nowrap;
+  }
+  .btn:hover { border-color: #5b6070; background: #292c34; }
+  .btn.active { background: var(--ink); color: #111; border-color: var(--ink); font-weight: 600; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn.primary:hover { background: #1d4ed8; }
+  .main { display: grid; grid-template-columns: 420px 1fr; min-height: 0; height: 100%; }
+  .sidebar {
+    background: var(--panel); border-right: 1px solid var(--line);
+    height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    padding: 14px 14px 64px;
+  }
+  .sidebar::-webkit-scrollbar { width: 8px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+  .sidebar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.34); }
+  details.group {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  details.group > summary {
+    list-style: none; padding: 12px 14px; font-weight: 600; font-size: 13px;
+    cursor: pointer; user-select: none; display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.025);
+  }
+  details.group > summary::-webkit-details-marker { display: none; }
+  details.group > summary::after { content: "▾"; font-size: 12px; color: var(--mute); transition: transform 0.2s ease; }
+  details.group:not([open]) > summary::after { transform: rotate(-90deg); }
+  details.group[open] > summary { border-bottom: 1px solid var(--line); }
+  .group-body { padding: 13px; display: flex; flex-direction: column; gap: 11px; }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field label { font-size: 12px; color: var(--mute); line-height: 1.35; }
+  .field input[type="text"], .field textarea, .field select {
+    width: 100%; min-width: 0; padding: 8px 10px; border-radius: 7px;
+    border: 1px solid var(--line); background: #121317; color: var(--ink);
+    font-family: inherit; font-size: 12.5px; line-height: 1.45; outline: none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .field textarea { min-height: 62px; resize: vertical; line-height: 1.5; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+  .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .theme-card {
+    padding: 9px 6px; border-radius: 7px; border: 1px solid var(--line);
+    background: #121317; color: var(--ink); cursor: pointer; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px;
+  }
+  .theme-card.on { border-color: var(--accent); background: var(--accent-soft); }
+  .swatch { width: 38px; height: 18px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
+  .item-card {
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+    background: #14151a; display: flex; flex-direction: column; gap: 8px;
+  }
+  .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .thumb-mini { width: 64px; height: 40px; object-fit: cover; border-radius: 5px; border: 1px solid var(--line); background: #fff; }
+  .upload-row { display: flex; align-items: center; gap: 8px; }
+  .upload-label {
+    display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 5px;
+    border: 1px dashed #5b6070; cursor: pointer; font-size: 11px; color: var(--ink); white-space: nowrap;
+  }
+  .upload-label:hover { border-color: var(--accent); color: #93c5fd; }
+  .upload-label input { display: none; }
+  .danger-btn {
+    padding: 4px 8px; border-radius: 5px; border: 1px solid rgba(255,90,90,0.35);
+    color: #ff8f8f; background: transparent; cursor: pointer; font-size: 11px; white-space: nowrap;
+  }
+  .preview-pane {
+    background: #090a0c; display: flex; align-items: center; justify-content: center;
+    padding: 14px; overflow: hidden;
+  }
+  .preview-frame-wrap {
+    width: 100%; height: 100%; background: #fff; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55); border: 1px solid var(--line);
+    transition: width 0.25s ease, height 0.25s ease;
+  }
+  .preview-frame-wrap.mobile { width: 390px; height: min(844px, 100%); border-radius: 26px; border: 6px solid #2b2e37; }
+  #preview-iframe { width: 100%; height: 100%; border: none; display: block; }
+  .status-tip { font-size: 11px; color: #6ee7b7; min-width: 72px; text-align: right; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <span>◇ 液态棱镜终端个人站制作器</span>
+      <span class="brand-pill">极简白画布 · 液态玻璃终端 · 零代码</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn active" id="btn-desktop">电脑端预览</button>
+      <button type="button" class="btn" id="btn-mobile">手机端预览</button>
+      <button type="button" class="btn" id="btn-replay">▶ 重播开场</button>
+      <button type="button" class="btn" id="btn-export-json">导出 JSON</button>
+      <label class="btn" style="cursor:pointer;">导入 JSON<input type="file" id="input-import-json" accept=".json" style="display:none"></label>
+      <button type="button" class="btn primary" id="btn-export-html">一键导出网站 (index.html)</button>
+      <span class="status-tip" id="builder-status"></span>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <details class="group" open>
+        <summary>1. 品牌身份与终端开场</summary>
+        <div class="group-body">
+          <div class="row2">
+            <div class="field"><label>你的名字 / 品牌</label><input type="text" id="f-name"></div>
+            <div class="field"><label>Handle 标识</label><input type="text" id="f-handle"></div>
+          </div>
+          <div class="field"><label>职业角色（用于浏览器标题）</label><input type="text" id="f-role"></div>
+          <div class="row2">
+            <div class="field"><label>终端提示符标题</label><input type="text" id="f-termPrompt"></div>
+            <div class="field"><label>终端注释行</label><input type="text" id="f-termComment"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>核心运行指令</label><input type="text" id="f-termCmd"></div>
+            <div class="field"><label>Run 按钮文字</label><input type="text" id="f-runBtnLabel"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>键盘按键提示</label><input type="text" id="f-pressKey"></div>
+            <div class="field"><label>跳过开场按钮字</label><input type="text" id="f-skipIntro"></div>
+          </div>
+          <div class="field"><label>点击 Run 后终端输出（每行一条）</label><textarea id="f-termLines"></textarea></div>
+          <div class="field"><label>音效标签标题</label><input type="text" id="f-soundTitle"></div>
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary>2. 3 套高定主题配色</summary>
+        <div class="group-body">
+          <div class="theme-grid">
+            <button type="button" class="theme-card" data-theme="pure-prism">
+              <span class="swatch" style="background:linear-gradient(135deg,#ffffff 45%,#2563eb 75%,#a855f7 100%)"></span>
+              <span>纯白棱镜</span>
+            </button>
+            <button type="button" class="theme-card" data-theme="warm-paper">
+              <span class="swatch" style="background:linear-gradient(135deg,#f8f6f1 45%,#d9462f 80%,#fb923c 100%)"></span>
+              <span>暖纸工作室</span>
+            </button>
+            <button type="button" class="theme-card" data-theme="midnight-terminal">
+              <span class="swatch" style="background:linear-gradient(135deg,#0e0f12 45%,#38bdf8 80%,#818cf8 100%)"></span>
+              <span>午夜终端</span>
+            </button>
+          </div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>3. 核心宣言与荣誉胶囊</summary>
+        <div class="group-body">
+          <div class="field"><label>首屏大标题宣言</label><textarea id="f-heroStatement"></textarea></div>
+          <div class="field"><label>首屏补充说明</label><textarea id="f-heroSubtext"></textarea></div>
+          <div class="row2">
+            <div class="field"><label>主行动链接文字</label><input type="text" id="f-ctaLabel"></div>
+            <div class="field"><label>荣誉胶囊标签</label><input type="text" id="f-awardsBadge"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>4. 产品作品集管理（支持图片压缩）</summary>
+        <div class="group-body">
+          <button type="button" class="btn" id="btn-add-product" style="align-self:flex-start;">+ 新增产品卡片</button>
+          <div id="products-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>5. 理念宣言、关于我与服务</summary>
+        <div class="group-body">
+          <div class="field"><label>居中大号宣言引语</label><textarea id="f-manifesto"></textarea></div>
+          <div class="field"><label>个人简介</label><textarea id="f-bio" style="min-height:84px;"></textarea></div>
+          <div id="stats-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+          <div id="services-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>6. 联系方式与社交链接</summary>
+        <div class="group-body">
+          <div class="field"><label>联系区标题</label><textarea id="f-contactHeading"></textarea></div>
+          <div class="field"><label>联系邮箱（点击自动复制）</label><input type="text" id="f-email"></div>
+          <div id="socials-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="preview-pane">
+      <div class="preview-frame-wrap" id="preview-wrap">
+        <iframe id="preview-iframe" title="实时预览"></iframe>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+
+/* =====================================================================
+ * FolioCraft · 22-liquid-terminal-folio (液态棱镜终端 · 独立开发者站)
+ * 1:1 像素与材质级复刻 adamperlis.com · 100% 离线单文件渲染引擎
+ * ===================================================================== */
+
+function _ltEsc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function _ltSafeUrl(u) {
+  var v = String(u == null ? "" : u).trim();
+  if (!v) return "";
+  if (/^(https?:\/\/|mailto:|tel:|#|\/)/i.test(v)) return v;
+  return "";
+}
+
+function generateStandaloneHTML(inputData) {
+  var DATA = JSON.parse(JSON.stringify(inputData || {}));
+  var themeKey = DATA.theme || "pure-prism";
+  if (themeKey !== "pure-prism" && themeKey !== "warm-paper" && themeKey !== "midnight-terminal") {
+    themeKey = "pure-prism";
+  }
+
+  var safeJson = JSON.stringify(DATA).replace(/<\/script>/gi, "<\\/script>").replace(/<!--/g, "<\\!--");
+  var pageTitle = _ltEsc((DATA.name || "林澈") + " — " + (DATA.role || "独立开发者 & 产品设计师"));
+  var navItems = Array.isArray(DATA.navItems) && DATA.navItems.length ? DATA.navItems : [
+    { id: "home", num: "01", label: "Home" },
+    { id: "work", num: "02", label: "Work" },
+    { id: "playground", num: "03", label: "Playground" },
+    { id: "about", num: "04", label: "About" },
+    { id: "contact", num: "05", label: "Contact" }
+  ];
+
+  var products = Array.isArray(DATA.products) ? DATA.products : [];
+  var firstProduct = products[0] || {};
+  var aboutObj = DATA.about || {};
+  var stats = Array.isArray(aboutObj.stats) ? aboutObj.stats : [];
+  var services = Array.isArray(aboutObj.services) ? aboutObj.services : [];
+  var contactObj = DATA.contact || {};
+  var socials = Array.isArray(contactObj.socials) ? contactObj.socials : [];
+  var soundLabels = DATA.soundLabels || { title: "Sound", on: "On", off: "Off" };
+
+  var termPrompt = DATA.terminalPrompt || "chenlin@studio ~ zsh";
+  var termComment = DATA.terminalComment || "# best with sound on";
+  var termCmd = DATA.terminalCommand || ("npx start " + (DATA.handle || "@chenlin"));
+  var pressPrefix = DATA.pressPrefix || "Press";
+  var pressKey = DATA.pressKey || "return ↵";
+  var pressSuffix = DATA.pressSuffix || "to run";
+  var runBtnLabel = DATA.runBtnLabel || "Run ↵";
+
+  var railHtml = navItems.map(function (it, i) {
+    return '<a class="rail-link' + (i === 0 ? " is-active" : "") + '" href="#' + _ltEsc(it.id) + '" data-nav="' + _ltEsc(it.id) + '">' +
+      '<span class="rail-num">' + _ltEsc(it.num || String(i + 1).padStart(2, "0")) + '</span>' +
+      '<span class="rail-label">' + _ltEsc(it.label || "") + '</span>' +
+    '</a>';
+  }).join("");
+
+  var mobileNavHtml = navItems.map(function (it, i) {
+    return '<a class="mnav-link' + (i === 0 ? " is-active" : "") + '" href="#' + _ltEsc(it.id) + '" data-nav="' + _ltEsc(it.id) + '">' +
+      '<span class="mnav-num">' + _ltEsc(it.num || String(i + 1).padStart(2, "0")) + '</span>' + _ltEsc(it.label || "") +
+    '</a>';
+  }).join("");
+
+  var dotsHtml = products.map(function (_, i) {
+    return '<button type="button" class="stage-dot' + (i === 0 ? " is-active" : "") + '" data-dot="' + i + '" aria-label="Product ' + (i + 1) + '"></button>';
+  }).join("");
+
+  var dirRowsHtml = products.map(function (p, i) {
+    var st = String(p.status || "Launched").toLowerCase() === "building" ? "building" : "launched";
+    return '<button type="button" class="dir-row' + (i === 0 ? " is-active" : "") + '" data-idx="' + i + '">' +
+      '<span class="dir-num">' + _ltEsc(p.id || String(i + 1).padStart(2, "0")) + '</span>' +
+      '<span class="dir-main">' +
+        '<span class="dir-name">' + _ltEsc(p.name || "") + '</span>' +
+        '<span class="dir-tag">' + _ltEsc(p.tagline || "") + '</span>' +
+      '</span>' +
+      '<span class="dir-meta">' +
+        '<span class="status-pill is-' + st + '"><span class="status-dot"></span>' + _ltEsc(p.status || "Launched") + '</span>' +
+        '<span class="dir-plat">' + _ltEsc(p.platforms || "") + '</span>' +
+      '</span>' +
+      '<span class="dir-arrow" aria-hidden="true">↗</span>' +
+    '</button>';
+  }).join("");
+
+  var statsHtml = stats.map(function (s) {
+    return '<div class="stat-item">' +
+      '<div class="stat-value">' + _ltEsc(s.value || "") + '</div>' +
+      '<div class="stat-label">' + _ltEsc(s.label || "") + '</div>' +
+    '</div>';
+  }).join("");
+
+  var servicesHtml = services.map(function (sv, i) {
+    return '<div class="svc-row">' +
+      '<span class="svc-num">' + _ltEsc(sv.num || String(i + 1).padStart(2, "0")) + '</span>' +
+      '<div class="svc-title">' + _ltEsc(sv.title || "") + '</div>' +
+      '<div class="svc-desc">' + _ltEsc(sv.desc || "") + '</div>' +
+    '</div>';
+  }).join("");
+
+  var socialsHtml = socials.map(function (sc) {
+    var href = _ltSafeUrl(sc.url);
+    var label = _ltEsc(sc.label || "");
+    var val = _ltEsc(sc.value || "");
+    if (href) {
+      return '<a class="social-pill" href="' + _ltEsc(href) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span>' + label + '</span><span class="social-val">' + val + '</span><span aria-hidden="true">↗</span>' +
+      '</a>';
+    }
+    return '<button type="button" class="social-pill" data-copy="' + val + '">' +
+      '<span>' + label + '</span><span class="social-val">' + val + '</span><span aria-hidden="true">⧉</span>' +
+    '</button>';
+  }).join("");
+
+  var firstStatusClass = String(firstProduct.status || "Launched").toLowerCase() === "building" ? "building" : "launched";
+  var firstYear = new Date().getFullYear();
+
+  return '<!DOCTYPE html>\n' +
+'<html lang="zh-CN" data-theme="' + _ltEsc(themeKey) + '">\n' +
+'<head>\n' +
+'<meta charset="UTF-8">\n' +
+'<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+'<title>' + pageTitle + '</title>\n' +
+'<style>\n' +
+'/* =====================================================================\n' +
+' * 【配色区】3 套极简主题，默认纯白画布 Pure Prism White\n' +
+' * ===================================================================== */\n' +
+':root,\n' +
+'html[data-theme="pure-prism"] {\n' +
+'  --bg: #FFFFFF;\n' +
+'  --surface: #F7F7F5;\n' +
+'  --surface-strong: #EFEFEB;\n' +
+'  --ink: #161615;\n' +
+'  --muted: #8A8A85;\n' +
+'  --accent: #161615;\n' +
+'  --line: rgba(22, 22, 21, 0.085);\n' +
+'  --line-strong: rgba(22, 22, 21, 0.16);\n' +
+'  --glass: rgba(255, 255, 255, 0.86);\n' +
+'  --ok: #10B981;\n' +
+'  --build: #D97706;\n' +
+'  --pill-shadow: 0 2px 16px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(22, 22, 21, 0.05);\n' +
+'  --bar-shadow: 0 10px 28px rgba(0, 0, 0, 0.12), 0 1px 0 rgba(255, 255, 255, 0.9) inset;\n' +
+'}\n' +
+'html[data-theme="warm-paper"] {\n' +
+'  --bg: #F8F6F1;\n' +
+'  --surface: #EFECE4;\n' +
+'  --surface-strong: #E6E1D7;\n' +
+'  --ink: #191816;\n' +
+'  --muted: #767169;\n' +
+'  --accent: #191816;\n' +
+'  --line: rgba(25, 24, 22, 0.10);\n' +
+'  --line-strong: rgba(25, 24, 22, 0.19);\n' +
+'  --glass: rgba(248, 246, 241, 0.88);\n' +
+'  --ok: #059669;\n' +
+'  --build: #D97706;\n' +
+'  --pill-shadow: 0 2px 16px rgba(25, 24, 22, 0.07), 0 0 0 1px rgba(25, 24, 22, 0.06);\n' +
+'  --bar-shadow: 0 10px 28px rgba(25, 24, 22, 0.14), 0 1px 0 rgba(255, 255, 255, 0.85) inset;\n' +
+'}\n' +
+'html[data-theme="midnight-terminal"] {\n' +
+'  --bg: #0E0F12;\n' +
+'  --surface: #16181D;\n' +
+'  --surface-strong: #1E2128;\n' +
+'  --ink: #F4F4F2;\n' +
+'  --muted: #8E929B;\n' +
+'  --accent: #F4F4F2;\n' +
+'  --line: rgba(244, 244, 242, 0.11);\n' +
+'  --line-strong: rgba(244, 244, 242, 0.22);\n' +
+'  --glass: rgba(14, 15, 18, 0.84);\n' +
+'  --ok: #34D399;\n' +
+'  --build: #FBBF24;\n' +
+'  --pill-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(244, 244, 242, 0.10);\n' +
+'  --bar-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.9) inset;\n' +
+'}\n' +
+'\n' +
+'*, *::before, *::after { box-sizing: border-box; }\n' +
+'html {\n' +
+'  scroll-behavior: smooth;\n' +
+'  overflow-x: clip;\n' +
+'  background: var(--bg);\n' +
+'  color: var(--ink);\n' +
+'  -webkit-font-smoothing: antialiased;\n' +
+'  text-rendering: optimizeLegibility;\n' +
+'}\n' +
+'body {\n' +
+'  margin: 0;\n' +
+'  min-height: 100vh;\n' +
+'  overflow-x: clip;\n' +
+'  max-width: 100%;\n' +
+'  background: var(--bg);\n' +
+'  color: var(--ink);\n' +
+'  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;\n' +
+'  font-size: 15px;\n' +
+'  line-height: 1.55;\n' +
+'  transition: background-color 0.35s ease, color 0.35s ease;\n' +
+'}\n' +
+'.mono {\n' +
+'  font-family: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n' +
+'  font-variant-numeric: tabular-nums;\n' +
+'}\n' +
+'button, input { font-family: inherit; color: inherit; }\n' +
+'a { color: inherit; text-decoration: none; }\n' +
+'img { display: block; max-width: 100%; }\n' +
+'\n' +
+'/* =====================================================================\n' +
+' * 01 HERO — 100% 纯白无杂质画布 + 中央液态光学玻璃终端体 (1:1 复刻)\n' +
+' * 首屏隐藏顶栏与章节导轨，滚动至作品区后轻盈浮现\n' +
+' * ===================================================================== */\n' +
+'.hero-canvas-section {\n' +
+'  position: relative;\n' +
+'  width: 100%;\n' +
+'  min-height: 100vh;\n' +
+'  min-height: 100svh;\n' +
+'  display: flex;\n' +
+'  align-items: center;\n' +
+'  justify-content: center;\n' +
+'  background: var(--bg);\n' +
+'  padding: 24px 20px 96px;\n' +
+'  overflow: hidden;\n' +
+'}\n' +
+'.liquid-vessel {\n' +
+'  position: relative;\n' +
+'  width: min(536px, 92vw);\n' +
+'  height: min(520px, 90vw);\n' +
+'  display: flex;\n' +
+'  flex-direction: column;\n' +
+'  justify-content: space-between;\n' +
+'  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;\n' +
+'}\n' +
+'.liquid-vessel.is-launching {\n' +
+'  transform: scale(0.965);\n' +
+'}\n' +
+'.liquid-canvas {\n' +
+'  position: absolute;\n' +
+'  inset: -6%;\n' +
+'  width: 112%;\n' +
+'  height: 112%;\n' +
+'  pointer-events: none;\n' +
+'  display: block;\n' +
+'}\n' +
+'/* 终端内左上角 3 枚极小纯白微圆点 + 极简白色等宽终端文字 */\n' +
+'.liquid-term-top {\n' +
+'  position: relative;\n' +
+'  z-index: 2;\n' +
+'  padding: 13% 13% 0 13%;\n' +
+'  color: rgba(255, 255, 255, 0.96);\n' +
+'  text-shadow: 0 1px 10px rgba(20, 24, 38, 0.14);\n' +
+'  pointer-events: none;\n' +
+'  user-select: none;\n' +
+'}\n' +
+'.micro-dots {\n' +
+'  display: flex;\n' +
+'  align-items: center;\n' +
+'  gap: 5px;\n' +
+'  margin-bottom: 14px;\n' +
+'}\n' +
+'.micro-dots i {\n' +
+'  display: block;\n' +
+'  width: 5px;\n' +
+'  height: 5px;\n' +
+'  border-radius: 50%;\n' +
+'  background: rgba(255, 255, 255, 0.62);\n' +
+'}\n' +
+'.term-line {\n' +
+'  font-size: clamp(11.5px, 1.05vw, 13px);\n' +
+'  line-height: 1.85;\n' +
+'  letter-spacing: -0.01em;\n' +
+'  color: rgba(255, 255, 255, 0.80);\n' +
+'  white-space: nowrap;\n' +
+'  overflow: hidden;\n' +
+'  text-overflow: ellipsis;\n' +
+'}\n' +
+'.term-line.is-cmd {\n' +
+'  color: rgba(255, 255, 255, 0.98);\n' +
+'  font-weight: 600;\n' +
+'}\n' +
+'.term-line .tilde { color: rgba(255, 255, 255, 0.65); font-weight: 400; margin-right: 4px; }\n' +
+'.term-caret {\n' +
+'  display: inline-block; width: 1.5px; height: 12px; margin-left: 3px;\n' +
+'  background: rgba(255, 255, 255, 0.65); vertical-align: -2px;\n' +
+'  animation: ltBlink 1.15s steps(1, end) infinite;\n' +
+'}\n' +
+'@keyframes ltBlink { 50% { opacity: 0; } }\n' +
+'.term-boot-feed {\n' +
+'  margin-top: 10px;\n' +
+'  font-size: clamp(10.5px, 0.95vw, 12px);\n' +
+'  line-height: 1.65;\n' +
+'  color: rgba(255, 255, 255, 0.88);\n' +
+'  min-height: 44px;\n' +
+'}\n' +
+'.term-boot-feed div {\n' +
+'  opacity: 0; transform: translateY(3px);\n' +
+'  transition: opacity 0.25s ease, transform 0.25s ease;\n' +
+'}\n' +
+'.term-boot-feed div.is-in { opacity: 1; transform: translateY(0); }\n' +
+'\n' +
+'/* 终端内底部浅灰白毛玻璃条 + 液态银铬 Run 按钮 */\n' +
+'.liquid-bar-wrap {\n' +
+'  position: relative;\n' +
+'  z-index: 3;\n' +
+'  padding: 0 11% 11.5% 11%;\n' +
+'}\n' +
+'.liquid-action-bar {\n' +
+'  display: flex;\n' +
+'  align-items: center;\n' +
+'  justify-content: space-between;\n' +
+'  gap: 8px;\n' +
+'  height: 52px;\n' +
+'  padding: 0 7px 0 13px;\n' +
+'  border-radius: 11px;\n' +
+'  background: rgba(255, 255, 255, 0.94);\n' +
+'  backdrop-filter: blur(18px) saturate(140%);\n' +
+'  -webkit-backdrop-filter: blur(18px) saturate(140%);\n' +
+'  box-shadow: var(--bar-shadow);\n' +
+'  min-width: 0;\n' +
+'}\n' +
+'.bar-hint {\n' +
+'  display: inline-flex;\n' +
+'  align-items: center;\n' +
+'  gap: 7px;\n' +
+'  font-size: 13px;\n' +
+'  color: #6B6B66;\n' +
+'  white-space: nowrap;\n' +
+'  min-width: 0;\n' +
+'}\n' +
+'.keycap {\n' +
+'  display: inline-flex;\n' +
+'  align-items: center;\n' +
+'  gap: 4px;\n' +
+'  padding: 4px 10px;\n' +
+'  border-radius: 7px;\n' +
+'  background: #F4F3F0;\n' +
+'  border: 1px solid rgba(22, 22, 21, 0.08);\n' +
+'  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);\n' +
+'  color: #161615;\n' +
+'  font-size: 12.5px;\n' +
+'  font-weight: 500;\n' +
+'}\n' +
+'.chrome-run-btn {\n' +
+'  appearance: none;\n' +
+'  cursor: pointer;\n' +
+'  position: relative;\n' +
+'  display: inline-flex;\n' +
+'  align-items: center;\n' +
+'  justify-content: center;\n' +
+'  gap: 4px;\n' +
+'  height: 36px;\n' +
+'  padding: 0 16px;\n' +
+'  border-radius: 9px;\n' +
+'  border: 1px solid rgba(22, 22, 21, 0.22);\n' +
+'  background:\n' +
+'    linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(210,215,226,0.92) 48%, rgba(182,188,202,0.95) 100%);\n' +
+'  box-shadow:\n' +
+'    0 1px 0 rgba(255,255,255,0.95) inset,\n' +
+'    0 -1px 0 rgba(30,36,52,0.16) inset,\n' +
+'    0 0 0 2px rgba(255,255,255,0.55),\n' +
+'    0 2px 6px rgba(18, 22, 34, 0.14);\n' +
+'  color: #161615;\n' +
+'  font-size: 13px;\n' +
+'  font-weight: 500;\n' +
+'  white-space: nowrap;\n' +
+'  flex-shrink: 0;\n' +
+'  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;\n' +
+'}\n' +
+'.chrome-run-btn::before {\n' +
+'  content: "";\n' +
+'  position: absolute;\n' +
+'  inset: -2px;\n' +
+'  border-radius: 10px;\n' +
+'  padding: 1.5px;\n' +
+'  background: linear-gradient(135deg, #252833 0%, #FFFFFF 28%, #9AA4B8 52%, #1E222D 76%, #E8EEF8 100%);\n' +
+'  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n' +
+'  -webkit-mask-composite: xor;\n' +
+'  mask-composite: exclude;\n' +
+'  pointer-events: none;\n' +
+'}\n' +
+'.chrome-run-btn:hover { transform: translateY(-1px); filter: brightness(1.03); }\n' +
+'.chrome-run-btn:active { transform: scale(0.97); }\n' +
+'\n' +
+'/* 首屏底部唯一控件：正中 Sound 胶囊 + 右下角 Skip intro */\n' +
+'.hero-bottom-bar {\n' +
+'  position: absolute;\n' +
+'  left: 0; right: 0; bottom: 26px;\n' +
+'  z-index: 5;\n' +
+'  padding: 0 32px;\n' +
+'  display: grid;\n' +
+'  grid-template-columns: 1fr auto 1fr;\n' +
+'  align-items: center;\n' +
+'  pointer-events: none;\n' +
+'}\n' +
+'.hero-bottom-bar > * { pointer-events: auto; }\n' +
+'.sound-pill {\n' +
+'  grid-column: 2;\n' +
+'  display: inline-flex;\n' +
+'  align-items: center;\n' +
+'  gap: 2px;\n' +
+'  height: 40px;\n' +
+'  padding: 4px 5px 4px 13px;\n' +
+'  border-radius: 999px;\n' +
+'  background: #FFFFFF;\n' +
+'  box-shadow: var(--pill-shadow);\n' +
+'  font-size: 13px;\n' +
+'  color: #7A7A75;\n' +
+'  white-space: nowrap;\n' +
+'}\n' +
+'html[data-theme="midnight-terminal"] .sound-pill {\n' +
+'  background: #1B1D24;\n' +
+'  color: #A0A5B1;\n' +
+'}\n' +
+'.sound-label {\n' +
+'  display: inline-flex;\n' +
+'  align-items: center;\n' +
+'  gap: 6px;\n' +
+'  margin-right: 6px;\n' +
+'  font-weight: 400;\n' +
+'}\n' +
+'.sound-seg {\n' +
+'  appearance: none; border: none; background: transparent; cursor: pointer;\n' +
+'  height: 30px; padding: 0 13px; border-radius: 999px;\n' +
+'  font-size: 13px; font-weight: 500; color: inherit;\n' +
+'  transition: background 0.2s ease, color 0.2s ease;\n' +
+'}\n' +
+'.sound-seg.is-active {\n' +
+'  background: #161615; color: #FFFFFF;\n' +
+'}\n' +
+'html[data-theme="midnight-terminal"] .sound-seg.is-active {\n' +
+'  background: #F4F4F2; color: #0E0F12;\n' +
+'}\n' +
+'.skip-intro-btn {\n' +
+'  grid-column: 3;\n' +
+'  justify-self: end;\n' +
+'  appearance: none; border: none; background: transparent; cursor: pointer;\n' +
+'  padding: 6px 4px;\n' +
+'  font-size: 13px; font-weight: 400;\n' +
+'  color: var(--muted);\n' +
+'  transition: color 0.2s ease;\n' +
+'}\n' +
+'.skip-intro-btn:hover { color: var(--ink); }\n' +
+'\n' +
+'/* =====================================================================\n' +
+' * 滚动进入正文后才轻盈浮现的极简顶栏与编号导轨\n' +
+' * ===================================================================== */\n' +
+'.floating-topbar {\n' +
+'  position: fixed; top: 0; left: 0; right: 0; z-index: 400;\n' +
+'  height: 58px; padding: 0 clamp(18px, 3vw, 34px);\n' +
+'  display: flex; align-items: center; justify-content: space-between; gap: 12px;\n' +
+'  background: var(--glass);\n' +
+'  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);\n' +
+'  border-bottom: 1px solid var(--line);\n' +
+'  opacity: 0; pointer-events: none; transform: translateY(-10px);\n' +
+'  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);\n' +
+'}\n' +
+'.floating-topbar.is-visible {\n' +
+'  opacity: 1; pointer-events: auto; transform: translateY(0);\n' +
+'}\n' +
+'.ft-brand {\n' +
+'  appearance: none; border: none; background: transparent; cursor: pointer;\n' +
+'  display: inline-flex; align-items: center; gap: 8px;\n' +
+'  font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap;\n' +
+'}\n' +
+'.ft-actions { display: flex; align-items: center; gap: 8px; }\n' +
+'.ft-btn {\n' +
+'  appearance: none; cursor: pointer;\n' +
+'  height: 30px; padding: 0 11px; border-radius: 999px;\n' +
+'  border: 1px solid var(--line); background: transparent;\n' +
+'  font-size: 12px; color: var(--muted); white-space: nowrap;\n' +
+'  transition: color 0.18s ease, border-color 0.18s ease;\n' +
+'}\n' +
+'.ft-btn:hover { color: var(--ink); border-color: var(--line-strong); }\n' +
+'\n' +
+'.chapter-rail {\n' +
+'  position: fixed; left: clamp(20px, 2.8vw, 40px); top: 50%; transform: translateY(-50%);\n' +
+'  z-index: 300; display: flex; flex-direction: column; gap: 10px;\n' +
+'  opacity: 0; pointer-events: none;\n' +
+'  transition: opacity 0.35s ease;\n' +
+'}\n' +
+'.chapter-rail.is-visible { opacity: 1; pointer-events: auto; }\n' +
+'.rail-link {\n' +
+'  display: inline-flex; align-items: center; gap: 8px;\n' +
+'  font-size: 12px; color: var(--muted);\n' +
+'  transition: color 0.2s ease;\n' +
+'}\n' +
+'.rail-link:hover, .rail-link.is-active { color: var(--ink); }\n' +
+'.rail-link.is-active { font-weight: 500; }\n' +
+'.rail-num { font-family: "SF Mono", "JetBrains Mono", monospace; font-size: 11px; opacity: 0.55; }\n' +
+'.mobile-nav {\n' +
+'  display: none; position: fixed; top: 58px; left: 0; right: 0; z-index: 350;\n' +
+'  padding: 7px 14px; gap: 6px; overflow-x: auto; scrollbar-width: none;\n' +
+'  background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);\n' +
+'  border-bottom: 1px solid var(--line);\n' +
+'  opacity: 0; pointer-events: none; transition: opacity 0.3s ease;\n' +
+'}\n' +
+'.mobile-nav.is-visible { opacity: 1; pointer-events: auto; }\n' +
+'.mobile-nav::-webkit-scrollbar { display: none; }\n' +
+'.mnav-link {\n' +
+'  flex-shrink: 0; padding: 3px 10px; border-radius: 999px;\n' +
+'  border: 1px solid var(--line); font-size: 11.5px; color: var(--muted); white-space: nowrap;\n' +
+'}\n' +
+'.mnav-link.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }\n' +
+'.mnav-num { font-family: "SF Mono", monospace; margin-right: 4px; opacity: 0.65; }\n' +
+'\n' +
+'/* =====================================================================\n' +
+' * 正文区域 — 极克制纯白苹果级编辑美学\n' +
+' * ===================================================================== */\n' +
+'.main-shell {\n' +
+'  width: 100%; max-width: 960px; margin: 0 auto;\n' +
+'  padding: 0 clamp(20px, 4vw, 48px);\n' +
+'}\n' +
+'section.chapter {\n' +
+'  padding: clamp(80px, 11vw, 136px) 0;\n' +
+'  scroll-margin-top: 64px;\n' +
+'}\n' +
+'.chapter-kicker {\n' +
+'  display: inline-flex; align-items: center; gap: 10px;\n' +
+'  margin-bottom: 28px; font-size: 12px; color: var(--muted);\n' +
+'}\n' +
+'.chapter-kicker .k-num { color: var(--ink); font-weight: 500; }\n' +
+'\n' +
+'/* 02 WORK — 极简 ← ◉ → 轮播 + 苹果级产品展示 */\n' +
+'.work-controls-top {\n' +
+'  display: flex; align-items: center; justify-content: center; gap: 14px;\n' +
+'  margin-bottom: 36px;\n' +
+'}\n' +
+'.arrow-btn {\n' +
+'  appearance: none; cursor: pointer;\n' +
+'  width: 36px; height: 36px; border-radius: 50%;\n' +
+'  border: none; background: var(--surface);\n' +
+'  display: inline-flex; align-items: center; justify-content: center;\n' +
+'  font-size: 14px; color: var(--ink);\n' +
+'  transition: background 0.18s ease, transform 0.18s ease;\n' +
+'}\n' +
+'.arrow-btn:hover { background: var(--surface-strong); transform: scale(1.04); }\n' +
+'.stage-dots { display: inline-flex; align-items: center; gap: 7px; }\n' +
+'.stage-dot {\n' +
+'  appearance: none; border: none; cursor: pointer; padding: 0;\n' +
+'  width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong);\n' +
+'  transition: transform 0.2s ease, background 0.2s ease;\n' +
+'}\n' +
+'.stage-dot.is-active {\n' +
+'  background: var(--ink);\n' +
+'  box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--line-strong);\n' +
+'}\n' +
+'\n' +
+'.spotlight-wrap {\n' +
+'  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);\n' +
+'  gap: clamp(28px, 4vw, 52px); align-items: center;\n' +
+'}\n' +
+'.spotlight-media {\n' +
+'  width: 100%; aspect-ratio: 16 / 10; border-radius: 18px; overflow: hidden;\n' +
+'  background: var(--surface); border: 1px solid var(--line); cursor: pointer;\n' +
+'}\n' +
+'.spotlight-media img {\n' +
+'  width: 100%; height: 100%; object-fit: cover;\n' +
+'  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;\n' +
+'}\n' +
+'.spotlight-media:hover img { transform: scale(1.025); }\n' +
+'.spotlight-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }\n' +
+'.spot-meta-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }\n' +
+'.status-pill {\n' +
+'  display: inline-flex; align-items: center; gap: 6px;\n' +
+'  font-size: 12px; color: var(--muted); white-space: nowrap;\n' +
+'}\n' +
+'.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }\n' +
+'.status-pill.is-building .status-dot { background: var(--build); }\n' +
+'.spot-title {\n' +
+'  margin: 0; font-size: clamp(22px, 2.5vw, 30px); font-weight: 500;\n' +
+'  letter-spacing: -0.028em; line-height: 1.2;\n' +
+'}\n' +
+'.spot-tagline { margin: 0; font-size: 15px; color: var(--ink); line-height: 1.5; }\n' +
+'.spot-desc { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.7; }\n' +
+'.spot-plat { font-size: 12px; color: var(--muted); }\n' +
+'.spot-link-inline {\n' +
+'  appearance: none; border: none; background: transparent; cursor: pointer;\n' +
+'  padding: 2px 0; align-self: flex-start;\n' +
+'  font-size: 13.5px; font-weight: 500; color: var(--ink);\n' +
+'  border-bottom: 1px solid var(--ink);\n' +
+'  transition: opacity 0.18s ease;\n' +
+'}\n' +
+'.spot-link-inline:hover { opacity: 0.65; }\n' +
+'\n' +
+'.dir-list { margin-top: 56px; border-top: 1px solid var(--line); }\n' +
+'.dir-row {\n' +
+'  appearance: none; border: none; background: transparent; cursor: pointer;\n' +
+'  width: 100%; display: grid;\n' +
+'  grid-template-columns: 36px minmax(0, 1.4fr) minmax(0, 1fr) 20px;\n' +
+'  align-items: center; gap: 14px; text-align: left;\n' +
+'  padding: 15px 6px; border-bottom: 1px solid var(--line);\n' +
+'  transition: background 0.18s ease;\n' +
+'}\n' +
+'.dir-row:hover, .dir-row.is-active { background: var(--surface); }\n' +
+'.dir-num { font-family: "SF Mono", monospace; font-size: 11.5px; color: var(--muted); }\n' +
+'.dir-row.is-active .dir-num { color: var(--ink); }\n' +
+'.dir-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n' +
+'.dir-name { font-size: 14.5px; font-weight: 500; color: var(--ink); }\n' +
+'.dir-tag { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n' +
+'.dir-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }\n' +
+'.dir-plat { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n' +
+'.dir-arrow { font-size: 13px; color: var(--muted); justify-self: end; }\n' +
+'\n' +
+'/* 03 居中极简宣言（对应原站第二屏克制排版） */\n' +
+'.editorial-center {\n' +
+'  max-width: 520px; margin: 0 auto; text-align: center;\n' +
+'  display: flex; flex-direction: column; align-items: center; gap: 18px;\n' +
+'}\n' +
+'.editorial-lead {\n' +
+'  margin: 0; font-size: 16px; font-weight: 500; color: var(--ink); letter-spacing: -0.01em;\n' +
+'}\n' +
+'.editorial-body {\n' +
+'  margin: 0; font-size: 15px; line-height: 1.72; color: var(--muted);\n' +
+'}\n' +
+'.editorial-quote {\n' +
+'  margin: 0; font-size: clamp(22px, 2.8vw, 32px); font-weight: 400;\n' +
+'  line-height: 1.38; letter-spacing: -0.025em; color: var(--ink);\n' +
+'  max-width: 680px; text-wrap: balance;\n' +
+'}\n' +
+'.awards-soft {\n' +
+'  display: inline-block; padding: 10px 22px; border-radius: 999px;\n' +
+'  background: var(--surface); color: var(--muted);\n' +
+'  font-size: 12.5px; line-height: 1.45;\n' +
+'}\n' +
+'\n' +
+'/* 04 PLAYGROUND — 液态水银球吉祥物 (致敬 bench-02-mid.jpg) + 玻璃音阶 */\n' +
+'.play-grid {\n' +
+'  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 36px; align-items: center;\n' +
+'}\n' +
+'.orb-stage {\n' +
+'  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;\n' +
+'  padding: 28px 16px; background: var(--bg);\n' +
+'}\n' +
+'.orb-canvas { width: 220px; height: 220px; display: block; cursor: pointer; }\n' +
+'.orb-caption { font-size: 12px; color: var(--muted); }\n' +
+'.chime-grid {\n' +
+'  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;\n' +
+'}\n' +
+'.chime-pad {\n' +
+'  appearance: none; cursor: pointer;\n' +
+'  aspect-ratio: 1.6; border-radius: 12px;\n' +
+'  border: 1px solid var(--line); background: var(--surface);\n' +
+'  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;\n' +
+'  font-size: 13px; font-weight: 500; color: var(--ink);\n' +
+'  transition: transform 0.14s ease, border-color 0.18s ease;\n' +
+'}\n' +
+'.chime-pad span { font-size: 11px; color: var(--muted); font-weight: 400; }\n' +
+'.chime-pad:hover { border-color: var(--line-strong); }\n' +
+'.chime-pad.is-hit { transform: scale(0.95); background: var(--ink); color: var(--bg); }\n' +
+'.chime-pad.is-hit span { color: var(--bg); opacity: 0.7; }\n' +
+'\n' +
+'/* 05 ABOUT & SERVICES */\n' +
+'.stats-grid {\n' +
+'  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;\n' +
+'  padding: 26px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);\n' +
+'  margin: 48px 0 36px;\n' +
+'}\n' +
+'.stat-value { font-size: clamp(24px, 3vw, 36px); font-weight: 500; letter-spacing: -0.03em; }\n' +
+'.stat-label { font-size: 12.5px; color: var(--muted); margin-top: 4px; }\n' +
+'.svc-list { border-top: 1px solid var(--line); }\n' +
+'.svc-row {\n' +
+'  display: grid; grid-template-columns: 40px minmax(0, 200px) minmax(0, 1fr);\n' +
+'  gap: 16px; align-items: baseline; padding: 17px 0; border-bottom: 1px solid var(--line);\n' +
+'}\n' +
+'.svc-num { font-family: "SF Mono", monospace; font-size: 11.5px; color: var(--muted); }\n' +
+'.svc-title { font-size: 15px; font-weight: 500; }\n' +
+'.svc-desc { font-size: 13.5px; color: var(--muted); line-height: 1.65; }\n' +
+'\n' +
+'/* 06 CONTACT & FOOTER */\n' +
+'.contact-block {\n' +
+'  text-align: center; padding: clamp(40px, 6vw, 68px) 0;\n' +
+'  display: flex; flex-direction: column; align-items: center; gap: 18px;\n' +
+'}\n' +
+'.contact-heading {\n' +
+'  margin: 0; font-size: clamp(22px, 3vw, 32px); font-weight: 500;\n' +
+'  letter-spacing: -0.028em; line-height: 1.25; max-width: 560px;\n' +
+'}\n' +
+'.email-btn {\n' +
+'  appearance: none; cursor: pointer;\n' +
+'  display: inline-flex; align-items: center; gap: 8px;\n' +
+'  padding: 11px 22px; border-radius: 999px;\n' +
+'  border: 1px solid var(--ink); background: var(--ink); color: var(--bg);\n' +
+'  font-size: 14px; font-weight: 500;\n' +
+'  transition: opacity 0.18s ease, transform 0.18s ease;\n' +
+'}\n' +
+'.email-btn:hover { opacity: 0.86; transform: translateY(-1px); }\n' +
+'.socials-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }\n' +
+'.social-pill {\n' +
+'  appearance: none; cursor: pointer;\n' +
+'  display: inline-flex; align-items: center; gap: 7px;\n' +
+'  padding: 7px 14px; border-radius: 999px;\n' +
+'  border: 1px solid var(--line); background: transparent;\n' +
+'  font-size: 12.5px; color: var(--ink);\n' +
+'  transition: border-color 0.18s ease;\n' +
+'}\n' +
+'.social-pill:hover { border-color: var(--line-strong); }\n' +
+'.social-val { color: var(--muted); font-size: 12px; }\n' +
+'.site-footer {\n' +
+'  padding: 28px 0 48px; margin-top: 28px; border-top: 1px solid var(--line);\n' +
+'  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;\n' +
+'  font-size: 12px; color: var(--muted);\n' +
+'}\n' +
+'.theme-switch-inline { display: inline-flex; align-items: center; gap: 7px; }\n' +
+'.theme-dot-btn {\n' +
+'  appearance: none; cursor: pointer; width: 16px; height: 16px; border-radius: 50%;\n' +
+'  border: 1px solid var(--line-strong); padding: 0;\n' +
+'}\n' +
+'.theme-dot-btn.is-active { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--ink); }\n' +
+'\n' +
+'/* 产品详情弹窗 & Toast */\n' +
+'.modal-backdrop {\n' +
+'  position: fixed; inset: 0; z-index: 800;\n' +
+'  display: flex; align-items: center; justify-content: center; padding: 20px;\n' +
+'  background: rgba(14, 15, 18, 0.36);\n' +
+'  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);\n' +
+'  opacity: 0; visibility: hidden; pointer-events: none;\n' +
+'  transition: opacity 0.22s ease, visibility 0.22s ease;\n' +
+'}\n' +
+'.modal-backdrop.is-open { opacity: 1; visibility: visible; pointer-events: auto; }\n' +
+'.modal-card {\n' +
+'  width: min(720px, 100%); max-height: min(88vh, 740px); overflow-y: auto;\n' +
+'  border-radius: 22px; background: var(--bg); border: 1px solid var(--line);\n' +
+'  padding: clamp(20px, 3vw, 30px);\n' +
+'  transform: translateY(12px) scale(0.985);\n' +
+'  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);\n' +
+'}\n' +
+'.modal-backdrop.is-open .modal-card { transform: translateY(0) scale(1); }\n' +
+'.modal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }\n' +
+'.modal-close {\n' +
+'  appearance: none; cursor: pointer; padding: 4px 11px; border-radius: 999px;\n' +
+'  border: 1px solid var(--line); background: transparent; font-size: 12px; color: var(--muted);\n' +
+'}\n' +
+'.modal-close:hover { color: var(--ink); border-color: var(--line-strong); }\n' +
+'.modal-img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); margin-bottom: 18px; }\n' +
+'.toast {\n' +
+'  position: fixed; bottom: 26px; left: 50%; transform: translate(-50%, 14px);\n' +
+'  z-index: 950; padding: 8px 16px; border-radius: 999px;\n' +
+'  background: var(--ink); color: var(--bg); font-size: 12.5px;\n' +
+'  opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;\n' +
+'}\n' +
+'.toast.is-show { opacity: 1; transform: translate(-50%, 0); }\n' +
+'\n' +
+'@media (max-width: 1180px) {\n' +
+'  .chapter-rail { display: none; }\n' +
+'  .mobile-nav { display: flex; }\n' +
+'  section.chapter { scroll-margin-top: 102px; }\n' +
+'}\n' +
+'@media (max-width: 820px) {\n' +
+'  .spotlight-wrap { grid-template-columns: 1fr; }\n' +
+'  .play-grid { grid-template-columns: 1fr; }\n' +
+'  .dir-row { grid-template-columns: 30px minmax(0, 1fr) 18px; }\n' +
+'  .dir-meta { display: none; }\n' +
+'  .svc-row { grid-template-columns: 30px minmax(0, 1fr); gap: 6px; }\n' +
+'  .svc-desc { grid-column: 2; }\n' +
+'  .stats-grid { grid-template-columns: 1fr 1fr; }\n' +
+'}\n' +
+'@media (max-width: 540px) {\n' +
+'  .liquid-vessel { width: min(350px, 92vw); height: min(350px, 92vw); }\n' +
+'  .liquid-term-top { padding: 12% 12% 0 12%; }\n' +
+'  .liquid-bar-wrap { padding: 0 9% 10% 9%; }\n' +
+'  .liquid-action-bar { height: 46px; padding: 0 6px 0 10px; }\n' +
+'  .bar-hint { font-size: 11px; gap: 4px; }\n' +
+'  .keycap { padding: 2px 6px; font-size: 10.5px; }\n' +
+'  .chrome-run-btn { height: 30px; padding: 0 11px; font-size: 11.5px; }\n' +
+'  .hero-bottom-bar { padding: 0 18px; bottom: 20px; grid-template-columns: 1fr auto; }\n' +
+'  .sound-pill { grid-column: 1; justify-self: start; height: 36px; font-size: 12px; }\n' +
+'  .sound-seg { height: 26px; padding: 0 10px; font-size: 12px; }\n' +
+'  .skip-intro-btn { grid-column: 2; }\n' +
+'  .stats-grid { grid-template-columns: 1fr; }\n' +
+'  .chime-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n' +
+'}\n' +
+'</style>\n' +
+'</head>\n' +
+'<body>\n' +
+'\n' +
+'<!-- 滚动进入作品区后轻盈浮现的极简导航 -->\n' +
+'<header class="floating-topbar" id="floating-topbar">\n' +
+'  <button type="button" class="ft-brand" id="ft-home-btn">\n' +
+'    <span id="js-brand-name">' + _ltEsc(DATA.name || "林澈") + '</span>\n' +
+'    <span class="mono" style="color:var(--muted);font-size:12px;" id="js-brand-handle">' + _ltEsc(DATA.handle || "@chenlin") + '</span>\n' +
+'  </button>\n' +
+'  <div class="ft-actions">\n' +
+'    <button type="button" class="ft-btn" id="ft-sound-btn">♪ Sound <span id="ft-sound-state">Off</span></button>\n' +
+'    <button type="button" class="ft-btn" id="ft-replay-btn">↺ 重播开场</button>\n' +
+'  </div>\n' +
+'</header>\n' +
+'<nav class="chapter-rail" id="chapter-rail" aria-label="Chapters">' + railHtml + '</nav>\n' +
+'<nav class="mobile-nav" id="mobile-nav" aria-label="Chapters mobile">' + mobileNavHtml + '</nav>\n' +
+'\n' +
+'<!-- 01 HERO: 100% 纯白无杂质画布 + 中央液态光学玻璃终端体 (1:1 复刻) -->\n' +
+'<section class="hero-canvas-section" id="home">\n' +
+'  <div class="liquid-vessel" id="liquid-vessel">\n' +
+'    <canvas class="liquid-canvas" id="liquid-canvas"></canvas>\n' +
+'    <div class="liquid-term-top mono">\n' +
+'      <div class="micro-dots" aria-hidden="true"><i></i><i></i><i></i></div>\n' +
+'      <div class="term-line" id="js-term-prompt">' + _ltEsc(termPrompt) + '</div>\n' +
+'      <div class="term-line" id="js-term-comment">' + _ltEsc(termComment) + '</div>\n' +
+'      <div class="term-line is-cmd"><span class="tilde">~</span>$<span id="js-term-cmd">' + _ltEsc(termCmd) + '</span><span class="term-caret" id="term-caret"></span></div>\n' +
+'      <div class="term-boot-feed" id="term-boot-feed"></div>\n' +
+'    </div>\n' +
+'    <div class="liquid-bar-wrap">\n' +
+'      <div class="liquid-action-bar">\n' +
+'        <span class="bar-hint">' +
+'          <span id="js-press-prefix">' + _ltEsc(pressPrefix) + '</span>' +
+'          <span class="keycap mono" id="js-press-key">' + _ltEsc(pressKey) + '</span>' +
+'          <span id="js-press-suffix">' + _ltEsc(pressSuffix) + '</span>' +
+'        </span>\n' +
+'        <button type="button" class="chrome-run-btn" id="hero-run-btn">' + _ltEsc(runBtnLabel) + '</button>\n' +
+'      </div>\n' +
+'    </div>\n' +
+'  </div>\n' +
+'\n' +
+'  <div class="hero-bottom-bar">\n' +
+'    <div class="sound-pill" role="group" aria-label="Sound control">\n' +
+'      <span class="sound-label">' +
+'        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>' +
+'        <span class="js-sound-title">' + _ltEsc(soundLabels.title || "Sound") + '</span>' +
+'      </span>\n' +
+'      <button type="button" class="sound-seg js-sound-on is-active">' + _ltEsc(soundLabels.on || "On") + '</button>\n' +
+'      <button type="button" class="sound-seg js-sound-off">' + _ltEsc(soundLabels.off || "Off") + '</button>\n' +
+'    </div>\n' +
+'    <button type="button" class="skip-intro-btn" id="skip-intro-btn">' + _ltEsc(DATA.skipIntroLabel || "Skip intro") + '</button>\n' +
+'  </div>\n' +
+'</section>\n' +
+'\n' +
+'<main class="main-shell">\n' +
+'  <!-- 02 WORK: 苹果级极简 ← ◉ → 产品展陈与编号列表 -->\n' +
+'  <section class="chapter" id="work">\n' +
+'    <div class="chapter-kicker mono"><span class="k-num">01</span><span>Launched &amp; building</span></div>\n' +
+'    <div class="work-controls-top">\n' +
+'      <button type="button" class="arrow-btn" id="prev-prod-btn" aria-label="Previous">←</button>\n' +
+'      <div class="stage-dots" id="stage-dots">' + dotsHtml + '</div>\n' +
+'      <button type="button" class="arrow-btn" id="next-prod-btn" aria-label="Next">→</button>\n' +
+'    </div>\n' +
+'    <div class="spotlight-wrap">\n' +
+'      <div class="spotlight-media" id="spot-media">\n' +
+'        <img id="spot-img" src="' + _ltEsc(firstProduct.image || "") + '" alt="' + _ltEsc(firstProduct.name || "") + '">\n' +
+'      </div>\n' +
+'      <div class="spotlight-body">\n' +
+'        <div class="spot-meta-row mono">\n' +
+'          <span class="status-pill is-' + firstStatusClass + '" id="spot-status"><span class="status-dot"></span><span id="spot-status-text">' + _ltEsc(firstProduct.status || "Launched") + '</span></span>\n' +
+'          <span id="spot-year">' + _ltEsc(firstProduct.year || "2026") + '</span>\n' +
+'          <span id="spot-counter">01 / ' + String(Math.max(1, products.length)).padStart(2, "0") + '</span>\n' +
+'        </div>\n' +
+'        <h2 class="spot-title" id="spot-title">' + _ltEsc(firstProduct.name || "") + '</h2>\n' +
+'        <p class="spot-tagline" id="spot-tagline">' + _ltEsc(firstProduct.tagline || "") + '</p>\n' +
+'        <p class="spot-desc" id="spot-desc">' + _ltEsc(firstProduct.description || "") + '</p>\n' +
+'        <div class="spot-plat mono" id="spot-plat">' + _ltEsc(firstProduct.platforms || "") + '</div>\n' +
+'        <button type="button" class="spot-link-inline" id="spot-open-btn">查看产品故事 →</button>\n' +
+'      </div>\n' +
+'    </div>\n' +
+'    <div class="dir-list" id="dir-list">' + dirRowsHtml + '</div>\n' +
+'  </section>\n' +
+'\n' +
+'  <!-- 03 居中极简宣言（高留白苹果编辑感） -->\n' +
+'  <section class="chapter" id="statement">\n' +
+'    <div class="editorial-center">\n' +
+'      <p class="editorial-lead" id="js-hero-statement">' + _ltEsc((DATA.heroStatement || "").replace(/\n/g, " ")) + '</p>\n' +
+'      <p class="editorial-body" id="js-hero-subtext">' + _ltEsc(DATA.heroSubtext || "") + '</p>\n' +
+'      <a href="#contact" class="spot-link-inline" style="align-self:center;" id="js-hero-cta">' + _ltEsc(DATA.ctaLabel || "聊聊合作 →") + '</a>\n' +
+'      <span class="awards-soft" id="js-awards-badge">' + _ltEsc(DATA.awardsBadge || "") + '</span>\n' +
+'    </div>\n' +
+'  </section>\n' +
+'\n' +
+'  <!-- 04 PLAYGROUND: 液态水银球吉祥物 + 五声音阶玻璃钟琴 -->\n' +
+'  <section class="chapter" id="playground">\n' +
+'    <div class="chapter-kicker mono"><span class="k-num">03</span><span>Playground</span></div>\n' +
+'    <div class="play-grid">\n' +
+'      <div class="orb-stage">\n' +
+'        <canvas class="orb-canvas" id="orb-canvas" width="440" height="440"></canvas>\n' +
+'        <span class="orb-caption mono">Move cursor · Click orb</span>\n' +
+'      </div>\n' +
+'      <div>\n' +
+'        <p class="editorial-lead" style="margin-bottom:8px;">五声音阶玻璃钟琴</p>\n' +
+'        <p class="editorial-body" style="margin-bottom:18px;font-size:13.5px;">原生 Web Audio 实时合成泛音，零外部音频依赖。</p>\n' +
+'        <div class="chime-grid">\n' +
+'          <button type="button" class="chime-pad" data-freq="523.25">C5<span>Do</span></button>\n' +
+'          <button type="button" class="chime-pad" data-freq="587.33">D5<span>Re</span></button>\n' +
+'          <button type="button" class="chime-pad" data-freq="659.25">E5<span>Mi</span></button>\n' +
+'          <button type="button" class="chime-pad" data-freq="783.99">G5<span>Sol</span></button>\n' +
+'          <button type="button" class="chime-pad" data-freq="880.00">A5<span>La</span></button>\n' +
+'          <button type="button" class="chime-pad" data-freq="1046.50">C6<span>Do+</span></button>\n' +
+'        </div>\n' +
+'      </div>\n' +
+'    </div>\n' +
+'  </section>\n' +
+'\n' +
+'  <!-- 05 ABOUT -->\n' +
+'  <section class="chapter" id="about">\n' +
+'    <div class="chapter-kicker mono"><span class="k-num">04</span><span>About</span></div>\n' +
+'    <blockquote class="editorial-quote" id="js-manifesto">' + _ltEsc(DATA.manifesto || "") + '</blockquote>\n' +
+'    <div class="stats-grid" id="js-stats">' + statsHtml + '</div>\n' +
+'    <p class="editorial-body" style="max-width:640px;margin-bottom:36px;" id="js-about-bio">' + _ltEsc(aboutObj.bio || "") + '</p>\n' +
+'    <div class="svc-list" id="js-services">' + servicesHtml + '</div>\n' +
+'  </section>\n' +
+'\n' +
+'  <!-- 06 CONTACT -->\n' +
+'  <section class="chapter" id="contact">\n' +
+'    <div class="chapter-kicker mono"><span class="k-num">05</span><span>Contact</span></div>\n' +
+'    <div class="contact-block">\n' +
+'      <h2 class="contact-heading" id="js-contact-heading">' + _ltEsc(contactObj.heading || "一起做一款让人愿意天天打开的小而美产品。") + '</h2>\n' +
+'      <button type="button" class="email-btn mono" id="js-email-btn" data-copy="' + _ltEsc(contactObj.email || "hello@chenlin.studio") + '">' +
+'        <span>' + _ltEsc(contactObj.email || "hello@chenlin.studio") + '</span><span aria-hidden="true">⧉</span>' +
+'      </button>\n' +
+'      <div class="socials-row" id="js-socials">' + socialsHtml + '</div>\n' +
+'    </div>\n' +
+'    <footer class="site-footer">\n' +
+'      <div id="js-footer-copy">© ' + firstYear + ' ' + _ltEsc(DATA.name || "林澈") + ' · 单文件离线运行</div>\n' +
+'      <div class="theme-switch-inline">\n' +
+'        <span class="mono" style="margin-right:4px;">Theme</span>\n' +
+'        <button type="button" class="theme-dot-btn" data-set-theme="pure-prism" title="Pure Prism White" style="background:#FFFFFF;"></button>\n' +
+'        <button type="button" class="theme-dot-btn" data-set-theme="warm-paper" title="Studio Warm Paper" style="background:#F2ECE1;"></button>\n' +
+'        <button type="button" class="theme-dot-btn" data-set-theme="midnight-terminal" title="Midnight Terminal" style="background:#16181D;"></button>\n' +
+'      </div>\n' +
+'    </footer>\n' +
+'  </section>\n' +
+'</main>\n' +
+'\n' +
+'<!-- 产品详情弹窗 -->\n' +
+'<div class="modal-backdrop" id="product-modal" role="dialog" aria-modal="true" aria-label="Product detail">\n' +
+'  <div class="modal-card">\n' +
+'    <div class="modal-top">\n' +
+'      <span class="mono" style="font-size:12px;color:var(--muted);" id="pm-index">01</span>\n' +
+'      <button type="button" class="modal-close mono" id="pm-close">关闭 [ESC]</button>\n' +
+'    </div>\n' +
+'    <img class="modal-img" id="pm-img" src="' + _ltEsc(firstProduct.image || "") + '" alt="' + _ltEsc(firstProduct.name || "") + '">\n' +
+'    <div class="spot-meta-row mono" style="margin-bottom:8px;">\n' +
+'      <span class="status-pill" id="pm-status"><span class="status-dot"></span><span id="pm-status-text"></span></span>\n' +
+'      <span id="pm-year"></span>\n' +
+'      <span id="pm-plat"></span>\n' +
+'    </div>\n' +
+'    <h3 class="spot-title" id="pm-title" style="margin-bottom:8px;"></h3>\n' +
+'    <p class="spot-tagline" id="pm-tagline" style="margin-bottom:10px;"></p>\n' +
+'    <p class="spot-desc" id="pm-desc" style="margin-bottom:18px;"></p>\n' +
+'    <a href="#" class="spot-link-inline" id="pm-link" style="display:none;" target="_blank" rel="noopener noreferrer">访问项目 ↗</a>\n' +
+'  </div>\n' +
+'</div>\n' +
+'\n' +
+'<div class="toast" id="toast" role="status" aria-live="polite"></div>\n' +
+'\n' +
+'<script>\n' +
+'/* 【个人数据区】修改此处字段即可自定义整站全部文字与作品 */\n' +
+'window.__SITE_DATA__ = ' + safeJson + ';\n' +
+'\n' +
+'(function () {\n' +
+'  var DATA = window.__SITE_DATA__ || {};\n' +
+'  var activeIdx = 0;\n' +
+'  var soundOn = true;\n' +
+'  var audioCtx = null;\n' +
+'  var bootTimers = [];\n' +
+'  var THEMES = ["pure-prism", "warm-paper", "midnight-terminal"];\n' +
+'\n' +
+'  function $(id) { return document.getElementById(id); }\n' +
+'  function esc(s) {\n' +
+'    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");\n' +
+'  }\n' +
+'  function safeUrl(u) {\n' +
+'    var v = String(u == null ? "" : u).trim();\n' +
+'    return /^(https?:\\/\\/|mailto:|tel:|#|\\/)/i.test(v) ? v : "";\n' +
+'  }\n' +
+'  function showToast(msg) {\n' +
+'    var el = $("toast"); if (!el) return;\n' +
+'    el.textContent = msg; el.classList.add("is-show");\n' +
+'    clearTimeout(showToast._t);\n' +
+'    showToast._t = setTimeout(function () { el.classList.remove("is-show"); }, 1800);\n' +
+'  }\n' +
+'  function copyText(txt) {\n' +
+'    if (!txt) return;\n' +
+'    if (navigator.clipboard && navigator.clipboard.writeText) {\n' +
+'      navigator.clipboard.writeText(txt).then(function () { showToast("已复制：" + txt); }).catch(function () { fallbackCopy(txt); });\n' +
+'    } else { fallbackCopy(txt); }\n' +
+'  }\n' +
+'  function fallbackCopy(txt) {\n' +
+'    var ta = document.createElement("textarea");\n' +
+'    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";\n' +
+'    document.body.appendChild(ta); ta.select();\n' +
+'    try { document.execCommand("copy"); showToast("已复制：" + txt); } catch (e) {}\n' +
+'    document.body.removeChild(ta);\n' +
+'  }\n' +
+'\n' +
+'  /* ---------- Web Audio 原生合成轻敲/玻璃泛音 ---------- */\n' +
+'  function ensureAudio() {\n' +
+'    if (!audioCtx) {\n' +
+'      var AC = window.AudioContext || window.webkitAudioContext;\n' +
+'      if (AC) audioCtx = new AC();\n' +
+'    }\n' +
+'    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function () {});\n' +
+'    return audioCtx;\n' +
+'  }\n' +
+'  function playTone(freq, dur, gainPeak, type) {\n' +
+'    if (!soundOn) return;\n' +
+'    var ctx = ensureAudio(); if (!ctx) return;\n' +
+'    try {\n' +
+'      var now = ctx.currentTime;\n' +
+'      var osc = ctx.createOscillator(), g = ctx.createGain();\n' +
+'      osc.type = type || "sine";\n' +
+'      osc.frequency.setValueAtTime(freq, now);\n' +
+'      g.gain.setValueAtTime(0.0001, now);\n' +
+'      g.gain.exponentialRampToValueAtTime(gainPeak || 0.055, now + 0.012);\n' +
+'      g.gain.exponentialRampToValueAtTime(0.0001, now + (dur || 0.16));\n' +
+'      osc.connect(g); g.connect(ctx.destination);\n' +
+'      osc.start(now); osc.stop(now + (dur || 0.16) + 0.02);\n' +
+'    } catch (e) {}\n' +
+'  }\n' +
+'  function playClick() { playTone(680, 0.045, 0.022, "triangle"); }\n' +
+'  function playChime(freq) { playTone(freq || 783.99, 0.42, 0.07, "sine"); }\n' +
+'  function syncSoundUI() {\n' +
+'    var sl = DATA.soundLabels || { title: "Sound", on: "On", off: "Off" };\n' +
+'    Array.prototype.forEach.call(document.querySelectorAll(".js-sound-title"), function (el) { el.textContent = sl.title || "Sound"; });\n' +
+'    Array.prototype.forEach.call(document.querySelectorAll(".js-sound-on"), function (el) {\n' +
+'      el.textContent = sl.on || "On"; el.classList.toggle("is-active", soundOn);\n' +
+'    });\n' +
+'    Array.prototype.forEach.call(document.querySelectorAll(".js-sound-off"), function (el) {\n' +
+'      el.textContent = sl.off || "Off"; el.classList.toggle("is-active", !soundOn);\n' +
+'    });\n' +
+'    if ($("ft-sound-state")) $("ft-sound-state").textContent = soundOn ? (sl.on || "On") : (sl.off || "Off");\n' +
+'  }\n' +
+'  function setSound(v) {\n' +
+'    soundOn = !!v;\n' +
+'    if (soundOn) { ensureAudio(); playChime(659.25); }\n' +
+'    syncSoundUI();\n' +
+'  }\n' +
+'\n' +
+'  /* ---------- 主题切换 ---------- */\n' +
+'  function applyTheme(t) {\n' +
+'    if (THEMES.indexOf(t) < 0) t = "pure-prism";\n' +
+'    DATA.theme = t;\n' +
+'    document.documentElement.setAttribute("data-theme", t);\n' +
+'    Array.prototype.forEach.call(document.querySelectorAll("[data-set-theme]"), function (b) {\n' +
+'      b.classList.toggle("is-active", b.getAttribute("data-set-theme") === t);\n' +
+'    });\n' +
+'  }\n' +
+'\n' +
+'  /* =====================================================================\n' +
+'   * 核心视觉引擎：WebGL GLSL 液态光学玻璃终端体 (含高保真 Canvas 2D 兜底)\n' +
+'   * 1:1 复刻有机波动圆角方形 + 银灰雾面 + 左下黑洞光学折射与橙蓝彩虹色散\n' +
+'   * ===================================================================== */\n' +
+'  function initLiquidTerminalShader() {\n' +
+'    var canvas = $("liquid-canvas");\n' +
+'    if (!canvas) return;\n' +
+'    var gl = null;\n' +
+'    try {\n' +
+'      gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: true }) ||\n' +
+'           canvas.getContext("experimental-webgl", { alpha: true, premultipliedAlpha: false, antialias: true });\n' +
+'    } catch (e) { gl = null; }\n' +
+'\n' +
+'    var pointer = { x: 0, y: 0, tx: 0, ty: 0, pulse: 0 };\n' +
+'    window.addEventListener("pointermove", function (e) {\n' +
+'      pointer.tx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;\n' +
+'      pointer.ty = -(e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;\n' +
+'    }, { passive: true });\n' +
+'    window.__pulseLiquidVessel = function () { pointer.pulse = 1.0; };\n' +
+'\n' +
+'    if (!gl) { initLiquidCanvas2DFallback(canvas, pointer); return; }\n' +
+'\n' +
+'    var vsSrc = "attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }";\n' +
+'    var fsSrc = [\n' +
+'      "precision highp float;",\n' +
+'      "varying vec2 vUv;",\n' +
+'      "uniform float uTime;",\n' +
+'      "uniform vec2 uMouse;",\n' +
+'      "uniform float uPulse;",\n' +
+'      "uniform float uWarm;",\n' +
+'      "float sdRoundBox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }",\n' +
+'      "void main(){",\n' +
+'      "  vec2 p = (vUv - 0.5) * 2.0;",\n' +
+'      "  float t = uTime;",\n' +
+'      "  vec2 w = p;",\n' +
+'      "  /* 柔和有机液态边缘波动（复刻原站微S型左右边与圆润上下边） */",\n' +
+'      "  w.x += 0.032 * sin(p.y * 2.15 + 0.50 + t * 0.40) + 0.012 * cos(p.y * 3.8 - t * 0.25);",\n' +
+'      "  w.y += 0.011 * cos(p.x * 1.95 - 0.35 + t * 0.34) + 0.008 * sin(p.x * 3.6 + t * 0.28);",\n' +
+'      "  w -= uMouse * 0.015 * (1.0 - smoothstep(0.0, 1.2, length(p)));",\n' +
+'      "  w *= 1.0 - uPulse * 0.028;",\n' +
+'      "  float d = sdRoundBox(w, vec2(0.755, 0.755), 0.195);",\n' +
+'      "  float alpha = 1.0 - smoothstep(-0.008, 0.008, d);",\n' +
+'      "  if (alpha < 0.002) discard;",\n' +
+'      "  /* 高级银灰 / 烟灰 / 珍珠蓝雾面玻璃底色 */",\n' +
+'      "  vec3 col = mix(vec3(0.79, 0.81, 0.86), vec3(0.61, 0.62, 0.67), smoothstep(-0.55, 0.55, w.y));",\n' +
+'      "  /* 左上柔亮雾面区域保证纯白等宽文字清透 */",\n' +
+'      "  float tlGlow = exp(-dot(w - vec2(-0.52, 0.38), w - vec2(-0.52, 0.38)) * 2.4);",\n' +
+'      "  col = mix(col, vec3(0.69, 0.71, 0.74), tlGlow * 0.58);",\n' +
+'      "  /* 右侧深邃烟灰折光脊线与淡冰蓝边缘 */",\n' +
+'      "  float ridge = exp(-pow((w.x - 0.42 - 0.08 * sin(w.y * 2.0 + t * 0.25)) / 0.26, 2.0)) * smoothstep(-0.55, 0.42, w.y + 0.2);",\n' +
+'      "  col = mix(col, vec3(0.28, 0.29, 0.34), ridge * 0.58);",\n' +
+'      "  float rightEdge = smoothstep(0.45, 0.79, w.x);",\n' +
+'      "  col = mix(col, vec3(0.81, 0.84, 0.92), rightEdge * 0.68);",\n' +
+'      "  /* 顶部柔雾高光与左下角外缘极光白 */",\n' +
+'      "  float botRightIce = exp(-dot(w - vec2(0.46, -0.46), w - vec2(0.46, -0.46)) * 1.9);",\n' +
+'      "  col = mix(col, vec3(0.83, 0.86, 0.94), botRightIce * 0.72);",\n' +
+'      "  float leftRim = smoothstep(-0.58, -0.78, w.x);",\n' +
+'      "  col = mix(col, vec3(0.86, 0.90, 0.95), leftRim * 0.55);",\n' +
+'      "  /* 内部微妙丝滑体积明暗波纹 */",\n' +
+'      "  float sheen = 0.055 * sin(w.x * 2.8 - w.y * 2.2 + t * 0.45) + 0.03 * cos(w.y * 4.5 + t * 0.3);",\n' +
+'      "  col += sheen;",\n' +
+'      "  /* 标志性左下黑洞光学折射场 + 物理级薄膜橙蓝彩虹色散光晕 */",\n' +
+'      "  vec2 bc = vec2(-0.27, -0.62) + uMouse * 0.03 + vec2(0.015 * sin(t * 0.5), 0.012 * cos(t * 0.45));",\n' +
+'      "  vec2 bp = w - bc;",\n' +
+'      "  bp.x *= 1.12;",\n' +
+'      "  bp.y += 0.14 * bp.x * bp.x;",\n' +
+'      "  float rad = length(bp * vec2(1.0, 0.86)) - 0.036 * sin(atan(bp.y, bp.x) * 2.0 + 0.65 + t * 0.28);",\n' +
+'      "  float haloT = clamp((rad - 0.355) / 0.225, 0.0, 1.0);",\n' +
+'      "  /* 色散色谱：深黑 -> 午夜蓝 -> 炽橙金 -> 奶白高光 -> 冰川蓝 -> 银白雾 */",\n' +
+'      "  vec3 voidCol = vec3(0.06, 0.062, 0.082);",\n' +
+'      "  float coreLift = exp(-dot(w - vec2(-0.34, -0.76), w - vec2(-0.34, -0.76)) * 5.2);",\n' +
+'      "  voidCol = mix(voidCol, vec3(0.16, 0.14, 0.18), coreLift * 0.65);",\n' +
+'      "  vec3 rimIndigo = vec3(0.09, 0.14, 0.30);",\n' +
+'      "  vec3 rimOrange = mix(vec3(0.92, 0.42, 0.14), vec3(0.95, 0.55, 0.16), uWarm);",\n' +
+'      "  vec3 rimGold   = vec3(0.99, 0.86, 0.52);",\n' +
+'      "  vec3 rimCyan   = vec3(0.30, 0.59, 0.90);",\n' +
+'      "  vec3 rimWhite  = vec3(0.97, 0.98, 1.00);",\n' +
+'      "  vec3 spec = mix(voidCol, rimIndigo, smoothstep(0.00, 0.13, haloT));",\n' +
+'      "  spec = mix(spec, rimOrange, smoothstep(0.10, 0.25, haloT));",\n' +
+'      "  spec = mix(spec, rimGold,   smoothstep(0.22, 0.36, haloT));",\n' +
+'      "  spec = mix(spec, rimWhite,  smoothstep(0.32, 0.46, haloT));",\n' +
+'      "  spec = mix(spec, rimCyan,   smoothstep(0.42, 0.58, haloT));",\n' +
+'      "  spec = mix(spec, vec3(0.88, 0.91, 0.96), smoothstep(0.55, 0.82, haloT));",\n' +
+'      "  float maskDisp = 1.0 - smoothstep(0.56, 0.98, haloT);",\n' +
+'      "  /* 让左下黑洞与色散带紧贴并自然融入终端体下半部分 */",\n' +
+'      "  col = mix(col, spec, maskDisp * (1.0 - smoothstep(0.22, 0.52, w.y) * 0.15));",\n' +
+'      "  /* 底部右侧微弱二次彩虹折射尾光 */",\n' +
+'      "  float secBand = exp(-pow((w.y + 0.72) / 0.065, 2.0)) * smoothstep(-0.18, 0.24, w.x) * (1.0 - smoothstep(0.26, 0.56, w.x));",\n' +
+'      "  vec3 secCol = mix(vec3(0.92, 0.56, 0.28), vec3(0.38, 0.68, 0.98), smoothstep(-0.08, 0.38, w.x));",\n' +
+'      "  col = mix(col, secCol, secBand * 0.58);",\n' +
+'      "  gl_FragColor = vec4(clamp(col, 0.0, 1.0), alpha);",\n' +
+'      "}"\n' +
+'    ].join("\\n");\n' +
+'\n' +
+'    function compile(type, src) {\n' +
+'      var s = gl.createShader(type);\n' +
+'      gl.shaderSource(s, src); gl.compileShader(s);\n' +
+'      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;\n' +
+'    }\n' +
+'    var vs = compile(gl.VERTEX_SHADER, vsSrc);\n' +
+'    var fs = compile(gl.FRAGMENT_SHADER, fsSrc);\n' +
+'    if (!vs || !fs) { initLiquidCanvas2DFallback(canvas, pointer); return; }\n' +
+'    var prog = gl.createProgram();\n' +
+'    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);\n' +
+'    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { initLiquidCanvas2DFallback(canvas, pointer); return; }\n' +
+'    gl.useProgram(prog);\n' +
+'    var buf = gl.createBuffer();\n' +
+'    gl.bindBuffer(gl.ARRAY_BUFFER, buf);\n' +
+'    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);\n' +
+'    var loc = gl.getAttribLocation(prog, "aPos");\n' +
+'    gl.enableVertexAttribArray(loc);\n' +
+'    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);\n' +
+'    var uTime = gl.getUniformLocation(prog, "uTime");\n' +
+'    var uMouse = gl.getUniformLocation(prog, "uMouse");\n' +
+'    var uPulse = gl.getUniformLocation(prog, "uPulse");\n' +
+'    var uWarm = gl.getUniformLocation(prog, "uWarm");\n' +
+'\n' +
+'    function resize() {\n' +
+'      var r = canvas.getBoundingClientRect();\n' +
+'      var dpr = Math.min(window.devicePixelRatio || 1, 2);\n' +
+'      var w = Math.max(2, Math.round(r.width * dpr));\n' +
+'      var h = Math.max(2, Math.round(r.height * dpr));\n' +
+'      if (canvas.width !== w || canvas.height !== h) {\n' +
+'        canvas.width = w; canvas.height = h;\n' +
+'        gl.viewport(0, 0, w, h);\n' +
+'      }\n' +
+'    }\n' +
+'    resize(); window.addEventListener("resize", resize);\n' +
+'    var start = performance.now();\n' +
+'    function render(now) {\n' +
+'      pointer.x += (pointer.tx - pointer.x) * 0.06;\n' +
+'      pointer.y += (pointer.ty - pointer.y) * 0.06;\n' +
+'      pointer.pulse *= 0.90;\n' +
+'      gl.clearColor(0, 0, 0, 0);\n' +
+'      gl.clear(gl.COLOR_BUFFER_BIT);\n' +
+'      gl.uniform1f(uTime, (now - start) * 0.001);\n' +
+'      gl.uniform2f(uMouse, pointer.x, pointer.y);\n' +
+'      gl.uniform1f(uPulse, pointer.pulse);\n' +
+'      gl.uniform1f(uWarm, document.documentElement.getAttribute("data-theme") === "warm-paper" ? 1.0 : 0.0);\n' +
+'      gl.drawArrays(gl.TRIANGLES, 0, 6);\n' +
+'      requestAnimationFrame(render);\n' +
+'    }\n' +
+'    requestAnimationFrame(render);\n' +
+'  }\n' +
+'\n' +
+'  function initLiquidCanvas2DFallback(canvas, pointer) {\n' +
+'    var ctx = canvas.getContext("2d"); if (!ctx) return;\n' +
+'    function draw(now) {\n' +
+'      var r = canvas.getBoundingClientRect();\n' +
+'      var dpr = Math.min(window.devicePixelRatio || 1, 2);\n' +
+'      var w = Math.max(2, r.width), h = Math.max(2, r.height);\n' +
+'      if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }\n' +
+'      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n' +
+'      ctx.clearRect(0, 0, w, h);\n' +
+'      var t = now * 0.001, pad = w * 0.12, bw = w - pad * 2, bh = h - pad * 2, rad = bw * 0.12;\n' +
+'      ctx.save();\n' +
+'      ctx.beginPath();\n' +
+'      ctx.moveTo(pad + rad, pad);\n' +
+'      ctx.quadraticCurveTo(w * 0.5, pad - 5 + Math.sin(t) * 3, pad + bw - rad, pad);\n' +
+'      ctx.quadraticCurveTo(pad + bw, pad, pad + bw, pad + rad);\n' +
+'      ctx.bezierCurveTo(pad + bw + 8, h * 0.36, pad + bw - 8, h * 0.65, pad + bw, pad + bh - rad);\n' +
+'      ctx.quadraticCurveTo(pad + bw, pad + bh, pad + bw - rad, pad + bh);\n' +
+'      ctx.quadraticCurveTo(w * 0.5, pad + bh + 4, pad + rad, pad + bh);\n' +
+'      ctx.quadraticCurveTo(pad, pad + bh, pad, pad + bh - rad);\n' +
+'      ctx.bezierCurveTo(pad - 9, h * 0.62, pad + 8, h * 0.34, pad, pad + rad);\n' +
+'      ctx.quadraticCurveTo(pad, pad, pad + rad, pad);\n' +
+'      ctx.closePath(); ctx.clip();\n' +
+'      var g1 = ctx.createLinearGradient(pad, pad, pad + bw, pad + bh);\n' +
+'      g1.addColorStop(0, "#B8BDC9"); g1.addColorStop(0.45, "#8E93A1"); g1.addColorStop(0.75, "#5A5D68"); g1.addColorStop(1, "#D7DCEF");\n' +
+'      ctx.fillStyle = g1; ctx.fillRect(0, 0, w, h);\n' +
+'      var cx = w * 0.38, cy = h * 0.80, br = w * 0.42;\n' +
+'      var g2 = ctx.createRadialGradient(cx, cy, br * 0.34, cx, cy, br);\n' +
+'      g2.addColorStop(0.0, "#101116");\n' +
+'      g2.addColorStop(0.32, "#1C2748");\n' +
+'      g2.addColorStop(0.44, "#EA6D27");\n' +
+'      g2.addColorStop(0.52, "#FFE39C");\n' +
+'      g2.addColorStop(0.60, "#FFFFFF");\n' +
+'      g2.addColorStop(0.70, "#5B9CE8");\n' +
+'      g2.addColorStop(1.0, "rgba(218,225,240,0)");\n' +
+'      ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h);\n' +
+'      ctx.restore();\n' +
+'      requestAnimationFrame(draw);\n' +
+'    }\n' +
+'    requestAnimationFrame(draw);\n' +
+'  }\n' +
+'\n' +
+'  /* ---------- Playground 液态水银球吉祥物 (致敬 bench-02-mid.jpg) ---------- */\n' +
+'  function initChromeOrb() {\n' +
+'    var canvas = $("orb-canvas"); if (!canvas) return;\n' +
+'    var ctx = canvas.getContext("2d"); if (!ctx) return;\n' +
+'    var mx = 0, my = 0, tmx = 0, tmy = 0, blink = 0, bounce = 0;\n' +
+'    window.addEventListener("pointermove", function (e) {\n' +
+'      var r = canvas.getBoundingClientRect();\n' +
+'      tmx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 260));\n' +
+'      tmy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 260));\n' +
+'    }, { passive: true });\n' +
+'    canvas.addEventListener("click", function () {\n' +
+'      bounce = 1; playChime(880);\n' +
+'    });\n' +
+'    setInterval(function () {\n' +
+'      blink = 1; setTimeout(function () { blink = 0; }, 140);\n' +
+'    }, 3600);\n' +
+'    function frame(now) {\n' +
+'      var t = now * 0.001;\n' +
+'      mx += (tmx - mx) * 0.1; my += (tmy - my) * 0.1; bounce *= 0.88;\n' +
+'      var w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2 + Math.sin(t * 1.6) * 8 - bounce * 18;\n' +
+'      var rx = 148 + bounce * 14, ry = 134 - bounce * 10;\n' +
+'      ctx.clearRect(0, 0, w, h);\n' +
+'      ctx.save();\n' +
+'      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.clip();\n' +
+'      var base = ctx.createRadialGradient(cx - 48, cy - 52, 16, cx, cy, 175);\n' +
+'      base.addColorStop(0, "#FFFFFF");\n' +
+'      base.addColorStop(0.28, "#D4D9E4");\n' +
+'      base.addColorStop(0.58, "#8F96A8");\n' +
+'      base.addColorStop(0.84, "#C9D0DF");\n' +
+'      base.addColorStop(1, "#7B8296");\n' +
+'      ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);\n' +
+'      /* 金属水银彩虹焦散波带 */\n' +
+'      for (var i = 0; i < 3; i++) {\n' +
+'        ctx.save();\n' +
+'        ctx.beginPath();\n' +
+'        var yy = cy - 68 + i * 64 + Math.sin(t * 1.1 + i) * 14;\n' +
+'        ctx.moveTo(cx - rx, yy);\n' +
+'        ctx.bezierCurveTo(cx - 50, yy - 48, cx + 60, yy + 52, cx + rx, yy - 12);\n' +
+'        ctx.lineWidth = 10; ctx.strokeStyle = i === 1 ? "rgba(235,120,58,0.42)" : "rgba(74,140,235,0.46)";\n' +
+'        ctx.stroke();\n' +
+'        ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,0.85)";\n' +
+'        ctx.stroke();\n' +
+'        ctx.restore();\n' +
+'      }\n' +
+'      ctx.restore();\n' +
+'      /* 灵动大眼睛与小嘴 */\n' +
+'      var ex = mx * 16, ey = my * 12, eh = blink ? 3 : 30;\n' +
+'      [cx - 46 + ex, cx + 38 + ex].forEach(function (ox, idx) {\n' +
+'        ctx.save();\n' +
+'        ctx.translate(ox, cy + 4 + ey);\n' +
+'        ctx.rotate(idx === 0 ? -0.14 : 0.14);\n' +
+'        ctx.fillStyle = "#111216";\n' +
+'        ctx.beginPath(); ctx.ellipse(0, 0, 22, eh, 0, 0, Math.PI * 2); ctx.fill();\n' +
+'        if (!blink) {\n' +
+'          ctx.fillStyle = "#FFFFFF";\n' +
+'          ctx.beginPath(); ctx.ellipse(-7, -10, 6, 8, 0.2, 0, Math.PI * 2); ctx.fill();\n' +
+'          ctx.beginPath(); ctx.arc(7, 9, 2.8, 0, Math.PI * 2); ctx.fill();\n' +
+'        }\n' +
+'        ctx.restore();\n' +
+'      });\n' +
+'      ctx.fillStyle = "#111216";\n' +
+'      ctx.beginPath(); ctx.ellipse(cx - 2 + ex * 0.9, cy + 42 + ey * 0.9, 15, 7, 0, 0, Math.PI * 2); ctx.fill();\n' +
+'      requestAnimationFrame(frame);\n' +
+'    }\n' +
+'    requestAnimationFrame(frame);\n' +
+'  }\n' +
+'\n' +
+'  /* ---------- 点击 Run / 回车 / Skip intro 平滑启动进入作品区 ---------- */\n' +
+'  function clearBootTimers() { while (bootTimers.length) clearTimeout(bootTimers.pop()); }\n' +
+'  function launchToWork(immediate) {\n' +
+'    clearBootTimers();\n' +
+'    if (typeof window.__pulseLiquidVessel === "function") window.__pulseLiquidVessel();\n' +
+'    var vessel = $("liquid-vessel");\n' +
+'    var feed = $("term-boot-feed");\n' +
+'    var workEl = $("work");\n' +
+'    if (immediate) {\n' +
+'      playClick();\n' +
+'      if (workEl) workEl.scrollIntoView({ behavior: "smooth" });\n' +
+'      return;\n' +
+'    }\n' +
+'    playChime(587.33);\n' +
+'    if (vessel) vessel.classList.add("is-launching");\n' +
+'    var lines = Array.isArray(DATA.terminalLines) && DATA.terminalLines.length\n' +
+'      ? DATA.terminalLines\n' +
+'      : ["✓ mounting studio apps", "✓ audio ready", "✓ launching portfolio"];\n' +
+'    if (feed) {\n' +
+'      feed.innerHTML = "";\n' +
+'      lines.slice(0, 3).forEach(function (ln, i) {\n' +
+'        var d = document.createElement("div");\n' +
+'        d.textContent = ln;\n' +
+'        feed.appendChild(d);\n' +
+'        bootTimers.push(setTimeout(function () {\n' +
+'          d.classList.add("is-in");\n' +
+'          playTone(620 + i * 90, 0.08, 0.025, "sine");\n' +
+'        }, 40 + i * 160));\n' +
+'      });\n' +
+'    }\n' +
+'    bootTimers.push(setTimeout(function () {\n' +
+'      if (vessel) vessel.classList.remove("is-launching");\n' +
+'      if (workEl) workEl.scrollIntoView({ behavior: "smooth" });\n' +
+'    }, 640));\n' +
+'  }\n' +
+'  function replayHero() {\n' +
+'    clearBootTimers();\n' +
+'    var feed = $("term-boot-feed");\n' +
+'    if (feed) feed.innerHTML = "";\n' +
+'    window.scrollTo({ top: 0, behavior: "smooth" });\n' +
+'    if (typeof window.__pulseLiquidVessel === "function") window.__pulseLiquidVessel();\n' +
+'    playChime(523.25);\n' +
+'  }\n' +
+'\n' +
+'  /* ---------- 产品展陈与编号列表 ---------- */\n' +
+'  function renderSpotlight(idx) {\n' +
+'    var prods = Array.isArray(DATA.products) ? DATA.products : [];\n' +
+'    if (!prods.length) return;\n' +
+'    activeIdx = ((idx % prods.length) + prods.length) % prods.length;\n' +
+'    var p = prods[activeIdx];\n' +
+'    var st = String(p.status || "Launched").toLowerCase() === "building" ? "building" : "launched";\n' +
+'    var img = $("spot-img");\n' +
+'    if (img) {\n' +
+'      img.style.opacity = "0.28";\n' +
+'      img.src = p.image || ""; img.alt = p.name || "";\n' +
+'      setTimeout(function () { img.style.opacity = "1"; }, 40);\n' +
+'    }\n' +
+'    if ($("spot-status")) $("spot-status").className = "status-pill is-" + st;\n' +
+'    if ($("spot-status-text")) $("spot-status-text").textContent = p.status || "Launched";\n' +
+'    if ($("spot-year")) $("spot-year").textContent = p.year || "";\n' +
+'    if ($("spot-counter")) $("spot-counter").textContent = String(activeIdx + 1).padStart(2, "0") + " / " + String(prods.length).padStart(2, "0");\n' +
+'    if ($("spot-title")) $("spot-title").textContent = p.name || "";\n' +
+'    if ($("spot-tagline")) $("spot-tagline").textContent = p.tagline || "";\n' +
+'    if ($("spot-desc")) $("spot-desc").textContent = p.description || "";\n' +
+'    if ($("spot-plat")) $("spot-plat").textContent = p.platforms || "";\n' +
+'    Array.prototype.forEach.call(document.querySelectorAll(".stage-dot"), function (d, i) { d.classList.toggle("is-active", i === activeIdx); });\n' +
+'    Array.prototype.forEach.call(document.querySelectorAll(".dir-row"), function (r, i) { r.classList.toggle("is-active", i === activeIdx); });\n' +
+'  }\n' +
+'\n' +
+'  function rebuildLists() {\n' +
+'    var prods = Array.isArray(DATA.products) ? DATA.products : [];\n' +
+'    var dots = $("stage-dots");\n' +
+'    if (dots) {\n' +
+'      dots.innerHTML = prods.map(function (_, i) {\n' +
+'        return \'<button type="button" class="stage-dot\' + (i === activeIdx ? " is-active" : "") + \'" data-dot="\' + i + \'" aria-label="Product \' + (i + 1) + \'"></button>\';\n' +
+'      }).join("");\n' +
+'    }\n' +
+'    var dir = $("dir-list");\n' +
+'    if (dir) {\n' +
+'      dir.innerHTML = prods.map(function (p, i) {\n' +
+'        var st = String(p.status || "Launched").toLowerCase() === "building" ? "building" : "launched";\n' +
+'        return \'<button type="button" class="dir-row\' + (i === activeIdx ? " is-active" : "") + \'" data-idx="\' + i + \'">\' +\n' +
+'          \'<span class="dir-num">\' + esc(p.id || String(i + 1).padStart(2, "0")) + \'</span>\' +\n' +
+'          \'<span class="dir-main"><span class="dir-name">\' + esc(p.name || "") + \'</span><span class="dir-tag">\' + esc(p.tagline || "") + \'</span></span>\' +\n' +
+'          \'<span class="dir-meta"><span class="status-pill is-\' + st + \'"><span class="status-dot"></span>\' + esc(p.status || "Launched") + \'</span><span class="dir-plat">\' + esc(p.platforms || "") + \'</span></span>\' +\n' +
+'          \'<span class="dir-arrow" aria-hidden="true">↗</span></button>\';\n' +
+'      }).join("");\n' +
+'    }\n' +
+'    if (activeIdx >= prods.length) activeIdx = 0;\n' +
+'    renderSpotlight(activeIdx);\n' +
+'  }\n' +
+'\n' +
+'  function applyAllData(nextData) {\n' +
+'    DATA = JSON.parse(JSON.stringify(nextData || {}));\n' +
+'    window.__SITE_DATA__ = DATA;\n' +
+'    applyTheme(DATA.theme || "pure-prism");\n' +
+'    document.title = (DATA.name || "林澈") + " — " + (DATA.role || "");\n' +
+'    if ($("js-brand-name")) $("js-brand-name").textContent = DATA.name || "";\n' +
+'    if ($("js-brand-handle")) $("js-brand-handle").textContent = DATA.handle || "";\n' +
+'    if ($("js-term-prompt")) $("js-term-prompt").textContent = DATA.terminalPrompt || "";\n' +
+'    if ($("js-term-comment")) $("js-term-comment").textContent = DATA.terminalComment || "";\n' +
+'    if ($("js-term-cmd")) $("js-term-cmd").textContent = DATA.terminalCommand || "";\n' +
+'    if ($("js-press-prefix")) $("js-press-prefix").textContent = DATA.pressPrefix || "Press";\n' +
+'    if ($("js-press-key")) $("js-press-key").textContent = DATA.pressKey || "return ↵";\n' +
+'    if ($("js-press-suffix")) $("js-press-suffix").textContent = DATA.pressSuffix || "to run";\n' +
+'    if ($("hero-run-btn")) $("hero-run-btn").textContent = DATA.runBtnLabel || "Run ↵";\n' +
+'    if ($("skip-intro-btn")) $("skip-intro-btn").textContent = DATA.skipIntroLabel || "Skip intro";\n' +
+'    if ($("js-hero-statement")) $("js-hero-statement").textContent = String(DATA.heroStatement || "").replace(/\\n/g, " ");\n' +
+'    if ($("js-hero-subtext")) $("js-hero-subtext").textContent = DATA.heroSubtext || "";\n' +
+'    if ($("js-hero-cta")) $("js-hero-cta").textContent = DATA.ctaLabel || "";\n' +
+'    if ($("js-awards-badge")) $("js-awards-badge").textContent = DATA.awardsBadge || "";\n' +
+'    if ($("js-manifesto")) $("js-manifesto").textContent = DATA.manifesto || "";\n' +
+'    var ab = DATA.about || {};\n' +
+'    if ($("js-about-bio")) $("js-about-bio").textContent = ab.bio || "";\n' +
+'    if ($("js-stats")) {\n' +
+'      $("js-stats").innerHTML = (ab.stats || []).map(function (s) {\n' +
+'        return \'<div class="stat-item"><div class="stat-value">\' + esc(s.value || "") + \'</div><div class="stat-label">\' + esc(s.label || "") + \'</div></div>\';\n' +
+'      }).join("");\n' +
+'    }\n' +
+'    if ($("js-services")) {\n' +
+'      $("js-services").innerHTML = (ab.services || []).map(function (sv, i) {\n' +
+'        return \'<div class="svc-row"><span class="svc-num">\' + esc(sv.num || String(i + 1).padStart(2, "0")) + \'</span><div class="svc-title">\' + esc(sv.title || "") + \'</div><div class="svc-desc">\' + esc(sv.desc || "") + \'</div></div>\';\n' +
+'      }).join("");\n' +
+'    }\n' +
+'    var ct = DATA.contact || {};\n' +
+'    if ($("js-contact-heading")) $("js-contact-heading").textContent = ct.heading || "";\n' +
+'    if ($("js-email-btn")) {\n' +
+'      $("js-email-btn").setAttribute("data-copy", ct.email || "");\n' +
+'      $("js-email-btn").innerHTML = "<span>" + esc(ct.email || "") + "</span><span aria-hidden=\\"true\\">⧉</span>";\n' +
+'    }\n' +
+'    if ($("js-socials")) {\n' +
+'      $("js-socials").innerHTML = (ct.socials || []).map(function (sc) {\n' +
+'        var u = safeUrl(sc.url);\n' +
+'        if (u) return \'<a class="social-pill" href="\' + esc(u) + \'" target="_blank" rel="noopener noreferrer"><span>\' + esc(sc.label || "") + \'</span><span class="social-val">\' + esc(sc.value || "") + \'</span><span>↗</span></a>\';\n' +
+'        return \'<button type="button" class="social-pill" data-copy="\' + esc(sc.value || "") + \'"><span>\' + esc(sc.label || "") + \'</span><span class="social-val">\' + esc(sc.value || "") + \'</span><span>⧉</span></button>\';\n' +
+'      }).join("");\n' +
+'    }\n' +
+'    if ($("js-footer-copy")) $("js-footer-copy").textContent = "© " + new Date().getFullYear() + " " + (DATA.name || "") + " · 单文件离线运行";\n' +
+'    syncSoundUI(); rebuildLists();\n' +
+'  }\n' +
+'\n' +
+'  function openProductModal(idx) {\n' +
+'    var p = (DATA.products || [])[idx]; if (!p) return;\n' +
+'    playTone(587.33, 0.14, 0.04, "sine");\n' +
+'    $("pm-index").textContent = p.id || String(idx + 1).padStart(2, "0");\n' +
+'    $("pm-img").src = p.image || ""; $("pm-img").alt = p.name || "";\n' +
+'    var st = String(p.status || "Launched").toLowerCase() === "building" ? "building" : "launched";\n' +
+'    $("pm-status").className = "status-pill is-" + st;\n' +
+'    $("pm-status-text").textContent = p.status || "Launched";\n' +
+'    $("pm-year").textContent = p.year || "";\n' +
+'    $("pm-plat").textContent = p.platforms || "";\n' +
+'    $("pm-title").textContent = p.name || "";\n' +
+'    $("pm-tagline").textContent = p.tagline || "";\n' +
+'    $("pm-desc").textContent = p.description || "";\n' +
+'    var lnk = $("pm-link"), u = safeUrl(p.link);\n' +
+'    if (u) { lnk.href = u; lnk.style.display = "inline-block"; } else { lnk.style.display = "none"; }\n' +
+'    $("product-modal").classList.add("is-open");\n' +
+'  }\n' +
+'  function closeProductModal() { $("product-modal").classList.remove("is-open"); }\n' +
+'\n' +
+'  /* ---------- 事件绑定 ---------- */\n' +
+'  $("hero-run-btn").addEventListener("click", function () { launchToWork(false); });\n' +
+'  $("skip-intro-btn").addEventListener("click", function () { launchToWork(true); });\n' +
+'  $("ft-home-btn").addEventListener("click", replayHero);\n' +
+'  $("ft-replay-btn").addEventListener("click", replayHero);\n' +
+'  $("ft-sound-btn").addEventListener("click", function () { setSound(!soundOn); });\n' +
+'  $("prev-prod-btn").addEventListener("click", function () { playClick(); renderSpotlight(activeIdx - 1); });\n' +
+'  $("next-prod-btn").addEventListener("click", function () { playClick(); renderSpotlight(activeIdx + 1); });\n' +
+'  $("spot-open-btn").addEventListener("click", function () { openProductModal(activeIdx); });\n' +
+'  $("spot-media").addEventListener("click", function () { openProductModal(activeIdx); });\n' +
+'  $("pm-close").addEventListener("click", closeProductModal);\n' +
+'\n' +
+'  document.addEventListener("click", function (e) {\n' +
+'    var t = e.target;\n' +
+'    if (t.closest(".js-sound-on")) { setSound(true); return; }\n' +
+'    if (t.closest(".js-sound-off")) { setSound(false); return; }\n' +
+'    var dot = t.closest("[data-dot]");\n' +
+'    if (dot) { playClick(); renderSpotlight(Number(dot.getAttribute("data-dot"))); return; }\n' +
+'    var row = t.closest(".dir-row");\n' +
+'    if (row) {\n' +
+'      var idx = Number(row.getAttribute("data-idx")); playClick();\n' +
+'      if (idx === activeIdx) openProductModal(idx); else renderSpotlight(idx);\n' +
+'      return;\n' +
+'    }\n' +
+'    var cp = t.closest("[data-copy]");\n' +
+'    if (cp) { playClick(); copyText(cp.getAttribute("data-copy")); return; }\n' +
+'    var th = t.closest("[data-set-theme]");\n' +
+'    if (th) { playClick(); applyTheme(th.getAttribute("data-set-theme")); return; }\n' +
+'    if (t === $("product-modal")) closeProductModal();\n' +
+'  });\n' +
+'\n' +
+'  Array.prototype.forEach.call(document.querySelectorAll(".chime-pad"), function (pad) {\n' +
+'    pad.addEventListener("click", function () {\n' +
+'      if (!soundOn) setSound(true);\n' +
+'      playChime(Number(pad.getAttribute("data-freq") || 523.25));\n' +
+'      pad.classList.add("is-hit");\n' +
+'      setTimeout(function () { pad.classList.remove("is-hit"); }, 170);\n' +
+'    });\n' +
+'  });\n' +
+'\n' +
+'  document.addEventListener("keydown", function (e) {\n' +
+'    var tag = e.target && e.target.tagName;\n' +
+'    if (tag === "INPUT" || tag === "TEXTAREA") return;\n' +
+'    if (e.key === "Enter" && window.scrollY < window.innerHeight * 0.5) { e.preventDefault(); launchToWork(false); return; }\n' +
+'    if (e.key === "Escape") { closeProductModal(); return; }\n' +
+'    if (e.key === "ArrowLeft") renderSpotlight(activeIdx - 1);\n' +
+'    if (e.key === "ArrowRight") renderSpotlight(activeIdx + 1);\n' +
+'  });\n' +
+'\n' +
+'  /* 仅在滚动离开首屏 Hero 后显现极简顶栏与编号导轨，首屏保持 100% 纯白无杂质 */\n' +
+'  function updateChrome() {\n' +
+'    var show = window.scrollY > window.innerHeight * 0.58;\n' +
+'    if ($("floating-topbar")) $("floating-topbar").classList.toggle("is-visible", show);\n' +
+'    if ($("chapter-rail")) $("chapter-rail").classList.toggle("is-visible", show);\n' +
+'    if ($("mobile-nav")) $("mobile-nav").classList.toggle("is-visible", show);\n' +
+'    var secs = Array.prototype.slice.call(document.querySelectorAll("section[id]"));\n' +
+'    var current = "home";\n' +
+'    for (var i = 0; i < secs.length; i++) {\n' +
+'      if (secs[i].getBoundingClientRect().top <= 240) current = secs[i].id;\n' +
+'    }\n' +
+'    Array.prototype.forEach.call(document.querySelectorAll("[data-nav]"), function (a) {\n' +
+'      a.classList.toggle("is-active", a.getAttribute("data-nav") === current);\n' +
+'    });\n' +
+'  }\n' +
+'  window.addEventListener("scroll", updateChrome, { passive: true });\n' +
+'\n' +
+'  /* Builder 实时同步（不重置或破坏首屏） */\n' +
+'  window.addEventListener("message", function (e) {\n' +
+'    if (!e || !e.data || typeof e.data !== "object") return;\n' +
+'    if (e.data.type === "FOLIOCRAFT_UPDATE" && e.data.data) applyAllData(e.data.data);\n' +
+'    else if (e.data.type === "FOLIOCRAFT_REPLAY") replayHero();\n' +
+'  });\n' +
+'\n' +
+'  window.__replayLiquidTerminalIntro = replayHero;\n' +
+'\n' +
+'  applyTheme(DATA.theme || "pure-prism");\n' +
+'  syncSoundUI();\n' +
+'  renderSpotlight(0);\n' +
+'  updateChrome();\n' +
+'  initLiquidTerminalShader();\n' +
+'  initChromeOrb();\n' +
+'})();\n' +
+'<\/script>\n' +
+'</body>\n' +
+'</html>';
+}
+
+
+(function () {
+  var state = {"handle":"@chenlin","name":"林澈","role":"独立开发者 & 产品设计师","theme":"pure-prism","terminalPrompt":"chenlin@studio ~ zsh","terminalComment":"# best with sound on","terminalCommand":"npx start @chenlin","pressPrefix":"Press","pressKey":"return ↵","pressSuffix":"to run","runBtnLabel":"Run ↵","terminalLines":["✓ mounting 8 indie apps & experiments","✓ warming native Web Audio engine","✓ ready — entering studio"],"soundLabels":{"title":"Sound","on":"On","off":"Off"},"skipIntroLabel":"Skip intro","navItems":[{"id":"home","num":"01","label":"Home"},{"id":"work","num":"02","label":"Work"},{"id":"playground","num":"03","label":"Playground"},{"id":"about","num":"04","label":"About"},{"id":"contact","num":"05","label":"Contact"}],"heroStatement":"亲手设计和构建\n让人爱不释手的小软件。","heroSubtext":"从概念、界面、交互物理到上线部署，端到端独立打造。已有 5 款产品正式上线，3 款正在实验室打磨中，也乐于为你的团队定制专属工具。","ctaLabel":"聊聊你的想法 →","awardsBadge":"获 Awwwards · Product Hunt · 少数派精选推荐","products":[{"id":"01","name":"Luma Voice 灵光语音","status":"Launched","platforms":"macOS · iOS · Web","tagline":"开口说话，润色干净的文字自动落在任何输入框。","description":"专为中文创作者与工程师打磨的极速语音转写工具。按住快捷键说话，自动过滤口头禅、修正标点并匹配当前应用语境，本地优先且延迟低至 1.4 秒。","year":"2026","link":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSIwIDAgOTYwIDYwMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnMSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRUVGNEZGIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTIlIiBzdG9wLWNvbG9yPSIjRjdGNUZGIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0ZGRjJGNiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0id2F2ZTEiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzM4QkRGOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjUwJSIgc3RvcC1jb2xvcj0iIzYzNjZGMSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNBODU1RjciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIiBmaWxsPSJ1cmwoI2JnMSkiLz4KICA8Y2lyY2xlIGN4PSI3NjAiIGN5PSIxNDAiIHI9IjE3MCIgZmlsbD0iIzM4QkRGOCIgZmlsbC1vcGFjaXR5PSIwLjE2Ii8+CiAgPGNpcmNsZSBjeD0iMjEwIiBjeT0iNDgwIiByPSIxOTAiIGZpbGw9IiNBODU1RjciIGZpbGwtb3BhY2l0eT0iMC4xNCIvPgogIDxyZWN0IHg9IjEzMCIgeT0iOTYiIHdpZHRoPSI3MDAiIGhlaWdodD0iNDA4IiByeD0iMjgiIGZpbGw9IiNGRkZGRkYiIGZpbGwtb3BhY2l0eT0iMC44OCIgc3Ryb2tlPSIjMTYxNjE1IiBzdHJva2Utb3BhY2l0eT0iMC4wOCIvPgogIDxjaXJjbGUgY3g9IjE3MiIgY3k9IjEzNiIgcj0iNiIgZmlsbD0iI0ZGNUY1NyIvPgogIDxjaXJjbGUgY3g9IjE5NCIgY3k9IjEzNiIgcj0iNiIgZmlsbD0iI0ZFQkMyRSIvPgogIDxjaXJjbGUgY3g9IjIxNiIgY3k9IjEzNiIgcj0iNiIgZmlsbD0iIzI4Qzg0MCIvPgogIDx0ZXh0IHg9IjQ4MCIgeT0iMTQxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzdBN0E3NSI+THVtYSBWb2ljZSDCtyDlrp7ml7bor63pn7Povazlhpk8L3RleHQ+CiAgPHJlY3QgeD0iMjYwIiB5PSIyMTAiIHdpZHRoPSI0NDAiIGhlaWdodD0iODQiIHJ4PSI0MiIgZmlsbD0iIzE2MTYxNSIvPgogIDxyZWN0IHg9IjI5MiIgeT0iMjQyIiB3aWR0aD0iNiIgaGVpZ2h0PSIyMCIgcng9IjMiIGZpbGw9InVybCgjd2F2ZTEpIi8+CiAgPHJlY3QgeD0iMzA4IiB5PSIyMjgiIHdpZHRoPSI2IiBoZWlnaHQ9IjQ4IiByeD0iMyIgZmlsbD0idXJsKCN3YXZlMSkiLz4KICA8cmVjdCB4PSIzMjQiIHk9IjIzNiIgd2lkdGg9IjYiIGhlaWdodD0iMzIiIHJ4PSIzIiBmaWxsPSJ1cmwoI3dhdmUxKSIvPgogIDxyZWN0IHg9IjM0MCIgeT0iMjIyIiB3aWR0aD0iNiIgaGVpZ2h0PSI2MCIgcng9IjMiIGZpbGw9InVybCgjd2F2ZTEpIi8+CiAgPHJlY3QgeD0iMzU2IiB5PSIyMzQiIHdpZHRoPSI2IiBoZWlnaHQ9IjM2IiByeD0iMyIgZmlsbD0idXJsKCN3YXZlMSkiLz4KICA8cmVjdCB4PSIzNzIiIHk9IjI0NCIgd2lkdGg9IjYiIGhlaWdodD0iMTYiIHJ4PSIzIiBmaWxsPSJ1cmwoI3dhdmUxKSIvPgogIDx0ZXh0IHg9IjQwNCIgeT0iMjU4IiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjUwMCIgZmlsbD0iI0ZGRkZGRiI+5q2j5Zyo6IGG5ZCs5bm25ram6Imy6KGo6L6+Li4uPC90ZXh0PgogIDxyZWN0IHg9IjIxMCIgeT0iMzM2IiB3aWR0aD0iNTQwIiBoZWlnaHQ9IjExNCIgcng9IjE4IiBmaWxsPSIjRjVGNUYzIiBzdHJva2U9IiMxNjE2MTUiIHN0cm9rZS1vcGFjaXR5PSIwLjA2Ii8+CiAgPHRleHQgeD0iMjQyIiB5PSIzNzgiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMTYxNjE1Ij7jgIzmiorov5nmrrXkvJrorq7nuqropoHmlbTnkIbmiJDkuInmnaHmuIXmmbDnu5PorrrvvIw8L3RleHQ+CiAgPHRleHQgeD0iMjQyIiB5PSI0MDgiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMTYxNjE1Ij7lubblnKjlkajkupTliY3lkIzmraXnu5norr7orqHkuI7lt6XnqIvlm6LpmJ/jgILjgI08L3RleHQ+CiAgPHJlY3QgeD0iNjUyIiB5PSI0MTAiIHdpZHRoPSI3MCIgaGVpZ2h0PSIyNiIgcng9IjEzIiBmaWxsPSIjMjU2M0VCIi8+CiAgPHRleHQgeD0iNjg3IiB5PSI0MjciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iI0ZGRkZGRiI+MS40czwvdGV4dD4KPC9zdmc+"},{"id":"02","name":"Pulse Note 脉络笔记","status":"Launched","platforms":"iOS · Apple Watch","tagline":"把日常专注与闪念变成看得见的生命节律。","description":"去掉冗长树状文件夹，每天只呈现一个圆环和三条核心推进项。支持手腕抬起秒记语音灵感，所有数据加密保存在用户自己的设备里。","year":"2026","link":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSIwIDAgOTYwIDYwMCI+CiAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI2MDAiIGZpbGw9IiNGN0Y2RjIiLz4KICA8cmVjdCB4PSIyMDAiIHk9IjcyIiB3aWR0aD0iMjYwIiBoZWlnaHQ9IjQ1NiIgcng9IjQ0IiBmaWxsPSIjMTYxNjE1Ii8+CiAgPHJlY3QgeD0iMjEyIiB5PSI4NCIgd2lkdGg9IjIzNiIgaGVpZ2h0PSI0MzIiIHJ4PSIzNiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxyZWN0IHg9IjI5NCIgeT0iOTYiIHdpZHRoPSI3MiIgaGVpZ2h0PSIxOCIgcng9IjkiIGZpbGw9IiMxNjE2MTUiLz4KICA8dGV4dCB4PSIyMzYiIHk9IjE1NiIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxNjE2MTUiPuS7iuaXpeiEiee7nDwvdGV4dD4KICA8dGV4dCB4PSIyMzYiIHk9IjE3OCIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgbW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBmaWxsPSIjN0E3QTc1Ij4xMiAvIDI4IMK3IOS4k+azqCA0LjVoPC90ZXh0PgogIDxjaXJjbGUgY3g9IjMzMCIgY3k9IjI1MiIgcj0iNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0VGRUNFNCIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogIDxjaXJjbGUgY3g9IjMzMCIgY3k9IjI1MiIgcj0iNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI1NjNFQiIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWRhc2hhcnJheT0iMjQ4IDMzMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtOTAgMzMwIDI1MikiLz4KICA8dGV4dCB4PSIzMzAiIHk9IjI1OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgbW9ub3NwYWNlIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTYxNjE1Ij43NiU8L3RleHQ+CiAgPHJlY3QgeD0iMjM0IiB5PSIzMzAiIHdpZHRoPSIxOTIiIGhlaWdodD0iNDYiIHJ4PSIxNCIgZmlsbD0iI0Y1RjVGMyIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjM1MyIgcj0iNiIgZmlsbD0iIzEwQjk4MSIvPgogIDx0ZXh0IHg9IjI3MiIgeT0iMzU3IiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzE2MTYxNSI+5a6M5oiQ5Lqn5ZOB5Y6f5Z6L6LWw5p+lPC90ZXh0PgogIDxyZWN0IHg9IjIzNCIgeT0iMzg4IiB3aWR0aD0iMTkyIiBoZWlnaHQ9IjQ2IiByeD0iMTQiIGZpbGw9IiNGNUY1RjMiLz4KICA8Y2lyY2xlIGN4PSIyNTYiIGN5PSI0MTEiIHI9IjYiIGZpbGw9IiMyNTYzRUIiLz4KICA8dGV4dCB4PSIyNzIiIHk9IjQxNSIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMxNjE2MTUiPuW9leWItiA2MCDnp5LkuqTkupLmvJTnpLo8L3RleHQ+CiAgPHJlY3QgeD0iMjM0IiB5PSI0NDYiIHdpZHRoPSIxOTIiIGhlaWdodD0iNDYiIHJ4PSIxNCIgZmlsbD0iI0Y1RjVGMyIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjQ2OSIgcj0iNiIgZmlsbD0iI0Y1OUUwQiIvPgogIDx0ZXh0IHg9IjI3MiIgeT0iNDczIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzE2MTYxNSI+5aSN55uY5pys5ZGo55So5oi35Y+N6aaIPC90ZXh0PgogIDxyZWN0IHg9IjUyMCIgeT0iMTM4IiB3aWR0aD0iMjQ4IiBoZWlnaHQ9IjMyNCIgcng9IjI4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMxNjE2MTUiIHN0cm9rZS1vcGFjaXR5PSIwLjA4Ii8+CiAgPHRleHQgeD0iNTUyIiB5PSIxODQiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzdBN0E3NSI+V0VFS0xZIFJIWVRITTwvdGV4dD4KICA8cmVjdCB4PSI1NTIiIHk9IjM1MCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjYwIiByeD0iOCIgZmlsbD0iI0RCRUFGRSIvPgogIDxyZWN0IHg9IjU4MiIgeT0iMjk0IiB3aWR0aD0iMjAiIGhlaWdodD0iMTE2IiByeD0iOCIgZmlsbD0iIzkzQzVGRCIvPgogIDxyZWN0IHg9IjYxMiIgeT0iMjU2IiB3aWR0aD0iMjAiIGhlaWdodD0iMTU0IiByeD0iOCIgZmlsbD0iIzI1NjNFQiIvPgogIDxyZWN0IHg9IjY0MiIgeT0iMzE4IiB3aWR0aD0iMjAiIGhlaWdodD0iOTIiIHJ4PSI4IiBmaWxsPSIjOTNDNUZEIi8+CiAgPHJlY3QgeD0iNjcyIiB5PSIyMjgiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxODIiIHJ4PSI4IiBmaWxsPSIjMTYxNjE1Ii8+CiAgPHJlY3QgeD0iNzAyIiB5PSIyODAiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxMzAiIHJ4PSI4IiBmaWxsPSIjNjBBNUZBIi8+CiAgPHRleHQgeD0iNTUyIiB5PSI0MzgiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmaWxsPSIjN0E3QTc1Ij7pm7blub/lkYogwrcg5pys5Zyw5LyY5YWI5a2Y5YKoPC90ZXh0Pgo8L3N2Zz4="},{"id":"03","name":"FrameKit 帧刻画布","status":"Launched","platforms":"Web · Desktop","tagline":"零运行时依赖的液态玻璃动效与排版组件库。","description":"将多年在独立站点中反复打磨的光学折射边界、弹簧阻尼过渡和自适应网格封装为轻量单文件组件，打开浏览器即可预览并一键导出。","year":"2025","link":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSIwIDAgOTYwIDYwMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZrIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMzOEJERjgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1MCUiIHN0b3AtY29sb3I9IiM4MThDRjgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjRjQ3MkI2Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjYwMCIgZmlsbD0iIzBFMEYxMiIvPgogIDxyZWN0IHg9IjcyIiB5PSI2NCIgd2lkdGg9IjgxNiIgaGVpZ2h0PSI0NzIiIHJ4PSIyMiIgZmlsbD0iIzE2MTgxRCIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iMC4xMiIvPgogIDxyZWN0IHg9IjcyIiB5PSI2NCIgd2lkdGg9IjE3NiIgaGVpZ2h0PSI0NzIiIHJ4PSIyMiIgZmlsbD0iIzExMTMxOCIvPgogIDxyZWN0IHg9IjI0NyIgeT0iNjQiIHdpZHRoPSIxIiBoZWlnaHQ9IjQ3MiIgZmlsbD0iI0ZGRkZGRiIgZmlsbC1vcGFjaXR5PSIwLjA4Ii8+CiAgPHRleHQgeD0iOTgiIHk9IjEwOCIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgbW9ub3NwYWNlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOEU5MjlCIj5MQVlFUlM8L3RleHQ+CiAgPHJlY3QgeD0iOTIiIHk9IjEyOCIgd2lkdGg9IjEzNiIgaGVpZ2h0PSIzMiIgcng9IjgiIGZpbGw9IiMyNTYzRUIiIGZpbGwtb3BhY2l0eT0iMC4yMiIvPgogIDx0ZXh0IHg9IjEwOCIgeT0iMTQ4IiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM5M0M1RkQiPkhlcm8gLyBQcmlzbTwvdGV4dD4KICA8dGV4dCB4PSIxMDgiIHk9IjE4NiIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgbW9ub3NwYWNlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOUNBM0FGIj5DYXJkIC8gR2xhc3M8L3RleHQ+CiAgPHRleHQgeD0iMTA4IiB5PSIyMTgiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzlDQTNBRiI+R3JpZCAvIE1vdGlvbjwvdGV4dD4KICA8dGV4dCB4PSIxMDgiIHk9IjI1MCIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgbW9ub3NwYWNlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOUNBM0FGIj5BdWRpbyAvIFN5bnRoPC90ZXh0PgogIDxyZWN0IHg9IjMwNCIgeT0iMTI0IiB3aWR0aD0iNTI4IiBoZWlnaHQ9IjM1MiIgcng9IjI0IiBmaWxsPSJ1cmwoI2ZrKSIgZmlsbC1vcGFjaXR5PSIwLjE2IiBzdHJva2U9InVybCgjZmspIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cmVjdCB4PSIzODAiIHk9IjIwNiIgd2lkdGg9IjM3NiIgaGVpZ2h0PSIxODgiIHJ4PSIyMiIgZmlsbD0iI0ZGRkZGRiIgZmlsbC1vcGFjaXR5PSIwLjEwIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS1vcGFjaXR5PSIwLjMyIi8+CiAgPHRleHQgeD0iNTY4IiB5PSIyOTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjRkZGRkZGIiBsZXR0ZXItc3BhY2luZz0iLTEiPkZyYW1lS2l0PC90ZXh0PgogIDx0ZXh0IHg9IjU2OCIgeT0iMzMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiNDQkQ1RTEiPjYwZnBzIMK3IFplcm8gUnVudGltZTwvdGV4dD4KPC9zdmc+"},{"id":"04","name":"Relay Sync 极简同步","status":"Building","platforms":"Web · Self-hosted","tagline":"连接笔记本、NAS 与手机的端到端加密文件接力。","description":"没有复杂的网盘权限和限速门槛，三条命令即可部署到自有服务器。目前正在优化弱网断点续传和可视化节点拓扑面板。","year":"2026","link":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSIwIDAgOTYwIDYwMCI+CiAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI2MDAiIGZpbGw9IiNGRkZGRkYiLz4KICA8ZyBzdHJva2U9IiMxNjE2MTUiIHN0cm9rZS1vcGFjaXR5PSIwLjA2IiBzdHJva2Utd2lkdGg9IjEiPgogICAgPGxpbmUgeDE9IjEyMCIgeTE9IjAiIHgyPSIxMjAiIHkyPSI2MDAiLz48bGluZSB4MT0iMjgwIiB5MT0iMCIgeDI9IjI4MCIgeTI9IjYwMCIvPgogICAgPGxpbmUgeDE9IjQ4MCIgeTE9IjAiIHgyPSI0ODAiIHkyPSI2MDAiLz48bGluZSB4MT0iNjgwIiB5MT0iMCIgeDI9IjY4MCIgeTI9IjYwMCIvPgogICAgPGxpbmUgeDE9Ijg0MCIgeTE9IjAiIHgyPSI4NDAiIHkyPSI2MDAiLz4KICAgIDxsaW5lIHgxPSIwIiB5MT0iMTUwIiB4Mj0iOTYwIiB5Mj0iMTUwIi8+PGxpbmUgeDE9IjAiIHkxPSIzMDAiIHgyPSI5NjAiIHkyPSIzMDAiLz48bGluZSB4MT0iMCIgeTE9IjQ1MCIgeDI9Ijk2MCIgeTI9IjQ1MCIvPgogIDwvZz4KICA8bGluZSB4MT0iMjgwIiB5MT0iMzAwIiB4Mj0iNDgwIiB5Mj0iMTgwIiBzdHJva2U9IiMyNTYzRUIiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtZGFzaGFycmF5PSI2IDYiLz4KICA8bGluZSB4MT0iMjgwIiB5MT0iMzAwIiB4Mj0iNDgwIiB5Mj0iNDIwIiBzdHJva2U9IiMxMEI5ODEiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgPGxpbmUgeDE9IjQ4MCIgeTE9IjE4MCIgeDI9IjY4MCIgeTI9IjMwMCIgc3Ryb2tlPSIjQTg1NUY3IiBzdHJva2Utd2lkdGg9IjIuNSIvPgogIDxsaW5lIHgxPSI0ODAiIHkxPSI0MjAiIHgyPSI2ODAiIHkyPSIzMDAiIHN0cm9rZT0iIzEwQjk4MSIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8cmVjdCB4PSIyMDAiIHk9IjI1OCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI4NCIgcng9IjE4IiBmaWxsPSIjMTYxNjE1Ii8+CiAgPHRleHQgeD0iMjgwIiB5PSIyOTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMyIgZmlsbD0iI0ZGRkZGRiI+TWFjQm9vazwvdGV4dD4KICA8dGV4dCB4PSIyODAiIHk9IjMxOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgbW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzREMzk5Ij7il48gRTJFIFN5bmM8L3RleHQ+CiAgPHJlY3QgeD0iNDAwIiB5PSIxMzgiIHdpZHRoPSIxNjAiIGhlaWdodD0iODQiIHJ4PSIxOCIgZmlsbD0iI0Y1RjVGMyIgc3Ryb2tlPSIjMTYxNjE1IiBzdHJva2Utb3BhY2l0eT0iMC4xNCIvPgogIDx0ZXh0IHg9IjQ4MCIgeT0iMTc2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMxNjE2MTUiPk5BUyBOb2RlPC90ZXh0PgogIDx0ZXh0IHg9IjQ4MCIgeT0iMTk4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMyNTYzRUIiPjEybXM8L3RleHQ+CiAgPHJlY3QgeD0iNDAwIiB5PSIzNzgiIHdpZHRoPSIxNjAiIGhlaWdodD0iODQiIHJ4PSIxOCIgZmlsbD0iI0Y1RjVGMyIgc3Ryb2tlPSIjMTYxNjE1IiBzdHJva2Utb3BhY2l0eT0iMC4xNCIvPgogIDx0ZXh0IHg9IjQ4MCIgeT0iNDE2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMxNjE2MTUiPkVkZ2UgQ2FjaGU8L3RleHQ+CiAgPHRleHQgeD0iNDgwIiB5PSI0MzgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzEwQjk4MSI+OTkuOTglPC90ZXh0PgogIDxyZWN0IHg9IjYwMCIgeT0iMjU4IiB3aWR0aD0iMTYwIiBoZWlnaHQ9Ijg0IiByeD0iMTgiIGZpbGw9IiMyNTYzRUIiLz4KICA8dGV4dCB4PSI2ODAiIHk9IjI5NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgbW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBmaWxsPSIjRkZGRkZGIj5pUGhvbmU8L3RleHQ+CiAgPHRleHQgeD0iNjgwIiB5PSIzMTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iI0RCRUFGRSI+U3luY2VkIOKckzwvdGV4dD4KPC9zdmc+"},{"id":"05","name":"Mono Cast 声波电台","status":"Building","platforms":"macOS · Private Beta","tagline":"献给深夜写代码与做设计时的克制播客播放器。","description":"以极简唱盘与细腻触控进度条为核心，支持本地无损音频队列、章节书签与睡眠渐弱定时器，预计明年春天开启公测。","year":"2026","link":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSIwIDAgOTYwIDYwMCI+CiAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI2MDAiIGZpbGw9IiNGNUVGRTYiLz4KICA8cmVjdCB4PSIxMzAiIHk9IjExMiIgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzNzYiIHJ4PSIzNCIgZmlsbD0iIzE5MTgxNiIvPgogIDxjaXJjbGUgY3g9IjMyNiIgY3k9IjMwMCIgcj0iMTI2IiBmaWxsPSIjMjYyNTIyIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS1vcGFjaXR5PSIwLjE0IiBzdHJva2Utd2lkdGg9IjIiLz4KICA8Y2lyY2xlIGN4PSIzMjYiIGN5PSIzMDAiIHI9Ijg4IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS1vcGFjaXR5PSIwLjA4IiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDxjaXJjbGUgY3g9IjMyNiIgY3k9IjMwMCIgcj0iNDYiIGZpbGw9IiNEOTQ2MkYiLz4KICA8Y2lyY2xlIGN4PSIzMjYiIGN5PSIzMDAiIHI9IjEwIiBmaWxsPSIjMTkxODE2Ii8+CiAgPHRleHQgeD0iNTE4IiB5PSIyMjAiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzlDQTNBRiI+TU9OTyBDQVNUIMK3IFNUVURJTzwvdGV4dD4KICA8dGV4dCB4PSI1MTgiIHk9IjI2NiIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNGRkZGRkYiPua3seWknOe8lueggeeUteWPsDwvdGV4dD4KICA8dGV4dCB4PSI1MTgiIHk9IjMwMiIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiNBOEEyOUUiPkVQLjI0IMK3IOWFi+WItuiuvuiuoeS4jueJqeeQhuaJi+aEnzwvdGV4dD4KICA8cmVjdCB4PSI1MTgiIHk9IjM0NiIgd2lkdGg9IjI0NCIgaGVpZ2h0PSI2IiByeD0iMyIgZmlsbD0iIzMzMzIyRiIvPgogIDxyZWN0IHg9IjUxOCIgeT0iMzQ2IiB3aWR0aD0iMTQ2IiBoZWlnaHQ9IjYiIHJ4PSIzIiBmaWxsPSIjRDk0NjJGIi8+CiAgPHRleHQgeD0iNTE4IiB5PSIzODAiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iI0E4QTI5RSI+MTg6NDIgLyAzMTowNTwvdGV4dD4KPC9zdmc+"},{"id":"06","name":"Pocket Lens 口袋胶片","status":"Launched","platforms":"iOS","tagline":"还原经典机械取景框手感的极简日常相机。","description":"不提供 100 种花哨滤镜，只精调了 3 组温润胶片颗粒与轻脆的快门触感反馈，让每次按下快门都多一分仪式感。","year":"2025","link":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSIwIDAgOTYwIDYwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImdsIiBjeD0iNTAlIiBjeT0iNDYlIiByPSI1NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRkZFNEQ2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjRDlFOEY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzFFMjkzQiIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI2MDAiIGZpbGw9IiMxNDE0MTYiLz4KICA8cmVjdCB4PSIxMzAiIHk9Ijc2IiB3aWR0aD0iNzAwIiBoZWlnaHQ9IjQ0OCIgcng9IjI4IiBmaWxsPSJ1cmwoI2dsKSIvPgogIDxnIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLW9wYWNpdHk9IjAuNyIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIj4KICAgIDxwYXRoIGQ9Ik0yMTAgMTU2IEwyMTAgMTMwIEwyMzYgMTMwIi8+PHBhdGggZD0iTTc1MCAxNTYgTDc1MCAxMzAgTDcyNCAxMzAiLz4KICAgIDxwYXRoIGQ9Ik0yMTAgNDQ0IEwyMTAgNDcwIEwyMzYgNDcwIi8+PHBhdGggZD0iTTc1MCA0NDQgTDc1MCA0NzAgTDcyNCA0NzAiLz4KICA8L2c+CiAgPGNpcmNsZSBjeD0iNDgwIiBjeT0iMjk2IiByPSI1NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iMC42NSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8cmVjdCB4PSIzMzAiIHk9IjQyMiIgd2lkdGg9IjMwMCIgaGVpZ2h0PSI0NiIgcng9IjIzIiBmaWxsPSIjMTQxNDE2IiBmaWxsLW9wYWNpdHk9IjAuNzYiLz4KICA8dGV4dCB4PSIzOTIiIHk9IjQ1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgbW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBmaWxsPSIjRkRFNjhBIj5JU08gNDAwPC90ZXh0PgogIDx0ZXh0IHg9IjQ4MCIgeT0iNDUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiNGRkZGRkYiPjEvMTI1czwvdGV4dD4KICA8dGV4dCB4PSI1NjgiIHk9IjQ1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgbW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBmaWxsPSIjRkZGRkZGIj5mLzIuMDwvdGV4dD4KPC9zdmc+"},{"id":"07","name":"ZinePress 小报工坊","status":"Building","platforms":"Web · CLI","tagline":"把 Markdown 笔记一键排成杂志级离线独立小报。","description":"内置瑞士网格排版与双栏打印样式表，既能生成可直接分享的轻量网页，也能导出适合阅读器收藏的精美 PDF 手册。","year":"2025","link":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSIwIDAgOTYwIDYwMCI+CiAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI2MDAiIGZpbGw9IiNGOEY2RjEiLz4KICA8cmVjdCB4PSIxMzAiIHk9IjY4IiB3aWR0aD0iNzAwIiBoZWlnaHQ9IjQ2NCIgcng9IjE4IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMxNjE2MTUiIHN0cm9rZS1vcGFjaXR5PSIwLjEyIi8+CiAgPHRleHQgeD0iMTgwIiB5PSIxMzIiIGZvbnQtZmFtaWx5PSJHZW9yZ2lhLCBzZXJpZiIgZm9udC1zaXplPSI0MCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzE5MTgxNiI+WklORVBSRVNTPC90ZXh0PgogIDxsaW5lIHgxPSIxODAiIHkxPSIxNTQiIHgyPSI3ODAiIHkyPSIxNTQiIHN0cm9rZT0iIzE5MTgxNiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iMTgwIiB5PSIxODIiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzZFNkE2MyI+SVNTVUUgMDkgwrcgSU5ERVBFTkRFTlQgRElHSVRBTCBDUkFGVDwvdGV4dD4KICA8cmVjdCB4PSIxODAiIHk9IjIxMCIgd2lkdGg9IjI4NiIgaGVpZ2h0PSIyNzAiIHJ4PSIxMCIgZmlsbD0iI0VGRUNFNCIvPgogIDxjaXJjbGUgY3g9IjMyMyIgY3k9IjM0NSIgcj0iNzgiIGZpbGw9IiNEOTQ2MkYiIGZpbGwtb3BhY2l0eT0iMC44OCIvPgogIDxyZWN0IHg9IjQ5OCIgeT0iMjEwIiB3aWR0aD0iMjgyIiBoZWlnaHQ9IjE4IiByeD0iNCIgZmlsbD0iIzE5MTgxNiIvPgogIDxyZWN0IHg9IjQ5OCIgeT0iMjQ2IiB3aWR0aD0iMjUwIiBoZWlnaHQ9IjEwIiByeD0iMyIgZmlsbD0iIzZFNkE2MyIgZmlsbC1vcGFjaXR5PSIwLjQiLz4KICA8cmVjdCB4PSI0OTgiIHk9IjI2OCIgd2lkdGg9IjI3NiIgaGVpZ2h0PSIxMCIgcng9IjMiIGZpbGw9IiM2RTZBNjMiIGZpbGwtb3BhY2l0eT0iMC40Ii8+CiAgPHJlY3QgeD0iNDk4IiB5PSIyOTAiIHdpZHRoPSIyMjAiIGhlaWdodD0iMTAiIHJ4PSIzIiBmaWxsPSIjNkU2QTYzIiBmaWxsLW9wYWNpdHk9IjAuNCIvPgogIDxyZWN0IHg9IjQ5OCIgeT0iMzQwIiB3aWR0aD0iMjgyIiBoZWlnaHQ9IjE0MCIgcng9IjEwIiBmaWxsPSIjRjhGNkYxIiBzdHJva2U9IiMxOTE4MTYiIHN0cm9rZS1vcGFjaXR5PSIwLjEyIi8+CiAgPHRleHQgeD0iNTIyIiB5PSIzOTIiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzE5MTgxNiI+JCB6aW5lIGJ1aWxkPC90ZXh0PgogIDx0ZXh0IHg9IjUyMiIgeT0iNDIyIiBmb250LWZhbWlseT0idWktbW9ub3NwYWNlLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMwNTk2NjkiPuKckyBwdWJsaXNoZWQgMTQgcGFnZXM8L3RleHQ+Cjwvc3ZnPg=="},{"id":"08","name":"Tactile Keys 触感键盘","status":"Launched","platforms":"Browser · macOS","tagline":"用原生 Web Audio 实时合成清脆机械敲击声。","description":"零外部采样文件，纯算法模拟茶轴、红轴与玻璃按键的物理声波包络，搭配极低占用的菜单栏小组件，让专注打字更悦耳。","year":"2024","link":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSIwIDAgOTYwIDYwMCI+CiAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI2MDAiIGZpbGw9IiNGRkZGRkYiLz4KICA8cmVjdCB4PSIxNDAiIHk9IjEzMCIgd2lkdGg9IjY4MCIgaGVpZ2h0PSIzNDAiIHJ4PSIzMCIgZmlsbD0iI0Y1RjVGMyIgc3Ryb2tlPSIjMTYxNjE1IiBzdHJva2Utb3BhY2l0eT0iMC4xMCIvPgogIDxnIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjYwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+CiAgICA8cmVjdCB4PSIxOTAiIHk9IjE4MCIgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMTAiIHJ4PSIyMCIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMTYxNjE1IiBzdHJva2Utb3BhY2l0eT0iMC4xNCIvPgogICAgPHRleHQgeD0iMjU0IiB5PSIyNDMiIGZpbGw9IiMxNjE2MTUiPuKMmDwvdGV4dD4KICAgIDxyZWN0IHg9IjM0MiIgeT0iMTgwIiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjExMCIgcng9IjIwIiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMxNjE2MTUiIHN0cm9rZS1vcGFjaXR5PSIwLjE0Ii8+CiAgICA8dGV4dCB4PSI0MDYiIHk9IjI0MyIgZmlsbD0iIzE2MTYxNSI+SzwvdGV4dD4KICAgIDxyZWN0IHg9IjQ5NCIgeT0iMTgwIiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjExMCIgcng9IjIwIiBmaWxsPSIjMjU2M0VCIi8+CiAgICA8dGV4dCB4PSI1NTgiIHk9IjI0MyIgZmlsbD0iI0ZGRkZGRiI+4oa1PC90ZXh0PgogICAgPHJlY3QgeD0iNjQ2IiB5PSIxODAiIHdpZHRoPSIxMjQiIGhlaWdodD0iMTEwIiByeD0iMjAiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzE2MTYxNSIgc3Ryb2tlLW9wYWNpdHk9IjAuMTQiLz4KICAgIDx0ZXh0IHg9IjcwOCIgeT0iMjQzIiBmaWxsPSIjMTYxNjE1Ij7imao8L3RleHQ+CiAgICA8cmVjdCB4PSIxOTAiIHk9IjMxNCIgd2lkdGg9IjU4MCIgaGVpZ2h0PSIxMDYiIHJ4PSIyMCIgZmlsbD0iIzE2MTYxNSIvPgogICAgPHRleHQgeD0iNDgwIiB5PSIzNzUiIGZpbGw9IiNGRkZGRkYiIGZvbnQtc2l6ZT0iMTYiIGxldHRlci1zcGFjaW5nPSI0Ij5UQUNUSUxFIEtFWVMgwrcgV0VCIEFVRElPPC90ZXh0PgogIDwvZz4KPC9zdmc+"}],"manifesto":"你不再需要迁就笨重的通用软件。好的工具可以像私人定制的文具一样，为一个人或一支小团队而生。","about":{"bio":"我是林澈，一位沉迷于克制排版、微交互物理与独立软件工程的创作者。过去六年里，我既帮初创团队把模糊想法落地成上线产品，也在自己的小小数字工坊里持续发布小而美的应用。我相信真正令人记住的产品，都藏在 100ms 的动效曲线和一句克制的文案里。","stats":[{"value":"8+","label":"亲手打造的数字产品"},{"value":"42K","label":"累计真实下载与订阅用户"},{"value":"6 yrs","label":"设计与全栈端到端实践"}],"services":[{"num":"01","title":"独立产品从 0 到 1","desc":"涵盖用户洞察、交互原型、视觉系统与上线交付的完整闭环。"},{"num":"02","title":"高质感品牌与发布官网","desc":"拒绝千篇一律的模板感，用极简留白与恰到好处的微交互放大产品气质。"},{"num":"03","title":"定制内部小工具与工作流","desc":"为你的团队量身开发轻量、离线可用、开箱即用的效率工具。"},{"num":"04","title":"设计工程顾问","desc":"协助审查界面质感、动效手感与前端性能瓶颈，直接交付可运行代码。"}]},"contact":{"heading":"如果你脑海里也有一个想做出来的小产品，我们聊聊。","email":"hello@chenlin.studio","socials":[{"label":"GitHub","value":"@chenlin","url":""},{"label":"X / Twitter","value":"@chenlin_dev","url":""},{"label":"即刻","value":"@林澈的工坊","url":""},{"label":"小红书","value":"@林澈独立开发","url":""}]}};
+  var iframe = document.getElementById("preview-iframe");
+  var statusEl = document.getElementById("builder-status");
+  var pushTimer = null;
+
+  function setStatus(msg) {
+    statusEl.textContent = msg;
+    setTimeout(function () { if (statusEl.textContent === msg) statusEl.textContent = ""; }, 2200);
+  }
+
+  /* 实时同步到预览 iframe（不重播开场动画） */
+  function pushUpdateNow() {
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ type: "FOLIOCRAFT_UPDATE", data: state }, "*");
+    }
+  }
+  function scheduleUpdate() {
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushUpdateNow, 90);
+  }
+
+  function compressImageFile(file, maxW, quality, cb) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var scale = img.width > maxW ? maxW / img.width : 1;
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        var out = canvas.toDataURL("image/webp", quality);
+        if (out.indexOf("data:image/webp") !== 0) out = canvas.toDataURL("image/jpeg", quality);
+        cb(out);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function bindField(id, getter, setter) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.value = getter() == null ? "" : getter();
+    el.oninput = function () { setter(el.value); scheduleUpdate(); };
+  }
+
+  function updateThemeBtns() {
+    Array.from(document.querySelectorAll(".theme-card")).forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-theme") === state.theme);
+    });
+  }
+
+  function syncSimpleFields() {
+    bindField("f-name", function () { return state.name; }, function (v) { state.name = v; });
+    bindField("f-handle", function () { return state.handle; }, function (v) { state.handle = v; });
+    bindField("f-role", function () { return state.role; }, function (v) { state.role = v; });
+    bindField("f-termPrompt", function () { return state.terminalPrompt; }, function (v) { state.terminalPrompt = v; });
+    bindField("f-termComment", function () { return state.terminalComment; }, function (v) { state.terminalComment = v; });
+    bindField("f-termCmd", function () { return state.terminalCommand; }, function (v) { state.terminalCommand = v; });
+    bindField("f-runBtnLabel", function () { return state.runBtnLabel; }, function (v) { state.runBtnLabel = v; });
+    bindField("f-pressKey", function () { return state.pressKey; }, function (v) { state.pressKey = v; });
+    bindField("f-termLines",
+      function () { return (state.terminalLines || []).join("\n"); },
+      function (v) { state.terminalLines = v.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean); }
+    );
+    bindField("f-skipIntro", function () { return state.skipIntroLabel; }, function (v) { state.skipIntroLabel = v; });
+    bindField("f-soundTitle",
+      function () { return (state.soundLabels && state.soundLabels.title) || "Sound"; },
+      function (v) { state.soundLabels = Object.assign({ on: "On", off: "Off" }, state.soundLabels, { title: v }); }
+    );
+    bindField("f-heroStatement", function () { return state.heroStatement; }, function (v) { state.heroStatement = v; });
+    bindField("f-heroSubtext", function () { return state.heroSubtext; }, function (v) { state.heroSubtext = v; });
+    bindField("f-ctaLabel", function () { return state.ctaLabel; }, function (v) { state.ctaLabel = v; });
+    bindField("f-awardsBadge", function () { return state.awardsBadge; }, function (v) { state.awardsBadge = v; });
+    bindField("f-manifesto", function () { return state.manifesto; }, function (v) { state.manifesto = v; });
+    bindField("f-bio", function () { return state.about.bio; }, function (v) { state.about.bio = v; });
+    bindField("f-contactHeading", function () { return state.contact.heading; }, function (v) { state.contact.heading = v; });
+    bindField("f-email", function () { return state.contact.email; }, function (v) { state.contact.email = v; });
+    updateThemeBtns();
+  }
+
+  Array.from(document.querySelectorAll(".theme-card")).forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.theme = b.getAttribute("data-theme") || "pure-prism";
+      updateThemeBtns(); pushUpdateNow();
+    });
+  });
+
+  function renderProductsEditor() {
+    var wrap = document.getElementById("products-list");
+    wrap.innerHTML = "";
+    (state.products || []).forEach(function (p, idx) {
+      var card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML =
+        '<div class="item-head">' +
+          '<div class="upload-row"><img class="thumb-mini" alt=""><label class="upload-label">更换产品图<input type="file" class="p-file" accept="image/*"></label></div>' +
+          '<button type="button" class="danger-btn">删除</button>' +
+        '</div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>产品名称</label><input type="text" class="p-name"></div>' +
+          '<div class="field"><label>状态</label><select class="p-status"><option value="Launched">Launched</option><option value="Building">Building</option></select></div>' +
+        '</div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>平台标签</label><input type="text" class="p-plat"></div>' +
+          '<div class="field"><label>年份</label><input type="text" class="p-year"></div>' +
+        '</div>' +
+        '<div class="field"><label>一句话亮点</label><input type="text" class="p-tag"></div>' +
+        '<div class="field"><label>详细介绍（弹窗展示）</label><textarea class="p-desc"></textarea></div>' +
+        '<div class="field"><label>项目外链（选填）</label><input type="text" class="p-link" placeholder="https://..."></div>';
+      var imgEl = card.querySelector(".thumb-mini");
+      imgEl.src = p.image || "";
+      card.querySelector(".p-name").value = p.name || "";
+      card.querySelector(".p-status").value = p.status === "Building" ? "Building" : "Launched";
+      card.querySelector(".p-plat").value = p.platforms || "";
+      card.querySelector(".p-year").value = p.year || "";
+      card.querySelector(".p-tag").value = p.tagline || "";
+      card.querySelector(".p-desc").value = p.description || "";
+      card.querySelector(".p-link").value = p.link || "";
+      card.querySelector(".p-name").addEventListener("input", function (e) { p.name = e.target.value; scheduleUpdate(); });
+      card.querySelector(".p-status").addEventListener("change", function (e) { p.status = e.target.value; pushUpdateNow(); });
+      card.querySelector(".p-plat").addEventListener("input", function (e) { p.platforms = e.target.value; scheduleUpdate(); });
+      card.querySelector(".p-year").addEventListener("input", function (e) { p.year = e.target.value; scheduleUpdate(); });
+      card.querySelector(".p-tag").addEventListener("input", function (e) { p.tagline = e.target.value; scheduleUpdate(); });
+      card.querySelector(".p-desc").addEventListener("input", function (e) { p.description = e.target.value; scheduleUpdate(); });
+      card.querySelector(".p-link").addEventListener("input", function (e) { p.link = e.target.value; scheduleUpdate(); });
+      card.querySelector(".p-file").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0]; if (!file) return;
+        compressImageFile(file, 1200, 0.82, function (dataUrl) {
+          p.image = dataUrl; imgEl.src = dataUrl; pushUpdateNow(); setStatus("图片已压缩内嵌");
+        });
+      });
+      card.querySelector(".danger-btn").addEventListener("click", function () {
+        if (state.products.length <= 1) return;
+        state.products.splice(idx, 1);
+        state.products.forEach(function (x, i) { x.id = String(i + 1).padStart(2, "0"); });
+        renderProductsEditor(); pushUpdateNow();
+      });
+      wrap.appendChild(card);
+    });
+  }
+
+  document.getElementById("btn-add-product").addEventListener("click", function () {
+    var n = state.products.length + 1;
+    state.products.push({
+      id: String(n).padStart(2, "0"),
+      name: "新产品 " + n,
+      status: "Building",
+      platforms: "Web · macOS",
+      tagline: "一句话描述这款产品的核心价值。",
+      description: "在这里展开分享你的产品灵感、技术选择与打磨细节。",
+      year: "2026",
+      link: "",
+      image: state.products[0] ? state.products[0].image : "",
+    });
+    renderProductsEditor(); pushUpdateNow(); setStatus("已新增产品");
+  });
+
+  function renderStatsEditor() {
+    var wrap = document.getElementById("stats-list");
+    wrap.innerHTML = "";
+    (state.about.stats || []).forEach(function (s) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML = '<div class="row2"><div class="field"><label>数据数值</label><input type="text" class="sv"></div><div class="field"><label>说明文字</label><input type="text" class="sl"></div></div>';
+      box.querySelector(".sv").value = s.value || "";
+      box.querySelector(".sl").value = s.label || "";
+      box.querySelector(".sv").addEventListener("input", function (e) { s.value = e.target.value; scheduleUpdate(); });
+      box.querySelector(".sl").addEventListener("input", function (e) { s.label = e.target.value; scheduleUpdate(); });
+      wrap.appendChild(box);
+    });
+  }
+
+  function renderServicesEditor() {
+    var wrap = document.getElementById("services-list");
+    wrap.innerHTML = "";
+    (state.about.services || []).forEach(function (sv, i) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML = '<div class="field"><label>服务 ' + (i + 1) + ' 标题</label><input type="text" class="st"></div><div class="field"><label>服务描述</label><input type="text" class="sd"></div>';
+      box.querySelector(".st").value = sv.title || "";
+      box.querySelector(".sd").value = sv.desc || "";
+      box.querySelector(".st").addEventListener("input", function (e) { sv.title = e.target.value; scheduleUpdate(); });
+      box.querySelector(".sd").addEventListener("input", function (e) { sv.desc = e.target.value; scheduleUpdate(); });
+      wrap.appendChild(box);
+    });
+  }
+
+  function renderSocialsEditor() {
+    var wrap = document.getElementById("socials-list");
+    wrap.innerHTML = "";
+    (state.contact.socials || []).forEach(function (sc) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML = '<div class="row2"><div class="field"><label>平台名</label><input type="text" class="sl"></div><div class="field"><label>账号名</label><input type="text" class="sv"></div></div><div class="field"><label>链接（留空则点击复制账号）</label><input type="text" class="su" placeholder="https://..."></div>';
+      box.querySelector(".sl").value = sc.label || "";
+      box.querySelector(".sv").value = sc.value || "";
+      box.querySelector(".su").value = sc.url || "";
+      box.querySelector(".sl").addEventListener("input", function (e) { sc.label = e.target.value; scheduleUpdate(); });
+      box.querySelector(".sv").addEventListener("input", function (e) { sc.value = e.target.value; scheduleUpdate(); });
+      box.querySelector(".su").addEventListener("input", function (e) { sc.url = e.target.value; scheduleUpdate(); });
+      wrap.appendChild(box);
+    });
+  }
+
+  var wrapEl = document.getElementById("preview-wrap");
+  var btnD = document.getElementById("btn-desktop"), btnM = document.getElementById("btn-mobile");
+  btnD.addEventListener("click", function () { wrapEl.classList.remove("mobile"); btnD.classList.add("active"); btnM.classList.remove("active"); });
+  btnM.addEventListener("click", function () { wrapEl.classList.add("mobile"); btnM.classList.add("active"); btnD.classList.remove("active"); });
+
+  document.getElementById("btn-replay").addEventListener("click", function () {
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ type: "FOLIOCRAFT_REPLAY" }, "*");
+    }
+  });
+
+  document.getElementById("btn-export-html").addEventListener("click", function () {
+    var blob = new Blob([generateStandaloneHTML(state)], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "index.html";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus("已导出 index.html");
+  });
+
+  document.getElementById("btn-export-json").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "liquid-terminal-config.json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus("已导出 JSON");
+  });
+
+  document.getElementById("input-import-json").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0]; if (!file) return;
+    var r = new FileReader();
+    r.onload = function (ev) {
+      try {
+        var parsed = JSON.parse(ev.target.result);
+        state = Object.assign({}, state, parsed);
+        syncSimpleFields(); renderProductsEditor(); renderStatsEditor(); renderServicesEditor(); renderSocialsEditor();
+        pushUpdateNow(); setStatus("JSON 已导入");
+      } catch (err) { setStatus("JSON 格式有误"); }
+    };
+    r.readAsText(file, "utf-8");
+  });
+
+  window.__getBuilderState = function () { return state; };
+  window.__exportStandaloneHtml = function () { return generateStandaloneHTML(state); };
+
+  syncSimpleFields();
+  renderProductsEditor();
+  renderStatsEditor();
+  renderServicesEditor();
+  renderSocialsEditor();
+  iframe.srcdoc = generateStandaloneHTML(state);
+})();
+</script>
+</body>
+</html>

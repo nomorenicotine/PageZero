@@ -1,0 +1,3288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>炭黑噪点滑板个人站制作器 · Konrad Noir Kinetic</title>
+<style>
+  :root {
+    --bg: #0f0f0e;
+    --panel: #161614;
+    --card: #1f1f1c;
+    --line: #30302b;
+    --ink: #edece7;
+    --mute: #9c9b93;
+    --accent: #ffba19;
+    --accent-soft: rgba(255, 186, 25, 0.16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+    font-size: 13px;
+  }
+  .app { display: grid; grid-template-rows: 52px 1fr; height: 100%; }
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; background: var(--panel); border-bottom: 1px solid var(--line); gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; min-width: 0; }
+  .brand-pill {
+    padding: 2px 8px; background: var(--accent-soft); color: #ffd46b;
+    border: 1px solid rgba(255, 186, 25, 0.42); border-radius: 999px; font-size: 11px; white-space: nowrap;
+  }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+  .btn {
+    padding: 6px 11px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); cursor: pointer; font-size: 12px; white-space: nowrap;
+  }
+  .btn:hover { border-color: #5d5c54; background: #292924; }
+  .btn.active { background: var(--ink); color: #0c0c0b; border-color: var(--ink); font-weight: 600; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #0c0c0b; font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .main { display: grid; grid-template-columns: 420px 1fr; min-height: 0; height: 100%; }
+  .sidebar {
+    background: var(--panel); border-right: 1px solid var(--line);
+    height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    padding: 14px 14px 64px; display: block;
+  }
+  .sidebar::-webkit-scrollbar { width: 8px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 4px; }
+  details.group {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  details.group > summary.group-head {
+    list-style: none; padding: 12px 14px; font-weight: 600; font-size: 13px;
+    background: rgba(255,255,255,0.025);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    cursor: pointer; user-select: none;
+  }
+  details.group > summary.group-head::-webkit-details-marker { display: none; }
+  details.group > summary.group-head::after {
+    content: "▸"; color: var(--mute); font-size: 12px; transition: transform 0.2s ease;
+  }
+  details.group[open] > summary.group-head { border-bottom: 1px solid var(--line); }
+  details.group[open] > summary.group-head::after { transform: rotate(90deg); color: var(--accent); }
+  details.group:not([open]) > .group-body { display: none; }
+  .group-body { padding: 13px 14px; display: flex; flex-direction: column; gap: 11px; }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field label { font-size: 12px; color: var(--mute); line-height: 1.35; }
+  .field input[type="text"], .field textarea {
+    width: 100%; min-width: 0; padding: 8px 10px; border-radius: 6px;
+    border: 1px solid var(--line); background: #121210; color: var(--ink);
+    font-family: inherit; font-size: 13px; line-height: 1.45; outline: none;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .field textarea { min-height: 66px; resize: vertical; line-height: 1.5; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+  .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .theme-card {
+    padding: 9px 6px; border-radius: 6px; border: 1px solid var(--line);
+    background: #121210; color: var(--ink); cursor: pointer; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px;
+  }
+  .theme-card.on { border-color: var(--accent); background: var(--accent-soft); }
+  .swatch { width: 38px; height: 18px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
+  .item-card {
+    border: 1px solid var(--line); border-radius: 6px; padding: 10px;
+    background: #141412; display: flex; flex-direction: column; gap: 8px;
+  }
+  .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .thumb-mini { width: 58px; height: 36px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); background: #0c0c0b; }
+  .upload-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .upload-label {
+    display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 5px;
+    border: 1px dashed #5d5c54; cursor: pointer; font-size: 11px; color: var(--ink);
+  }
+  .upload-label:hover { border-color: var(--accent); color: var(--accent); }
+  .upload-label input { display: none; }
+  .danger-btn {
+    padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(255,90,90,0.35);
+    color: #ff9494; background: transparent; cursor: pointer; font-size: 11px;
+  }
+  .preview-pane {
+    background: #080807; display: flex; align-items: center; justify-content: center;
+    padding: 14px; overflow: hidden;
+  }
+  .preview-frame-wrap {
+    width: 100%; height: 100%; background: #0c0c0b; border-radius: 8px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.58); border: 1px solid var(--line);
+    transition: width 0.25s ease, height 0.25s ease;
+  }
+  .preview-frame-wrap.mobile { width: 390px; height: min(844px, 100%); border-radius: 26px; border: 6px solid #2c2c27; }
+  #preview-iframe { width: 100%; height: 100%; border: none; display: block; }
+  .status-tip { font-size: 11px; color: #ffd46b; min-width: 72px; text-align: right; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <span>🛹 炭黑噪点滑板个人站制作器</span>
+      <span class="brand-pill">可抓甩 3D 滑板 · 斜切双色长卷</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn active" id="btn-desktop">电脑端预览</button>
+      <button type="button" class="btn" id="btn-mobile">手机端预览</button>
+      <button type="button" class="btn" id="btn-replay">▶ 重播开场</button>
+      <button type="button" class="btn" id="btn-export-json">导出 JSON</button>
+      <label class="btn" style="cursor:pointer;">导入 JSON<input type="file" id="input-import-json" accept=".json" style="display:none"></label>
+      <button type="button" class="btn primary" id="btn-export-html">一键导出我的网站 (index.html)</button>
+      <span class="status-tip" id="builder-status"></span>
+    </div>
+  </header>
+  <div class="main">
+    <aside class="sidebar">
+      <details class="group" open>
+        <summary class="group-head"><span>1. 主题皮肤与顶栏 4 列信息</span></summary>
+        <div class="group-body">
+          <div class="theme-grid">
+            <button type="button" class="theme-card" data-theme="noir-amber">
+              <span class="swatch" style="background:linear-gradient(135deg,#0C0C0B 34%,#EDECE7 34%,#EDECE7 68%,#FFBA19 68%)"></span>
+              <span>炭黑 × 琥珀黄</span>
+            </button>
+            <button type="button" class="theme-card" data-theme="graphite-acid">
+              <span class="swatch" style="background:linear-gradient(135deg,#0E1012 34%,#F2F4F0 34%,#F2F4F0 68%,#C8FF2E 68%)"></span>
+              <span>石墨 × 酸柠檬</span>
+            </button>
+            <button type="button" class="theme-card" data-theme="espresso-coral">
+              <span class="swatch" style="background:linear-gradient(135deg,#14100E 34%,#F5EFE8 34%,#F5EFE8 68%,#FF6B4A 68%)"></span>
+              <span>浓缩 × 珊瑚橘</span>
+            </button>
+          </div>
+          <div class="field"><label>浏览器网页标题</label><input type="text" id="f-siteTitle"></div>
+          <div class="row2">
+            <div class="field"><label>第1列 姓名</label><input type="text" id="f-name"></div>
+            <div class="field"><label>第1列 职位</label><input type="text" id="f-role"></div>
+          </div>
+          <div class="field"><label>第2列 定位句 1</label><input type="text" id="f-tag1"></div>
+          <div class="field"><label>第2列 定位句 2</label><input type="text" id="f-tag2"></div>
+          <div class="row2">
+            <div class="field"><label>第3列 报价标题</label><input type="text" id="f-price1"></div>
+            <div class="field"><label>第3列 报价区间</label><input type="text" id="f-price2"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>第4列 琥珀按钮字</label><input type="text" id="f-cta"></div>
+            <div class="field"><label>第4列 灰白副链接</label><input type="text" id="f-secLink"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary class="group-head"><span>2. 首屏巨字标识与底部 4 栏状态</span></summary>
+        <div class="group-body">
+          <div class="field"><label>全宽巨型小写标识（自动撑满屏幕）</label><input type="text" id="f-wordmark"></div>
+          <div class="field"><label>左小标（例如 (01) DESIGN + BUILD）</label><input type="text" id="f-heroLabel"></div>
+          <div class="field"><label>右上引言第 1 行</label><input type="text" id="f-heroIntro1"></div>
+          <div class="field"><label>右上引言第 2 行</label><input type="text" id="f-heroIntro2"></div>
+          <div class="row2">
+            <div class="field"><label>底栏① 城市</label><input type="text" id="f-bb0"></div>
+            <div class="field"><label>底栏② 滚动提示</label><input type="text" id="f-bb1"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>底栏③ 抓取提示</label><input type="text" id="f-bb2"></div>
+            <div class="field"><label>底栏④ 档期状态</label><input type="text" id="f-bb3"></div>
+          </div>
+          <div id="nav-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary class="group-head"><span>3. 作品集卡片（可上传本地图片）</span></summary>
+        <div class="group-body">
+          <div class="row2">
+            <div class="field"><label>作品区编号标</label><input type="text" id="f-workLabel"></div>
+            <div class="field"><label>作品区大标题</label><input type="text" id="f-workHeading"></div>
+          </div>
+          <div class="field"><label>作品区副标</label><textarea id="f-workSub"></textarea></div>
+          <button type="button" class="btn" id="btn-add-project" style="align-self:flex-start;">+ 新增作品卡片</button>
+          <div id="projects-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary class="group-head"><span>4. 服务与斜切米白定价区</span></summary>
+        <div class="group-body">
+          <div class="row2">
+            <div class="field"><label>定价区编号标</label><input type="text" id="f-pricingLabel"></div>
+            <div class="field"><label>定价区主标题</label><input type="text" id="f-pricingTitle"></div>
+          </div>
+          <div class="field"><label>定价区第二行巨字</label><input type="text" id="f-pricingSub"></div>
+          <div id="services-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary class="group-head"><span>5. 关于我、荣誉与配图上传</span></summary>
+        <div class="group-body">
+          <div class="upload-row">
+            <img id="preview-about-img" class="thumb-mini" alt="">
+            <label class="upload-label">上传关于我配图 (FIG. 05)<input type="file" id="upload-about-img" accept="image/*"></label>
+          </div>
+          <div class="row2">
+            <div class="field"><label>关于区编号标</label><input type="text" id="f-aboutLabel"></div>
+            <div class="field"><label>图片图注</label><input type="text" id="f-aboutCap"></div>
+          </div>
+          <div class="field"><label>关于区大标题</label><input type="text" id="f-aboutTitle"></div>
+          <div class="field"><label>个人自述（支持空行分段）</label><textarea id="f-aboutBio" style="min-height:110px;"></textarea></div>
+          <div class="field"><label>常驻城市</label><input type="text" id="f-basedIn"></div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary class="group-head"><span>6. FAQ 问答与街景页脚联系</span></summary>
+        <div class="group-body">
+          <div class="row2">
+            <div class="field"><label>FAQ 编号标</label><input type="text" id="f-faqLabel"></div>
+            <div class="field"><label>FAQ 大标题</label><input type="text" id="f-faqHeading"></div>
+          </div>
+          <div id="faqs-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div class="upload-row">
+            <img id="preview-contact-img" class="thumb-mini" alt="">
+            <label class="upload-label">上传页脚街景背景（留空用程序生成石板路）<input type="file" id="upload-contact-img" accept="image/*"></label>
+            <button type="button" class="danger-btn" id="btn-clear-contact-img">恢复默认石板路</button>
+          </div>
+          <div class="field"><label>页脚巨型号召语</label><input type="text" id="f-contactHeading"></div>
+          <div class="field"><label>页脚说明文案（支持换行）</label><textarea id="f-contactSub"></textarea></div>
+          <div class="row2">
+            <div class="field"><label>联系邮箱</label><input type="text" id="f-email"></div>
+            <div class="field"><label>版权声明</label><input type="text" id="f-copyright"></div>
+          </div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="preview-pane">
+      <div class="preview-frame-wrap" id="preview-wrap">
+        <iframe id="preview-iframe" title="实时预览"></iframe>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+
+function generateStandaloneHTML(inputData) {
+  var d = JSON.parse(JSON.stringify(inputData || {}));
+
+  var THEMES = {
+    "noir-amber": {
+      id: "noir-amber",
+      bg: "#0C0C0B",
+      bgSoft: "#141413",
+      surface: "#1B1A18",
+      contrastBg: "#EDECE7",
+      contrastSurface: "#E3E1DA",
+      ink: "#EDECE7",
+      contrastInk: "#0C0C0B",
+      muted: "rgba(237,236,231,0.56)",
+      mutedStrong: "rgba(237,236,231,0.78)",
+      contrastMuted: "rgba(12,12,11,0.58)",
+      accent: "#FFBA19",
+      accentInk: "#0C0C0B",
+      line: "rgba(237,236,231,0.14)",
+      contrastLine: "rgba(12,12,11,0.16)",
+      bushing: "#d86b20",
+      streetWarm: "#694f1c",
+      streetDeep: "#14110b",
+      woodLight: "#a7743f",
+      woodMid: "#825629",
+      woodDark: "#533417",
+      grainOpacity: 0.055
+    },
+    "graphite-acid": {
+      id: "graphite-acid",
+      bg: "#0E1012",
+      bgSoft: "#14171A",
+      surface: "#191C20",
+      contrastBg: "#F2F4F0",
+      contrastSurface: "#E5E9E2",
+      ink: "#F2F4F0",
+      contrastInk: "#0E1012",
+      muted: "rgba(242,244,240,0.56)",
+      mutedStrong: "rgba(242,244,240,0.78)",
+      contrastMuted: "rgba(14,16,18,0.58)",
+      accent: "#C8FF2E",
+      accentInk: "#0E1012",
+      line: "rgba(242,244,240,0.14)",
+      contrastLine: "rgba(14,16,18,0.16)",
+      bushing: "#7ab317",
+      streetWarm: "#3a4d1e",
+      streetDeep: "#0e120c",
+      woodLight: "#98845c",
+      woodMid: "#705f3e",
+      woodDark: "#453a24",
+      grainOpacity: 0.05
+    },
+    "espresso-coral": {
+      id: "espresso-coral",
+      bg: "#14100E",
+      bgSoft: "#1B1613",
+      surface: "#211B18",
+      contrastBg: "#F5EFE8",
+      contrastSurface: "#EAE0D5",
+      ink: "#F5EFE8",
+      contrastInk: "#14100E",
+      muted: "rgba(245,239,232,0.58)",
+      mutedStrong: "rgba(245,239,232,0.80)",
+      contrastMuted: "rgba(20,16,14,0.60)",
+      accent: "#FF6B4A",
+      accentInk: "#14100E",
+      line: "rgba(245,239,232,0.14)",
+      contrastLine: "rgba(20,16,14,0.16)",
+      bushing: "#e25838",
+      streetWarm: "#5e2f24",
+      streetDeep: "#140c0a",
+      woodLight: "#b47b52",
+      woodMid: "#885636",
+      woodDark: "#53311e",
+      grainOpacity: 0.055
+    }
+  };
+
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function escNl(v) {
+    return esc(v).replace(/\n/g, "<br>");
+  }
+
+  function safeHref(v) {
+    var s = String(v || "").trim();
+    if (!s) return "#";
+    if (/^(https?:|mailto:|tel:|#)/i.test(s)) return s;
+    return "#";
+  }
+
+  function safeImg(v) {
+    var s = String(v || "").trim();
+    if (!s) return "";
+    if (/^(data:image\/|https?:)/i.test(s)) return s;
+    return "";
+  }
+
+  var t = THEMES[d.theme] || THEMES["noir-amber"];
+  var safeJson = JSON.stringify(d).replace(/<\/script>/gi, "<\\/script>");
+  var themesJson = JSON.stringify(THEMES).replace(/<\/script>/gi, "<\\/script>");
+
+  var navItems = Array.isArray(d.navItems) ? d.navItems : [];
+  var bottomBar = Array.isArray(d.bottomBar) ? d.bottomBar : ["", "", "", ""];
+  var projects = Array.isArray(d.projects) ? d.projects : [];
+  var reviews = Array.isArray(d.reviews) ? d.reviews : [];
+  var services = Array.isArray(d.services) ? d.services : [];
+  var pricingTiers = Array.isArray(d.pricingTiers) ? d.pricingTiers : [];
+  var blanks = Array.isArray(d.blanks) ? d.blanks : [];
+  var recognitions = Array.isArray(d.recognitions) ? d.recognitions : [];
+  var frames = Array.isArray(d.frames) ? d.frames : [];
+  var faqs = Array.isArray(d.faqs) ? d.faqs : [];
+
+  var navHtml = navItems.map(function (n, idx) {
+    return '<a class="mono-link" href="' + esc(safeHref(n.href)) + '" data-nav-idx="' + idx + '">' + esc(n.label) + '</a>';
+  }).join("");
+
+  var mobileNavHtml = navItems.map(function (n, idx) {
+    return '<a class="m-nav-link" href="' + esc(safeHref(n.href)) + '" data-mobile-nav="' + idx + '"><span class="m-nav-num">' + String(idx + 1).padStart(2, "0") + '</span><span>' + esc(n.label) + '</span><span class="m-nav-arr">↗</span></a>';
+  }).join("");
+
+  var tickerHtml = projects.map(function (p, idx) {
+    return '<button type="button" class="ticker-pill" data-open-project="' + idx + '">' + esc(p.ticker || (p.name + ", " + p.category + " →")) + '</button>';
+  }).join("") + '<a class="ticker-pill ticker-pill-ghost" href="#reviews">' + esc(d.reviewsTickerLabel || "REVIEWS ↓") + '</a>';
+
+  var projectsHtml = projects.map(function (p, idx) {
+    var imgSrc = safeImg(p.image);
+    return '' +
+      '<article class="work-card" data-open-project="' + idx + '" tabindex="0" role="button" aria-label="' + esc(p.name) + '">' +
+        '<div class="work-media">' +
+          (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<div class="work-media-fallback"></div>') +
+          '<span class="work-pill mono">' + esc(p.category) + ' · ' + esc(p.year) + '</span>' +
+          '<span class="work-open-badge mono">' + esc(d.uiViewCase || "CASE ↗") + '</span>' +
+        '</div>' +
+        '<div class="work-meta">' +
+          '<div class="work-title-row">' +
+            '<span class="work-idx mono">' + String(idx + 1).padStart(2, "0") + '</span>' +
+            '<h3 class="work-title">' + esc(p.name) + '</h3>' +
+            '<span class="work-arrow">→</span>' +
+          '</div>' +
+          '<p class="work-desc">' + esc(p.desc) + '</p>' +
+          '<div class="work-foot mono">' +
+            '<span>' + esc(p.role || "") + '</span>' +
+            '<span class="work-metric">' + esc(p.metrics || "") + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+  }).join("");
+
+  var reviewsHtml = reviews.map(function (r, idx) {
+    return '' +
+      '<blockquote class="review-card">' +
+        '<div class="review-num mono">"' + String(idx + 1).padStart(2, "0") + '</div>' +
+        '<p class="review-quote">' + esc(r.quote) + '</p>' +
+        '<footer class="review-meta mono">' +
+          '<span class="review-author">' + esc(r.author) + '</span>' +
+          '<span class="review-role">' + esc(r.role) + '</span>' +
+        '</footer>' +
+      '</blockquote>';
+  }).join("");
+
+  var servicesHtml = services.map(function (s, idx) {
+    return '' +
+      '<div class="svc-col">' +
+        '<div class="svc-num mono">' + esc(s.num || String(idx + 1).padStart(2, "0")) + '</div>' +
+        '<h3 class="svc-title mono">' + esc(s.title) + '</h3>' +
+        '<p class="svc-desc">' + esc(s.desc) + '</p>' +
+      '</div>';
+  }).join("");
+
+  var tiersHtml = pricingTiers.map(function (tier, idx) {
+    var feats = Array.isArray(tier.features) ? tier.features : [];
+    var featsHtml = feats.map(function (f) {
+      return '<li><span class="tier-dot"></span><span>' + esc(f) + '</span></li>';
+    }).join("");
+    return '' +
+      '<div class="tier-card' + (idx === 0 ? ' tier-primary' : '') + '">' +
+        '<div class="tier-top mono">' +
+          '<span>' + esc(tier.tag || ("0" + (idx + 1))) + '</span>' +
+          '<span>' + esc(tier.timeline || "") + '</span>' +
+        '</div>' +
+        '<div class="tier-head">' +
+          '<h3 class="tier-name">' + esc(tier.name) + '</h3>' +
+          '<div class="tier-price">' + esc(tier.price) + '</div>' +
+        '</div>' +
+        '<p class="tier-desc">' + esc(tier.desc) + '</p>' +
+        '<ul class="tier-list">' + featsHtml + '</ul>' +
+        '<button type="button" class="tier-cta mono" data-open-inquiry="' + esc(tier.name) + '">' + esc(tier.cta || d.ctaText || "START A PROJECT →") + '</button>' +
+      '</div>';
+  }).join("");
+
+  var blanksHtml = blanks.map(function (b, idx) {
+    return '' +
+      '<div class="blank-item" data-open-inquiry="' + esc(b.name) + '" role="button" tabindex="0">' +
+        '<div class="blank-meta mono"><span>' + String(idx + 1).padStart(2, "0") + '</span><span>' + esc(b.price) + '</span></div>' +
+        '<div class="blank-name">' + esc(b.name) + '</div>' +
+        '<div class="blank-desc">' + esc(b.desc) + '</div>' +
+      '</div>';
+  }).join("");
+
+  var recHtml = recognitions.map(function (r) {
+    return '<div class="rec-row mono"><span>' + esc(r.label) + '</span><span class="rec-arr">↗</span></div>';
+  }).join("");
+
+  var framesHtml = frames.map(function (fr, idx) {
+    var isLast = idx === frames.length - 1;
+    if (isLast) {
+      return '' +
+        '<button type="button" class="frame-box frame-box-cta" data-open-inquiry="Custom Site">' +
+          '<span class="frame-num mono">' + esc(fr.code) + '</span>' +
+          '<span class="frame-name mono">' + esc(fr.label) + '</span>' +
+          '<span class="frame-res mono">' + esc(fr.size || "1440 × 900") + '</span>' +
+        '</button>';
+    }
+    return '' +
+      '<a class="frame-box" href="' + esc(safeHref(fr.href || "#work")) + '">' +
+        '<span class="frame-num mono">' + esc(fr.code) + '</span>' +
+        '<span class="frame-name mono">' + esc(fr.label) + '</span>' +
+        '<span class="frame-res mono">' + esc(fr.size || "1440 × 900") + '</span>' +
+      '</a>';
+  }).join("");
+
+  var faqsHtml = faqs.map(function (f, idx) {
+    var open = idx === 0;
+    return '' +
+      '<div class="faq-item' + (open ? ' is-open' : '') + '">' +
+        '<button type="button" class="faq-q" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+          '<span class="faq-idx mono">' + String(idx + 1).padStart(2, "0") + '</span>' +
+          '<span class="faq-q-text">' + esc(f.q) + '</span>' +
+          '<span class="faq-icon" aria-hidden="true"></span>' +
+        '</button>' +
+        '<div class="faq-a"><div class="faq-a-inner"><p>' + esc(f.a) + '</p></div></div>' +
+      '</div>';
+  }).join("");
+
+  var aboutImgSrc = safeImg(d.aboutImage);
+  var contactImgSrc = safeImg(d.contactBackdrop);
+
+  return '<!DOCTYPE html>\n' +
+'<html lang="en">\n' +
+'<head>\n' +
+'<meta charset="UTF-8">\n' +
+'<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+'<title>' + esc(d.siteTitle || (d.name + " · " + d.role)) + '</title>\n' +
+'<style>\n' +
+'/* ============================================================\n' +
+'   【配色区】可自由修改下方 CSS 变量定制专属炭黑/米白/强调色\n' +
+'   ============================================================ */\n' +
+':root {\n' +
+'  --bg: ' + t.bg + ';\n' +
+'  --bg-soft: ' + t.bgSoft + ';\n' +
+'  --surface: ' + t.surface + ';\n' +
+'  --contrast-bg: ' + t.contrastBg + ';\n' +
+'  --contrast-surface: ' + t.contrastSurface + ';\n' +
+'  --ink: ' + t.ink + ';\n' +
+'  --contrast-ink: ' + t.contrastInk + ';\n' +
+'  --muted: ' + t.muted + ';\n' +
+'  --muted-strong: ' + t.mutedStrong + ';\n' +
+'  --contrast-muted: ' + t.contrastMuted + ';\n' +
+'  --accent: ' + t.accent + ';\n' +
+'  --accent-ink: ' + t.accentInk + ';\n' +
+'  --line: ' + t.line + ';\n' +
+'  --contrast-line: ' + t.contrastLine + ';\n' +
+'  --grain-opacity: ' + t.grainOpacity + ';\n' +
+'  --font-display: "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;\n' +
+'  --font-mono: "Consolas", "SFMono-Regular", "Menlo", "Monaco", ui-monospace, monospace;\n' +
+'  --pad-x: clamp(16px, 1.7vw, 24px);\n' +
+'  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);\n' +
+'}\n' +
+'* { box-sizing: border-box; margin: 0; padding: 0; }\n' +
+'html {\n' +
+'  background: var(--bg);\n' +
+'  color: var(--ink);\n' +
+'  scroll-behavior: smooth;\n' +
+'  overflow-x: clip;\n' +
+'}\n' +
+'body {\n' +
+'  background: var(--bg);\n' +
+'  color: var(--ink);\n' +
+'  font-family: var(--font-display);\n' +
+'  font-size: 16px;\n' +
+'  line-height: 1.5;\n' +
+'  -webkit-font-smoothing: antialiased;\n' +
+'  text-rendering: geometricPrecision;\n' +
+'  overflow-x: clip;\n' +
+'  position: relative;\n' +
+'}\n' +
+'a { color: inherit; text-decoration: none; }\n' +
+'button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }\n' +
+'img { display: block; max-width: 100%; }\n' +
+'.mono {\n' +
+'  font-family: var(--font-mono);\n' +
+'  font-size: 12px;\n' +
+'  line-height: 1.48;\n' +
+'  letter-spacing: 0.025em;\n' +
+'  text-transform: uppercase;\n' +
+'}\n' +
+'/* Organic fine charcoal film-grain overlay (zero external images) */\n' +
+'.grain-layer {\n' +
+'  position: fixed;\n' +
+'  inset: 0;\n' +
+'  z-index: 60;\n' +
+'  pointer-events: none;\n' +
+'  opacity: var(--grain-opacity);\n' +
+'  background-repeat: repeat;\n' +
+'  background-size: 180px 180px;\n' +
+'  mix-blend-mode: screen;\n' +
+'}\n' +
+'/* Interactive 3D Skateboard Canvas Layer */\n' +
+'#board-canvas {\n' +
+'  position: fixed;\n' +
+'  inset: 0;\n' +
+'  width: 100vw;\n' +
+'  height: 100vh;\n' +
+'  z-index: 42;\n' +
+'  pointer-events: none;\n' +
+'  display: block;\n' +
+'}\n' +
+'#board-hit {\n' +
+'  position: fixed;\n' +
+'  z-index: 45;\n' +
+'  width: 440px;\n' +
+'  height: 220px;\n' +
+'  left: 50%;\n' +
+'  top: 72%;\n' +
+'  transform: translate(-50%, -50%);\n' +
+'  cursor: grab;\n' +
+'  touch-action: none;\n' +
+'  border-radius: 999px;\n' +
+'}\n' +
+'#board-hit.is-grabbing { cursor: grabbing; }\n' +
+'/* Fixed 4-column Swiss monospace Top Bar */\n' +
+'.top-hud {\n' +
+'  position: fixed;\n' +
+'  top: 0;\n' +
+'  left: 0;\n' +
+'  right: 0;\n' +
+'  z-index: 80;\n' +
+'  display: grid;\n' +
+'  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.55fr) minmax(0, 1.45fr) minmax(0, 0.95fr);\n' +
+'  gap: 16px;\n' +
+'  padding: 20px var(--pad-x) 44px;\n' +
+'  align-items: start;\n' +
+'  background: linear-gradient(180deg, rgba(12,12,11,0.96) 0%, rgba(12,12,11,0.84) 72%, rgba(12,12,11,0) 100%);\n' +
+'  transition: color 0.35s ease, background 0.35s ease, opacity 0.6s var(--ease-expo), transform 0.6s var(--ease-expo);\n' +
+'  pointer-events: none;\n' +
+'}\n' +
+'.top-hud a, .top-hud button { pointer-events: auto; }\n' +
+'.hud-col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }\n' +
+'.hud-name { color: var(--ink); font-weight: 400; }\n' +
+'.hud-muted { color: var(--muted); }\n' +
+'.hud-nav {\n' +
+'  display: flex;\n' +
+'  flex-wrap: wrap;\n' +
+'  gap: 6px 12px;\n' +
+'  margin-top: 12px;\n' +
+'}\n' +
+'.mono-link {\n' +
+'  color: var(--ink);\n' +
+'  position: relative;\n' +
+'  transition: color 0.2s ease, opacity 0.2s ease;\n' +
+'  white-space: nowrap;\n' +
+'}\n' +
+'.mono-link::after {\n' +
+'  content: "";\n' +
+'  position: absolute;\n' +
+'  left: 0;\n' +
+'  right: 0;\n' +
+'  bottom: -2px;\n' +
+'  height: 1px;\n' +
+'  background: var(--accent);\n' +
+'  transform: scaleX(0);\n' +
+'  transform-origin: left;\n' +
+'  transition: transform 0.28s var(--ease-expo);\n' +
+'}\n' +
+'.mono-link:hover { color: var(--accent); }\n' +
+'.mono-link:hover::after { transform: scaleX(1); }\n' +
+'.hud-right { align-items: flex-end; text-align: right; }\n' +
+'.hud-cta {\n' +
+'  color: var(--accent);\n' +
+'  display: inline-flex;\n' +
+'  align-items: center;\n' +
+'  gap: 5px;\n' +
+'  white-space: nowrap;\n' +
+'  transition: transform 0.22s var(--ease-expo), opacity 0.2s ease;\n' +
+'}\n' +
+'.hud-cta:hover { transform: translateX(3px); }\n' +
+'.hud-sec {\n' +
+'  color: var(--muted);\n' +
+'  white-space: nowrap;\n' +
+'  transition: color 0.2s ease;\n' +
+'}\n' +
+'.hud-sec:hover { color: var(--ink); }\n' +
+'.hud-mobile-menu-btn { display: none; color: var(--ink); }\n' +
+'/* Auto-invert HUD when sitting over the warm bone-white diagonal pricing stage */\n' +
+'.top-hud.on-light { background: linear-gradient(180deg, rgba(237,236,231,0.96) 0%, rgba(237,236,231,0.84) 72%, rgba(237,236,231,0) 100%); }\n' +
+'.top-hud.on-light .hud-name,\n' +
+'.top-hud.on-light .mono-link,\n' +
+'.top-hud.on-light .hud-mobile-menu-btn { color: var(--contrast-ink); }\n' +
+'.top-hud.on-light .hud-muted,\n' +
+'.top-hud.on-light .hud-sec { color: var(--contrast-muted); }\n' +
+'.top-hud.on-light .hud-cta { color: #b57a00; }\n' +
+'/* Bottom 4-column telemetry bar */\n' +
+'.bottom-hud {\n' +
+'  position: fixed;\n' +
+'  left: 0;\n' +
+'  right: 0;\n' +
+'  bottom: 0;\n' +
+'  z-index: 75;\n' +
+'  display: grid;\n' +
+'  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.55fr) minmax(0, 1.45fr) minmax(0, 0.95fr);\n' +
+'  gap: 16px;\n' +
+'  padding: 36px var(--pad-x) 18px;\n' +
+'  background: linear-gradient(0deg, rgba(12,12,11,0.94) 0%, rgba(12,12,11,0.76) 66%, rgba(12,12,11,0) 100%);\n' +
+'  pointer-events: none;\n' +
+'  color: var(--muted);\n' +
+'  transition: color 0.35s ease, background 0.35s ease, opacity 0.6s var(--ease-expo);\n' +
+'}\n' +
+'.bottom-hud > span:last-child { text-align: right; }\n' +
+'.bottom-hud.on-light { color: rgba(12,12,11,0.78); background: linear-gradient(0deg, rgba(237,236,231,0.96) 0%, rgba(237,236,231,0.82) 68%, rgba(237,236,231,0) 100%); }\n' +
+'.bottom-hud-mobile { display: none; }\n' +
+'section[id], footer[id], .services-wrap { scroll-margin-top: 108px; }\n' +
+'/* Opening choreography states */\n' +
+'body.intro-play .top-hud { opacity: 0; transform: translateY(-10px); }\n' +
+'body.intro-play .hero-intro-row { opacity: 0; transform: translateY(14px); }\n' +
+'body.intro-play .giant-wordmark-inner { transform: translateY(108%); }\n' +
+'body.intro-play .bottom-hud { opacity: 0; }\n' +
+'body.intro-settled .top-hud { opacity: 1; transform: translateY(0); }\n' +
+'body.intro-settled .hero-intro-row { opacity: 1; transform: translateY(0); transition: opacity 0.7s var(--ease-expo) 0.15s, transform 0.7s var(--ease-expo) 0.15s; }\n' +
+'body.intro-settled .giant-wordmark-inner { transform: translateY(0); transition: transform 0.95s var(--ease-expo) 0.32s; }\n' +
+'body.intro-settled .bottom-hud { opacity: 1; transition: opacity 0.65s var(--ease-expo) 0.85s; }\n' +
+'/* ================= HERO ================= */\n' +
+'.hero {\n' +
+'  position: relative;\n' +
+'  min-height: 100svh;\n' +
+'  height: 100svh;\n' +
+'  display: flex;\n' +
+'  flex-direction: column;\n' +
+'  justify-content: flex-start;\n' +
+'  padding: clamp(138px, 19vh, 196px) var(--pad-x) 62px;\n' +
+'  overflow: hidden;\n' +
+'  background:\n' +
+'    radial-gradient(62% 38% at 50% 82%, rgba(255,255,255,0.045) 0%, rgba(12,12,11,0) 72%),\n' +
+'    radial-gradient(85% 65% at 50% 42%, rgba(255,255,255,0.025) 0%, rgba(0,0,0,0) 68%),\n' +
+'    var(--bg);\n' +
+'}\n' +
+'.hero::after {\n' +
+'  content: "";\n' +
+'  position: absolute;\n' +
+'  left: 0;\n' +
+'  right: 0;\n' +
+'  bottom: 0;\n' +
+'  height: 30%;\n' +
+'  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.28) 52%, rgba(0,0,0,0.45) 100%);\n' +
+'  pointer-events: none;\n' +
+'}\n' +
+'.hero-intro-row {\n' +
+'  position: relative;\n' +
+'  z-index: 5;\n' +
+'  display: grid;\n' +
+'  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);\n' +
+'  align-items: start;\n' +
+'  gap: 20px;\n' +
+'  margin-bottom: clamp(22px, 4.2vh, 46px);\n' +
+'}\n' +
+'.hero-label {\n' +
+'  color: var(--muted);\n' +
+'  padding-top: 10px;\n' +
+'}\n' +
+'.hero-intro-copy {\n' +
+'  font-size: clamp(18px, 1.88vw, 26px);\n' +
+'  font-weight: 400;\n' +
+'  line-height: 1.24;\n' +
+'  letter-spacing: -0.022em;\n' +
+'  color: var(--ink);\n' +
+'  max-width: 780px;\n' +
+'}\n' +
+'.giant-wordmark-wrap {\n' +
+'  position: relative;\n' +
+'  z-index: 6;\n' +
+'  overflow: hidden;\n' +
+'  margin: 0;\n' +
+'  padding: 0 0 clamp(18px, 4.2vw, 64px);\n' +
+'}\n' +
+'.giant-wordmark-inner {\n' +
+'  display: block;\n' +
+'  will-change: transform;\n' +
+'}\n' +
+'#hero-wordmark {\n' +
+'  display: inline-block;\n' +
+'  font-family: var(--font-display);\n' +
+'  font-size: clamp(54px, 15.6vw, 232px);\n' +
+'  font-weight: 600;\n' +
+'  line-height: 1.06;\n' +
+'  letter-spacing: -0.04em;\n' +
+'  color: var(--ink);\n' +
+'  white-space: nowrap;\n' +
+'  user-select: none;\n' +
+'}\n' +
+'.hero-board-spacer {\n' +
+'  flex: 1;\n' +
+'  min-height: 160px;\n' +
+'}\n' +
+'/* ================= TICKER & WORK ================= */\n' +
+'.work-section {\n' +
+'  position: relative;\n' +
+'  z-index: 10;\n' +
+'  background: var(--bg);\n' +
+'  padding: 72px var(--pad-x) 128px;\n' +
+'}\n' +
+'.ticker-bar {\n' +
+'  display: flex;\n' +
+'  flex-wrap: wrap;\n' +
+'  gap: 8px;\n' +
+'  padding: 18px 0 36px;\n' +
+'  border-top: 1px solid var(--line);\n' +
+'  border-bottom: 1px solid var(--line);\n' +
+'  margin-bottom: 64px;\n' +
+'}\n' +
+'.ticker-pill {\n' +
+'  display: inline-flex;\n' +
+'  align-items: center;\n' +
+'  padding: 6px 12px;\n' +
+'  background: var(--accent);\n' +
+'  color: var(--accent-ink);\n' +
+'  font-family: var(--font-mono);\n' +
+'  font-size: 11px;\n' +
+'  letter-spacing: 0.03em;\n' +
+'  text-transform: uppercase;\n' +
+'  font-weight: 500;\n' +
+'  transition: transform 0.2s var(--ease-expo), filter 0.2s ease;\n' +
+'}\n' +
+'.ticker-pill:hover { transform: translateY(-2px); filter: brightness(1.06); }\n' +
+'.ticker-pill-ghost {\n' +
+'  background: transparent;\n' +
+'  color: var(--ink);\n' +
+'  border: 1px solid var(--line);\n' +
+'}\n' +
+'.ticker-pill-ghost:hover { border-color: var(--accent); color: var(--accent); }\n' +
+'.sec-head-grid {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);\n' +
+'  gap: 24px;\n' +
+'  align-items: end;\n' +
+'  margin-bottom: 56px;\n' +
+'}\n' +
+'.sec-label { color: var(--muted); align-self: start; padding-top: 12px; }\n' +
+'.sec-title {\n' +
+'  font-size: clamp(40px, 6.4vw, 96px);\n' +
+'  font-weight: 500;\n' +
+'  line-height: 0.94;\n' +
+'  letter-spacing: -0.04em;\n' +
+'  color: var(--ink);\n' +
+'}\n' +
+'.sec-sub {\n' +
+'  margin-top: 18px;\n' +
+'  font-size: 17px;\n' +
+'  color: var(--muted-strong);\n' +
+'  max-width: 560px;\n' +
+'}\n' +
+'.work-grid {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: repeat(2, minmax(0, 1fr));\n' +
+'  gap: 48px 24px;\n' +
+'}\n' +
+'.work-card {\n' +
+'  display: flex;\n' +
+'  flex-direction: column;\n' +
+'  cursor: pointer;\n' +
+'  outline: none;\n' +
+'  position: relative;\n' +
+'}\n' +
+'.work-card:focus-visible .work-media { outline: 2px solid var(--accent); outline-offset: 4px; }\n' +
+'.work-media {\n' +
+'  position: relative;\n' +
+'  aspect-ratio: 16 / 10;\n' +
+'  overflow: hidden;\n' +
+'  background: var(--surface);\n' +
+'  border: 1px solid var(--line);\n' +
+'}\n' +
+'.work-media img {\n' +
+'  width: 100%;\n' +
+'  height: 100%;\n' +
+'  object-fit: cover;\n' +
+'  transition: transform 0.75s var(--ease-expo);\n' +
+'}\n' +
+'.work-card:hover .work-media img { transform: scale(1.045); }\n' +
+'.work-pill {\n' +
+'  position: absolute;\n' +
+'  left: 12px;\n' +
+'  top: 12px;\n' +
+'  background: rgba(12,12,11,0.78);\n' +
+'  color: var(--ink);\n' +
+'  padding: 4px 8px;\n' +
+'  font-size: 11px;\n' +
+'  border: 1px solid rgba(255,255,255,0.12);\n' +
+'}\n' +
+'.work-open-badge {\n' +
+'  position: absolute;\n' +
+'  right: 12px;\n' +
+'  bottom: 12px;\n' +
+'  background: var(--accent);\n' +
+'  color: var(--accent-ink);\n' +
+'  padding: 5px 10px;\n' +
+'  font-size: 11px;\n' +
+'  font-weight: 500;\n' +
+'  transform: translateY(8px);\n' +
+'  opacity: 0;\n' +
+'  transition: transform 0.32s var(--ease-expo), opacity 0.28s ease;\n' +
+'}\n' +
+'.work-card:hover .work-open-badge { transform: translateY(0); opacity: 1; }\n' +
+'.work-meta {\n' +
+'  padding: 16px 0 0;\n' +
+'  border-bottom: 1px solid var(--line);\n' +
+'  padding-bottom: 18px;\n' +
+'}\n' +
+'.work-title-row {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: 34px minmax(0, 1fr) auto;\n' +
+'  align-items: baseline;\n' +
+'  gap: 8px;\n' +
+'}\n' +
+'.work-idx { color: var(--accent); }\n' +
+'.work-title {\n' +
+'  font-size: clamp(22px, 2.2vw, 32px);\n' +
+'  font-weight: 500;\n' +
+'  letter-spacing: -0.025em;\n' +
+'  line-height: 1.15;\n' +
+'}\n' +
+'.work-arrow {\n' +
+'  font-size: 22px;\n' +
+'  color: var(--muted);\n' +
+'  transition: transform 0.28s var(--ease-expo), color 0.2s ease;\n' +
+'}\n' +
+'.work-card:hover .work-arrow { transform: translateX(6px); color: var(--accent); }\n' +
+'.work-desc {\n' +
+'  margin: 8px 0 12px 42px;\n' +
+'  font-size: 15px;\n' +
+'  color: var(--muted);\n' +
+'  max-width: 52ch;\n' +
+'}\n' +
+'.work-foot {\n' +
+'  margin-left: 42px;\n' +
+'  display: flex;\n' +
+'  justify-content: space-between;\n' +
+'  gap: 12px;\n' +
+'  color: var(--muted);\n' +
+'  font-size: 11px;\n' +
+'}\n' +
+'.work-metric { color: var(--ink); }\n' +
+'/* ================= REVIEWS & SERVICES ================= */\n' +
+'.reviews-section {\n' +
+'  position: relative;\n' +
+'  z-index: 10;\n' +
+'  background: var(--bg);\n' +
+'  padding: 64px var(--pad-x) 104px;\n' +
+'}\n' +
+'.reviews-grid {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: repeat(3, minmax(0, 1fr));\n' +
+'  gap: 24px;\n' +
+'  margin-bottom: 128px;\n' +
+'}\n' +
+'.review-card {\n' +
+'  border-top: 1px solid var(--line);\n' +
+'  padding: 20px 0 16px;\n' +
+'  display: flex;\n' +
+'  flex-direction: column;\n' +
+'  justify-content: space-between;\n' +
+'  min-height: 240px;\n' +
+'  gap: 24px;\n' +
+'}\n' +
+'.review-num { color: var(--accent); }\n' +
+'.review-quote {\n' +
+'  font-size: clamp(18px, 1.55vw, 23px);\n' +
+'  line-height: 1.32;\n' +
+'  letter-spacing: -0.02em;\n' +
+'  color: var(--ink);\n' +
+'}\n' +
+'.review-meta { display: flex; flex-direction: column; gap: 2px; font-size: 11px; }\n' +
+'.review-author { color: var(--ink); }\n' +
+'.review-role { color: var(--muted); }\n' +
+'.services-wrap {\n' +
+'  padding: 120px 0 180px;\n' +
+'  position: relative;\n' +
+'}\n' +
+'.services-grid {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: repeat(3, minmax(0, 1fr));\n' +
+'  gap: 32px;\n' +
+'}\n' +
+'.svc-col {\n' +
+'  border-top: 1px solid var(--ink);\n' +
+'  padding-top: 18px;\n' +
+'}\n' +
+'.svc-num { color: var(--accent); margin-bottom: 10px; }\n' +
+'.svc-title { color: var(--ink); font-size: 13px; letter-spacing: 0.04em; margin-bottom: 8px; }\n' +
+'.svc-desc { color: var(--muted-strong); font-size: 15px; line-height: 1.52; max-width: 34ch; }\n' +
+'/* ================= SIGNATURE DIAGONAL LIGHT STAGE (PRICING) ================= */\n' +
+'.diagonal-stage-top {\n' +
+'  position: relative;\n' +
+'  z-index: 20;\n' +
+'  height: clamp(140px, 19vw, 270px);\n' +
+'  margin-top: -120px;\n' +
+'  margin-bottom: -2px;\n' +
+'  pointer-events: none;\n' +
+'  overflow: hidden;\n' +
+'}\n' +
+'.diagonal-stage-top svg {\n' +
+'  display: block;\n' +
+'  width: 100%;\n' +
+'  height: 100%;\n' +
+'}\n' +
+'.pricing-stage {\n' +
+'  position: relative;\n' +
+'  z-index: 20;\n' +
+'  background: var(--contrast-bg);\n' +
+'  color: var(--contrast-ink);\n' +
+'  padding: 40px var(--pad-x) 128px;\n' +
+'}\n' +
+'.pricing-head {\n' +
+'  max-width: 1120px;\n' +
+'  margin-bottom: 64px;\n' +
+'}\n' +
+'.pricing-label { color: var(--contrast-muted); margin-bottom: 20px; }\n' +
+'.pricing-title {\n' +
+'  font-size: clamp(44px, 7.2vw, 108px);\n' +
+'  font-weight: 500;\n' +
+'  line-height: 0.95;\n' +
+'  letter-spacing: -0.045em;\n' +
+'  color: var(--contrast-ink);\n' +
+'}\n' +
+'.pricing-sub {\n' +
+'  font-size: clamp(44px, 7.2vw, 108px);\n' +
+'  font-weight: 500;\n' +
+'  line-height: 0.95;\n' +
+'  letter-spacing: -0.045em;\n' +
+'  color: var(--contrast-ink);\n' +
+'  margin-top: 0;\n' +
+'}\n' +
+'.tiers-grid {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: repeat(2, minmax(0, 1fr));\n' +
+'  gap: 0;\n' +
+'  border-top: 1px solid var(--contrast-ink);\n' +
+'  border-bottom: 1px solid var(--contrast-line);\n' +
+'}\n' +
+'.tier-card {\n' +
+'  padding: 32px 32px 36px 0;\n' +
+'  display: flex;\n' +
+'  flex-direction: column;\n' +
+'  gap: 20px;\n' +
+'}\n' +
+'.tier-card + .tier-card {\n' +
+'  border-left: 1px solid var(--contrast-line);\n' +
+'  padding-left: 32px;\n' +
+'  padding-right: 0;\n' +
+'}\n' +
+'.tier-top {\n' +
+'  display: flex;\n' +
+'  justify-content: space-between;\n' +
+'  color: var(--contrast-muted);\n' +
+'}\n' +
+'.tier-head {\n' +
+'  display: flex;\n' +
+'  justify-content: space-between;\n' +
+'  align-items: baseline;\n' +
+'  gap: 16px;\n' +
+'  flex-wrap: wrap;\n' +
+'}\n' +
+'.tier-name {\n' +
+'  font-size: clamp(26px, 2.8vw, 40px);\n' +
+'  font-weight: 500;\n' +
+'  letter-spacing: -0.03em;\n' +
+'}\n' +
+'.tier-price {\n' +
+'  font-size: clamp(24px, 2.4vw, 34px);\n' +
+'  font-weight: 500;\n' +
+'  letter-spacing: -0.03em;\n' +
+'}\n' +
+'.tier-desc { color: var(--contrast-muted); font-size: 16px; max-width: 44ch; line-height: 1.55; }\n' +
+'.tier-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 4px 0 8px; }\n' +
+'.tier-list li { display: flex; align-items: center; gap: 10px; font-size: 15px; }\n' +
+'.tier-dot { width: 6px; height: 6px; background: var(--accent); flex-shrink: 0; border: 1px solid rgba(12,12,11,0.2); }\n' +
+'.tier-cta {\n' +
+'  margin-top: auto;\n' +
+'  align-self: flex-start;\n' +
+'  padding: 13px 22px;\n' +
+'  background: var(--contrast-ink);\n' +
+'  color: var(--contrast-bg);\n' +
+'  font-weight: 500;\n' +
+'  transition: background 0.22s ease, color 0.22s ease, transform 0.22s var(--ease-expo);\n' +
+'}\n' +
+'.tier-primary .tier-cta {\n' +
+'  background: var(--accent);\n' +
+'  color: var(--accent-ink);\n' +
+'}\n' +
+'.tier-cta:hover { transform: translateX(4px); }\n' +
+'/* Blanks + Playground sub-row on light stage */\n' +
+'.blanks-block {\n' +
+'  margin-top: 96px;\n' +
+'  padding-top: 32px;\n' +
+'  border-top: 1px solid var(--contrast-line);\n' +
+'}\n' +
+'.blanks-head {\n' +
+'  display: flex;\n' +
+'  justify-content: space-between;\n' +
+'  align-items: baseline;\n' +
+'  gap: 16px;\n' +
+'  flex-wrap: wrap;\n' +
+'  margin-bottom: 28px;\n' +
+'}\n' +
+'.blanks-title { font-size: clamp(24px, 2.8vw, 38px); font-weight: 500; letter-spacing: -0.03em; }\n' +
+'.blanks-grid {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: repeat(3, minmax(0, 1fr));\n' +
+'  gap: 16px;\n' +
+'}\n' +
+'.blank-item {\n' +
+'  padding: 20px;\n' +
+'  background: var(--contrast-surface);\n' +
+'  border: 1px solid var(--contrast-line);\n' +
+'  cursor: pointer;\n' +
+'  transition: transform 0.26s var(--ease-expo), border-color 0.2s ease;\n' +
+'}\n' +
+'.blank-item:hover { transform: translateY(-4px); border-color: var(--contrast-ink); }\n' +
+'.blank-meta { display: flex; justify-content: space-between; color: var(--contrast-muted); margin-bottom: 14px; }\n' +
+'.blank-name { font-size: 20px; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 6px; }\n' +
+'.blank-desc { font-size: 14px; color: var(--contrast-muted); line-height: 1.5; }\n' +
+'.playground-strip {\n' +
+'  margin-top: 56px;\n' +
+'  padding: 20px 24px;\n' +
+'  background: var(--contrast-ink);\n' +
+'  color: var(--contrast-bg);\n' +
+'  display: flex;\n' +
+'  flex-wrap: wrap;\n' +
+'  align-items: center;\n' +
+'  justify-content: space-between;\n' +
+'  gap: 14px;\n' +
+'}\n' +
+'.pg-btns { display: flex; flex-wrap: wrap; gap: 8px; }\n' +
+'.pg-btn {\n' +
+'  padding: 8px 14px;\n' +
+'  border: 1px solid rgba(255,255,255,0.2);\n' +
+'  font-family: var(--font-mono);\n' +
+'  font-size: 11px;\n' +
+'  text-transform: uppercase;\n' +
+'  letter-spacing: 0.04em;\n' +
+'  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;\n' +
+'}\n' +
+'.pg-btn:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }\n' +
+'.diagonal-stage-bottom {\n' +
+'  position: relative;\n' +
+'  z-index: 20;\n' +
+'  height: clamp(90px, 11vw, 160px);\n' +
+'  background: var(--bg);\n' +
+'  pointer-events: none;\n' +
+'  overflow: hidden;\n' +
+'}\n' +
+'.diagonal-stage-bottom svg { display: block; width: 100%; height: 100%; }\n' +
+'/* ================= (05) ABOUT ================= */\n' +
+'.about-section {\n' +
+'  position: relative;\n' +
+'  z-index: 10;\n' +
+'  background: var(--bg);\n' +
+'  padding: 88px var(--pad-x) 112px;\n' +
+'}\n' +
+'.about-grid {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.55fr);\n' +
+'  gap: clamp(28px, 4vw, 64px);\n' +
+'  align-items: start;\n' +
+'}\n' +
+'.about-photo-card {\n' +
+'  border: 1px solid var(--line);\n' +
+'  background: var(--surface);\n' +
+'  overflow: hidden;\n' +
+'  margin-top: 24px;\n' +
+'}\n' +
+'.about-photo-card img {\n' +
+'  width: 100%;\n' +
+'  aspect-ratio: 4 / 5;\n' +
+'  object-fit: cover;\n' +
+'}\n' +
+'.about-caption {\n' +
+'  padding: 10px 12px;\n' +
+'  color: var(--muted);\n' +
+'  font-size: 11px;\n' +
+'  border-top: 1px solid var(--line);\n' +
+'}\n' +
+'.about-title {\n' +
+'  font-size: clamp(46px, 6.8vw, 98px);\n' +
+'  font-weight: 500;\n' +
+'  line-height: 0.92;\n' +
+'  letter-spacing: -0.04em;\n' +
+'  margin-bottom: 32px;\n' +
+'}\n' +
+'.about-bio {\n' +
+'  font-size: clamp(17px, 1.4vw, 20px);\n' +
+'  line-height: 1.58;\n' +
+'  color: var(--muted-strong);\n' +
+'  max-width: 58ch;\n' +
+'  white-space: pre-line;\n' +
+'}\n' +
+'.about-meta-table {\n' +
+'  margin-top: 44px;\n' +
+'  border-top: 1px solid var(--line);\n' +
+'  display: grid;\n' +
+'  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);\n' +
+'  gap: 24px;\n' +
+'  padding-top: 22px;\n' +
+'}\n' +
+'.meta-k { color: var(--muted); font-size: 11px; margin-bottom: 8px; }\n' +
+'.meta-v { font-size: 16px; color: var(--ink); }\n' +
+'.rec-list { display: flex; flex-direction: column; gap: 6px; }\n' +
+'.rec-row {\n' +
+'  display: flex;\n' +
+'  justify-content: space-between;\n' +
+'  gap: 12px;\n' +
+'  padding-bottom: 6px;\n' +
+'  border-bottom: 1px solid var(--line);\n' +
+'  color: var(--ink);\n' +
+'  font-size: 12px;\n' +
+'}\n' +
+'.rec-arr { color: var(--accent); }\n' +
+'/* ================= 8 FRAMES TELEMETRY ================= */\n' +
+'.frames-section {\n' +
+'  position: relative;\n' +
+'  z-index: 10;\n' +
+'  background: var(--bg-soft);\n' +
+'  border-top: 1px solid var(--line);\n' +
+'  border-bottom: 1px solid var(--line);\n' +
+'  padding: 72px var(--pad-x) 84px;\n' +
+'}\n' +
+'.frames-strip {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: repeat(8, minmax(0, 1fr));\n' +
+'  gap: 10px;\n' +
+'  margin-bottom: 42px;\n' +
+'}\n' +
+'.frame-box {\n' +
+'  border: 1px solid var(--line);\n' +
+'  background: var(--bg);\n' +
+'  padding: 12px 10px;\n' +
+'  aspect-ratio: 16 / 10;\n' +
+'  display: flex;\n' +
+'  flex-direction: column;\n' +
+'  justify-content: space-between;\n' +
+'  text-align: left;\n' +
+'  transition: border-color 0.2s ease, transform 0.25s var(--ease-expo);\n' +
+'}\n' +
+'.frame-box:hover { border-color: var(--ink); transform: translateY(-3px); }\n' +
+'.frame-box-cta { border-color: var(--accent); background: rgba(255,186,25,0.06); }\n' +
+'.frame-num { color: var(--accent); font-size: 10px; }\n' +
+'.frame-name { color: var(--ink); font-size: 10px; }\n' +
+'.frame-res { color: var(--muted); font-size: 9px; }\n' +
+'.telemetry-row {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);\n' +
+'  gap: 24px;\n' +
+'  align-items: end;\n' +
+'}\n' +
+'.telemetry-meta { display: flex; flex-direction: column; gap: 6px; color: var(--muted); }\n' +
+'.telemetry-px {\n' +
+'  font-size: clamp(34px, 5.2vw, 72px);\n' +
+'  font-weight: 500;\n' +
+'  letter-spacing: -0.04em;\n' +
+'  line-height: 1;\n' +
+'  color: var(--ink);\n' +
+'  font-variant-numeric: tabular-nums;\n' +
+'}\n' +
+'.telemetry-px span { color: var(--accent); }\n' +
+'.telemetry-note {\n' +
+'  margin-top: 14px;\n' +
+'  color: var(--muted);\n' +
+'  font-size: 15px;\n' +
+'  max-width: 54ch;\n' +
+'  line-height: 1.5;\n' +
+'}\n' +
+'/* ================= (06) QUESTIONS FAQ ================= */\n' +
+'.faq-section {\n' +
+'  position: relative;\n' +
+'  z-index: 10;\n' +
+'  background: var(--bg);\n' +
+'  padding: 112px var(--pad-x) 136px;\n' +
+'}\n' +
+'.faq-grid {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.55fr);\n' +
+'  gap: clamp(28px, 4vw, 64px);\n' +
+'  align-items: start;\n' +
+'}\n' +
+'.faq-heading {\n' +
+'  font-size: clamp(38px, 5.2vw, 76px);\n' +
+'  font-weight: 500;\n' +
+'  line-height: 0.96;\n' +
+'  letter-spacing: -0.04em;\n' +
+'  margin-top: 14px;\n' +
+'}\n' +
+'.faq-list { border-top: 1px solid var(--line); }\n' +
+'.faq-item { border-bottom: 1px solid var(--line); }\n' +
+'.faq-q {\n' +
+'  width: 100%;\n' +
+'  display: grid;\n' +
+'  grid-template-columns: 38px minmax(0, 1fr) 28px;\n' +
+'  gap: 12px;\n' +
+'  align-items: center;\n' +
+'  padding: 22px 0;\n' +
+'  text-align: left;\n' +
+'  transition: color 0.2s ease;\n' +
+'}\n' +
+'.faq-q:hover .faq-q-text { color: var(--accent); }\n' +
+'.faq-idx { color: var(--accent); }\n' +
+'.faq-q-text { font-size: clamp(17px, 1.6vw, 22px); font-weight: 500; letter-spacing: -0.02em; }\n' +
+'.faq-icon { position: relative; width: 16px; height: 16px; justify-self: end; }\n' +
+'.faq-icon::before, .faq-icon::after {\n' +
+'  content: "";\n' +
+'  position: absolute;\n' +
+'  background: var(--ink);\n' +
+'  left: 50%; top: 50%;\n' +
+'  transform: translate(-50%, -50%);\n' +
+'  transition: transform 0.28s var(--ease-expo), opacity 0.22s ease;\n' +
+'}\n' +
+'.faq-icon::before { width: 14px; height: 1.5px; }\n' +
+'.faq-icon::after { width: 1.5px; height: 14px; }\n' +
+'.faq-item.is-open .faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); opacity: 0; }\n' +
+'.faq-a {\n' +
+'  display: grid;\n' +
+'  grid-template-rows: 0fr;\n' +
+'  transition: grid-template-rows 0.36s var(--ease-expo);\n' +
+'}\n' +
+'.faq-item.is-open .faq-a { grid-template-rows: 1fr; }\n' +
+'.faq-a-inner { overflow: hidden; }\n' +
+'.faq-a-inner p {\n' +
+'  padding: 0 28px 24px 50px;\n' +
+'  font-size: 16px;\n' +
+'  line-height: 1.6;\n' +
+'  color: var(--muted-strong);\n' +
+'  max-width: 60ch;\n' +
+'}\n' +
+'/* ================= CONTACT COBBLESTONE FOOTER (bench-03-lower.jpg) ================= */\n' +
+'.contact-footer {\n' +
+'  position: relative;\n' +
+'  z-index: 12;\n' +
+'  min-height: 100svh;\n' +
+'  display: flex;\n' +
+'  flex-direction: column;\n' +
+'  align-items: center;\n' +
+'  justify-content: flex-start;\n' +
+'  padding: clamp(132px, 18vh, 190px) var(--pad-x) 82px;\n' +
+'  overflow: hidden;\n' +
+'  background: var(--bg);\n' +
+'  text-align: center;\n' +
+'}\n' +
+'#cobble-canvas,\n' +
+'.contact-backdrop-img {\n' +
+'  position: absolute;\n' +
+'  inset: 0;\n' +
+'  width: 100%;\n' +
+'  height: 100%;\n' +
+'  object-fit: cover;\n' +
+'  z-index: 0;\n' +
+'}\n' +
+'.contact-shade {\n' +
+'  position: absolute;\n' +
+'  inset: 0;\n' +
+'  z-index: 1;\n' +
+'  pointer-events: none;\n' +
+'  background:\n' +
+'    linear-gradient(180deg, var(--bg) 0%, rgba(12,12,11,0.72) 22%, rgba(12,12,11,0.18) 54%, rgba(12,12,11,0.52) 100%);\n' +
+'}\n' +
+'.contact-inner {\n' +
+'  position: relative;\n' +
+'  z-index: 6;\n' +
+'  display: flex;\n' +
+'  flex-direction: column;\n' +
+'  align-items: center;\n' +
+'  max-width: 960px;\n' +
+'}\n' +
+'.contact-heading {\n' +
+'  font-size: clamp(42px, 6.2vw, 90px);\n' +
+'  font-weight: 500;\n' +
+'  line-height: 0.96;\n' +
+'  letter-spacing: -0.04em;\n' +
+'  color: var(--ink);\n' +
+'  text-shadow: 0 8px 36px rgba(0,0,0,0.45);\n' +
+'}\n' +
+'.contact-sub {\n' +
+'  margin-top: 22px;\n' +
+'  font-family: var(--font-mono);\n' +
+'  font-size: 13px;\n' +
+'  line-height: 1.55;\n' +
+'  color: var(--muted-strong);\n' +
+'  max-width: 44ch;\n' +
+'}\n' +
+'.contact-cta {\n' +
+'  margin-top: 30px;\n' +
+'  padding: 15px 30px;\n' +
+'  background: var(--accent);\n' +
+'  color: var(--accent-ink);\n' +
+'  font-family: var(--font-mono);\n' +
+'  font-size: 12px;\n' +
+'  font-weight: 500;\n' +
+'  letter-spacing: 0.04em;\n' +
+'  text-transform: uppercase;\n' +
+'  display: inline-flex;\n' +
+'  align-items: center;\n' +
+'  gap: 8px;\n' +
+'  transition: transform 0.25s var(--ease-expo), filter 0.2s ease;\n' +
+'}\n' +
+'.contact-cta:hover { transform: translateY(-2px); filter: brightness(1.06); }\n' +
+'.contact-email-btn {\n' +
+'  margin-top: 16px;\n' +
+'  color: var(--muted-strong);\n' +
+'  font-size: 11px;\n' +
+'  border-bottom: 1px dashed rgba(237,236,231,0.35);\n' +
+'  padding-bottom: 2px;\n' +
+'  transition: color 0.2s ease, border-color 0.2s ease;\n' +
+'}\n' +
+'.contact-email-btn:hover { color: var(--accent); border-color: var(--accent); }\n' +
+'.contact-spacer { flex: 1; min-height: 220px; }\n' +
+'.contact-colophon {\n' +
+'  position: relative;\n' +
+'  z-index: 6;\n' +
+'  color: var(--muted);\n' +
+'  font-size: 11px;\n' +
+'  margin-top: 24px;\n' +
+'}\n' +
+'/* ================= SCROLL REVEAL ================= */\n' +
+'.reveal {\n' +
+'  opacity: 0;\n' +
+'  transform: translateY(22px);\n' +
+'  transition: opacity 0.75s var(--ease-expo), transform 0.75s var(--ease-expo);\n' +
+'}\n' +
+'.reveal.in-view { opacity: 1; transform: translateY(0); }\n' +
+'/* ================= MODALS & MOBILE MENU ================= */\n' +
+'.modal-backdrop {\n' +
+'  position: fixed;\n' +
+'  inset: 0;\n' +
+'  z-index: 120;\n' +
+'  background: rgba(8,8,7,0.82);\n' +
+'  backdrop-filter: blur(8px);\n' +
+'  display: flex;\n' +
+'  align-items: center;\n' +
+'  justify-content: center;\n' +
+'  padding: 24px;\n' +
+'  opacity: 0;\n' +
+'  pointer-events: none;\n' +
+'  transition: opacity 0.28s ease;\n' +
+'}\n' +
+'.modal-backdrop.is-open { opacity: 1; pointer-events: auto; }\n' +
+'.modal-card {\n' +
+'  width: min(860px, 100%);\n' +
+'  max-height: 90vh;\n' +
+'  overflow-y: auto;\n' +
+'  background: var(--bg-soft);\n' +
+'  border: 1px solid var(--line);\n' +
+'  color: var(--ink);\n' +
+'  transform: translateY(18px) scale(0.985);\n' +
+'  transition: transform 0.34s var(--ease-expo);\n' +
+'}\n' +
+'.modal-backdrop.is-open .modal-card { transform: translateY(0) scale(1); }\n' +
+'.modal-head {\n' +
+'  display: flex;\n' +
+'  justify-content: space-between;\n' +
+'  align-items: center;\n' +
+'  padding: 14px 20px;\n' +
+'  border-bottom: 1px solid var(--line);\n' +
+'  position: sticky;\n' +
+'  top: 0;\n' +
+'  background: var(--bg-soft);\n' +
+'  z-index: 2;\n' +
+'}\n' +
+'.modal-close { color: var(--muted); padding: 4px 8px; transition: color 0.2s ease; }\n' +
+'.modal-close:hover { color: var(--accent); }\n' +
+'.case-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 1px solid var(--line); }\n' +
+'.case-body { padding: 28px 24px 32px; display: flex; flex-direction: column; gap: 18px; }\n' +
+'.case-title { font-size: clamp(28px, 3.6vw, 48px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }\n' +
+'.case-facts {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: repeat(3, minmax(0, 1fr));\n' +
+'  gap: 16px;\n' +
+'  border-top: 1px solid var(--line);\n' +
+'  border-bottom: 1px solid var(--line);\n' +
+'  padding: 14px 0;\n' +
+'}\n' +
+'.case-fact-k { color: var(--muted); font-size: 10px; margin-bottom: 4px; }\n' +
+'.case-fact-v { font-size: 14px; color: var(--ink); }\n' +
+'.case-story { font-size: 16px; line-height: 1.65; color: var(--muted-strong); max-width: 64ch; }\n' +
+'.case-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 8px; }\n' +
+'.case-nav-group { display: flex; gap: 8px; }\n' +
+'.btn-outline {\n' +
+'  padding: 10px 16px;\n' +
+'  border: 1px solid var(--line);\n' +
+'  color: var(--ink);\n' +
+'  font-family: var(--font-mono);\n' +
+'  font-size: 11px;\n' +
+'  text-transform: uppercase;\n' +
+'  transition: border-color 0.2s ease, color 0.2s ease;\n' +
+'}\n' +
+'.btn-outline:hover { border-color: var(--accent); color: var(--accent); }\n' +
+'.btn-accent {\n' +
+'  padding: 11px 20px;\n' +
+'  background: var(--accent);\n' +
+'  color: var(--accent-ink);\n' +
+'  font-family: var(--font-mono);\n' +
+'  font-size: 11px;\n' +
+'  font-weight: 500;\n' +
+'  text-transform: uppercase;\n' +
+'}\n' +
+'.inq-form { padding: 24px; display: flex; flex-direction: column; gap: 16px; }\n' +
+'.inq-chips { display: flex; flex-wrap: wrap; gap: 8px; }\n' +
+'.inq-chip {\n' +
+'  padding: 7px 12px;\n' +
+'  border: 1px solid var(--line);\n' +
+'  font-family: var(--font-mono);\n' +
+'  font-size: 11px;\n' +
+'  text-transform: uppercase;\n' +
+'  color: var(--muted-strong);\n' +
+'}\n' +
+'.inq-chip.is-active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }\n' +
+'.inq-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }\n' +
+'.inq-field { display: flex; flex-direction: column; gap: 6px; }\n' +
+'.inq-field label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-transform: uppercase; }\n' +
+'.inq-field input, .inq-field textarea {\n' +
+'  background: var(--bg);\n' +
+'  border: 1px solid var(--line);\n' +
+'  color: var(--ink);\n' +
+'  padding: 11px 12px;\n' +
+'  font: inherit;\n' +
+'  font-size: 14px;\n' +
+'  outline: none;\n' +
+'}\n' +
+'.inq-field input:focus, .inq-field textarea:focus { border-color: var(--accent); }\n' +
+'.inq-field textarea { min-height: 110px; resize: vertical; }\n' +
+'.inq-done { padding: 40px 24px; text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; }\n' +
+'.inq-done h3 { font-size: 28px; font-weight: 500; letter-spacing: -0.03em; }\n' +
+'/* Mobile menu drawer */\n' +
+'.mobile-menu {\n' +
+'  position: fixed;\n' +
+'  inset: 0;\n' +
+'  z-index: 110;\n' +
+'  background: var(--bg);\n' +
+'  padding: 88px var(--pad-x) 40px;\n' +
+'  display: flex;\n' +
+'  flex-direction: column;\n' +
+'  justify-content: space-between;\n' +
+'  opacity: 0;\n' +
+'  pointer-events: none;\n' +
+'  transform: translateY(-16px);\n' +
+'  transition: opacity 0.28s ease, transform 0.35s var(--ease-expo);\n' +
+'}\n' +
+'.mobile-menu.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }\n' +
+'.m-nav-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }\n' +
+'.m-nav-link {\n' +
+'  display: grid;\n' +
+'  grid-template-columns: 36px minmax(0, 1fr) auto;\n' +
+'  align-items: center;\n' +
+'  padding: 16px 0;\n' +
+'  border-bottom: 1px solid var(--line);\n' +
+'  font-size: 26px;\n' +
+'  font-weight: 500;\n' +
+'  letter-spacing: -0.03em;\n' +
+'}\n' +
+'.m-nav-num { font-family: var(--font-mono); font-size: 11px; color: var(--accent); }\n' +
+'.m-nav-arr { color: var(--muted); font-size: 18px; }\n' +
+'/* Toast */\n' +
+'.toast {\n' +
+'  position: fixed;\n' +
+'  bottom: 58px;\n' +
+'  left: 50%;\n' +
+'  transform: translateX(-50%) translateY(16px);\n' +
+'  background: var(--accent);\n' +
+'  color: var(--accent-ink);\n' +
+'  padding: 9px 16px;\n' +
+'  font-family: var(--font-mono);\n' +
+'  font-size: 11px;\n' +
+'  text-transform: uppercase;\n' +
+'  z-index: 140;\n' +
+'  opacity: 0;\n' +
+'  pointer-events: none;\n' +
+'  transition: opacity 0.22s ease, transform 0.28s var(--ease-expo);\n' +
+'}\n' +
+'.toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }\n' +
+'/* ================= RESPONSIVE (matches bench-04-mobile.jpg) ================= */\n' +
+'@media (max-width: 980px) {\n' +
+'  .top-hud {\n' +
+'    grid-template-columns: minmax(0, 1fr) auto;\n' +
+'    padding: 18px 18px 12px;\n' +
+'  }\n' +
+'  .hud-col-mid { display: none; }\n' +
+'  .hud-sec { display: none; }\n' +
+'  .hud-mobile-menu-btn { display: inline-flex; margin-top: 2px; }\n' +
+'  .bottom-hud { display: none; }\n' +
+'  .bottom-hud-mobile {\n' +
+'    position: fixed;\n' +
+'    left: 0; right: 0; bottom: 0;\n' +
+'    z-index: 75;\n' +
+'    display: flex;\n' +
+'    justify-content: space-between;\n' +
+'    padding: 28px 18px 16px;\n' +
+'    background: linear-gradient(0deg, rgba(12,12,11,0.92) 0%, rgba(12,12,11,0.7) 66%, rgba(12,12,11,0) 100%);\n' +
+'    color: var(--muted);\n' +
+'    pointer-events: none;\n' +
+'  }\n' +
+'  .bottom-hud-mobile.on-light {\n' +
+'    color: rgba(12,12,11,0.78);\n' +
+'    background: linear-gradient(0deg, rgba(237,236,231,0.95) 0%, rgba(237,236,231,0.8) 68%, rgba(237,236,231,0) 100%);\n' +
+'  }\n' +
+'  .hero {\n' +
+'    padding: clamp(190px, 28vh, 270px) 16px 64px;\n' +
+'  }\n' +
+'  .hero-intro-row {\n' +
+'    grid-template-columns: minmax(0, 1fr);\n' +
+'    gap: 14px;\n' +
+'    margin-bottom: 24px;\n' +
+'  }\n' +
+'  .hero-intro-copy {\n' +
+'    font-size: clamp(21px, 5.4vw, 28px);\n' +
+'    line-height: 1.24;\n' +
+'  }\n' +
+'  .work-grid, .reviews-grid, .services-grid, .tiers-grid, .blanks-grid, .about-grid, .faq-grid, .sec-head-grid, .telemetry-row {\n' +
+'    grid-template-columns: minmax(0, 1fr);\n' +
+'  }\n' +
+'  .tier-card, .tier-card + .tier-card { padding: 28px 0; border-left: none; }\n' +
+'  .tier-card + .tier-card { border-top: 1px solid var(--contrast-line); }\n' +
+'  .frames-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n' +
+'  .work-desc, .work-foot { margin-left: 0; }\n' +
+'  .inq-row2, .case-facts { grid-template-columns: minmax(0, 1fr); }\n' +
+'  .about-meta-table { grid-template-columns: minmax(0, 1fr); }\n' +
+'  #board-hit { width: 300px; height: 150px; }\n' +
+'  .faq-a-inner p { padding: 0 0 20px 0; }\n' +
+'  .services-wrap { padding: 72px 0 120px; }\n' +
+'  .reviews-grid { margin-bottom: 56px; }\n' +
+'}\n' +
+'</style>\n' +
+'</head>\n' +
+'<body class="intro-play">\n' +
+'<div class="grain-layer" id="grain-layer" aria-hidden="true"></div>\n' +
+'<canvas id="board-canvas" aria-hidden="true"></canvas>\n' +
+'<div id="board-hit" role="application" aria-label="Interactive 3D skateboard"></div>\n' +
+'\n' +
+'<!-- 4-Column Swiss Monospace Header -->\n' +
+'<header class="top-hud mono" id="top-hud">\n' +
+'  <div class="hud-col">\n' +
+'    <a href="#top" class="hud-name" data-bind="name">' + esc(d.name) + '</a>\n' +
+'    <span class="hud-muted" data-bind="role">' + esc(d.role) + '</span>\n' +
+'  </div>\n' +
+'  <div class="hud-col hud-col-mid">\n' +
+'    <span class="hud-muted" data-bind="taglineLine1">' + esc(d.taglineLine1) + '</span>\n' +
+'    <span class="hud-muted" data-bind="taglineLine2">' + esc(d.taglineLine2) + '</span>\n' +
+'    <nav class="hud-nav" id="hud-nav" aria-label="Primary">' + navHtml + '</nav>\n' +
+'  </div>\n' +
+'  <div class="hud-col hud-col-mid">\n' +
+'    <span class="hud-name" data-bind="priceLine1">' + esc(d.priceLine1) + '</span>\n' +
+'    <span class="hud-muted" data-bind="priceLine2">' + esc(d.priceLine2) + '</span>\n' +
+'  </div>\n' +
+'  <div class="hud-col hud-right">\n' +
+'    <button type="button" class="hud-cta" data-open-inquiry="Custom Site" data-bind="ctaText">' + esc(d.ctaText) + '</button>\n' +
+'    <a href="#about" class="hud-sec" data-bind="secondaryLink">' + esc(d.secondaryLink) + '</a>\n' +
+'    <button type="button" class="hud-mobile-menu-btn" id="btn-mobile-menu" data-bind="mobileMenuLabel">' + esc(d.mobileMenuLabel || "MENU ↓") + '</button>\n' +
+'  </div>\n' +
+'</header>\n' +
+'\n' +
+'<!-- Bottom 4-Column Telemetry Bar -->\n' +
+'<div class="bottom-hud mono" id="bottom-hud">\n' +
+'  <span id="bb-0">' + esc(bottomBar[0] || "") + '</span>\n' +
+'  <span id="bb-1">' + esc(bottomBar[1] || "") + '</span>\n' +
+'  <span id="bb-2">' + esc(bottomBar[2] || "") + '</span>\n' +
+'  <span id="bb-3">' + esc(bottomBar[3] || "") + '</span>\n' +
+'</div>\n' +
+'<div class="bottom-hud-mobile mono" id="bottom-hud-mobile">\n' +
+'  <span id="bb-m-0">' + esc(bottomBar[0] || "") + '</span>\n' +
+'  <span id="bb-m-1">' + esc(d.mobileBoardHint || "TOUCH THE BOARD") + '</span>\n' +
+'</div>\n' +
+'\n' +
+'<!-- Mobile Fullscreen Nav Drawer -->\n' +
+'<div class="mobile-menu" id="mobile-menu" aria-hidden="true">\n' +
+'  <div class="m-nav-list" id="mobile-nav-list">' + mobileNavHtml + '</div>\n' +
+'  <div>\n' +
+'    <div class="mono hud-muted" style="margin-bottom:10px;" data-bind="priceLine1">' + esc(d.priceLine1) + '</div>\n' +
+'    <button type="button" class="contact-cta" style="width:100%;justify-content:center;margin-top:0;" data-open-inquiry="Custom Site" data-bind="ctaText">' + esc(d.ctaText) + '</button>\n' +
+'  </div>\n' +
+'</div>\n' +
+'\n' +
+'<main id="top">\n' +
+'  <!-- HERO -->\n' +
+'  <section class="hero" id="hero">\n' +
+'    <div class="hero-intro-row">\n' +
+'      <div class="hero-label mono" data-bind="heroLabel">' + esc(d.heroLabel) + '</div>\n' +
+'      <p class="hero-intro-copy">\n' +
+'        <span data-bind="heroIntro1">' + esc(d.heroIntro1) + '</span><br>\n' +
+'        <span data-bind="heroIntro2">' + esc(d.heroIntro2) + '</span>\n' +
+'      </p>\n' +
+'    </div>\n' +
+'    <div class="giant-wordmark-wrap">\n' +
+'      <span class="giant-wordmark-inner">\n' +
+'        <h1 id="hero-wordmark" data-bind="giantWordmark">' + esc(d.giantWordmark) + '</h1>\n' +
+'      </span>\n' +
+'    </div>\n' +
+'    <div class="hero-board-spacer" aria-hidden="true"></div>\n' +
+'  </section>\n' +
+'\n' +
+'  <!-- (02) WORK -->\n' +
+'  <section class="work-section" id="work">\n' +
+'    <div class="ticker-bar" id="ticker-bar">' + tickerHtml + '</div>\n' +
+'    <div class="sec-head-grid reveal">\n' +
+'      <div class="sec-label mono" data-bind="workLabel">' + esc(d.workLabel || "(02) SELECTED WORK") + '</div>\n' +
+'      <div>\n' +
+'        <h2 class="sec-title" data-bind="workHeading">' + esc(d.workHeading || "Work that moves.") + '</h2>\n' +
+'        <p class="sec-sub" data-bind="workSub">' + esc(d.workSub || "") + '</p>\n' +
+'      </div>\n' +
+'    </div>\n' +
+'    <div class="work-grid" id="work-grid">' + projectsHtml + '</div>\n' +
+'  </section>\n' +
+'\n' +
+'  <!-- (03) REVIEWS & SERVICES -->\n' +
+'  <section class="reviews-section" id="reviews">\n' +
+'    <div class="sec-head-grid reveal">\n' +
+'      <div class="sec-label mono" data-bind="reviewsLabel">' + esc(d.reviewsLabel || "(03) REVIEWS") + '</div>\n' +
+'      <h2 class="sec-title" data-bind="reviewsHeading">' + esc(d.reviewsHeading || "What clients say.") + '</h2>\n' +
+'    </div>\n' +
+'    <div class="reviews-grid reveal" id="reviews-grid">' + reviewsHtml + '</div>\n' +
+'\n' +
+'    <div class="services-wrap" id="offer">\n' +
+'      <div class="services-grid reveal" id="services-grid">' + servicesHtml + '</div>\n' +
+'    </div>\n' +
+'  </section>\n' +
+'\n' +
+'  <!-- DIAGONAL SPLIT DARK -> WARM BONE WHITE (matches bench-02-mid.jpg) -->\n' +
+'  <div class="diagonal-stage-top" aria-hidden="true">\n' +
+'    <svg viewBox="0 0 1440 260" preserveAspectRatio="none">\n' +
+'      <polygon points="0,0 1440,224 1440,264 0,264" fill="var(--contrast-bg)"></polygon>\n' +
+'    </svg>\n' +
+'  </div>\n' +
+'\n' +
+'  <!-- (04) PRICING (Light Stage) -->\n' +
+'  <section class="pricing-stage light-stage" id="pricing">\n' +
+'    <div class="pricing-head reveal">\n' +
+'      <div class="pricing-label mono" data-bind="pricingLabel">' + esc(d.pricingLabel || "(04) PRICING") + '</div>\n' +
+'      <h2 class="pricing-title" data-bind="pricingTitle">' + esc(d.pricingTitle || "One main thing.") + '</h2>\n' +
+'      <div class="pricing-sub" data-bind="pricingSub">' + esc(d.pricingSub || "Websites from scratch.") + '</div>\n' +
+'    </div>\n' +
+'    <div class="tiers-grid reveal" id="tiers-grid">' + tiersHtml + '</div>\n' +
+'\n' +
+'    <div class="blanks-block reveal" id="blanks">\n' +
+'      <div class="blanks-head">\n' +
+'        <h3 class="blanks-title" data-bind="blanksTitle">' + esc(d.blanksTitle || "Blanks — Ready-to-launch foundations.") + '</h3>\n' +
+'        <span class="mono" style="color:var(--contrast-muted);" data-bind="blanksMeta">' + esc(d.blanksMeta || "5 WORKING DAYS · FIXED PRICE") + '</span>\n' +
+'      </div>\n' +
+'      <div class="blanks-grid" id="blanks-grid">' + blanksHtml + '</div>\n' +
+'    </div>\n' +
+'\n' +
+'    <div class="playground-strip reveal" id="playground">\n' +
+'      <div>\n' +
+'        <div class="mono" style="color:var(--accent);" data-bind="playgroundLabel">' + esc(d.playgroundLabel || "PLAYGROUND · 3D DECK CONTROLS") + '</div>\n' +
+'        <div style="font-size:15px;opacity:0.86;margin-top:4px;" id="trick-status">' + esc(d.playgroundHint || "Trigger a trick or grab the board anywhere on screen.") + '</div>\n' +
+'      </div>\n' +
+'      <div class="pg-btns">\n' +
+'        <button type="button" class="pg-btn" data-trick="kickflip">Kickflip</button>\n' +
+'        <button type="button" class="pg-btn" data-trick="treflip">360 Treflip</button>\n' +
+'        <button type="button" class="pg-btn" data-trick="bottom">Show Underside</button>\n' +
+'        <button type="button" class="pg-btn" data-trick="reset">Reset Pose</button>\n' +
+'      </div>\n' +
+'    </div>\n' +
+'  </section>\n' +
+'\n' +
+'  <div class="diagonal-stage-bottom" aria-hidden="true">\n' +
+'    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">\n' +
+'      <polygon points="0,0 1440,0 0,152" fill="var(--contrast-bg)"></polygon>\n' +
+'    </svg>\n' +
+'  </div>\n' +
+'\n' +
+'  <!-- (05) ABOUT -->\n' +
+'  <section class="about-section" id="about">\n' +
+'    <div class="about-grid reveal">\n' +
+'      <div>\n' +
+'        <div class="sec-label mono" style="padding-top:0;" data-bind="aboutLabel">' + esc(d.aboutLabel || "(05) ABOUT") + '</div>\n' +
+'        <figure class="about-photo-card">\n' +
+'          ' + (aboutImgSrc ? '<img id="about-img" src="' + esc(aboutImgSrc) + '" alt="' + esc(d.aboutTitle || d.name) + '">' : '<img id="about-img" alt="" style="display:none">') + '\n' +
+'          <figcaption class="about-caption mono" data-bind="aboutCaption">' + esc(d.aboutCaption || "FIG. 05 · GOLDEN HOUR, THE LEDGE") + '</figcaption>\n' +
+'        </figure>\n' +
+'      </div>\n' +
+'      <div>\n' +
+'        <h2 class="about-title" data-bind="aboutTitle">' + esc(d.aboutTitle || "Hi, I’m Konrad.") + '</h2>\n' +
+'        <p class="about-bio" data-bind="aboutBio">' + esc(d.aboutBio || "") + '</p>\n' +
+'        <div class="about-meta-table">\n' +
+'          <div>\n' +
+'            <div class="meta-k mono">BASED</div>\n' +
+'            <div class="meta-v" data-bind="basedIn">' + esc(d.basedIn || "Warsaw, PL") + '</div>\n' +
+'          </div>\n' +
+'          <div>\n' +
+'            <div class="meta-k mono">RECOGNITION</div>\n' +
+'            <div class="rec-list" id="rec-list">' + recHtml + '</div>\n' +
+'          </div>\n' +
+'        </div>\n' +
+'      </div>\n' +
+'    </div>\n' +
+'  </section>\n' +
+'\n' +
+'  <!-- 8 FRAMES TELEMETRY -->\n' +
+'  <section class="frames-section">\n' +
+'    <div class="frames-strip reveal" id="frames-strip">' + framesHtml + '</div>\n' +
+'    <div class="telemetry-row reveal">\n' +
+'      <div class="telemetry-meta mono">\n' +
+'        <span>SKATEBOARD · 3D LAYER</span>\n' +
+'        <span data-bind="framesBanner">' + esc(d.framesBanner || "KONRAD.DESIGN / HOME · 8 FRAMES") + '</span>\n' +
+'        <span id="telemetry-tricks">0 TRICKS LANDED</span>\n' +
+'      </div>\n' +
+'      <div>\n' +
+'        <div class="telemetry-px"><span id="px-scrolled">0</span> PX SCROLLED</div>\n' +
+'        <p class="telemetry-note" id="telemetry-note">' + esc(d.framesNotePrefix || "A skateboard has nothing to do with websites. You played with one for ") + '<strong id="px-inline">0</strong>' + esc(d.framesNoteSuffix || " px anyway. And looked through my work on the way.") + '</p>\n' +
+'      </div>\n' +
+'    </div>\n' +
+'  </section>\n' +
+'\n' +
+'  <!-- (06) QUESTIONS FAQ -->\n' +
+'  <section class="faq-section" id="faq">\n' +
+'    <div class="faq-grid reveal">\n' +
+'      <div>\n' +
+'        <div class="sec-label mono" style="padding-top:0;" data-bind="faqLabel">' + esc(d.faqLabel || "(06) QUESTIONS") + '</div>\n' +
+'        <h2 class="faq-heading" data-bind="faqHeading">' + esc(d.faqHeading || "Before we drop in.") + '</h2>\n' +
+'      </div>\n' +
+'      <div class="faq-list" id="faq-list">' + faqsHtml + '</div>\n' +
+'    </div>\n' +
+'  </section>\n' +
+'\n' +
+'  <!-- CONTACT COBBLESTONE FOOTER (matches bench-03-lower.jpg) -->\n' +
+'  <footer class="contact-footer" id="contact">\n' +
+'    <canvas id="cobble-canvas" aria-hidden="true"></canvas>\n' +
+'    ' + (contactImgSrc ? '<img id="contact-backdrop-img" class="contact-backdrop-img" src="' + esc(contactImgSrc) + '" alt="">' : '<img id="contact-backdrop-img" class="contact-backdrop-img" alt="" style="display:none">') + '\n' +
+'    <div class="contact-shade" aria-hidden="true"></div>\n' +
+'    <div class="contact-inner reveal">\n' +
+'      <h2 class="contact-heading" data-bind="contactHeading">' + esc(d.contactHeading || "Next one could be yours.") + '</h2>\n' +
+'      <p class="contact-sub" data-bind-nl="contactSub">' + escNl(d.contactSub || "Tell me about your project. I read and\nreply to every message myself.") + '</p>\n' +
+'      <button type="button" class="contact-cta" data-open-inquiry="Custom Site" data-bind="ctaText">' + esc(d.ctaText || "START A PROJECT →") + '</button>\n' +
+'      <button type="button" class="contact-email-btn mono" id="btn-copy-email" data-bind="email">' + esc(d.email || "hello@konrad.design") + '</button>\n' +
+'    </div>\n' +
+'    <div class="contact-spacer" aria-hidden="true"></div>\n' +
+'    <div class="contact-colophon mono" data-bind="copyright">' + esc(d.copyright || "©2026 KONRAD MAKOWSKI") + '</div>\n' +
+'  </footer>\n' +
+'</main>\n' +
+'\n' +
+'<!-- Case Study Modal -->\n' +
+'<div class="modal-backdrop" id="case-modal" aria-hidden="true">\n' +
+'  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="case-modal-title">\n' +
+'    <div class="modal-head mono">\n' +
+'      <span id="case-modal-kicker">CASE DOSSIER</span>\n' +
+'      <button type="button" class="modal-close" id="case-close">CLOSE [ESC]</button>\n' +
+'    </div>\n' +
+'    <img id="case-img" class="case-img" alt="">\n' +
+'    <div class="case-body">\n' +
+'      <h3 id="case-modal-title" class="case-title"></h3>\n' +
+'      <div class="case-facts">\n' +
+'        <div><div class="case-fact-k mono">CATEGORY</div><div class="case-fact-v" id="case-cat"></div></div>\n' +
+'        <div><div class="case-fact-k mono">YEAR / ROLE</div><div class="case-fact-v" id="case-role"></div></div>\n' +
+'        <div><div class="case-fact-k mono">OUTCOME</div><div class="case-fact-v" id="case-metric"></div></div>\n' +
+'      </div>\n' +
+'      <p id="case-story" class="case-story"></p>\n' +
+'      <div class="case-actions">\n' +
+'        <div class="case-nav-group">\n' +
+'          <button type="button" class="btn-outline" id="case-prev">← PREV</button>\n' +
+'          <button type="button" class="btn-outline" id="case-next">NEXT →</button>\n' +
+'        </div>\n' +
+'        <button type="button" class="btn-accent" id="case-inquire">START A SIMILAR PROJECT →</button>\n' +
+'      </div>\n' +
+'    </div>\n' +
+'  </div>\n' +
+'</div>\n' +
+'\n' +
+'<!-- Project Inquiry Modal -->\n' +
+'<div class="modal-backdrop" id="inq-modal" aria-hidden="true">\n' +
+'  <div class="modal-card" style="width:min(620px,100%);" role="dialog" aria-modal="true">\n' +
+'    <div class="modal-head mono">\n' +
+'      <span data-bind="inquiryTitle">' + esc(d.inquiryTitle || "START A PROJECT") + '</span>\n' +
+'      <button type="button" class="modal-close" id="inq-close">CLOSE [ESC]</button>\n' +
+'    </div>\n' +
+'    <form class="inq-form" id="inq-form">\n' +
+'      <div class="inq-field">\n' +
+'        <label>Scope</label>\n' +
+'        <div class="inq-chips" id="inq-chips">\n' +
+'          <button type="button" class="inq-chip is-active" data-scope="Custom Site">Custom Site</button>\n' +
+'          <button type="button" class="inq-chip" data-scope="Blanks Setup">Blanks Setup</button>\n' +
+'          <button type="button" class="inq-chip" data-scope="Framer Build">Framer Build</button>\n' +
+'          <button type="button" class="inq-chip" data-scope="Creative Code">Creative Code</button>\n' +
+'        </div>\n' +
+'      </div>\n' +
+'      <div class="inq-row2">\n' +
+'        <div class="inq-field"><label>Name</label><input type="text" id="inq-name" placeholder="Your name" required></div>\n' +
+'        <div class="inq-field"><label>Email</label><input type="email" id="inq-email" placeholder="you@company.com" required></div>\n' +
+'      </div>\n' +
+'      <div class="inq-field"><label>Budget range</label><input type="text" id="inq-budget" placeholder="$8k – $15k"></div>\n' +
+'      <div class="inq-field"><label>Project details</label><textarea id="inq-msg" placeholder="Timeline, goals, links..." required></textarea></div>\n' +
+'      <button type="submit" class="btn-accent" style="align-self:flex-start;padding:13px 24px;" data-bind="inquirySubmit">' + esc(d.inquirySubmit || "SEND BRIEF →") + '</button>\n' +
+'    </form>\n' +
+'    <div class="inq-done" id="inq-done" style="display:none;">\n' +
+'      <span class="mono" style="color:var(--accent);">BRIEF READY</span>\n' +
+'      <h3>Thanks — I’ll reply within a day.</h3>\n' +
+'      <p class="hud-muted" style="max-width:38ch;">Your brief is saved locally. Copy it directly or send to <span data-bind="email">' + esc(d.email || "hello@konrad.design") + '</span>.</p>\n' +
+'      <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;justify-content:center;">\n' +
+'        <button type="button" class="btn-accent" id="inq-copy-brief">COPY BRIEF</button>\n' +
+'        <button type="button" class="btn-outline" id="inq-reset">NEW MESSAGE</button>\n' +
+'      </div>\n' +
+'    </div>\n' +
+'  </div>\n' +
+'</div>\n' +
+'\n' +
+'<div class="toast" id="toast"></div>\n' +
+'\n' +
+'<script>\n' +
+'/* 【个人数据区】导出后的单文件可直接编辑此对象 */\n' +
+'var SITE_DATA = ' + safeJson + ';\n' +
+'var THEMES_MAP = ' + themesJson + ';\n' +
+'(function () {\n' +
+'  var activeTheme = THEMES_MAP[SITE_DATA.theme] || THEMES_MAP["noir-amber"];\n' +
+'  var toastEl = document.getElementById("toast");\n' +
+'  var toastTimer = null;\n' +
+'  function showToast(msg) {\n' +
+'    if (!toastEl) return;\n' +
+'    toastEl.textContent = msg;\n' +
+'    toastEl.classList.add("is-show");\n' +
+'    clearTimeout(toastTimer);\n' +
+'    toastTimer = setTimeout(function () { toastEl.classList.remove("is-show"); }, 2200);\n' +
+'  }\n' +
+'  function escHtml(v) {\n' +
+'    return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");\n' +
+'  }\n' +
+'  function safeUrl(v) {\n' +
+'    var s = String(v || "").trim();\n' +
+'    if (!s) return "#";\n' +
+'    return /^(https?:|mailto:|tel:|#)/i.test(s) ? s : "#";\n' +
+'  }\n' +
+'  function safeImgUrl(v) {\n' +
+'    var s = String(v || "").trim();\n' +
+'    return /^(data:image\\/|https?:)/i.test(s) ? s : "";\n' +
+'  }\n' +
+'\n' +
+'  /* 1. Procedural fine charcoal grain tile */\n' +
+'  function initGrain() {\n' +
+'    var g = document.createElement("canvas");\n' +
+'    g.width = 160; g.height = 160;\n' +
+'    var ctx = g.getContext("2d");\n' +
+'    var img = ctx.createImageData(160, 160);\n' +
+'    var data = img.data;\n' +
+'    var seed = 1337;\n' +
+'    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }\n' +
+'    for (var i = 0; i < data.length; i += 4) {\n' +
+'      var v = Math.floor(rnd() * 255);\n' +
+'      data[i] = v; data[i + 1] = v; data[i + 2] = Math.max(0, v - 8); data[i + 3] = 255;\n' +
+'    }\n' +
+'    ctx.putImageData(img, 0, 0);\n' +
+'    var layer = document.getElementById("grain-layer");\n' +
+'    if (layer) layer.style.backgroundImage = "url(" + g.toDataURL("image/png") + ")";\n' +
+'  }\n' +
+'\n' +
+'  /* 2. Procedural nocturnal cobblestone street footer (matches bench-03-lower.jpg) */\n' +
+'  function drawCobblestone() {\n' +
+'    var c = document.getElementById("cobble-canvas");\n' +
+'    if (!c) return;\n' +
+'    var imgEl = document.getElementById("contact-backdrop-img");\n' +
+'    if (imgEl && safeImgUrl(SITE_DATA.contactBackdrop)) {\n' +
+'      c.style.display = "none";\n' +
+'      return;\n' +
+'    }\n' +
+'    c.style.display = "block";\n' +
+'    var rect = c.parentElement.getBoundingClientRect();\n' +
+'    var W = Math.max(640, Math.round(rect.width || window.innerWidth));\n' +
+'    var H = Math.max(540, Math.round(rect.height || window.innerHeight));\n' +
+'    c.width = W; c.height = H;\n' +
+'    var ctx = c.getContext("2d");\n' +
+'    var warm = activeTheme.streetWarm || "#694f1c";\n' +
+'    var deep = activeTheme.streetDeep || "#14110b";\n' +
+'    var grad = ctx.createLinearGradient(0, 0, 0, H);\n' +
+'    grad.addColorStop(0, activeTheme.bg);\n' +
+'    grad.addColorStop(0.28, deep);\n' +
+'    grad.addColorStop(0.55, "#2a2315");\n' +
+'    grad.addColorStop(0.84, warm);\n' +
+'    grad.addColorStop(1, "#120e09");\n' +
+'    ctx.fillStyle = grad;\n' +
+'    ctx.fillRect(0, 0, W, H);\n' +
+'\n' +
+'    /* Distant moody streetlight bokeh */\n' +
+'    var horizonY = H * 0.34;\n' +
+'    var bokehs = [[0.18, 0.25, 0.16, 0.18], [0.46, 0.22, 0.24, 0.12], [0.76, 0.24, 0.22, 0.22]];\n' +
+'    bokehs.forEach(function (b) {\n' +
+'      var bg = ctx.createRadialGradient(W * b[0], H * b[1], 0, W * b[0], H * b[1], W * b[2]);\n' +
+'      bg.addColorStop(0, "rgba(255,196,86," + b[3] + ")");\n' +
+'      bg.addColorStop(0.5, "rgba(180,132,48," + (b[3] * 0.35) + ")");\n' +
+'      bg.addColorStop(1, "rgba(0,0,0,0)");\n' +
+'      ctx.fillStyle = bg;\n' +
+'      ctx.fillRect(0, 0, W, H * 0.6);\n' +
+'    });\n' +
+'\n' +
+'    /* Perspective organic rounded cobblestone pavers */\n' +
+'    var seed = 4201;\n' +
+'    function rnd() { seed = (seed * 48271) % 2147483647; return (seed - 1) / 2147483646; }\n' +
+'    var rows = 28;\n' +
+'    for (var r = 0; r < rows; r++) {\n' +
+'      var t0 = Math.pow(r / rows, 2.05);\n' +
+'      var t1 = Math.pow((r + 1) / rows, 2.05);\n' +
+'      var y0 = horizonY + (H - horizonY) * t0;\n' +
+'      var y1 = horizonY + (H - horizonY) * t1;\n' +
+'      var rowH = Math.max(2, y1 - y0);\n' +
+'      var cols = Math.round(10 + (1 - t0) * 18);\n' +
+'      var curbEdge = W * (0.64 + t0 * 0.28);\n' +
+'      var offset = (r % 2) * 0.48 + (rnd() - 0.5) * 0.14;\n' +
+'      for (var col = -2; col < cols + 2; col++) {\n' +
+'        var frac0 = (col + offset) / cols;\n' +
+'        var frac1 = (col + offset + 0.90 + rnd() * 0.08) / cols;\n' +
+'        var sx0 = (frac0 - 0.5) * W * (0.72 + t0 * 1.05) + W * 0.42;\n' +
+'        var sx1 = (frac1 - 0.5) * W * (0.72 + t0 * 1.05) + W * 0.42;\n' +
+'        if (sx1 < -30 || sx0 > curbEdge + 40) continue;\n' +
+'        var wStone = sx1 - sx0;\n' +
+'        var shade = 0.40 + rnd() * 0.62;\n' +
+'        var centerGlow = Math.exp(-Math.pow((sx0 + wStone * 0.5 - W * 0.42) / (W * 0.40), 2));\n' +
+'        var distFade = Math.pow(t0, 0.55);\n' +
+'        var lit = (0.10 + centerGlow * 0.68) * (0.20 + distFade * 0.95) * shade;\n' +
+'        var rr = Math.min(255, Math.round(24 + lit * 165));\n' +
+'        var gg = Math.min(255, Math.round(20 + lit * 134));\n' +
+'        var bb = Math.min(255, Math.round(14 + lit * 66));\n' +
+'        var padX = Math.max(1.2, wStone * 0.06);\n' +
+'        var padY = Math.max(0.8, rowH * 0.12);\n' +
+'        var jL = (rnd() - 0.5) * rowH * 0.22;\n' +
+'        var jR = (rnd() - 0.5) * rowH * 0.22;\n' +
+'        var rad = Math.min((wStone - padX * 2) * 0.28, (rowH - padY * 2) * 0.36);\n' +
+'        var bx0 = sx0 + padX, bx1 = sx1 - padX;\n' +
+'        var by0 = y0 + padY + jL * 0.35, by1 = y1 - padY + jR * 0.25;\n' +
+'        var gStone = ctx.createRadialGradient((bx0 + bx1) * 0.5, by0 + (by1 - by0) * 0.32, 1, (bx0 + bx1) * 0.5, (by0 + by1) * 0.5, Math.max(6, wStone * 0.62));\n' +
+'        gStone.addColorStop(0, "rgb(" + Math.min(255, Math.round(rr * 1.32)) + "," + Math.min(255, Math.round(gg * 1.28)) + "," + Math.min(255, Math.round(bb * 1.15)) + ")");\n' +
+'        gStone.addColorStop(0.65, "rgb(" + rr + "," + gg + "," + bb + ")");\n' +
+'        gStone.addColorStop(1, "rgb(" + Math.round(rr * 0.30) + "," + Math.round(gg * 0.28) + "," + Math.round(bb * 0.24) + ")");\n' +
+'        ctx.beginPath();\n' +
+'        ctx.moveTo(bx0 + rad, by0);\n' +
+'        ctx.quadraticCurveTo((bx0 + bx1) * 0.5, by0 - Math.min(2.8, rowH * 0.08), bx1 - rad, by0);\n' +
+'        ctx.quadraticCurveTo(bx1, by0, bx1, by0 + rad);\n' +
+'        ctx.lineTo(bx1 + (rnd() - 0.5) * 3, by1 - rad);\n' +
+'        ctx.quadraticCurveTo(bx1, by1, bx1 - rad, by1);\n' +
+'        ctx.lineTo(bx0 + rad, by1);\n' +
+'        ctx.quadraticCurveTo(bx0, by1, bx0, by1 - rad);\n' +
+'        ctx.lineTo(bx0, by0 + rad);\n' +
+'        ctx.quadraticCurveTo(bx0, by0, bx0 + rad, by0);\n' +
+'        ctx.closePath();\n' +
+'        ctx.fillStyle = gStone;\n' +
+'        ctx.fill();\n' +
+'        if (t0 > 0.14 && rnd() > 0.25) {\n' +
+'          ctx.strokeStyle = "rgba(255,216,138," + (0.04 + centerGlow * t0 * 0.24).toFixed(3) + ")";\n' +
+'          ctx.lineWidth = Math.max(0.8, t0 * 1.9);\n' +
+'          ctx.beginPath();\n' +
+'          ctx.moveTo(bx0 + rad, by0 + 1.2);\n' +
+'          ctx.quadraticCurveTo((bx0 + bx1) * 0.5, by0 - 0.4, bx1 - rad, by0 + 1.2);\n' +
+'          ctx.stroke();\n' +
+'        }\n' +
+'      }\n' +
+'    }\n' +
+'    /* Atmospheric soft fog dissolving horizon seam */\n' +
+'    var fog = ctx.createLinearGradient(0, horizonY - H * 0.06, 0, horizonY + H * 0.28);\n' +
+'    fog.addColorStop(0, activeTheme.bg);\n' +
+'    fog.addColorStop(0.28, "rgba(18,16,11,0.88)");\n' +
+'    fog.addColorStop(0.65, "rgba(18,16,11,0.28)");\n' +
+'    fog.addColorStop(1, "rgba(18,16,11,0)");\n' +
+'    ctx.fillStyle = fog;\n' +
+'    ctx.fillRect(0, horizonY - H * 0.06, W, H * 0.34);\n' +
+'    /* Right-hand stone curb matching bench-03-lower.jpg */\n' +
+'    ctx.beginPath();\n' +
+'    ctx.moveTo(W * 0.68, horizonY);\n' +
+'    ctx.lineTo(W * 1.02, horizonY);\n' +
+'    ctx.lineTo(W * 1.02, H);\n' +
+'    ctx.lineTo(W * 0.90, H);\n' +
+'    ctx.lineTo(W * 0.72, horizonY + H * 0.14);\n' +
+'    ctx.closePath();\n' +
+'    var curbG = ctx.createLinearGradient(W * 0.68, horizonY, W, H * 0.8);\n' +
+'    curbG.addColorStop(0, "rgba(22,19,13,0.94)");\n' +
+'    curbG.addColorStop(0.5, "rgba(74,60,34,0.88)");\n' +
+'    curbG.addColorStop(1, "rgba(38,32,20,0.92)");\n' +
+'    ctx.fillStyle = curbG;\n' +
+'    ctx.fill();\n' +
+'    ctx.beginPath();\n' +
+'    ctx.moveTo(W * 0.69, horizonY + 18);\n' +
+'    ctx.lineTo(W * 0.92, H);\n' +
+'    ctx.strokeStyle = "rgba(255,212,126,0.28)";\n' +
+'    ctx.lineWidth = 2.5;\n' +
+'    ctx.stroke();\n' +
+'\n' +
+'    /* Warm overhead key pool illuminating the parked board */\n' +
+'    var pool = ctx.createRadialGradient(W * 0.44, H * 0.63, 18, W * 0.44, H * 0.63, W * 0.46);\n' +
+'    pool.addColorStop(0, "rgba(255,204,102,0.24)");\n' +
+'    pool.addColorStop(0.5, "rgba(182,130,36,0.08)");\n' +
+'    pool.addColorStop(1, "rgba(0,0,0,0)");\n' +
+'    ctx.fillStyle = pool;\n' +
+'    ctx.fillRect(0, horizonY * 0.6, W, H);\n' +
+'  }\n' +
+'\n' +
+'  /* 3. Edge-to-edge giant wordmark dynamic fitter */\n' +
+'  function fitWordmark() {\n' +
+'    var el = document.getElementById("hero-wordmark");\n' +
+'    if (!el) return;\n' +
+'    var wrap = el.parentElement.parentElement;\n' +
+'    var targetW = Math.max(240, wrap.clientWidth - (window.innerWidth <= 980 ? 8 : 10));\n' +
+'    el.style.display = "inline-block";\n' +
+'    el.style.width = "auto";\n' +
+'    el.style.fontSize = "120px";\n' +
+'    var measured = el.getBoundingClientRect().width || el.scrollWidth || 1;\n' +
+'    var nextSize = Math.max(38, Math.min(285, (120 * targetW) / measured));\n' +
+'    el.style.fontSize = nextSize.toFixed(1) + "px";\n' +
+'  }\n' +
+'\n' +
+'  /* 4. Opening 0-3s choreography + Replay */\n' +
+'  function playIntro() {\n' +
+'    document.body.classList.remove("intro-settled");\n' +
+'    document.body.classList.add("intro-play");\n' +
+'    void document.body.offsetWidth;\n' +
+'    boardIntroT = 0;\n' +
+'    requestAnimationFrame(function () {\n' +
+'      requestAnimationFrame(function () {\n' +
+'        document.body.classList.remove("intro-play");\n' +
+'        document.body.classList.add("intro-settled");\n' +
+'      });\n' +
+'    });\n' +
+'  }\n' +
+'  window.__replayKonradIntro = function () {\n' +
+'    window.scrollTo({ top: 0, behavior: "auto" });\n' +
+'    playIntro();\n' +
+'    ollieBoost = 1.0;\n' +
+'  };\n' +
+'\n' +
+'  /* 5. Real-time 3D Skateboard Projection & Physics Engine */\n' +
+'  var bCanvas = document.getElementById("board-canvas");\n' +
+'  var bCtx = bCanvas.getContext("2d");\n' +
+'  var bHit = document.getElementById("board-hit");\n' +
+'  var dpr = Math.min(2, window.devicePixelRatio || 1);\n' +
+'  var vw = window.innerWidth, vh = window.innerHeight;\n' +
+'\n' +
+'  function resizeCanvas() {\n' +
+'    dpr = Math.min(2, window.devicePixelRatio || 1);\n' +
+'    vw = window.innerWidth; vh = window.innerHeight;\n' +
+'    bCanvas.width = Math.round(vw * dpr);\n' +
+'    bCanvas.height = Math.round(vh * dpr);\n' +
+'    bCanvas.style.width = vw + "px";\n' +
+'    bCanvas.style.height = vh + "px";\n' +
+'    bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);\n' +
+'    fitWordmark();\n' +
+'    drawCobblestone();\n' +
+'  }\n' +
+'\n' +
+'  /* Skateboard geometry helpers */\n' +
+'  var HALF_WID = 0.285;\n' +
+'  var DECK_THICK = 0.032;\n' +
+'  function deckHW(u) {\n' +
+'    var au = Math.abs(u);\n' +
+'    if (au <= 0.64) return HALF_WID;\n' +
+'    var t = Math.min(0.996, (au - 0.64) / 0.36);\n' +
+'    return HALF_WID * Math.sqrt(Math.max(0.004, 1 - t * t));\n' +
+'  }\n' +
+'  function deckZ(u, vNorm) {\n' +
+'    var au = Math.abs(u);\n' +
+'    var kick = 0;\n' +
+'    if (au > 0.56) {\n' +
+'      var k = (au - 0.56) / 0.44;\n' +
+'      kick = 0.145 * Math.pow(k, 1.85);\n' +
+'    }\n' +
+'    var conc = 0.024 * (vNorm * vNorm) * (au > 0.7 ? Math.max(0.25, 1 - (au - 0.7) * 2.2) : 1);\n' +
+'    return kick + conc;\n' +
+'  }\n' +
+'\n' +
+'  /* Build deterministic 3D grip tape mineral flecks & wood grain streaks */\n' +
+'  var gripSpecks = [];\n' +
+'  var edgeScuffs = [];\n' +
+'  (function buildDeckDetails() {\n' +
+'    var s = 9001;\n' +
+'    function r() { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }\n' +
+'    for (var i = 0; i < 940; i++) {\n' +
+'      var u = (r() * 2 - 1) * 0.96;\n' +
+'      var vn = (r() * 2 - 1) * 0.95;\n' +
+'      var y = vn * deckHW(u);\n' +
+'      var z = deckZ(u, vn) + DECK_THICK * 0.5 + 0.002;\n' +
+'      var bright = r() > 0.42 ? Math.round(78 + r() * 68) : Math.round(24 + r() * 28);\n' +
+'      gripSpecks.push([u, y, z, bright, r() > 0.85 ? 1.15 : 0.8]);\n' +
+'    }\n' +
+'    for (var j = 0; j < 92; j++) {\n' +
+'      var eu = (r() > 0.5 ? 1 : -1) * (0.64 + r() * 0.34);\n' +
+'      var evn = (r() * 2 - 1) * 0.98;\n' +
+'      var ey = evn * deckHW(eu) * (0.94 + r() * 0.05);\n' +
+'      var ez = deckZ(eu, evn) + DECK_THICK * 0.5 + 0.0025;\n' +
+'      edgeScuffs.push([eu, ey, ez, 1.0 + r() * 1.1]);\n' +
+'    }\n' +
+'  })();\n' +
+'\n' +
+'  /* Deck grid segments (dense smooth concave) */\n' +
+'  var U_SEGS = 34, V_SEGS = 12;\n' +
+'  var uArr = [];\n' +
+'  for (var ui = 0; ui <= U_SEGS; ui++) uArr.push(-1 + (2 * ui) / U_SEGS);\n' +
+'  var vArr = [];\n' +
+'  for (var vi = 0; vi <= V_SEGS; vi++) vArr.push(-1 + (2 * vi) / V_SEGS);\n' +
+'\n' +
+'  /* Rotation matrix: local deck (X length, Y width, Z up) -> world (X right, Y up, Z toward camera) */\n' +
+'  function makeBasis(pitchX, yawY, rollZ, localFlipX) {\n' +
+'    /* First map deck local (X,Y,Z) -> horizontal world base (X, Z, -Y) */\n' +
+'    var cf = Math.cos(localFlipX), sf = Math.sin(localFlipX);\n' +
+'    var cy = Math.cos(yawY), sy = Math.sin(yawY);\n' +
+'    var cp = Math.cos(pitchX), sp = Math.sin(pitchX);\n' +
+'    var cr = Math.cos(rollZ), sr = Math.sin(rollZ);\n' +
+'    return function (lx, ly, lz) {\n' +
+'      /* 1. Kickflip around deck length X */\n' +
+'      var fy = ly * cf - lz * sf;\n' +
+'      var fz = ly * sf + lz * cf;\n' +
+'      var fx = lx;\n' +
+'      /* 2. Orient horizontal: +Z up -> +Y up; +Y width -> -Z away */\n' +
+'      var x0 = fx;\n' +
+'      var y0 = fz;\n' +
+'      var z0 = -fy;\n' +
+'      /* 3. Yaw around world Y */\n' +
+'      var x1 = x0 * cy + z0 * sy;\n' +
+'      var y1 = y0;\n' +
+'      var z1 = -x0 * sy + z0 * cy;\n' +
+'      /* 4. Roll around world Z */\n' +
+'      var x2 = x1 * cr - y1 * sr;\n' +
+'      var y2 = x1 * sr + y1 * cr;\n' +
+'      var z2 = z1;\n' +
+'      /* 5. Pitch around world X (positive tilts top toward viewer) */\n' +
+'      var x3 = x2;\n' +
+'      var y3 = y2 * cp - z2 * sp;\n' +
+'      var z3 = y2 * sp + z2 * cp;\n' +
+'      return [x3, y3, z3];\n' +
+'    };\n' +
+'  }\n' +
+'\n' +
+'  function norm3(v) {\n' +
+'    var l = Math.hypot(v[0], v[1], v[2]) || 1;\n' +
+'    return [v[0] / l, v[1] / l, v[2] / l];\n' +
+'  }\n' +
+'  function cross3(a, b) {\n' +
+'    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];\n' +
+'  }\n' +
+'  function sub3(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }\n' +
+'  function dot3(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }\n' +
+'\n' +
+'  function hexToRgb(hex) {\n' +
+'    var h = String(hex || "#825629").replace("#", "");\n' +
+'    if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];\n' +
+'    var n = parseInt(h, 16) || 0;\n' +
+'    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];\n' +
+'  }\n' +
+'\n' +
+'  function shadeColor(rgb, n, isMetal, specPow, warmTint) {\n' +
+'    var key = norm3([0.36, 0.72, 0.62]);\n' +
+'    var rim = norm3([-0.68, 0.34, 0.56]);\n' +
+'    var ndl = Math.max(0, dot3(n, key));\n' +
+'    var ndr = Math.max(0, dot3(n, rim));\n' +
+'    var halfV = norm3([0.22, 0.52, 0.85]);\n' +
+'    var spec = Math.pow(Math.max(0, dot3(n, halfV)), specPow || 16) * (isMetal ? 0.58 : 0.14);\n' +
+'    var amb = 0.28;\n' +
+'    var diff = amb + ndl * 0.68 + ndr * 0.24;\n' +
+'    var r = rgb[0] * diff + spec * 255 + (warmTint ? warmTint * 36 : 0);\n' +
+'    var g = rgb[1] * diff + spec * 246 + (warmTint ? warmTint * 24 : 0);\n' +
+'    var b = rgb[2] * diff + spec * 224;\n' +
+'    return "rgb(" + Math.min(255, Math.max(0, Math.round(r))) + "," + Math.min(255, Math.max(0, Math.round(g))) + "," + Math.min(255, Math.max(0, Math.round(b))) + ")";\n' +
+'  }\n' +
+'\n' +
+'  function addBoxFaces(polys, xf, project, cx, cy, cz, hx, hy, hz, rgb, isMetal, warmTint) {\n' +
+'    var pts = [\n' +
+'      [cx - hx, cy - hy, cz - hz], [cx + hx, cy - hy, cz - hz],\n' +
+'      [cx + hx, cy + hy, cz - hz], [cx - hx, cy + hy, cz - hz],\n' +
+'      [cx - hx, cy - hy, cz + hz], [cx + hx, cy - hy, cz + hz],\n' +
+'      [cx + hx, cy + hy, cz + hz], [cx - hx, cy + hy, cz + hz]\n' +
+'    ].map(function (p) { return xf(p[0], p[1], p[2]); });\n' +
+'    var quads = [\n' +
+'      [4,5,6,7], [3,2,1,0], [0,1,5,4], [2,3,7,6], [1,2,6,5], [3,0,4,7]\n' +
+'    ];\n' +
+'    for (var i = 0; i < quads.length; i++) {\n' +
+'      var q = quads[i];\n' +
+'      var a = pts[q[0]], b = pts[q[1]], c = pts[q[2]], d = pts[q[3]];\n' +
+'      var n = norm3(cross3(sub3(b, a), sub3(c, a)));\n' +
+'      if (n[2] <= -0.15) continue;\n' +
+'      var pa = project(a), pb = project(b), pc = project(c), pd = project(d);\n' +
+'      var avgZ = (a[2] + b[2] + c[2] + d[2]) * 0.25;\n' +
+'      var col = shadeColor(rgb, n, isMetal, isMetal ? 26 : 12, warmTint);\n' +
+'      polys.push({ z: avgZ, pts: [pa, pb, pc, pd], fill: col, stroke: col, sw: 0.4 });\n' +
+'    }\n' +
+'  }\n' +
+'\n' +
+'  /* Cylinder wheel aligned along local Y axis */\n' +
+'  function addWheel(polys, xf, project, wx, wy, wz, rad, width, warmTint) {\n' +
+'    var segs = 14;\n' +
+'    var hy = width * 0.5;\n' +
+'    var urethane = [212, 208, 198];\n' +
+'    var ringCol = [166, 160, 148];\n' +
+'    var coreCol = [32, 31, 30];\n' +
+'    var nutCol = [190, 194, 198];\n' +
+'    var outer = [], inner = [], capO = [], capI = [];\n' +
+'    for (var i = 0; i < segs; i++) {\n' +
+'      var ang = (i / segs) * Math.PI * 2;\n' +
+'      var px = wx + Math.cos(ang) * rad;\n' +
+'      var pz = wz + Math.sin(ang) * rad;\n' +
+'      outer.push(xf(px, wy + hy, pz));\n' +
+'      inner.push(xf(px, wy - hy, pz));\n' +
+'      capO.push(xf(wx + Math.cos(ang) * rad * 0.46, wy + hy + 0.002, wz + Math.sin(ang) * rad * 0.46));\n' +
+'      capI.push(xf(wx + Math.cos(ang) * rad * 0.46, wy - hy - 0.002, wz + Math.sin(ang) * rad * 0.46));\n' +
+'    }\n' +
+'    for (var s = 0; s < segs; s++) {\n' +
+'      var sn = (s + 1) % segs;\n' +
+'      var a = outer[s], b = outer[sn], c = inner[sn], d = inner[s];\n' +
+'      var n = norm3(cross3(sub3(d, a), sub3(b, a)));\n' +
+'      var col = shadeColor(urethane, [Math.abs(n[0]) * 0.55 + 0.25, Math.max(-0.2, n[1]) * 0.65 + 0.35, Math.max(0.25, Math.abs(n[2]))], false, 18, warmTint);\n' +
+'      polys.push({ z: (a[2]+b[2]+c[2]+d[2])*0.25, pts: [project(a), project(b), project(c), project(d)], fill: col, stroke: col, sw: 0.65 });\n' +
+'    }\n' +
+'    /* End caps */\n' +
+'    var cO = xf(wx, wy + hy, wz), cI = xf(wx, wy - hy, wz);\n' +
+'    var nO = norm3(sub3(cO, cI));\n' +
+'    if (nO[2] > -0.1) {\n' +
+'      polys.push({ z: cO[2] - 0.002, pts: outer.map(project), fill: shadeColor(ringCol, nO, false, 12, warmTint), stroke: "rgba(0,0,0,0.22)", sw: 0.5 });\n' +
+'      polys.push({ z: cO[2] + 0.003, pts: capO.map(project), fill: shadeColor(coreCol, nO, true, 16, 0), stroke: "rgba(255,255,255,0.08)", sw: 0.5 });\n' +
+'      var po = project(xf(wx, wy + hy + 0.008, wz));\n' +
+'      polys.push({ z: cO[2] + 0.008, dot: po, r: Math.max(1.8, 2.8 * (po[2] || 1)), fill: shadeColor(nutCol, nO, true, 30, 0) });\n' +
+'    }\n' +
+'    var nI = [-nO[0], -nO[1], -nO[2]];\n' +
+'    if (nI[2] > -0.1) {\n' +
+'      polys.push({ z: cI[2] - 0.002, pts: inner.map(project), fill: shadeColor(ringCol, nI, false, 12, warmTint), stroke: "rgba(0,0,0,0.22)", sw: 0.5 });\n' +
+'      polys.push({ z: cI[2] + 0.003, pts: capI.map(project), fill: shadeColor(coreCol, nI, true, 16, 0), stroke: "rgba(255,255,255,0.08)", sw: 0.5 });\n' +
+'      var pi = project(xf(wx, wy - hy - 0.008, wz));\n' +
+'      polys.push({ z: cI[2] + 0.008, dot: pi, r: Math.max(1.8, 2.8 * (pi[2] || 1)), fill: shadeColor(nutCol, nI, true, 30, 0) });\n' +
+'    }\n' +
+'  }\n' +
+'\n' +
+'  /* Physics state */\n' +
+'  var userYaw = 0, userPitch = 0, userFlip = 0;\n' +
+'  var velYaw = 0, velPitch = 0, velFlip = 0;\n' +
+'  var targetFlipOffset = 0;\n' +
+'  var isDragging = false, lastPX = 0, lastPY = 0, dragAngleAccum = 0, lastAngle = null;\n' +
+'  var ollieBoost = 0, tricksLanded = 0, maxScrollPx = 0, lastScrollY = window.scrollY || 0, scrollVel = 0;\n' +
+'  var boardIntroT = 1;\n' +
+'  var manualBottomMode = false;\n' +
+'  var heroBaseX = 0.5, heroBaseY = 0.78;\n' +
+'  var curX = 0.5, curY = 0.78, curScale = 1;\n' +
+'  var idlePhase = 0;\n' +
+'  var lastTime = performance.now();\n' +
+'\n' +
+'  function updateTrickTelemetry(label) {\n' +
+'    var el = document.getElementById("telemetry-tricks");\n' +
+'    if (el) el.textContent = tricksLanded + " TRICKS LANDED";\n' +
+'    var st = document.getElementById("trick-status");\n' +
+'    if (st && label) st.textContent = label;\n' +
+'  }\n' +
+'\n' +
+'  function triggerTrick(type) {\n' +
+'    manualBottomMode = false;\n' +
+'    if (type === "kickflip") {\n' +
+'      velFlip += 13.5; velYaw += 1.4; ollieBoost = 1.0;\n' +
+'      tricksLanded += 1; updateTrickTelemetry("KICKFLIP LANDED · " + tricksLanded);\n' +
+'    } else if (type === "treflip") {\n' +
+'      velFlip += 14.2; velYaw += 9.5; ollieBoost = 1.15;\n' +
+'      tricksLanded += 1; updateTrickTelemetry("360 TREFLIP · " + tricksLanded);\n' +
+'    } else if (type === "bottom") {\n' +
+'      manualBottomMode = true;\n' +
+'      targetFlipOffset = Math.PI;\n' +
+'      updateTrickTelemetry("INSPECTING MAPLE UNDERSIDE & TRUCKS");\n' +
+'    } else if (type === "reset") {\n' +
+'      userYaw = 0; userPitch = 0; userFlip = 0; targetFlipOffset = 0;\n' +
+'      velYaw = 0; velPitch = 0; velFlip = 0;\n' +
+'      updateTrickTelemetry("POSE RESET · GRAB OR SCROLL");\n' +
+'    }\n' +
+'  }\n' +
+'\n' +
+'  /* Compute scroll-driven choreography poses matching Hero -> Mid diagonal flip -> Footer park */\n' +
+'  function getScrollChoreo() {\n' +
+'    var sy = window.scrollY || 0;\n' +
+'    var maxS = Math.max(1, document.documentElement.scrollHeight - vh);\n' +
+'    var heroP = Math.min(1, sy / Math.max(1, vh));\n' +
+'    /* Diagonal transition midpoint */\n' +
+'    var diagEl = document.querySelector(".diagonal-stage-top");\n' +
+'    var diagFocus = 0;\n' +
+'    if (diagEl) {\n' +
+'      var dr = diagEl.getBoundingClientRect();\n' +
+'      var dist = Math.abs((dr.top + dr.height * 0.4) - vh * 0.52);\n' +
+'      diagFocus = Math.max(0, 1 - dist / (vh * 0.72));\n' +
+'    }\n' +
+'    /* Contact footer park factor */\n' +
+'    var contactEl = document.getElementById("contact");\n' +
+'    var footFocus = 0;\n' +
+'    if (contactEl) {\n' +
+'      var cr = contactEl.getBoundingClientRect();\n' +
+'      footFocus = Math.max(0, Math.min(1, (vh - cr.top) / vh));\n' +
+'    }\n' +
+'    var mobile = vw <= 980;\n' +
+'    var baseSize = mobile ? Math.min(vw * 0.35, 165) : Math.min(vw * 0.145, 224);\n' +
+'\n' +
+'    /* Default hero resting pose (matches bench-01-hero.jpg!) */\n' +
+'    var tx = mobile ? vw * 0.49 : vw * 0.50;\n' +
+'    var ty = mobile ? vh * 0.79 : vh * 0.775;\n' +
+'    var sc = baseSize;\n' +
+'    var pitch = mobile ? 0.38 : 0.36;\n' +
+'    var yaw = mobile ? -0.42 : -0.38;\n' +
+'    var roll = mobile ? -0.05 : -0.06;\n' +
+'    var flip = 0;\n' +
+'    var showReflection = Math.max(0, 1 - heroP * 1.9);\n' +
+'    var warmTint = 0;\n' +
+'\n' +
+'    /* Cruise past middle sections */\n' +
+'    if (heroP > 0.01) {\n' +
+'      var c = Math.min(1, heroP);\n' +
+'      var travel = sy / maxS;\n' +
+'      tx = tx + Math.sin(travel * Math.PI * 5.2) * (mobile ? vw * 0.16 : vw * 0.30) * c;\n' +
+'      ty = ty * (1 - c) + (vh * 0.50 + Math.cos(travel * Math.PI * 4) * vh * 0.12) * c;\n' +
+'      sc = sc * (1 - c * 0.18);\n' +
+'      yaw += travel * Math.PI * 1.2 * c;\n' +
+'      pitch += Math.sin(travel * Math.PI * 3.0) * 0.32 * c;\n' +
+'      roll += Math.sin(travel * Math.PI * 4.5) * 0.22 * c;\n' +
+'      flip += travel * Math.PI * 2.0 * c;\n' +
+'    }\n' +
+'\n' +
+'    /* Override smoothly near diagonal seam -> vertical maple underside flip (matches bench-02-mid.jpg!) */\n' +
+'    if (diagFocus > 0.01) {\n' +
+'      var df = diagFocus * diagFocus * (3 - 2 * diagFocus);\n' +
+'      var diagX = mobile ? vw * 0.50 : vw * 0.345;\n' +
+'      var diagY = vh * 0.365;\n' +
+'      tx = tx * (1 - df) + diagX * df;\n' +
+'      ty = ty * (1 - df) + diagY * df;\n' +
+'      sc = sc * (1 - df) + (baseSize * 1.15) * df;\n' +
+'      pitch = pitch * (1 - df) + 0.12 * df;\n' +
+'      yaw = yaw * (1 - df) + (-0.34) * df;\n' +
+'      roll = roll * (1 - df) + 1.40 * df;\n' +
+'      flip = flip * (1 - df) + (-Math.PI * 0.52) * df;\n' +
+'    }\n' +
+'\n' +
+'    /* Override smoothly in Contact footer -> park on warm cobblestones (matches bench-03-lower.jpg!) */\n' +
+'    if (footFocus > 0.02) {\n' +
+'      var ff = Math.min(1, footFocus * 1.15);\n' +
+'      ff = ff * ff * (3 - 2 * ff);\n' +
+'      var fx = mobile ? vw * 0.48 : vw * 0.43;\n' +
+'      var fy = mobile ? vh * 0.72 : vh * 0.625;\n' +
+'      tx = tx * (1 - ff) + fx * ff;\n' +
+'      ty = ty * (1 - ff) + fy * ff;\n' +
+'      sc = sc * (1 - ff) + (baseSize * 1.18) * ff;\n' +
+'      pitch = pitch * (1 - ff) + 0.14 * ff;\n' +
+'      yaw = yaw * (1 - ff) + (-0.42) * ff;\n' +
+'      roll = roll * (1 - ff) + (-0.04) * ff;\n' +
+'      flip = flip * (1 - ff) + 0 * ff;\n' +
+'      warmTint = ff * 0.72;\n' +
+'    }\n' +
+'\n' +
+'    /* Keep 3D board solid (never semi-transparent wireframe bleed!) */\n' +
+'    var midAlpha = 1;\n' +
+'    if (heroP > 0.85 && footFocus < 0.1 && diagFocus < 0.1) {\n' +
+'      sc = sc * 0.80;\n' +
+'      tx = tx > vw * 0.5 ? Math.max(vw * 0.84, tx) : Math.min(vw * 0.16, tx);\n' +
+'    }\n' +
+'\n' +
+'    return {\n' +
+'      x: tx, y: ty, scale: sc, pitch: pitch, yaw: yaw, roll: roll,\n' +
+'      flip: flip, showReflection: showReflection, warmTint: warmTint,\n' +
+'      footFocus: footFocus, alpha: midAlpha\n' +
+'    };\n' +
+'  }\n' +
+'\n' +
+'  /* Render frame */\n' +
+'  function drawBoardPass(cx, cy, sc, xf, alphaMult, isMirror, warmTint) {\n' +
+'    var camD = 4.6;\n' +
+'    function project(p) {\n' +
+'      var persp = camD / Math.max(0.8, camD - p[2]);\n' +
+'      return [cx + p[0] * sc * persp, cy - p[1] * sc * persp, persp];\n' +
+'    }\n' +
+'    var polys = [];\n' +
+'    var gripBase = [54, 52, 48];\n' +
+'    var woodL = hexToRgb(activeTheme.woodLight);\n' +
+'    var woodM = hexToRgb(activeTheme.woodMid);\n' +
+'    var woodD = hexToRgb(activeTheme.woodDark);\n' +
+'    var plyEdge = [174, 138, 96];\n' +
+'    var metalCol = [168, 170, 168];\n' +
+'    var baseCol = [42, 41, 40];\n' +
+'    var bushCol = hexToRgb(activeTheme.bushing || "#d86b20");\n' +
+'\n' +
+'    /* Deck top & bottom quads */\n' +
+'    var topGrid = [], botGrid = [];\n' +
+'    for (var ui = 0; ui <= U_SEGS; ui++) {\n' +
+'      var u = uArr[ui];\n' +
+'      var hw = deckHW(u);\n' +
+'      var tRow = [], bRow = [];\n' +
+'      for (var vi = 0; vi <= V_SEGS; vi++) {\n' +
+'        var vn = vArr[vi];\n' +
+'        var y = vn * hw;\n' +
+'        var z = deckZ(u, vn);\n' +
+'        tRow.push(xf(u, y, z + DECK_THICK * 0.5));\n' +
+'        bRow.push(xf(u, y, z - DECK_THICK * 0.5));\n' +
+'      }\n' +
+'      topGrid.push(tRow); botGrid.push(bRow);\n' +
+'    }\n' +
+'\n' +
+'    var showTop = false;\n' +
+'    var midN = norm3(cross3(sub3(topGrid[12][4], topGrid[12][2]), sub3(topGrid[14][2], topGrid[12][2])));\n' +
+'    if (midN[2] < 0) showTop = false;\n' +
+'    /* Smooth maple veneer wood tone helper (zero faceted checkerboard bands) */\n' +
+'    var woodCenter = [ (woodL[0] * 0.45 + woodM[0] * 0.55), (woodL[1] * 0.45 + woodM[1] * 0.55), (woodL[2] * 0.45 + woodM[2] * 0.55) ];\n' +
+'    var avgTopN = norm3(sub3(xf(0, 0, 1), xf(0, 0, 0)));\n' +
+'    var avgBotN = [-avgTopN[0], -avgTopN[1], -avgTopN[2]];\n' +
+'    /* Render top grip faces & silky-smooth maple underside */\n' +
+'    for (var i = 0; i < U_SEGS; i++) {\n' +
+'      var uMid = (uArr[i] + uArr[i+1]) * 0.5;\n' +
+'      for (var j = 0; j < V_SEGS; j++) {\n' +
+'        var vnMid = (vArr[j] + vArr[j+1]) * 0.5;\n' +
+'        var a = topGrid[i][j], b = topGrid[i+1][j], c = topGrid[i+1][j+1], d = topGrid[i][j+1];\n' +
+'        var nt = norm3(cross3(sub3(b, a), sub3(c, a)));\n' +
+'        if (nt[2] > -0.05) {\n' +
+'          showTop = true;\n' +
+'          var blendNT = norm3([nt[0] * 0.5 + avgTopN[0] * 0.5, nt[1] * 0.5 + avgTopN[1] * 0.5, nt[2] * 0.5 + avgTopN[2] * 0.5]);\n' +
+'          var colT = shadeColor(gripBase, blendNT, false, 12, warmTint);\n' +
+'          polys.push({ z: (a[2]+b[2]+c[2]+d[2])*0.25, pts: [project(a), project(b), project(c), project(d)], fill: colT, stroke: colT, sw: 0.95 });\n' +
+'        }\n' +
+'        var ba = botGrid[i][j], bb = botGrid[i+1][j], bc = botGrid[i+1][j+1], bd = botGrid[i][j+1];\n' +
+'        var nb = norm3(cross3(sub3(bd, ba), sub3(bc, ba)));\n' +
+'        if (nb[2] > -0.05) {\n' +
+'          /* Blend normal smoothly across curved deck so maple highlights glide seamlessly */\n' +
+'          var blendNB = norm3([nb[0] * 0.24 + avgBotN[0] * 0.76, nb[1] * 0.24 + avgBotN[1] * 0.76, nb[2] * 0.24 + avgBotN[2] * 0.76]);\n' +
+'          /* Soft longitudinal cathedral grain & subtle curved-edge ambient darkening */\n' +
+'          var grain = 1 + 0.045 * Math.sin(vnMid * 11.5 + Math.sin(uMid * 2.2) * 1.4) + 0.025 * Math.cos(vnMid * 24.0 + uMid * 1.2);\n' +
+'          var edgeDim = 1 - 0.16 * (vnMid * vnMid) - 0.10 * Math.pow(Math.abs(uMid), 3.0);\n' +
+'          var tone = grain * edgeDim;\n' +
+'          var wRgb = [woodCenter[0] * tone, woodCenter[1] * tone, woodCenter[2] * tone];\n' +
+'          var colB = shadeColor(wRgb, blendNB, false, 20, warmTint);\n' +
+'          polys.push({ z: (ba[2]+bb[2]+bc[2]+bd[2])*0.25, pts: [project(ba), project(bb), project(bc), project(bd)], fill: colB, stroke: colB, sw: 1.05 });\n' +
+'        }\n' +
+'      }\n' +
+'    }\n' +
+'\n' +
+'    /* 7-ply maple perimeter edge ribbon */\n' +
+'    function pushEdgeQuad(p1t, p2t, p2b, p1b) {\n' +
+'      var ne = norm3(cross3(sub3(p2t, p1t), sub3(p2b, p1t)));\n' +
+'      var colE = shadeColor(plyEdge, ne, false, 14, warmTint);\n' +
+'      polys.push({ z: (p1t[2]+p2t[2]+p2b[2]+p1b[2])*0.25 + 0.004, pts: [project(p1t), project(p2t), project(p2b), project(p1b)], fill: colE, stroke: "rgba(58,38,18,0.45)", sw: 0.6 });\n' +
+'    }\n' +
+'    for (var ei = 0; ei < U_SEGS; ei++) {\n' +
+'      pushEdgeQuad(topGrid[ei][0], topGrid[ei+1][0], botGrid[ei+1][0], botGrid[ei][0]);\n' +
+'      pushEdgeQuad(topGrid[ei+1][V_SEGS], topGrid[ei][V_SEGS], botGrid[ei][V_SEGS], botGrid[ei+1][V_SEGS]);\n' +
+'    }\n' +
+'    for (var ej = 0; ej < V_SEGS; ej++) {\n' +
+'      pushEdgeQuad(topGrid[0][ej+1], topGrid[0][ej], botGrid[0][ej], botGrid[0][ej+1]);\n' +
+'      pushEdgeQuad(topGrid[U_SEGS][ej], topGrid[U_SEGS][ej+1], botGrid[U_SEGS][ej+1], botGrid[U_SEGS][ej]);\n' +
+'    }\n' +
+'\n' +
+'    /* Two Metallic Trucks + Orange Bushings + 4 White Urethane Wheels */\n' +
+'    var truckXs = [-0.52, 0.52];\n' +
+'    for (var ti = 0; ti < truckXs.length; ti++) {\n' +
+'      var tx = truckXs[ti];\n' +
+'      var dir = tx < 0 ? -1 : 1;\n' +
+'      /* Baseplate */\n' +
+'      addBoxFaces(polys, xf, project, tx, 0, -0.025, 0.085, 0.072, 0.012, baseCol, true, warmTint);\n' +
+'      /* Pivot housing */\n' +
+'      addBoxFaces(polys, xf, project, tx + dir * 0.045, 0, -0.068, 0.032, 0.038, 0.036, metalCol, true, warmTint);\n' +
+'      /* Orange urethane bushing */\n' +
+'      addBoxFaces(polys, xf, project, tx - dir * 0.008, 0, -0.088, 0.036, 0.036, 0.026, bushCol, false, warmTint);\n' +
+'      /* Kingpin bolt tip */\n' +
+'      addBoxFaces(polys, xf, project, tx - dir * 0.015, 0, -0.125, 0.016, 0.016, 0.024, [198,202,206], true, warmTint);\n' +
+'      /* Hanger + axle beam */\n' +
+'      addBoxFaces(polys, xf, project, tx, 0, -0.140, 0.030, 0.245, 0.028, metalCol, true, warmTint);\n' +
+'      /* Wheels */\n' +
+'      addWheel(polys, xf, project, tx, -0.248, -0.140, 0.074, 0.082, warmTint);\n' +
+'      addWheel(polys, xf, project, tx,  0.248, -0.140, 0.074, 0.082, warmTint);\n' +
+'    }\n' +
+'\n' +
+'    /* Depth sort painter algorithm */\n' +
+'    polys.sort(function (a, b) { return a.z - b.z; });\n' +
+'\n' +
+'    bCtx.save();\n' +
+'    bCtx.globalAlpha = alphaMult;\n' +
+'    for (var k = 0; k < polys.length; k++) {\n' +
+'      var pl = polys[k];\n' +
+'      if (pl.dot) {\n' +
+'        bCtx.beginPath();\n' +
+'        bCtx.arc(pl.dot[0], pl.dot[1], pl.r, 0, Math.PI * 2);\n' +
+'        bCtx.fillStyle = pl.fill;\n' +
+'        bCtx.fill();\n' +
+'      } else {\n' +
+'        var pts = pl.pts;\n' +
+'        bCtx.beginPath();\n' +
+'        bCtx.moveTo(pts[0][0], pts[0][1]);\n' +
+'        for (var m = 1; m < pts.length; m++) bCtx.lineTo(pts[m][0], pts[m][1]);\n' +
+'        bCtx.closePath();\n' +
+'        bCtx.fillStyle = pl.fill;\n' +
+'        bCtx.fill();\n' +
+'        bCtx.strokeStyle = pl.stroke;\n' +
+'        bCtx.lineWidth = pl.sw;\n' +
+'        bCtx.stroke();\n' +
+'      }\n' +
+'    }\n' +
+'\n' +
+'    /* Locked 3D grip tape mineral flecks & nose/tail scuff rim */\n' +
+'    if (!isMirror && showTop) {\n' +
+'      var topNorm = xf(0, 0, 1);\n' +
+'      var origin = xf(0, 0, 0);\n' +
+'      if (topNorm[2] - origin[2] > 0.08) {\n' +
+'        for (var gi = 0; gi < gripSpecks.length; gi++) {\n' +
+'          var sp = gripSpecks[gi];\n' +
+'          var wp = xf(sp[0], sp[1], sp[2]);\n' +
+'          var pp = project(wp);\n' +
+'          var lum = sp[3];\n' +
+'          bCtx.fillStyle = "rgba(" + lum + "," + (lum - 2) + "," + (lum - 8) + ",0.19)";\n' +
+'          bCtx.fillRect(pp[0], pp[1], sp[4], sp[4]);\n' +
+'        }\n' +
+'        for (var si = 0; si < edgeScuffs.length; si++) {\n' +
+'          var ef = edgeScuffs[si];\n' +
+'          var ep = project(xf(ef[0], ef[1], ef[2]));\n' +
+'          bCtx.fillStyle = "rgba(186,162,134,0.34)";\n' +
+'          bCtx.fillRect(ep[0], ep[1], ef[3], 1.1);\n' +
+'        }\n' +
+'        /* 8 deck bolts */\n' +
+'        var bolts = [-0.57, -0.47, 0.47, 0.57];\n' +
+'        for (var bi = 0; bi < bolts.length; bi++) {\n' +
+'          var b1 = project(xf(bolts[bi], -0.055, deckZ(bolts[bi], -0.2) + DECK_THICK * 0.5 + 0.004));\n' +
+'          var b2 = project(xf(bolts[bi],  0.055, deckZ(bolts[bi],  0.2) + DECK_THICK * 0.5 + 0.004));\n' +
+'          bCtx.fillStyle = "rgba(215,212,204,0.52)";\n' +
+'          bCtx.beginPath(); bCtx.arc(b1[0], b1[1], 1.4, 0, Math.PI * 2); bCtx.fill();\n' +
+'          bCtx.beginPath(); bCtx.arc(b2[0], b2[1], 1.4, 0, Math.PI * 2); bCtx.fill();\n' +
+'        }\n' +
+'      }\n' +
+'    }\n' +
+'    bCtx.restore();\n' +
+'  }\n' +
+'\n' +
+'  function renderLoop(now) {\n' +
+'    var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));\n' +
+'    lastTime = now;\n' +
+'    idlePhase += dt;\n' +
+'    if (boardIntroT < 1) boardIntroT = Math.min(1, boardIntroT + dt * 0.95);\n' +
+'    var easeIntro = 1 - Math.pow(1 - boardIntroT, 3);\n' +
+'\n' +
+'    /* Scroll velocity tracking */\n' +
+'    var sy = window.scrollY || 0;\n' +
+'    var dy = sy - lastScrollY;\n' +
+'    lastScrollY = sy;\n' +
+'    scrollVel += (dy - scrollVel) * Math.min(1, dt * 8);\n' +
+'    if (sy > maxScrollPx) maxScrollPx = sy;\n' +
+'    var pxEl = document.getElementById("px-scrolled");\n' +
+'    var pxIn = document.getElementById("px-inline");\n' +
+'    var shownPx = Math.round(maxScrollPx).toLocaleString("en-US");\n' +
+'    if (pxEl && pxEl.textContent !== shownPx) pxEl.textContent = shownPx;\n' +
+'    if (pxIn && pxIn.textContent !== shownPx) pxIn.textContent = shownPx;\n' +
+'\n' +
+'    /* Physics integration */\n' +
+'    if (!isDragging) {\n' +
+'      userYaw += velYaw * dt;\n' +
+'      userPitch += velPitch * dt;\n' +
+'      userFlip += velFlip * dt;\n' +
+'      var damp = Math.exp(-dt * 2.8);\n' +
+'      velYaw *= damp; velPitch *= damp; velFlip *= damp;\n' +
+'      /* Gently decay user tilt back toward target */\n' +
+'      if (!manualBottomMode && Math.abs(velYaw) < 0.08 && Math.abs(velFlip) < 0.08) {\n' +
+'        userYaw += (0 - userYaw) * dt * 0.65;\n' +
+'        userPitch += (0 - userPitch) * dt * 0.65;\n' +
+'        /* Snap flip to nearest 2pi */\n' +
+'        var nearest = Math.round(userFlip / (Math.PI * 2)) * Math.PI * 2;\n' +
+'        userFlip += (nearest - userFlip) * dt * 0.9;\n' +
+'      } else if (manualBottomMode) {\n' +
+'        userFlip += (targetFlipOffset - userFlip) * dt * 5;\n' +
+'      }\n' +
+'    }\n' +
+'    ollieBoost = Math.max(0, ollieBoost - dt * 1.65);\n' +
+'    var hopY = Math.sin(ollieBoost * Math.PI) * 58;\n' +
+'\n' +
+'    var ch = getScrollChoreo();\n' +
+'    var introDrop = (1 - easeIntro) * -60;\n' +
+'    var idleBob = Math.sin(idlePhase * 1.7) * (ch.showReflection > 0.3 ? 1.8 : 5.5);\n' +
+'    curX += (ch.x - curX) * Math.min(1, dt * 8.5);\n' +
+'    curY += (ch.y - curY) * Math.min(1, dt * 8.5);\n' +
+'    curScale += (ch.scale - curScale) * Math.min(1, dt * 8.5);\n' +
+'\n' +
+'    var renderX = curX;\n' +
+'    var renderY = curY + idleBob - hopY + introDrop;\n' +
+'    var scrollSpin = Math.max(-0.35, Math.min(0.35, scrollVel * 0.008));\n' +
+'\n' +
+'    var xf = makeBasis(\n' +
+'      ch.pitch + userPitch + scrollSpin * 0.4,\n' +
+'      ch.yaw + userYaw + Math.sin(idlePhase * 0.9) * 0.025,\n' +
+'      ch.roll + scrollSpin * 0.25,\n' +
+'      ch.flip + userFlip + scrollSpin * 1.2\n' +
+'    );\n' +
+'\n' +
+'    /* Update pointer hit area to track board center */\n' +
+'    if (bHit) {\n' +
+'      bHit.style.left = Math.round(renderX) + "px";\n' +
+'      bHit.style.top = Math.round(renderY) + "px";\n' +
+'    }\n' +
+'\n' +
+'    bCtx.clearRect(0, 0, vw, vh);\n' +
+'\n' +
+'    /* Floor mirror reflection & diffused cast shadow on Hero and Contact footer */\n' +
+'    var groundStrength = Math.max(ch.showReflection, ch.footFocus * 0.85);\n' +
+'    if (groundStrength > 0.04) {\n' +
+'      var floorY = renderY + curScale * 0.36 + hopY * 0.9;\n' +
+'      var shadowW = curScale * (1.28 + hopY * 0.004);\n' +
+'      var shadowH = curScale * 0.26;\n' +
+'      bCtx.save();\n' +
+'      var sg = bCtx.createRadialGradient(renderX + curScale * 0.24, floorY + 6, 8, renderX + curScale * 0.24, floorY + 6, shadowW);\n' +
+'      sg.addColorStop(0, "rgba(0,0,0," + (0.68 * groundStrength).toFixed(3) + ")");\n' +
+'      sg.addColorStop(0.55, "rgba(0,0,0," + (0.28 * groundStrength).toFixed(3) + ")");\n' +
+'      sg.addColorStop(1, "rgba(0,0,0,0)");\n' +
+'      bCtx.fillStyle = sg;\n' +
+'      bCtx.beginPath();\n' +
+'      bCtx.ellipse(renderX + curScale * 0.24, floorY + 6, shadowW, shadowH, 0.14, 0, Math.PI * 2);\n' +
+'      bCtx.fill();\n' +
+'      bCtx.restore();\n' +
+'\n' +
+'      /* Faint studio mirror reflection in Hero */\n' +
+'      if (ch.showReflection > 0.08 && Math.abs(ch.flip) < 0.8) {\n' +
+'        bCtx.save();\n' +
+'        bCtx.translate(0, floorY * 2 - 4);\n' +
+'        bCtx.scale(1, -0.78);\n' +
+'        drawBoardPass(renderX, renderY + hopY, curScale, xf, 0.22 * ch.showReflection * easeIntro, true, 0);\n' +
+'        bCtx.restore();\n' +
+'      }\n' +
+'    }\n' +
+'\n' +
+'    /* Main 3D Skateboard pass */\n' +
+'    drawBoardPass(renderX, renderY, curScale, xf, Math.min(1, easeIntro * 1.15) * ch.alpha, false, ch.warmTint);\n' +
+'\n' +
+'    /* HUD auto-contrast inversion over warm bone-white pricing stage */\n' +
+'    var lightEl = document.querySelector(".light-stage");\n' +
+'    var topHud = document.getElementById("top-hud");\n' +
+'    var botHud = document.getElementById("bottom-hud");\n' +
+'    var botHudM = document.getElementById("bottom-hud-mobile");\n' +
+'    if (lightEl) {\n' +
+'      var lr = lightEl.getBoundingClientRect();\n' +
+'      var topOnLight = lr.top < 54 && lr.bottom > 54;\n' +
+'      var botOnLight = lr.top < vh - 26 && lr.bottom > vh - 26;\n' +
+'      if (topHud) topHud.classList.toggle("on-light", topOnLight);\n' +
+'      if (botHud) botHud.classList.toggle("on-light", botOnLight);\n' +
+'      if (botHudM) botHudM.classList.toggle("on-light", botOnLight);\n' +
+'    }\n' +
+'\n' +
+'    requestAnimationFrame(renderLoop);\n' +
+'  }\n' +
+'\n' +
+'  /* Grab / Flick / Half-Circle Physics Controls */\n' +
+'  if (bHit) {\n' +
+'    bHit.addEventListener("pointerdown", function (e) {\n' +
+'      isDragging = true; manualBottomMode = false;\n' +
+'      lastPX = e.clientX; lastPY = e.clientY;\n' +
+'      lastAngle = Math.atan2(e.clientY - curY, e.clientX - curX);\n' +
+'      dragAngleAccum = 0;\n' +
+'      bHit.classList.add("is-grabbing");\n' +
+'      try { bHit.setPointerCapture(e.pointerId); } catch (_) {}\n' +
+'    });\n' +
+'    bHit.addEventListener("pointermove", function (e) {\n' +
+'      if (!isDragging) return;\n' +
+'      var dx = e.clientX - lastPX, dy = e.clientY - lastPY;\n' +
+'      lastPX = e.clientX; lastPY = e.clientY;\n' +
+'      userYaw += dx * 0.011;\n' +
+'      userFlip += dy * 0.018;\n' +
+'      velYaw = dx * 0.14;\n' +
+'      velFlip = dy * 0.24;\n' +
+'      var ang = Math.atan2(e.clientY - curY, e.clientX - curX);\n' +
+'      if (lastAngle != null) {\n' +
+'        var da = ang - lastAngle;\n' +
+'        while (da > Math.PI) da -= Math.PI * 2;\n' +
+'        while (da < -Math.PI) da += Math.PI * 2;\n' +
+'        dragAngleAccum += da;\n' +
+'        if (Math.abs(dragAngleAccum) > 2.65) {\n' +
+'          dragAngleAccum = 0;\n' +
+'          triggerTrick("treflip");\n' +
+'          showToast("360 TREFLIP!");\n' +
+'        }\n' +
+'      }\n' +
+'      lastAngle = ang;\n' +
+'    });\n' +
+'    function endDrag() {\n' +
+'      if (!isDragging) return;\n' +
+'      isDragging = false;\n' +
+'      lastAngle = null;\n' +
+'      bHit.classList.remove("is-grabbing");\n' +
+'      if (Math.abs(velFlip) > 3.2 || Math.abs(velYaw) > 3.0) {\n' +
+'        ollieBoost = 0.85;\n' +
+'        tricksLanded += 1;\n' +
+'        updateTrickTelemetry("FLICK SPIN · " + tricksLanded);\n' +
+'      }\n' +
+'    }\n' +
+'    bHit.addEventListener("pointerup", endDrag);\n' +
+'    bHit.addEventListener("pointercancel", endDrag);\n' +
+'    bHit.addEventListener("dblclick", function () {\n' +
+'      triggerTrick("kickflip");\n' +
+'      showToast("KICKFLIP!");\n' +
+'    });\n' +
+'  }\n' +
+'\n' +
+'  /* 6. Case Study Modal & Inquiry Modal */\n' +
+'  var caseModal = document.getElementById("case-modal");\n' +
+'  var inqModal = document.getElementById("inq-modal");\n' +
+'  var mobileMenu = document.getElementById("mobile-menu");\n' +
+'  var currentProjectIdx = 0;\n' +
+'\n' +
+'  function openProject(idx) {\n' +
+'    var list = SITE_DATA.projects || [];\n' +
+'    if (!list.length) return;\n' +
+'    currentProjectIdx = (idx + list.length) % list.length;\n' +
+'    var p = list[currentProjectIdx];\n' +
+'    document.getElementById("case-modal-kicker").textContent = "CASE " + String(currentProjectIdx + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");\n' +
+'    document.getElementById("case-modal-title").textContent = p.name || "";\n' +
+'    document.getElementById("case-cat").textContent = p.category || "";\n' +
+'    document.getElementById("case-role").textContent = (p.year || "") + (p.role ? " · " + p.role : "");\n' +
+'    document.getElementById("case-metric").textContent = p.metrics || "";\n' +
+'    document.getElementById("case-story").textContent = p.story || p.desc || "";\n' +
+'    var img = document.getElementById("case-img");\n' +
+'    var src = safeImgUrl(p.image);\n' +
+'    if (src) { img.src = src; img.style.display = "block"; } else { img.style.display = "none"; }\n' +
+'    caseModal.classList.add("is-open");\n' +
+'    caseModal.setAttribute("aria-hidden", "false");\n' +
+'  }\n' +
+'  function closeModals() {\n' +
+'    caseModal.classList.remove("is-open"); caseModal.setAttribute("aria-hidden", "true");\n' +
+'    inqModal.classList.remove("is-open"); inqModal.setAttribute("aria-hidden", "true");\n' +
+'    mobileMenu.classList.remove("is-open"); mobileMenu.setAttribute("aria-hidden", "true");\n' +
+'  }\n' +
+'  function openInquiry(scope) {\n' +
+'    closeModals();\n' +
+'    document.getElementById("inq-form").style.display = "flex";\n' +
+'    document.getElementById("inq-done").style.display = "none";\n' +
+'    if (scope) {\n' +
+'      Array.from(document.querySelectorAll(".inq-chip")).forEach(function (c) {\n' +
+'        c.classList.toggle("is-active", c.getAttribute("data-scope").toLowerCase().indexOf(String(scope).toLowerCase().slice(0, 5)) !== -1);\n' +
+'      });\n' +
+'    }\n' +
+'    inqModal.classList.add("is-open");\n' +
+'    inqModal.setAttribute("aria-hidden", "false");\n' +
+'  }\n' +
+'\n' +
+'  document.addEventListener("click", function (e) {\n' +
+'    var pBtn = e.target.closest("[data-open-project]");\n' +
+'    if (pBtn) { openProject(Number(pBtn.getAttribute("data-open-project")) || 0); return; }\n' +
+'    var iBtn = e.target.closest("[data-open-inquiry]");\n' +
+'    if (iBtn) { openInquiry(iBtn.getAttribute("data-open-inquiry")); return; }\n' +
+'    var tBtn = e.target.closest("[data-trick]");\n' +
+'    if (tBtn) { triggerTrick(tBtn.getAttribute("data-trick")); return; }\n' +
+'    var faqBtn = e.target.closest(".faq-q");\n' +
+'    if (faqBtn) {\n' +
+'      var item = faqBtn.closest(".faq-item");\n' +
+'      var isOpen = item.classList.toggle("is-open");\n' +
+'      faqBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");\n' +
+'      return;\n' +
+'    }\n' +
+'    var chip = e.target.closest(".inq-chip");\n' +
+'    if (chip) { chip.classList.toggle("is-active"); return; }\n' +
+'    if (e.target.closest("[data-mobile-nav]")) {\n' +
+'      mobileMenu.classList.remove("is-open");\n' +
+'      mobileMenu.setAttribute("aria-hidden", "true");\n' +
+'    }\n' +
+'  });\n' +
+'\n' +
+'  document.getElementById("case-close").addEventListener("click", closeModals);\n' +
+'  document.getElementById("inq-close").addEventListener("click", closeModals);\n' +
+'  document.getElementById("case-prev").addEventListener("click", function () { openProject(currentProjectIdx - 1); });\n' +
+'  document.getElementById("case-next").addEventListener("click", function () { openProject(currentProjectIdx + 1); });\n' +
+'  document.getElementById("case-inquire").addEventListener("click", function () {\n' +
+'    var p = (SITE_DATA.projects || [])[currentProjectIdx];\n' +
+'    openInquiry(p ? p.name : "Custom Site");\n' +
+'  });\n' +
+'  caseModal.addEventListener("click", function (e) { if (e.target === caseModal) closeModals(); });\n' +
+'  inqModal.addEventListener("click", function (e) { if (e.target === inqModal) closeModals(); });\n' +
+'  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModals(); });\n' +
+'\n' +
+'  document.getElementById("btn-mobile-menu").addEventListener("click", function () {\n' +
+'    var open = mobileMenu.classList.toggle("is-open");\n' +
+'    mobileMenu.setAttribute("aria-hidden", open ? "false" : "true");\n' +
+'  });\n' +
+'\n' +
+'  var lastBriefText = "";\n' +
+'  document.getElementById("inq-form").addEventListener("submit", function (e) {\n' +
+'    e.preventDefault();\n' +
+'    var scopes = Array.from(document.querySelectorAll(".inq-chip.is-active")).map(function (c) { return c.textContent; }).join(", ");\n' +
+'    lastBriefText = "Scope: " + (scopes || "Custom Site") + "\\nName: " + document.getElementById("inq-name").value + "\\nEmail: " + document.getElementById("inq-email").value + "\\nBudget: " + document.getElementById("inq-budget").value + "\\nDetails: " + document.getElementById("inq-msg").value;\n' +
+'    document.getElementById("inq-form").style.display = "none";\n' +
+'    document.getElementById("inq-done").style.display = "flex";\n' +
+'  });\n' +
+'  document.getElementById("inq-copy-brief").addEventListener("click", function () {\n' +
+'    if (navigator.clipboard) navigator.clipboard.writeText(lastBriefText).catch(function () {});\n' +
+'    showToast("BRIEF COPIED");\n' +
+'  });\n' +
+'  document.getElementById("inq-reset").addEventListener("click", function () {\n' +
+'    document.getElementById("inq-form").reset();\n' +
+'    document.getElementById("inq-form").style.display = "flex";\n' +
+'    document.getElementById("inq-done").style.display = "none";\n' +
+'  });\n' +
+'  document.getElementById("btn-copy-email").addEventListener("click", function () {\n' +
+'    var em = SITE_DATA.email || "hello@konrad.design";\n' +
+'    if (navigator.clipboard) navigator.clipboard.writeText(em).catch(function () {});\n' +
+'    showToast("COPIED · " + em);\n' +
+'  });\n' +
+'\n' +
+'  /* 7. Scroll reveal observer + reliable scroll fallback */\n' +
+'  var revEls = Array.from(document.querySelectorAll(".reveal"));\n' +
+'  function checkReveals() {\n' +
+'    var limit = window.innerHeight * 1.12;\n' +
+'    for (var i = 0; i < revEls.length; i++) {\n' +
+'      var el = revEls[i];\n' +
+'      if (el.classList.contains("in-view")) continue;\n' +
+'      if (el.getBoundingClientRect().top < limit) el.classList.add("in-view");\n' +
+'    }\n' +
+'  }\n' +
+'  if ("IntersectionObserver" in window) {\n' +
+'    var io = new IntersectionObserver(function (entries) {\n' +
+'      entries.forEach(function (en) {\n' +
+'        if (en.isIntersecting) { en.target.classList.add("in-view"); io.unobserve(en.target); }\n' +
+'      });\n' +
+'    }, { threshold: 0.05, rootMargin: "0px 0px -12px 0px" });\n' +
+'    revEls.forEach(function (el) { io.observe(el); });\n' +
+'  } else {\n' +
+'    revEls.forEach(function (el) { el.classList.add("in-view"); });\n' +
+'  }\n' +
+'  window.addEventListener("scroll", checkReveals, { passive: true });\n' +
+'  checkReveals();\n' +
+'\n' +
+'  /* 8. Live Builder Sync (NO opening replay on keystroke!) */\n' +
+'  function applyThemeVars(th) {\n' +
+'    activeTheme = th;\n' +
+'    var r = document.documentElement.style;\n' +
+'    r.setProperty("--bg", th.bg);\n' +
+'    r.setProperty("--bg-soft", th.bgSoft);\n' +
+'    r.setProperty("--surface", th.surface);\n' +
+'    r.setProperty("--contrast-bg", th.contrastBg);\n' +
+'    r.setProperty("--contrast-surface", th.contrastSurface);\n' +
+'    r.setProperty("--ink", th.ink);\n' +
+'    r.setProperty("--contrast-ink", th.contrastInk);\n' +
+'    r.setProperty("--muted", th.muted);\n' +
+'    r.setProperty("--muted-strong", th.mutedStrong);\n' +
+'    r.setProperty("--contrast-muted", th.contrastMuted);\n' +
+'    r.setProperty("--accent", th.accent);\n' +
+'    r.setProperty("--accent-ink", th.accentInk);\n' +
+'    r.setProperty("--line", th.line);\n' +
+'    r.setProperty("--contrast-line", th.contrastLine);\n' +
+'    r.setProperty("--grain-opacity", th.grainOpacity);\n' +
+'  }\n' +
+'\n' +
+'  window.__updateSiteData = function (next) {\n' +
+'    SITE_DATA = JSON.parse(JSON.stringify(next || {}));\n' +
+'    document.title = SITE_DATA.siteTitle || (SITE_DATA.name + " · " + SITE_DATA.role);\n' +
+'    applyThemeVars(THEMES_MAP[SITE_DATA.theme] || THEMES_MAP["noir-amber"]);\n' +
+'    Array.from(document.querySelectorAll("[data-bind]")).forEach(function (el) {\n' +
+'      var k = el.getAttribute("data-bind");\n' +
+'      if (SITE_DATA[k] != null) el.textContent = String(SITE_DATA[k]);\n' +
+'    });\n' +
+'    Array.from(document.querySelectorAll("[data-bind-nl]")).forEach(function (el) {\n' +
+'      var k = el.getAttribute("data-bind-nl");\n' +
+'      if (SITE_DATA[k] != null) el.innerHTML = escHtml(SITE_DATA[k]).replace(/\\n/g, "<br>");\n' +
+'    });\n' +
+'    var bb = Array.isArray(SITE_DATA.bottomBar) ? SITE_DATA.bottomBar : [];\n' +
+'    for (var bi = 0; bi < 4; bi++) {\n' +
+'      var bel = document.getElementById("bb-" + bi);\n' +
+'      if (bel) bel.textContent = bb[bi] || "";\n' +
+'    }\n' +
+'    var bm0 = document.getElementById("bb-m-0"); if (bm0) bm0.textContent = bb[0] || "";\n' +
+'    var bm1 = document.getElementById("bb-m-1"); if (bm1) bm1.textContent = SITE_DATA.mobileBoardHint || "TOUCH THE BOARD";\n' +
+'\n' +
+'    var nav = Array.isArray(SITE_DATA.navItems) ? SITE_DATA.navItems : [];\n' +
+'    document.getElementById("hud-nav").innerHTML = nav.map(function (n, idx) {\n' +
+'      return \x27<a class="mono-link" href="\x27 + escHtml(safeUrl(n.href)) + \x27" data-nav-idx="\x27 + idx + \x27">\x27 + escHtml(n.label) + \x27</a>\x27;\n' +
+'    }).join("");\n' +
+'    document.getElementById("mobile-nav-list").innerHTML = nav.map(function (n, idx) {\n' +
+'      return \x27<a class="m-nav-link" href="\x27 + escHtml(safeUrl(n.href)) + \x27" data-mobile-nav="\x27 + idx + \x27"><span class="m-nav-num">\x27 + String(idx + 1).padStart(2, "0") + \x27</span><span>\x27 + escHtml(n.label) + \x27</span><span class="m-nav-arr">↗</span></a>\x27;\n' +
+'    }).join("");\n' +
+'\n' +
+'    var projs = Array.isArray(SITE_DATA.projects) ? SITE_DATA.projects : [];\n' +
+'    document.getElementById("ticker-bar").innerHTML = projs.map(function (p, idx) {\n' +
+'      return \x27<button type="button" class="ticker-pill" data-open-project="\x27 + idx + \x27">\x27 + escHtml(p.ticker || (p.name + ", " + p.category + " →")) + \x27</button>\x27;\n' +
+'    }).join("") + \x27<a class="ticker-pill ticker-pill-ghost" href="#reviews">\x27 + escHtml(SITE_DATA.reviewsTickerLabel || "REVIEWS ↓") + \x27</a>\x27;\n' +
+'    document.getElementById("work-grid").innerHTML = projs.map(function (p, idx) {\n' +
+'      var im = safeImgUrl(p.image);\n' +
+'      return \x27<article class="work-card" data-open-project="\x27 + idx + \x27" tabindex="0" role="button">\x27 +\n' +
+'        \x27<div class="work-media">\x27 + (im ? \x27<img src="\x27 + escHtml(im) + \x27" alt="\x27 + escHtml(p.name) + \x27">\x27 : \x27<div class="work-media-fallback"></div>\x27) +\n' +
+'        \x27<span class="work-pill mono">\x27 + escHtml(p.category) + \x27 · \x27 + escHtml(p.year) + \x27</span><span class="work-open-badge mono">CASE ↗</span></div>\x27 +\n' +
+'        \x27<div class="work-meta"><div class="work-title-row"><span class="work-idx mono">\x27 + String(idx + 1).padStart(2, "0") + \x27</span><h3 class="work-title">\x27 + escHtml(p.name) + \x27</h3><span class="work-arrow">→</span></div>\x27 +\n' +
+'        \x27<p class="work-desc">\x27 + escHtml(p.desc) + \x27</p><div class="work-foot mono"><span>\x27 + escHtml(p.role || "") + \x27</span><span class="work-metric">\x27 + escHtml(p.metrics || "") + \x27</span></div></div></article>\x27;\n' +
+'    }).join("");\n' +
+'\n' +
+'    var svcs = Array.isArray(SITE_DATA.services) ? SITE_DATA.services : [];\n' +
+'    document.getElementById("services-grid").innerHTML = svcs.map(function (s, idx) {\n' +
+'      return \x27<div class="svc-col"><div class="svc-num mono">\x27 + escHtml(s.num || String(idx + 1).padStart(2, "0")) + \x27</div><h3 class="svc-title mono">\x27 + escHtml(s.title) + \x27</h3><p class="svc-desc">\x27 + escHtml(s.desc) + \x27</p></div>\x27;\n' +
+'    }).join("");\n' +
+'\n' +
+'    var fq = Array.isArray(SITE_DATA.faqs) ? SITE_DATA.faqs : [];\n' +
+'    document.getElementById("faq-list").innerHTML = fq.map(function (f, idx) {\n' +
+'      return \x27<div class="faq-item\x27 + (idx === 0 ? " is-open" : "") + \x27"><button type="button" class="faq-q" aria-expanded="\x27 + (idx === 0 ? "true" : "false") + \x27"><span class="faq-idx mono">\x27 + String(idx + 1).padStart(2, "0") + \x27</span><span class="faq-q-text">\x27 + escHtml(f.q) + \x27</span><span class="faq-icon"></span></button><div class="faq-a"><div class="faq-a-inner"><p>\x27 + escHtml(f.a) + \x27</p></div></div></div>\x27;\n' +
+'    }).join("");\n' +
+'\n' +
+'    var aImg = document.getElementById("about-img");\n' +
+'    var aUrl = safeImgUrl(SITE_DATA.aboutImage);\n' +
+'    if (aImg) { if (aUrl) { aImg.src = aUrl; aImg.style.display = "block"; } else { aImg.style.display = "none"; } }\n' +
+'    var cImg = document.getElementById("contact-backdrop-img");\n' +
+'    var cUrl = safeImgUrl(SITE_DATA.contactBackdrop);\n' +
+'    if (cImg) { if (cUrl) { cImg.src = cUrl; cImg.style.display = "block"; } else { cImg.style.display = "none"; } }\n' +
+'    var recs = Array.isArray(SITE_DATA.recognitions) ? SITE_DATA.recognitions : [];\n' +
+'    document.getElementById("rec-list").innerHTML = recs.map(function (r) { return \x27<div class="rec-row mono"><span>\x27 + escHtml(r.label) + \x27</span><span class="rec-arr">↗</span></div>\x27; }).join("");\n' +
+'\n' +
+'    fitWordmark();\n' +
+'    drawCobblestone();\n' +
+'  };\n' +
+'\n' +
+'  window.addEventListener("message", function (ev) {\n' +
+'    if (ev && ev.data && ev.data.type === "UPDATE_DATA") window.__updateSiteData(ev.data.data);\n' +
+'    if (ev && ev.data && ev.data.type === "REPLAY_INTRO") window.__replayKonradIntro();\n' +
+'  });\n' +
+'\n' +
+'  /* Init */\n' +
+'  initGrain();\n' +
+'  resizeCanvas();\n' +
+'  window.addEventListener("resize", resizeCanvas);\n' +
+'  playIntro();\n' +
+'  requestAnimationFrame(renderLoop);\n' +
+'})();\n' +
+'<\/script>\n' +
+'</body>\n' +
+'</html>';
+}
+
+
+(function () {
+  var state = {"theme":"noir-amber","siteTitle":"Konrad Makowski · Web designer","name":"KONRAD MAKOWSKI","role":"WEB DESIGNER","taglineLine1":"WEBSITES FOR STUDIOS AND STARTUPS.","taglineLine2":"I DESIGN THEM AND BUILD THEM.","priceLine1":"CUSTOM SITES FROM $5K","priceLine2":"TYPICAL $8K–15K, 5–10 PAGES","ctaText":"START A PROJECT →","secondaryLink":"FRAMER PROFILE ↗","mobileMenuLabel":"MENU ↓","mobileBoardHint":"TOUCH THE BOARD","navItems":[{"label":"WORK","href":"#work"},{"label":"OFFER","href":"#offer"},{"label":"ABOUT","href":"#about"},{"label":"FAQ","href":"#faq"},{"label":"CONTACT","href":"#contact"},{"label":"BLANKS","href":"#blanks"},{"label":"PLAYGROUND","href":"#playground"}],"heroLabel":"(01) DESIGN + BUILD","heroIntro1":"I design and build websites in Framer or in code.","heroIntro2":"Scroll down and the board rides through my work :)","giantWordmark":"konrad.design","bottomBar":["WARSAW, PL","SCROLL SLOW TO CRUISE, FAST TO RIDE","GRAB THE BOARD: HOLD, FLICK, HALF CIRCLE","AVAILABLE FOR NEW PROJECTS"],"reviewsTickerLabel":"REVIEWS ↓","uiViewCase":"CASE ↗","workLabel":"(02) SELECTED WORK","workHeading":"Built to ride.","workSub":"Selected web systems crafted in Framer and custom code for agencies, hardware labs, film studios, and founders.","projects":[{"name":"Agentura","ticker":"AGENTURA, AGENCY →","category":"AGENCY","year":"2026","role":"Design + Framer Build","metrics":"Awwwards HM · +48% inbound","desc":"Flagship editorial portfolio and case-study engine for a Warsaw creative agency.","story":"Built from scratch with sharp Swiss grid discipline, high-contrast typography, and zero-jank Framer CMS transitions. Inbound qualified leads grew 48% within six weeks of launch.","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgdmlld0JveD0iMCAwIDEyMDAgNzUwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE3MTYxNCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzBhMGEwOSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iZ2xvdyIgY3g9IjcyJSIgY3k9IjMyJSIgcj0iNTIlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI0ZGQkExOSIgc3RvcC1vcGFjaXR5PSIwLjM0Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0ZGQkExOSIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9InVybCgjYmcpIi8+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSJ1cmwoI2dsb3cpIi8+CiAgPGcgc3Ryb2tlPSJyZ2JhKDIzNywyMzYsMjMxLDAuMDgpIiBzdHJva2Utd2lkdGg9IjEiPgogICAgPGxpbmUgeDE9IjgwIiB5MT0iMCIgeDI9IjgwIiB5Mj0iNzUwIi8+PGxpbmUgeDE9IjQwMCIgeTE9IjAiIHgyPSI0MDAiIHkyPSI3NTAiLz4KICAgIDxsaW5lIHgxPSI3MjAiIHkxPSIwIiB4Mj0iNzIwIiB5Mj0iNzUwIi8+PGxpbmUgeDE9IjExMjAiIHkxPSIwIiB4Mj0iMTEyMCIgeTI9Ijc1MCIvPgogICAgPGxpbmUgeDE9IjAiIHkxPSIxMjAiIHgyPSIxMjAwIiB5Mj0iMTIwIi8+PGxpbmUgeDE9IjAiIHkxPSI2MTAiIHgyPSIxMjAwIiB5Mj0iNjEwIi8+CiAgPC9nPgogIDxyZWN0IHg9IjgwIiB5PSIxNTAiIHdpZHRoPSI1MjAiIGhlaWdodD0iNDIwIiBmaWxsPSIjRURFQ0U3Ii8+CiAgPHJlY3QgeD0iMTE2IiB5PSIxODgiIHdpZHRoPSIyMTAiIGhlaWdodD0iMzYiIGZpbGw9IiMwQzBDMEIiLz4KICA8dGV4dCB4PSIxMzIiIHk9IjIxMiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNiIgZmlsbD0iI0ZGQkExOSIgbGV0dGVyLXNwYWNpbmc9IjIiPkFHRU5UVVJBIC8gMjY8L3RleHQ+CiAgPHRleHQgeD0iMTE2IiB5PSIzNDYiIGZvbnQtZmFtaWx5PSJIZWx2ZXRpY2EsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCIgZm9udC1zaXplPSI5NiIgZmlsbD0iIzBDMEMwQiIgbGV0dGVyLXNwYWNpbmc9Ii01Ij5CcmFuZDwvdGV4dD4KICA8dGV4dCB4PSIxMTYiIHk9IjQzNCIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9Ijk2IiBmaWxsPSIjMEMwQzBCIiBsZXR0ZXItc3BhY2luZz0iLTUiPktpbmV0aWMuPC90ZXh0PgogIDxsaW5lIHgxPSIxMTYiIHkxPSI0OTAiIHgyPSI1NjQiIHkyPSI0OTAiIHN0cm9rZT0iIzBDMEMwQiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iMTE2IiB5PSI1MzAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9InJnYmEoMTIsMTIsMTEsMC42NSkiPlNUUkFURUdZIMK3IElERU5USVRZIMK3IFdFQjwvdGV4dD4KICA8cmVjdCB4PSI2NDAiIHk9IjE4MCIgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIzNjAiIGZpbGw9IiNGRkJBMTkiLz4KICA8Y2lyY2xlIGN4PSI4NzAiIGN5PSIzNjAiIHI9IjEyNiIgZmlsbD0iIzBDMEMwQiIvPgogIDxwYXRoIGQ9Ik03NzAgMzYwIEw5NzAgMzYwIE04NzAgMjYwIEw4NzAgNDYwIiBzdHJva2U9IiNGRkJBMTkiIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9IjY3NiIgeT0iMjI2IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE2IiBmaWxsPSIjMEMwQzBCIiBsZXR0ZXItc3BhY2luZz0iMiI+QVdXV0FSRFMgSE08L3RleHQ+CiAgPHRleHQgeD0iODAiIHk9IjY3NSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxOCIgZmlsbD0icmdiYSgyMzcsMjM2LDIzMSwwLjU1KSIgbGV0dGVyLXNwYWNpbmc9IjMiPjAxIMK3IEFHRU5DWSBGTEFHU0hJUCBTWVNURU08L3RleHQ+CiAgPHRleHQgeD0iMTEyMCIgeT0iNjc1IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE4IiBmaWxsPSIjRkZCQTE5Ij4xNDQwIMOXIDkwMDwvdGV4dD4KPC9zdmc+"},{"name":"Archiste","ticker":"ARCHISTE, ARCHITECTURE →","category":"ARCHITECTURE","year":"2025","role":"Art Direction + Build","metrics":"minimal.gallery featured","desc":"Quiet architectural monograph highlighting concrete pavilions, scale models, and light.","story":"Designed around generous architectural margins and crisp mono indices so large-format elevation photography holds center stage without decorative noise.","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgdmlld0JveD0iMCAwIDEyMDAgNzUwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNkZWRiZDIiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNjMmJlYjMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9IndhbGwiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzM1MzQzMSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE3MTYxNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2xhYiIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZjJmMGVhIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZDJjZWMzIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9InVybCgjc2t5KSIvPgogIDxwb2x5Z29uIHBvaW50cz0iMCw0ODAgMTIwMCwzMjAgMTIwMCw3NTAgMCw3NTAiIGZpbGw9IiMxYzFiMTkiLz4KICA8cmVjdCB4PSIyMTAiIHk9IjEzMCIgd2lkdGg9IjUyMCIgaGVpZ2h0PSI0NDAiIGZpbGw9InVybCgjc2xhYikiLz4KICA8cG9seWdvbiBwb2ludHM9IjczMCwxMzAgOTgwLDIxMCA5ODAsNTIwIDczMCw1NzAiIGZpbGw9InVybCgjd2FsbCkiLz4KICA8cmVjdCB4PSIyOTAiIHk9IjIxMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIyOTAiIGZpbGw9IiMxNDEzMTEiLz4KICA8cmVjdCB4PSI1MjAiIHk9IjI2MCIgd2lkdGg9IjE0MCIgaGVpZ2h0PSIyNDAiIGZpbGw9IiMyYTI5MjYiLz4KICA8cG9seWdvbiBwb2ludHM9IjI5MCw1MDAgNDgwLDUwMCA2NjAsNTcwIDM2MCw1NzAiIGZpbGw9InJnYmEoMCwwLDAsMC4yMikiLz4KICA8bGluZSB4MT0iMCIgeTE9IjEzMCIgeDI9IjEyMDAiIHkyPSIxMzAiIHN0cm9rZT0icmdiYSgxMiwxMiwxMSwwLjE2KSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPHRleHQgeD0iNjQiIHk9Ijg4IiBmb250LWZhbWlseT0iSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI1MDAiIGZvbnQtc2l6ZT0iNjIiIGZpbGw9IiMwQzBDMEIiIGxldHRlci1zcGFjaW5nPSItMyI+YXJjaGlzdGU8L3RleHQ+CiAgPHRleHQgeD0iMTEzNiIgeT0iODQiIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiMzYTM4MzMiIGxldHRlci1zcGFjaW5nPSIyIj5DT05DUkVURSBNT05PR1JBUEg8L3RleHQ+CiAgPHRleHQgeD0iNjQiIHk9IjY5MiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNiIgZmlsbD0icmdiYSgyMzcsMjM2LDIzMSwwLjcyKSIgbGV0dGVyLXNwYWNpbmc9IjIiPkZJRy4gMDIgwrcgUEFWSUxJT04gTk9SVEggRUxFVkFUSU9OPC90ZXh0PgogIDxyZWN0IHg9Ijk3MCIgeT0iNjYwIiB3aWR0aD0iMTY2IiBoZWlnaHQ9IjQwIiBmaWxsPSIjRkZCQTE5Ii8+CiAgPHRleHQgeD0iMTA1MyIgeT0iNjg2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMEMwQzBCIiBmb250LXdlaWdodD0iNzAwIj5NSU5JTUFMLkdBTExFUlk8L3RleHQ+Cjwvc3ZnPg=="},{"name":"Vidmo","ticker":"VIDMO, FILM →","category":"FILM","year":"2025","role":"Visual Identity + Code","metrics":"2.39:1 Screening Room","desc":"Anamorphic director reel platform with instant preview scrubbers and dark-room calm.","story":"Replaced a sluggish template showcase with a razor-fast dark screening site tailored for commercial directors pitching global production houses.","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgdmlld0JveD0iMCAwIDEyMDAgNzUwIj4KICA8ZGVmcz4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ic3BvdCIgY3g9IjUwJSIgY3k9IjQ4JSIgcj0iNDglIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzhiNWQyMiIgc3RvcC1vcGFjaXR5PSIwLjcyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMmIyMDEyIiBzdG9wLW9wYWNpdHk9IjAuODgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDkwOTA4Ii8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9IiMwOTA5MDgiLz4KICA8cmVjdCB4PSIwIiB5PSIxMTAiIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjUzMCIgZmlsbD0idXJsKCNzcG90KSIvPgogIDxlbGxpcHNlIGN4PSI2MDAiIGN5PSIzNzUiIHJ4PSIzNDAiIHJ5PSIxODUiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyMzcsMjM2LDIzMSwwLjE4KSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8ZWxsaXBzZSBjeD0iNjAwIiBjeT0iMzc1IiByeD0iMjIwIiByeT0iMTIwIiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjU1LDE4NiwyNSwwLjQyKSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8Y2lyY2xlIGN4PSI2MDAiIGN5PSIzNzUiIHI9IjU2IiBmaWxsPSJub25lIiBzdHJva2U9IiNFREVDRTciIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwb2x5Z29uIHBvaW50cz0iNTg2LDM0OCA1ODYsNDAyIDYzMCwzNzUiIGZpbGw9IiNGRkJBMTkiLz4KICA8bGluZSB4MT0iNjAiIHkxPSIxMTAiIHgyPSIxMTQwIiB5Mj0iMTEwIiBzdHJva2U9InJnYmEoMjM3LDIzNiwyMzEsMC4xOCkiIHN0cm9rZS13aWR0aD0iMSIvPgogIDxsaW5lIHgxPSI2MCIgeTE9IjY0MCIgeDI9IjExNDAiIHkyPSI2NDAiIHN0cm9rZT0icmdiYSgyMzcsMjM2LDIzMSwwLjE4KSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPHRleHQgeD0iNjQiIHk9IjcyIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE2IiBmaWxsPSIjRkZCQTE5IiBsZXR0ZXItc3BhY2luZz0iMyI+4pePIFJFQyDCtyAyNEZQUyBBTkFNT1JQSElDPC90ZXh0PgogIDx0ZXh0IHg9IjExMzYiIHk9IjcyIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE2IiBmaWxsPSJyZ2JhKDIzNywyMzYsMjMxLDAuNTgpIj5UQyAwMDowMjoxODoxNDwvdGV4dD4KICA8dGV4dCB4PSI2NCIgeT0iNzA0IiBmb250LWZhbWlseT0iSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI2MDAiIGZvbnQtc2l6ZT0iNDIiIGZpbGw9IiNFREVDRTciIGxldHRlci1zcGFjaW5nPSItMiI+VklETU8gRklMTSBTVFVESU88L3RleHQ+CiAgPHRleHQgeD0iMTEzNiIgeT0iNzAwIiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE1IiBmaWxsPSJyZ2JhKDIzNywyMzYsMjMxLDAuNTgpIj4yLjM5IDogMSBTQ09QRTwvdGV4dD4KPC9zdmc+"},{"name":"CROX","ticker":"CROX, ROBOTICS →","category":"ROBOTICS","year":"2025","role":"Design + Motion System","metrics":"Awwwards HM · Series A","desc":"Precision industrial robotics launch site balancing engineering telemetry with bold brand voice.","story":"Paired crisp blueprint diagrams with high-impact typographic rhythm to help a European hardware team close institutional investor conversations.","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgdmlld0JveD0iMCAwIDEyMDAgNzUwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2IiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzEzMTYxOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MGEwYiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxwYXR0ZXJuIGlkPSJncmlkIiB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8cGF0aCBkPSJNNDggMCBMMCAwIDAgNDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyMzcsMjM2LDIzMSwwLjA2KSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICA8L3BhdHRlcm4+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgZmlsbD0idXJsKCNjYikiLz4KICA8cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9InVybCgjZ3JpZCkiLz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2ODAsIDM4MCkiPgogICAgPGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9IjIxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDIzNywyMzYsMjMxLDAuMTgpIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA4Ii8+CiAgICA8Y2lyY2xlIGN4PSIwIiBjeT0iMCIgcj0iMTQ2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkJBMTkiIHN0cm9rZS13aWR0aD0iMiIvPgogICAgPGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9Ijc4IiBmaWxsPSIjMWQyMTI0IiBzdHJva2U9InJnYmEoMjM3LDIzNiwyMzEsMC4zNSkiIHN0cm9rZS13aWR0aD0iMiIvPgogICAgPGxpbmUgeDE9Ii0yNTAiIHkxPSIwIiB4Mj0iMjUwIiB5Mj0iMCIgc3Ryb2tlPSJyZ2JhKDI1NSwxODYsMjUsMC40NSkiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgPGxpbmUgeDE9IjAiIHkxPSItMjUwIiB4Mj0iMCIgeTI9IjI1MCIgc3Ryb2tlPSJyZ2JhKDI1NSwxODYsMjUsMC40NSkiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgPHJlY3QgeD0iLTE4IiB5PSItMTgiIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgZmlsbD0iI0ZGQkExOSIgdHJhbnNmb3JtPSJyb3RhdGUoNDUpIi8+CiAgICA8Y2lyY2xlIGN4PSIxNDYiIGN5PSIwIiByPSIxMCIgZmlsbD0iI0VERUNFNyIvPgogICAgPGNpcmNsZSBjeD0iLTEwMyIgY3k9Ii0xMDMiIHI9IjgiIGZpbGw9IiNGRkJBMTkiLz4KICA8L2c+CiAgPHRleHQgeD0iNzIiIHk9IjEzOCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNiIgZmlsbD0iI0ZGQkExOSIgbGV0dGVyLXNwYWNpbmc9IjMiPlVOSVQgLy8gQ1JPWC0wNDwvdGV4dD4KICA8dGV4dCB4PSI3MiIgeT0iMjk1IiBmb250LWZhbWlseT0iSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI2MDAiIGZvbnQtc2l6ZT0iMTA4IiBmaWxsPSIjRURFQ0U3IiBsZXR0ZXItc3BhY2luZz0iLTUiPkNST1g8L3RleHQ+CiAgPHRleHQgeD0iNzIiIHk9IjM0NiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIyMCIgZmlsbD0icmdiYSgyMzcsMjM2LDIzMSwwLjYyKSIgbGV0dGVyLXNwYWNpbmc9IjIiPkFVVE9OT01PVVMgUk9CT1RJQ1M8L3RleHQ+CiAgPHJlY3QgeD0iNzIiIHk9IjQyMCIgd2lkdGg9IjMxMCIgaGVpZ2h0PSIxIiBmaWxsPSJyZ2JhKDIzNywyMzYsMjMxLDAuMjIpIi8+CiAgPHRleHQgeD0iNzIiIHk9IjQ2OCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNiIgZmlsbD0icmdiYSgyMzcsMjM2LDIzMSwwLjU1KSI+VE9SUVVFIMK3IDE0MCBOTTwvdGV4dD4KICA8dGV4dCB4PSI3MiIgeT0iNTAyIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE2IiBmaWxsPSJyZ2JhKDIzNywyMzYsMjMxLDAuNTUpIj5MQVRFTkNZIMK3IDAuNCBNUzwvdGV4dD4KICA8dGV4dCB4PSI3MiIgeT0iNTM2IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE2IiBmaWxsPSIjRkZCQTE5Ij5BV1dXQVJEUyBITSDCtyAyMDI1PC90ZXh0Pgo8L3N2Zz4="},{"name":"Formtecture","ticker":"FORMTECTURE, ARCHITECTURE →","category":"ARCHITECTURE","year":"2024","role":"Design + Framer CMS","metrics":"99 Lighthouse Score","desc":"Warm limestone and sculptural arch archive for an interior architecture practice.","story":"Structured a modular CMS system so the studio team publishes new residential monographs in under ten minutes with consistent typographic balance.","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgdmlld0JveD0iMCAwIDEyMDAgNzUwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm0iIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ViZTZkYyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2QyYzliOCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYXJjaCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMmIyNzIyIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMGUwZDBjIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9InVybCgjZm0pIi8+CiAgPHBhdGggZD0iTTIyMCw3NTAgTDIyMCwzMDAgQTE4MCwxODAgMCAwLDEgNTgwLDMwMCBMNTgwLDc1MCBaIiBmaWxsPSJ1cmwoI2FyY2gpIi8+CiAgPHBhdGggZD0iTTYyMCw3NTAgTDYyMCw0MTAgQTE1MCwxNTAgMCAwLDEgOTIwLDQxMCBMOTIwLDc1MCBaIiBmaWxsPSIjOGI2MzNiIi8+CiAgPGNpcmNsZSBjeD0iOTYwIiBjeT0iMTk1IiByPSI3MiIgZmlsbD0iI0ZGQkExOSIvPgogIDx0ZXh0IHg9IjY4IiB5PSIxMDIiIGZvbnQtZmFtaWx5PSJIZWx2ZXRpY2EsQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjUwMCIgZm9udC1zaXplPSI2OCIgZmlsbD0iIzE0MTMxMSIgbGV0dGVyLXNwYWNpbmc9Ii0zLjUiPmZvcm10ZWN0dXJlPC90ZXh0PgogIDx0ZXh0IHg9IjY4IiB5PSIxNDYiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9InJnYmEoMjAsMTksMTcsMC42KSIgbGV0dGVyLXNwYWNpbmc9IjIiPlNQQUNFIMK3IE1BVEVSSUFMIMK3IFNJTEVOQ0U8L3RleHQ+CiAgPGxpbmUgeDE9IjY4IiB5MT0iNjkwIiB4Mj0iMTEzMiIgeTI9IjY5MCIgc3Ryb2tlPSJyZ2JhKDIzNywyMzYsMjMxLDAuMjgpIiBzdHJva2Utd2lkdGg9IjEiLz4KPC9zdmc+"},{"name":"Eternal","ticker":"ETERNAL, HEALTH →","category":"HEALTH","year":"2024","role":"Product Web + Code","metrics":"3.1× Waitlist Conversion","desc":"Biometric longevity startup launch site blending calm clinical clarity with kinetic feedback.","story":"Clarified complex recovery telemetry into an effortless visual story that tripled waitlist signups during the first public launch week.","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgdmlld0JveD0iMCAwIDEyMDAgNzUwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZXQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE1MTgxNiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzBiMGQwYyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0icHVsc2UiIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjQ0JSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNFREVDRTciIHN0b3Atb3BhY2l0eT0iMC4xOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNFREVDRTciIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSJ1cmwoI2V0KSIvPgogIDxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgZmlsbD0idXJsKCNwdWxzZSkiLz4KICA8cGF0aCBkPSJNODAsMzkwIEwzMjAsMzkwIEwzOTAsMjYwIEw0NjAsNTEwIEw1NDAsMjEwIEw2MjAsNDYwIEw2OTAsMzQwIEw3NjAsMzkwIEwxMTIwLDM5MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZCQTE5IiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI1NDAiIGN5PSIyMTAiIHI9IjkiIGZpbGw9IiNFREVDRTciLz4KICA8dGV4dCB4PSI4MCIgeT0iMTMwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE2IiBmaWxsPSJyZ2JhKDIzNywyMzYsMjMxLDAuNTgpIiBsZXR0ZXItc3BhY2luZz0iMyI+QklPTUVUUklDIE9TIMK3IFY0LjI8L3RleHQ+CiAgPHRleHQgeD0iODAiIHk9IjYyMCIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNTAwIiBmb250LXNpemU9Ijk0IiBmaWxsPSIjRURFQ0U3IiBsZXR0ZXItc3BhY2luZz0iLTQiPmV0ZXJuYWwuPC90ZXh0PgogIDx0ZXh0IHg9IjExMjAiIHk9IjYxNiIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIyMiIgZmlsbD0iI0ZGQkExOSI+OTguNCUgUkVDT1ZFUlk8L3RleHQ+Cjwvc3ZnPg=="}],"reviewsLabel":"(03) REVIEWS","reviewsHeading":"What clients say.","reviews":[{"quote":"Konrad gave us the sharpest site our agency has ever shipped — designed and built with zero handoff friction.","author":"Marek Nowak","role":"Founder · Agentura"},{"quote":"Every spacing choice, hover state, and breakpoint felt obsessive in the best possible way. Investors mentioned the site on call one.","author":"Elena K.","role":"Co-founder · CROX Robotics"},{"quote":"Fast replies, honest scope, and a final Framer build our team can actually edit without breaking the layout.","author":"Tomasz Zielinski","role":"Creative Director · Vidmo"}],"services":[{"num":"01","title":"DESIGN AND ART DIRECTION","desc":"Layout, type and motion built around your brand."},{"num":"02","title":"BUILT TO PRODUCTION STANDARD","desc":"CMS, animations and every breakpoint done properly."},{"num":"03","title":"LAUNCH AND HANDOVER","desc":"You get the site and the Framer project or code. Fully yours."}],"pricingLabel":"(04) PRICING","pricingTitle":"One main thing.","pricingSub":"Websites from scratch.","pricingTiers":[{"tag":"01 / CUSTOM BUILD","timeline":"3–6 WEEKS","name":"Custom Site","price":"From $5,000","desc":"Most projects land between $8k and $15k for a 5–10 page custom site designed and built directly by me.","features":["Bespoke art direction, layout & motion system","Framer build or custom code (heavy 3D / logic)","CMS collections, SEO basics & responsive polish","Direct ownership — zero agency middlemen"],"cta":"START A PROJECT →"},{"tag":"02 / TEMPLATE SETUP","timeline":"5 WORKING DAYS","name":"Blanks Setup","price":"$1,500","desc":"Need to launch fast? I set up one of my foundation templates with your content, branding, domain, and analytics.","features":["Full brand colors, typography & imagery setup","Forms, SEO metadata & analytics wired properly","Two revision rounds after first live preview","Delivered live five working days after content"],"cta":"BOOK A SETUP →"}],"blanksTitle":"Blanks — Ready-to-launch foundations.","blanksMeta":"5 WORKING DAYS · FIXED PRICE","blanks":[{"name":"Mono Folio 01","price":"$1,500 SETUP","desc":"Editorial Swiss archive built for photographers and studios."},{"name":"Kinetic Deck 02","price":"$1,500 SETUP","desc":"High-contrast product launch frame with bold kinetic headers."},{"name":"Studio Grid 03","price":"$1,500 SETUP","desc":"Minimal modular case-study grid with instant Framer CMS."}],"playgroundLabel":"PLAYGROUND · 3D DECK CONTROLS","playgroundHint":"Trigger a trick or grab the board anywhere on screen.","aboutLabel":"(05) ABOUT","aboutCaption":"FIG. 05 · GOLDEN HOUR, THE LEDGE","aboutImage":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iMTAwMCIgdmlld0JveD0iMCAwIDgwMCAxMDAwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic3Vuc2V0IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMxYTE4MTYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIzOCUiIHN0b3AtY29sb3I9IiM0ZTM5MWIiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI2OCUiIHN0b3AtY29sb3I9IiNiOTgzMmEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMTIxMDBkIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJzdW4iIGN4PSI2NCUiIGN5PSI1NCUiIHI9IjM2JSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmUxOTQiIHN0b3Atb3BhY2l0eT0iMC45MiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjQyJSIgc3RvcC1jb2xvcj0iI0ZGQkExOSIgc3RvcC1vcGFjaXR5PSIwLjQ1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0ZGQkExOSIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjEwMDAiIGZpbGw9InVybCgjc3Vuc2V0KSIvPgogIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iMTAwMCIgZmlsbD0idXJsKCNzdW4pIi8+CiAgPCEtLSBDb25jcmV0ZSBza2F0ZSBsZWRnZSBhdCBnb2xkZW4gaG91ciAtLT4KICA8cG9seWdvbiBwb2ludHM9IjAsNzMwIDU2MCw2NDAgODAwLDcyMCA4MDAsMTAwMCAwLDEwMDAiIGZpbGw9IiMxODE2MTIiLz4KICA8cG9seWdvbiBwb2ludHM9IjAsNjgwIDU2MCw1OTAgNTYwLDY0MCAwLDczMCIgZmlsbD0iIzNhMzMyNiIvPgogIDxwb2x5Z29uIHBvaW50cz0iNTYwLDU5MCA4MDAsNjcwIDgwMCw3MjAgNTYwLDY0MCIgZmlsbD0iIzI2MjExOCIvPgogIDxsaW5lIHgxPSIwIiB5MT0iNjgwIiB4Mj0iNTYwIiB5Mj0iNTkwIiBzdHJva2U9IiNGRkJBMTkiIHN0cm9rZS1vcGFjaXR5PSIwLjY1IiBzdHJva2Utd2lkdGg9IjMiLz4KICA8IS0tIE1pbmltYWwgc2lsaG91ZXR0ZSBvZiBib2FyZCBwZXJjaGVkIG9uIGxlZGdlIC0tPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzMCw2MTgpIHJvdGF0ZSgtOSkiPgogICAgPHJlY3QgeD0iLTExMCIgeT0iLTEyIiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjEwIiByeD0iNSIgZmlsbD0iIzBDMEMwQiIvPgogICAgPGNpcmNsZSBjeD0iLTY4IiBjeT0iMTAiIHI9IjgiIGZpbGw9IiNFREVDRTciLz4KICAgIDxjaXJjbGUgY3g9IjY4IiBjeT0iMTAiIHI9IjgiIGZpbGw9IiNFREVDRTciLz4KICA8L2c+CiAgPHRleHQgeD0iNDQiIHk9IjY4IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE4IiBmaWxsPSJyZ2JhKDIzNywyMzYsMjMxLDAuNTgpIiBsZXR0ZXItc3BhY2luZz0iMyI+V0FSU0FXIMK3IDUyLjIyOTfCsCBOPC90ZXh0PgogIDx0ZXh0IHg9IjQ0IiB5PSI5NDQiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9InJnYmEoMjM3LDIzNiwyMzEsMC40NSkiIGxldHRlci1zcGFjaW5nPSIyIj5HT0xERU4gSE9VUiDCtyAzNU1NIEZJTE08L3RleHQ+Cjwvc3ZnPg==","aboutTitle":"Hi, I’m Konrad.","aboutBio":"I’ve been designing for over 10 years. First in agencies, for brands like XTB, then almost four years at Techland, where I made key art for Dying Light 2. Since 2024 I’ve been working on my own, directly with clients.\n\nI build what I design. Mostly in Framer, in code when the project needs it. This site runs on crisp zero-dependency geometry and a custom physics skateboard canvas.\n\nAfter work I skate and make wooden fingerboards in a mold I built myself. That’s probably where my thing for small details comes from.","basedIn":"Warsaw, PL","recognitions":[{"label":"Awwwards HM · Agentura"},{"label":"Awwwards HM · CROX"},{"label":"minimal.gallery · Archiste"},{"label":"minimal.gallery · Floffice"}],"frames":[{"code":"01","label":"WORK","size":"1440 × 900","href":"#work"},{"code":"02","label":"WORK","size":"1440 × 900","href":"#work"},{"code":"03","label":"REVIEWS","size":"1440 × 900","href":"#reviews"},{"code":"04","label":"REVIEWS","size":"1440 × 900","href":"#reviews"},{"code":"05","label":"SERVICES","size":"1440 × 900","href":"#offer"},{"code":"06","label":"PRICING","size":"1440 × 900","href":"#pricing"},{"code":"07","label":"FAQ","size":"1440 × 900","href":"#faq"},{"code":"+ 08","label":"YOUR PROJECT","size":"1440 × 900","href":"#contact"}],"framesBanner":"KONRAD.DESIGN / HOME · 8 FRAMES","framesNotePrefix":"A skateboard has nothing to do with websites. You played with one for ","framesNoteSuffix":" px anyway. And looked through my work on the way.","faqLabel":"(06) QUESTIONS","faqHeading":"Before we drop in.","faqs":[{"q":"How much does a site cost?","a":"Custom sites start at $5,000. Most projects land between $8k and $15k for a 5–10 page site."},{"q":"Can you set up one of your templates?","a":"Yes, for $1,500: your content and branding, forms, SEO, domain and analytics. The site goes live five working days after your content is complete. Two rounds of revisions after the first preview."},{"q":"Do I own the site?","a":"Yes. A Framer site goes to your own Framer account, a coded site to your own repo and hosting. You own it, no strings."},{"q":"What if I don’t have copy yet?","a":"I can write it, quoted separately. Same with custom sections."},{"q":"Framer or code?","a":"Framer if your team wants to edit the site on its own and launch fast. Code for heavy 3D, custom logic, or when your developers take it over later. I’ll tell you which after we talk."},{"q":"How do we start?","a":"Hit Start a project and tell me about it. I reply within a day."}],"contactHeading":"Next one could be yours.","contactSub":"Tell me about your project. I read and\nreply to every message myself.","contactBackdrop":"","email":"hello@konrad.design","inquiryTitle":"START A PROJECT","inquirySubmit":"SEND BRIEF →","copyright":"©2026 KONRAD MAKOWSKI · ALL RIGHTS RESERVED"};
+  var iframe = document.getElementById("preview-iframe");
+  var statusEl = document.getElementById("builder-status");
+  var updateTimer = null;
+
+  function setStatus(msg) {
+    statusEl.textContent = msg;
+    setTimeout(function () { if (statusEl.textContent === msg) statusEl.textContent = ""; }, 2200);
+  }
+
+  function compressImageFile(file, maxW, quality, cb) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var scale = img.width > maxW ? maxW / img.width : 1;
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        var out = canvas.toDataURL("image/webp", quality);
+        if (out.indexOf("data:image/webp") !== 0) out = canvas.toDataURL("image/jpeg", quality);
+        cb(out);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function initialRender() {
+    iframe.srcdoc = generateStandaloneHTML(state);
+  }
+
+  /* Live patch preview WITHOUT replaying opening overlay! */
+  function pushLiveUpdate() {
+    clearTimeout(updateTimer);
+    updateTimer = setTimeout(function () {
+      try {
+        if (iframe.contentWindow && typeof iframe.contentWindow.__updateSiteData === "function") {
+          iframe.contentWindow.__updateSiteData(state);
+        } else {
+          iframe.contentWindow.postMessage({ type: "UPDATE_DATA", data: state }, "*");
+        }
+      } catch (e) {
+        initialRender();
+      }
+    }, 80);
+  }
+
+  function bindField(id, getter, setter) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.value = getter() == null ? "" : getter();
+    el.oninput = function () { setter(el.value); pushLiveUpdate(); };
+  }
+
+  function updateThemeBtns() {
+    Array.from(document.querySelectorAll(".theme-card")).forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-theme") === state.theme);
+    });
+  }
+
+  function syncFields() {
+    bindField("f-siteTitle", function () { return state.siteTitle; }, function (v) { state.siteTitle = v; });
+    bindField("f-name", function () { return state.name; }, function (v) { state.name = v; });
+    bindField("f-role", function () { return state.role; }, function (v) { state.role = v; });
+    bindField("f-tag1", function () { return state.taglineLine1; }, function (v) { state.taglineLine1 = v; });
+    bindField("f-tag2", function () { return state.taglineLine2; }, function (v) { state.taglineLine2 = v; });
+    bindField("f-price1", function () { return state.priceLine1; }, function (v) { state.priceLine1 = v; });
+    bindField("f-price2", function () { return state.priceLine2; }, function (v) { state.priceLine2 = v; });
+    bindField("f-cta", function () { return state.ctaText; }, function (v) { state.ctaText = v; });
+    bindField("f-secLink", function () { return state.secondaryLink; }, function (v) { state.secondaryLink = v; });
+
+    bindField("f-wordmark", function () { return state.giantWordmark; }, function (v) { state.giantWordmark = v; });
+    bindField("f-heroLabel", function () { return state.heroLabel; }, function (v) { state.heroLabel = v; });
+    bindField("f-heroIntro1", function () { return state.heroIntro1; }, function (v) { state.heroIntro1 = v; });
+    bindField("f-heroIntro2", function () { return state.heroIntro2; }, function (v) { state.heroIntro2 = v; });
+    bindField("f-bb0", function () { return state.bottomBar[0]; }, function (v) { state.bottomBar[0] = v; });
+    bindField("f-bb1", function () { return state.bottomBar[1]; }, function (v) { state.bottomBar[1] = v; });
+    bindField("f-bb2", function () { return state.bottomBar[2]; }, function (v) { state.bottomBar[2] = v; });
+    bindField("f-bb3", function () { return state.bottomBar[3]; }, function (v) { state.bottomBar[3] = v; });
+
+    bindField("f-workLabel", function () { return state.workLabel; }, function (v) { state.workLabel = v; });
+    bindField("f-workHeading", function () { return state.workHeading; }, function (v) { state.workHeading = v; });
+    bindField("f-workSub", function () { return state.workSub; }, function (v) { state.workSub = v; });
+
+    bindField("f-pricingLabel", function () { return state.pricingLabel; }, function (v) { state.pricingLabel = v; });
+    bindField("f-pricingTitle", function () { return state.pricingTitle; }, function (v) { state.pricingTitle = v; });
+    bindField("f-pricingSub", function () { return state.pricingSub; }, function (v) { state.pricingSub = v; });
+
+    bindField("f-aboutLabel", function () { return state.aboutLabel; }, function (v) { state.aboutLabel = v; });
+    bindField("f-aboutCap", function () { return state.aboutCaption; }, function (v) { state.aboutCaption = v; });
+    bindField("f-aboutTitle", function () { return state.aboutTitle; }, function (v) { state.aboutTitle = v; });
+    bindField("f-aboutBio", function () { return state.aboutBio; }, function (v) { state.aboutBio = v; });
+    bindField("f-basedIn", function () { return state.basedIn; }, function (v) { state.basedIn = v; });
+
+    bindField("f-faqLabel", function () { return state.faqLabel; }, function (v) { state.faqLabel = v; });
+    bindField("f-faqHeading", function () { return state.faqHeading; }, function (v) { state.faqHeading = v; });
+    bindField("f-contactHeading", function () { return state.contactHeading; }, function (v) { state.contactHeading = v; });
+    bindField("f-contactSub", function () { return state.contactSub; }, function (v) { state.contactSub = v; });
+    bindField("f-email", function () { return state.email; }, function (v) { state.email = v; });
+    bindField("f-copyright", function () { return state.copyright; }, function (v) { state.copyright = v; });
+
+    var aPrev = document.getElementById("preview-about-img");
+    if (aPrev) aPrev.src = state.aboutImage || "";
+    var cPrev = document.getElementById("preview-contact-img");
+    if (cPrev) cPrev.src = state.contactBackdrop || "";
+    updateThemeBtns();
+  }
+
+  function renderNavEditor() {
+    var wrap = document.getElementById("nav-list");
+    wrap.innerHTML = "";
+    (state.navItems || []).forEach(function (n, idx) {
+      var box = document.createElement("div");
+      box.className = "row2";
+      box.innerHTML = '<div class="field"><label>导航 ' + (idx + 1) + '</label><input type="text" class="nv-lbl"></div>' +
+        '<div class="field"><label>跳转锚点</label><input type="text" class="nv-href"></div>';
+      box.querySelector(".nv-lbl").value = n.label || "";
+      box.querySelector(".nv-href").value = n.href || "";
+      box.querySelector(".nv-lbl").addEventListener("input", function (e) { n.label = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".nv-href").addEventListener("input", function (e) { n.href = e.target.value; pushLiveUpdate(); });
+      wrap.appendChild(box);
+    });
+  }
+
+  function renderProjectsEditor() {
+    var wrap = document.getElementById("projects-list");
+    wrap.innerHTML = "";
+    (state.projects || []).forEach(function (p, idx) {
+      var card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML =
+        '<div class="item-head">' +
+          '<div class="upload-row"><img class="thumb-mini" alt=""><label class="upload-label">更换预览图<input type="file" class="p-file" accept="image/*"></label></div>' +
+          '<button type="button" class="danger-btn">删除</button>' +
+        '</div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>项目名</label><input type="text" class="p-name"></div>' +
+          '<div class="field"><label>分类</label><input type="text" class="p-cat"></div>' +
+        '</div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>年份</label><input type="text" class="p-year"></div>' +
+          '<div class="field"><label>亮点数据</label><input type="text" class="p-met"></div>' +
+        '</div>' +
+        '<div class="field"><label>简介</label><input type="text" class="p-desc"></div>' +
+        '<div class="field"><label>弹窗案例详情</label><textarea class="p-story"></textarea></div>';
+      var imgEl = card.querySelector(".thumb-mini");
+      imgEl.src = p.image || "";
+      card.querySelector(".p-name").value = p.name || "";
+      card.querySelector(".p-cat").value = p.category || "";
+      card.querySelector(".p-year").value = p.year || "";
+      card.querySelector(".p-met").value = p.metrics || "";
+      card.querySelector(".p-desc").value = p.desc || "";
+      card.querySelector(".p-story").value = p.story || "";
+      card.querySelector(".p-name").addEventListener("input", function (e) { p.name = e.target.value; p.ticker = (p.name + ", " + p.category + " →").toUpperCase(); pushLiveUpdate(); });
+      card.querySelector(".p-cat").addEventListener("input", function (e) { p.category = e.target.value; p.ticker = (p.name + ", " + p.category + " →").toUpperCase(); pushLiveUpdate(); });
+      card.querySelector(".p-year").addEventListener("input", function (e) { p.year = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".p-met").addEventListener("input", function (e) { p.metrics = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".p-desc").addEventListener("input", function (e) { p.desc = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".p-story").addEventListener("input", function (e) { p.story = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".p-file").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0]; if (!file) return;
+        compressImageFile(file, 1120, 0.82, function (dataUrl) {
+          p.image = dataUrl; imgEl.src = dataUrl; pushLiveUpdate(); setStatus("作品图已压缩内嵌");
+        });
+      });
+      card.querySelector(".danger-btn").addEventListener("click", function () {
+        if (state.projects.length <= 1) return;
+        state.projects.splice(idx, 1); renderProjectsEditor(); pushLiveUpdate();
+      });
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderServicesEditor() {
+    var wrap = document.getElementById("services-list");
+    wrap.innerHTML = "";
+    (state.services || []).forEach(function (s, idx) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML =
+        '<div class="field"><label>服务 ' + (idx + 1) + ' 标题</label><input type="text" class="sv-t"></div>' +
+        '<div class="field"><label>说明</label><input type="text" class="sv-d"></div>';
+      box.querySelector(".sv-t").value = s.title || "";
+      box.querySelector(".sv-d").value = s.desc || "";
+      box.querySelector(".sv-t").addEventListener("input", function (e) { s.title = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".sv-d").addEventListener("input", function (e) { s.desc = e.target.value; pushLiveUpdate(); });
+      wrap.appendChild(box);
+    });
+  }
+
+  function renderFaqsEditor() {
+    var wrap = document.getElementById("faqs-list");
+    wrap.innerHTML = "";
+    (state.faqs || []).forEach(function (f, idx) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML =
+        '<div class="field"><label>Q' + (idx + 1) + '</label><input type="text" class="fq-q"></div>' +
+        '<div class="field"><label>A' + (idx + 1) + '</label><textarea class="fq-a"></textarea></div>';
+      box.querySelector(".fq-q").value = f.q || "";
+      box.querySelector(".fq-a").value = f.a || "";
+      box.querySelector(".fq-q").addEventListener("input", function (e) { f.q = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".fq-a").addEventListener("input", function (e) { f.a = e.target.value; pushLiveUpdate(); });
+      wrap.appendChild(box);
+    });
+  }
+
+  Array.from(document.querySelectorAll(".theme-card")).forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.theme = b.getAttribute("data-theme") || "noir-amber";
+      updateThemeBtns(); pushLiveUpdate(); setStatus("皮肤已切换");
+    });
+  });
+
+  document.getElementById("btn-add-project").addEventListener("click", function () {
+    state.projects.push({
+      name: "New Case",
+      ticker: "NEW CASE, DESIGN →",
+      category: "DESIGN",
+      year: "2026",
+      role: "Design + Build",
+      metrics: "Launched 2026",
+      desc: "A concise description of your new project.",
+      story: "Expand the challenge, craft decisions, and measurable outcome here.",
+      image: state.projects[0] ? state.projects[0].image : "",
+    });
+    renderProjectsEditor(); pushLiveUpdate();
+  });
+
+  document.getElementById("upload-about-img").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0]; if (!file) return;
+    compressImageFile(file, 900, 0.82, function (dataUrl) {
+      state.aboutImage = dataUrl; document.getElementById("preview-about-img").src = dataUrl;
+      pushLiveUpdate(); setStatus("关于配图已内嵌");
+    });
+  });
+  document.getElementById("upload-contact-img").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0]; if (!file) return;
+    compressImageFile(file, 1440, 0.80, function (dataUrl) {
+      state.contactBackdrop = dataUrl; document.getElementById("preview-contact-img").src = dataUrl;
+      pushLiveUpdate(); setStatus("街景背景已内嵌");
+    });
+  });
+  document.getElementById("btn-clear-contact-img").addEventListener("click", function () {
+    state.contactBackdrop = "";
+    document.getElementById("preview-contact-img").src = "";
+    pushLiveUpdate();
+    setStatus("已恢复程序石板路");
+  });
+
+  var wrapEl = document.getElementById("preview-wrap");
+  var btnD = document.getElementById("btn-desktop"), btnM = document.getElementById("btn-mobile");
+  btnD.addEventListener("click", function () { wrapEl.classList.remove("mobile"); btnD.classList.add("active"); btnM.classList.remove("active"); });
+  btnM.addEventListener("click", function () { wrapEl.classList.add("mobile"); btnM.classList.add("active"); btnD.classList.remove("active"); });
+  document.getElementById("btn-replay").addEventListener("click", function () {
+    if (iframe.contentWindow && typeof iframe.contentWindow.__replayKonradIntro === "function") {
+      iframe.contentWindow.__replayKonradIntro();
+    } else initialRender();
+  });
+  document.getElementById("btn-export-html").addEventListener("click", function () {
+    var blob = new Blob([generateStandaloneHTML(state)], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "index.html";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus("已导出 index.html");
+  });
+  document.getElementById("btn-export-json").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "konrad-noir-config.json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus("已导出 JSON");
+  });
+  document.getElementById("input-import-json").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0]; if (!file) return;
+    var r = new FileReader();
+    r.onload = function (ev) {
+      try {
+        state = Object.assign({}, state, JSON.parse(ev.target.result));
+        syncFields(); renderNavEditor(); renderProjectsEditor(); renderServicesEditor(); renderFaqsEditor(); pushLiveUpdate();
+        setStatus("JSON 已导入");
+      } catch (err) { setStatus("JSON 格式有误"); }
+    };
+    r.readAsText(file, "utf-8");
+  });
+
+  window.__getBuilderState = function () { return state; };
+  window.__exportStandaloneHtml = function () { return generateStandaloneHTML(state); };
+
+  syncFields();
+  renderNavEditor();
+  renderProjectsEditor();
+  renderServicesEditor();
+  renderFaqsEditor();
+  initialRender();
+})();
+</script>
+</body>
+</html>

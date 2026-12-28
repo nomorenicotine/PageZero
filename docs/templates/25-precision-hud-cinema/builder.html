@@ -1,0 +1,2565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>暗黑机械仪表个人站制作器 · Precision HUD Cinema</title>
+<style>
+  :root {
+    --bg: #0c0c0f;
+    --panel: #131317;
+    --card: #1b1b21;
+    --card-inner: #121216;
+    --line: #2d2d36;
+    --ink: #f5f2ef;
+    --mute: #94909c;
+    --accent: #ff8a4c;
+    --accent-soft: rgba(255, 138, 76, 0.16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+  }
+  .app { display: grid; grid-template-rows: 54px 1fr; height: 100%; }
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--line);
+    gap: 10px; overflow-x: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13.5px; white-space: nowrap; flex: 0 0 auto; }
+  .brand-pill {
+    padding: 2px 9px; background: var(--accent-soft); color: var(--accent);
+    border: 1px solid rgba(255, 138, 76, 0.4); border-radius: 999px; font-size: 11px;
+  }
+  .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; flex: 0 0 auto; }
+  .btn {
+    padding: 6px 11px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); cursor: pointer; font-size: 12px;
+    white-space: nowrap; transition: border-color 0.2s, background 0.2s;
+  }
+  .btn:hover { border-color: #5c5c6a; background: #26262f; }
+  .btn.active { background: var(--ink); color: #0c0c0f; border-color: var(--ink); font-weight: 600; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #0b0b0d; font-weight: 700; }
+  .btn.primary:hover { background: #ff9f6b; border-color: #ff9f6b; }
+  .main { display: grid; grid-template-columns: 430px minmax(0, 1fr); min-height: 0; height: 100%; }
+  .sidebar {
+    background: var(--panel); border-right: 1px solid var(--line);
+    height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    padding: 14px 14px 64px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .sidebar::-webkit-scrollbar { width: 8px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+  .sidebar::-webkit-scrollbar-thumb:hover { background: rgba(255,138,76,0.45); }
+  details.group {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    overflow: hidden; flex: 0 0 auto;
+  }
+  details.group summary.group-head {
+    list-style: none; padding: 12px 14px; font-weight: 600; font-size: 13px;
+    background: rgba(255,255,255,0.025);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    cursor: pointer; user-select: none;
+  }
+  details.group summary.group-head::-webkit-details-marker { display: none; }
+  details.group summary.group-head::after {
+    content: "▸"; color: var(--mute); font-size: 12px; transition: transform 0.2s;
+  }
+  details.group[open] summary.group-head { border-bottom: 1px solid var(--line); }
+  details.group[open] summary.group-head::after { transform: rotate(90deg); color: var(--accent); }
+  details.group summary.group-head:hover { background: rgba(255,255,255,0.05); }
+  .group-body { padding: 13px; display: flex; flex-direction: column; gap: 11px; }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field label { font-size: 11.5px; color: var(--mute); line-height: 1.35; }
+  .field input[type="text"], .field textarea {
+    width: 100%; min-width: 0; padding: 8px 10px; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--card-inner); color: var(--ink);
+    font-family: inherit; font-size: 12.5px; line-height: 1.45; outline: none;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .field textarea { min-height: 62px; resize: vertical; line-height: 1.5; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+  .theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .theme-card {
+    padding: 10px 6px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card-inner); color: var(--ink); cursor: pointer; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px;
+  }
+  .theme-card.on { border-color: var(--accent); background: var(--accent-soft); }
+  .swatch { width: 38px; height: 20px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
+  .item-card {
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+    background: var(--card-inner); display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  }
+  .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .thumb-mini { width: 64px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); background: #09090b; flex: 0 0 64px; }
+  .upload-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .upload-label {
+    display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 5px;
+    border: 1px dashed #5d5d6b; cursor: pointer; font-size: 11px; color: var(--ink); white-space: nowrap;
+  }
+  .upload-label:hover { border-color: var(--accent); color: var(--accent); }
+  .upload-label input { display: none; }
+  .danger-btn {
+    padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(255,90,90,0.4);
+    color: #ff8e8e; background: transparent; cursor: pointer; font-size: 11px; white-space: nowrap;
+  }
+  .danger-btn:hover { background: rgba(255,90,90,0.14); }
+  .add-inline-btn {
+    padding: 6px 10px; border-radius: 6px; border: 1px dashed rgba(255,138,76,0.55);
+    background: transparent; color: var(--accent); cursor: pointer; font-size: 11.5px; text-align: center;
+  }
+  .add-inline-btn:hover { background: var(--accent-soft); }
+  .preview-pane {
+    background: #08080a; display: flex; align-items: center; justify-content: center;
+    padding: 14px; overflow: hidden; min-width: 0;
+  }
+  .preview-frame-wrap {
+    width: 100%; height: 100%; background: #0b0b0d; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.62); border: 1px solid var(--line);
+    transition: width 0.25s ease, height 0.25s ease;
+  }
+  .preview-frame-wrap.mobile { width: 390px; height: min(844px, 100%); border-radius: 28px; border: 6px solid #2b2b33; }
+  #preview-iframe { width: 100%; height: 100%; border: none; display: block; }
+  .status-tip { font-size: 11px; color: #7ee2a8; min-width: 68px; text-align: right; white-space: nowrap; }
+  .hint-line { font-size: 11px; color: var(--mute); line-height: 1.45; }
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 340px minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <span>🎯 暗黑机械仪表个人站制作器</span>
+      <span class="brand-pill">长按准星启动 · 3D翻转卡片 · 实时热更新</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn active" id="btn-desktop">电脑端预览</button>
+      <button type="button" class="btn" id="btn-mobile">手机端预览</button>
+      <button type="button" class="btn" id="btn-replay">▶ 重播开场</button>
+      <button type="button" class="btn" id="btn-export-json">导出 JSON</button>
+      <label class="btn" style="cursor:pointer;">导入 JSON<input type="file" id="input-import-json" accept=".json" style="display:none"></label>
+      <button type="button" class="btn primary" id="btn-export-html">一键导出网站 (index.html)</button>
+      <span class="status-tip" id="builder-status"></span>
+    </div>
+  </header>
+  <div class="main">
+    <aside class="sidebar">
+      <!-- 1. 品牌与仪表盘开场 -->
+      <details class="group" open>
+        <summary class="group-head"><span>1. 品牌与仪表盘开场</span></summary>
+        <div class="group-body">
+          <div class="field"><label>浏览器页面标题</label><input type="text" id="f-siteTitle"></div>
+          <div class="row2">
+            <div class="field"><label>左上角徽章缩写</label><input type="text" id="f-monogram"></div>
+            <div class="field"><label>重播开场按钮字</label><input type="text" id="f-replayLabel"></div>
+          </div>
+          <div class="field"><label>左上角状态行（用 — 分隔主次）</label><input type="text" id="f-availability"></div>
+          <div class="row2">
+            <div class="field"><label>开场主提示语</label><input type="text" id="f-introPrompt"></div>
+            <div class="field"><label>跳过开场按钮字</label><input type="text" id="f-skipLabel"></div>
+          </div>
+          <p class="hint-line">提示：修改文字实时同步预览，不会打断当前画面或重播开场动画。</p>
+        </div>
+      </details>
+
+      <!-- 2. 主题配色 -->
+      <details class="group" open>
+        <summary class="group-head"><span>2. 主题配色</span></summary>
+        <div class="group-body">
+          <div class="theme-grid">
+            <button type="button" class="theme-card" data-theme="obsidian-ember">
+              <span class="swatch" style="background:linear-gradient(135deg,#0B0B0D 45%,#FF8A4C 45%,#FF8A4C 80%,#F6F2EF 80%)"></span>
+              <span>黑曜石暖橙</span>
+            </button>
+            <button type="button" class="theme-card" data-theme="orbital-cyan">
+              <span class="swatch" style="background:linear-gradient(135deg,#090D12 45%,#38BDF8 45%,#38BDF8 80%,#EEF4FA 80%)"></span>
+              <span>轨道苍穹青</span>
+            </button>
+            <button type="button" class="theme-card" data-theme="daylight-blueprint">
+              <span class="swatch" style="background:linear-gradient(135deg,#F2EFE9 45%,#D9531E 45%,#D9531E 80%,#141416 80%)"></span>
+              <span>白昼蓝图稿</span>
+            </button>
+          </div>
+        </div>
+      </details>
+
+      <!-- 3. 人物规格与宣言 -->
+      <details class="group">
+        <summary class="group-head"><span>3. 人物规格与宣言</span></summary>
+        <div class="group-body">
+          <div class="row2">
+            <div class="field"><label>发光大标题第 1 行</label><input type="text" id="f-nameLine1"></div>
+            <div class="field"><label>发光大标题第 2 行</label><input type="text" id="f-nameLine2"></div>
+          </div>
+          <div class="field"><label>顶部眉标（Eyebrow）</label><input type="text" id="f-eyebrow"></div>
+          <div class="row2">
+            <div class="field"><label>宣言第 1 行（浅灰白）</label><input type="text" id="f-tagline"></div>
+            <div class="field"><label>宣言第 2 行（烧橙下划线）</label><input type="text" id="f-taglineAccent"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>粒子雕像下方标签</label><input type="text" id="f-specsLabel"></div>
+            <div class="field"><label>右下角滚动提示</label><input type="text" id="f-scrollHint"></div>
+          </div>
+          <div class="field"><label>左下角坐标行</label><input type="text" id="f-locationLine"></div>
+          <div id="specs-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" class="add-inline-btn" id="btn-add-spec">+ 新增一条人物规格徽章</button>
+        </div>
+      </details>
+
+      <!-- 4. 工程任务卡片 -->
+      <details class="group">
+        <summary class="group-head"><span>4. 工程任务卡片（支持 3D 翻转与传图）</span></summary>
+        <div class="group-body">
+          <div class="row2">
+            <div class="field"><label>章节小标</label><input type="text" id="f-workSectionLabel"></div>
+            <div class="field"><label>章节大标题</label><input type="text" id="f-workHeading"></div>
+          </div>
+          <div class="field"><label>章节说明</label><textarea id="f-workSubtitle"></textarea></div>
+          <div id="projects-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <button type="button" class="add-inline-btn" id="btn-add-project">+ 新增一张任务卡片</button>
+        </div>
+      </details>
+
+      <!-- 5. 经历与技术栈 -->
+      <details class="group">
+        <summary class="group-head"><span>5. 经历与技术栈</span></summary>
+        <div class="group-body">
+          <div class="row2">
+            <div class="field"><label>经历区标题</label><input type="text" id="f-expHeading"></div>
+            <div class="field"><label>技术栈标题</label><input type="text" id="f-stackHeading"></div>
+          </div>
+          <div id="exp-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" class="add-inline-btn" id="btn-add-exp">+ 新增一段履历</button>
+          <div style="height:6px;border-top:1px solid var(--line);margin:4px 0;"></div>
+          <div id="stack-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" class="add-inline-btn" id="btn-add-stack">+ 新增一个技术分组</button>
+        </div>
+      </details>
+
+      <!-- 6. 方法论与联系 -->
+      <details class="group">
+        <summary class="group-head"><span>6. 方法论与联系</span></summary>
+        <div class="group-body">
+          <div class="field"><label>方法论区标题</label><input type="text" id="f-methodHeading"></div>
+          <div id="method-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div style="height:6px;border-top:1px solid var(--line);margin:4px 0;"></div>
+          <div class="field"><label>联络区大标题</label><input type="text" id="f-contactHeading"></div>
+          <div class="field"><label>联络区副文案</label><textarea id="f-contactSub"></textarea></div>
+          <div class="row2">
+            <div class="field"><label>联系邮箱</label><input type="text" id="f-contactEmail"></div>
+            <div class="field"><label>复制按钮文案</label><input type="text" id="f-contactCopyLabel"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>所在城市</label><input type="text" id="f-contactLocation"></div>
+            <div class="field"><label>坐标参数</label><input type="text" id="f-contactCoords"></div>
+          </div>
+          <div class="field"><label>页脚版权</label><input type="text" id="f-copyright"></div>
+          <div id="socials-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <button type="button" class="add-inline-btn" id="btn-add-social">+ 新增社交渠道</button>
+        </div>
+      </details>
+    </aside>
+
+    <main class="preview-pane">
+      <div class="preview-frame-wrap" id="preview-wrap">
+        <iframe id="preview-iframe" title="实时预览"></iframe>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+
+var PRECISION_THEMES = {
+  "obsidian-ember": {
+    id: "obsidian-ember",
+    label: "黑曜石暖橙",
+    bg: "#0B0B0D",
+    bgAlt: "#111014",
+    surface: "#121216",
+    surfaceGlass: "rgba(18, 17, 21, 0.72)",
+    surfaceStrong: "rgba(15, 14, 18, 0.94)",
+    ink: "#F6F2EF",
+    inkSoft: "#BAB4BA",
+    muted: "#7D7880",
+    accent: "#E06A36",
+    accentHot: "#FF8A4C",
+    accentSoft: "rgba(224, 106, 54, 0.12)",
+    accentGlow: "rgba(255, 134, 68, 0.45)",
+    line: "rgba(224, 106, 54, 0.30)",
+    lineSubtle: "rgba(246, 242, 239, 0.10)",
+    bloomCore: "rgba(164, 68, 42, 0.36)",
+    bloomMid: "rgba(92, 42, 34, 0.19)",
+    bloomEdge: "rgba(24, 18, 22, 0.08)",
+    titleColor: "#FFF8F2",
+    titleShadow: "0 0 8px rgba(255,224,198,0.52), 0 0 24px rgba(255,134,68,0.52), 0 0 54px rgba(224,96,40,0.28)",
+    toggleTrack: "rgba(255, 255, 255, 0.06)",
+    toggleBorder: "rgba(255, 255, 255, 0.11)",
+    toggleKnob: "#F4F1EE",
+    toggleIcon: "#0B0B0D",
+    cardShadow: "0 24px 60px rgba(0, 0, 0, 0.54)",
+    noiseOpacity: "0.055",
+    bustDark: "138, 46, 28",
+    bustMid: "218, 108, 56",
+    bustHot: "255, 240, 224"
+  },
+  "orbital-cyan": {
+    id: "orbital-cyan",
+    label: "轨道苍穹青",
+    bg: "#090D12",
+    bgAlt: "#0D131B",
+    surface: "#101720",
+    surfaceGlass: "rgba(14, 21, 30, 0.74)",
+    surfaceStrong: "rgba(11, 17, 25, 0.94)",
+    ink: "#EEF4FA",
+    inkSoft: "#B3C3D4",
+    muted: "#728296",
+    accent: "#38BDF8",
+    accentHot: "#7DD3FC",
+    accentSoft: "rgba(56, 189, 248, 0.12)",
+    accentGlow: "rgba(56, 189, 248, 0.42)",
+    line: "rgba(56, 189, 248, 0.28)",
+    lineSubtle: "rgba(238, 244, 250, 0.10)",
+    bloomCore: "rgba(28, 118, 168, 0.30)",
+    bloomMid: "rgba(22, 56, 108, 0.18)",
+    bloomEdge: "rgba(12, 20, 32, 0.08)",
+    titleColor: "#F2FAFF",
+    titleShadow: "0 0 8px rgba(196,238,255,0.48), 0 0 24px rgba(56,189,248,0.48), 0 0 54px rgba(14,116,144,0.26)",
+    toggleTrack: "rgba(255, 255, 255, 0.06)",
+    toggleBorder: "rgba(255, 255, 255, 0.11)",
+    toggleKnob: "#EEF4FA",
+    toggleIcon: "#090D12",
+    cardShadow: "0 24px 60px rgba(0, 4, 12, 0.58)",
+    noiseOpacity: "0.045",
+    bustDark: "22, 86, 128",
+    bustMid: "56, 189, 248",
+    bustHot: "234, 248, 255"
+  },
+  "daylight-blueprint": {
+    id: "daylight-blueprint",
+    label: "白昼蓝图稿",
+    bg: "#F2EFE9",
+    bgAlt: "#EAE5DC",
+    surface: "#E8E3DA",
+    surfaceGlass: "rgba(239, 235, 227, 0.80)",
+    surfaceStrong: "rgba(242, 239, 233, 0.96)",
+    ink: "#141416",
+    inkSoft: "#3B3936",
+    muted: "#706B65",
+    accent: "#C94A19",
+    accentHot: "#A83A10",
+    accentSoft: "rgba(201, 74, 25, 0.10)",
+    accentGlow: "rgba(201, 74, 25, 0.20)",
+    line: "rgba(201, 74, 25, 0.34)",
+    lineSubtle: "rgba(20, 20, 22, 0.11)",
+    bloomCore: "rgba(201, 74, 25, 0.11)",
+    bloomMid: "rgba(20, 20, 22, 0.04)",
+    bloomEdge: "rgba(20, 20, 22, 0.0)",
+    titleColor: "#141416",
+    titleShadow: "none",
+    toggleTrack: "rgba(20, 20, 22, 0.08)",
+    toggleBorder: "rgba(20, 20, 22, 0.16)",
+    toggleKnob: "#141416",
+    toggleIcon: "#F2EFE9",
+    cardShadow: "0 18px 44px rgba(20, 20, 22, 0.10)",
+    noiseOpacity: "0.032",
+    bustDark: "120, 110, 102",
+    bustMid: "201, 74, 25",
+    bustHot: "20, 20, 22"
+  }
+};
+
+function escHtml(val) {
+  return String(val == null ? "" : val)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeJsonForScript(obj) {
+  return JSON.stringify(obj)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+function themeCssVars(t) {
+  return [
+    "--bg:" + t.bg,
+    "--bg-alt:" + t.bgAlt,
+    "--surface:" + t.surface,
+    "--surface-glass:" + t.surfaceGlass,
+    "--surface-strong:" + t.surfaceStrong,
+    "--ink:" + t.ink,
+    "--ink-soft:" + t.inkSoft,
+    "--muted:" + t.muted,
+    "--accent:" + t.accent,
+    "--accent-hot:" + t.accentHot,
+    "--accent-soft:" + t.accentSoft,
+    "--accent-glow:" + t.accentGlow,
+    "--line:" + t.line,
+    "--line-subtle:" + t.lineSubtle,
+    "--bloom-core:" + t.bloomCore,
+    "--bloom-mid:" + t.bloomMid,
+    "--bloom-edge:" + t.bloomEdge,
+    "--title-color:" + t.titleColor,
+    "--title-shadow:" + t.titleShadow,
+    "--toggle-track:" + t.toggleTrack,
+    "--toggle-border:" + t.toggleBorder,
+    "--toggle-knob:" + t.toggleKnob,
+    "--toggle-icon:" + t.toggleIcon,
+    "--card-shadow:" + t.cardShadow,
+    "--noise-opacity:" + t.noiseOpacity
+  ].join(";");
+}
+
+function generateStandaloneHTML(data) {
+  var d = data || {};
+  var themeKey = PRECISION_THEMES[d.theme] ? d.theme : "obsidian-ember";
+  var cssThemeBlocks = Object.keys(PRECISION_THEMES).map(function (k) {
+    return 'html[data-theme="' + k + '"]{' + themeCssVars(PRECISION_THEMES[k]) + ';}';
+  }).join("\n");
+
+  var safeDataStr = safeJsonForScript(d);
+  var safeThemesStr = safeJsonForScript(PRECISION_THEMES);
+
+  // Precision aerospace aperture reticle SVG (72 ticks + 8 radial slots + 8 inner holes + 4 crosshairs)
+  var reticleTicks = "";
+  for (var i = 0; i < 72; i++) {
+    var deg = i * 5;
+    var isMajor = i % 9 === 0;
+    var isMid = i % 3 === 0;
+    var r1 = isMajor ? 155 : (isMid ? 160 : 165);
+    var r2 = 171;
+    var rad = (deg - 90) * Math.PI / 180;
+    var x1 = (200 + Math.cos(rad) * r1).toFixed(2);
+    var y1 = (200 + Math.sin(rad) * r1).toFixed(2);
+    var x2 = (200 + Math.cos(rad) * r2).toFixed(2);
+    var y2 = (200 + Math.sin(rad) * r2).toFixed(2);
+    reticleTicks += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="currentColor" stroke-opacity="' + (isMajor ? "0.95" : (isMid ? "0.48" : "0.22")) + '" stroke-width="' + (isMajor ? "1.6" : "1") + '"/>';
+  }
+  var bladeRects = "";
+  for (var b = 0; b < 8; b++) {
+    bladeRects += '<rect x="188" y="68" width="24" height="44" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.78" stroke-width="1.35" transform="rotate(' + (b * 45) + ' 200 200)"/>';
+  }
+  var rivetDots = "";
+  for (var v = 0; v < 8; v++) {
+    var vRad = (v * 45 - 90) * Math.PI / 180;
+    var vx = (200 + Math.cos(vRad) * 68).toFixed(2);
+    var vy = (200 + Math.sin(vRad) * 68).toFixed(2);
+    rivetDots += '<circle cx="' + vx + '" cy="' + vy + '" r="8.2" fill="none" stroke="currentColor" stroke-opacity="0.88" stroke-width="1.35"/>';
+  }
+
+  var noiseSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E";
+
+  return '<!DOCTYPE html>\n' +
+'<html lang="zh-CN" data-theme="' + escHtml(themeKey) + '">\n' +
+'<head>\n' +
+'<meta charset="UTF-8">\n' +
+'<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+'<title>' + escHtml(d.siteTitle || d.name || "Precision HUD Cinema") + '</title>\n' +
+'<style>\n' +
+'/* ================= 配色区（可直接修改色值二次定制） ================= */\n' +
+cssThemeBlocks + '\n' +
+':root{\n' +
+'  --font-display:"Chakra Petch","Bahnschrift","DIN Alternate","Eurostile","PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;\n' +
+'  --font-body:"Inter","PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;\n' +
+'  --font-mono:"JetBrains Mono","Cascadia Code","SFMono-Regular","Consolas",ui-monospace,monospace;\n' +
+'  --ease-out:cubic-bezier(0.22,1,0.36,1);\n' +
+'  --ease-snap:cubic-bezier(0.16,1,0.3,1);\n' +
+'  --hud-x:clamp(22px, 3vw, 42px);\n' +
+'  --hud-y:clamp(20px, 2.8vh, 30px);\n' +
+'}\n' +
+'*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}\n' +
+'html{\n' +
+'  background:var(--bg);color:var(--ink);\n' +
+'  font-family:var(--font-body);\n' +
+'  scroll-behavior:smooth;\n' +
+'  overflow-x:clip;\n' +
+'  -webkit-font-smoothing:antialiased;\n' +
+'  text-rendering:optimizeLegibility;\n' +
+'}\n' +
+'body{\n' +
+'  min-height:100vh;\n' +
+'  background:var(--bg);\n' +
+'  color:var(--ink);\n' +
+'  overflow-x:clip;\n' +
+'  position:relative;\n' +
+'  transition:background 0.45s var(--ease-out),color 0.45s var(--ease-out);\n' +
+'}\n' +
+'body.intro-locked{overflow:hidden;height:100vh;}\n' +
+'button,input,textarea{font-family:inherit;color:inherit;}\n' +
+'a{color:inherit;text-decoration:none;}\n' +
+'img{display:block;max-width:100%;}\n' +
+'/* ================= 电影感暖铜棕暗雾底 + 微胶片颗粒 ================= */\n' +
+'.ambient-bg{\n' +
+'  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;\n' +
+'  background:\n' +
+'    radial-gradient(ellipse 46% 56% at 45% 44%, var(--bloom-core) 0%, var(--bloom-mid) 36%, var(--bloom-edge) 66%, transparent 100%),\n' +
+'    radial-gradient(ellipse 64% 60% at 14% 88%, var(--bloom-edge) 0%, transparent 72%),\n' +
+'    var(--bg);\n' +
+'}\n' +
+'.ambient-frame-line{\n' +
+'  position:fixed;top:0;bottom:0;left:clamp(14px, 1.6vw, 24px);width:1px;\n' +
+'  background:var(--line-subtle);opacity:0.45;pointer-events:none;z-index:10;\n' +
+'}\n' +
+'.ambient-noise{\n' +
+'  position:fixed;inset:0;z-index:1;pointer-events:none;\n' +
+'  background-image:url("' + noiseSvg + '");\n' +
+'  opacity:var(--noise-opacity);\n' +
+'}\n' +
+'/* ================= 顶部极简 HUD 栏（严格 1:1 比例） ================= */\n' +
+'.hud-topbar{\n' +
+'  position:fixed;top:0;left:0;right:0;z-index:40;\n' +
+'  display:flex;align-items:center;justify-content:space-between;gap:14px;\n' +
+'  padding:var(--hud-y) var(--hud-x);\n' +
+'  pointer-events:none;\n' +
+'}\n' +
+'.hud-topbar > *{pointer-events:auto;}\n' +
+'.hud-left{\n' +
+'  display:inline-flex;align-items:center;gap:11px;min-width:0;\n' +
+'  cursor:pointer;\n' +
+'}\n' +
+'.mono-badge{\n' +
+'  width:28px;height:28px;flex:0 0 28px;border-radius:999px;\n' +
+'  display:grid;place-items:center;\n' +
+'  border:1px solid var(--line-subtle);\n' +
+'  background:transparent;\n' +
+'  font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:0.10em;\n' +
+'  color:var(--ink);\n' +
+'  transition:border-color 0.25s,color 0.25s;\n' +
+'}\n' +
+'.hud-left:hover .mono-badge{border-color:var(--accent);color:var(--accent);}\n' +
+'.avail-inline{\n' +
+'  display:inline-flex;align-items:center;gap:8px;min-width:0;\n' +
+'  font-family:var(--font-mono);font-size:10px;letter-spacing:0.20em;\n' +
+'  text-transform:uppercase;color:var(--ink-soft);\n' +
+'  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\n' +
+'  max-width:58vw;\n' +
+'  transition:color 0.25s;\n' +
+'}\n' +
+'.hud-left:hover .avail-inline{color:var(--ink);}\n' +
+'.avail-dot{\n' +
+'  width:5px;height:5px;flex:0 0 5px;border-radius:999px;\n' +
+'  background:var(--accent);\n' +
+'  box-shadow:0 0 6px var(--accent-glow);\n' +
+'}\n' +
+'/* 右上角：严格 3 枚等大暗底微胶囊白圆开关 */\n' +
+'.hud-controls{display:flex;align-items:center;gap:10px;flex:0 0 auto;}\n' +
+'.pill-toggle{\n' +
+'  position:relative;width:44px;height:24px;border-radius:999px;\n' +
+'  border:1px solid var(--toggle-border);\n' +
+'  background:var(--toggle-track);\n' +
+'  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);\n' +
+'  cursor:pointer;display:flex;align-items:center;padding:2px;\n' +
+'  transition:border-color 0.25s,background 0.25s;\n' +
+'}\n' +
+'.pill-toggle:hover{border-color:var(--line);}\n' +
+'.pill-knob{\n' +
+'  width:18px;height:18px;border-radius:999px;\n' +
+'  background:var(--toggle-knob);color:var(--toggle-icon);\n' +
+'  display:grid;place-items:center;\n' +
+'  font-family:var(--font-mono);font-size:8px;font-weight:700;line-height:1;letter-spacing:0.02em;\n' +
+'  transition:transform 0.28s var(--ease-snap),background 0.25s,color 0.25s;\n' +
+'}\n' +
+'.pill-toggle[data-pos="right"] .pill-knob{transform:translateX(20px);}\n' +
+'.pill-toggle svg{width:10.5px;height:10.5px;}\n' +
+'/* ================= 右侧垂直章节标尺（极简 6 档细线） ================= */\n' +
+'.chapter-rail{\n' +
+'  position:fixed;right:var(--hud-x);top:50%;transform:translateY(-50%);\n' +
+'  z-index:35;display:flex;flex-direction:column;align-items:flex-end;gap:22px;\n' +
+'}\n' +
+'.rail-item{\n' +
+'  display:flex;align-items:center;gap:14px;\n' +
+'  background:none;border:none;cursor:pointer;\n' +
+'  padding:2px 0;color:var(--muted);\n' +
+'  font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.20em;\n' +
+'  text-transform:uppercase;\n' +
+'  transition:color 0.25s;\n' +
+'}\n' +
+'.rail-label{\n' +
+'  opacity:0;transform:translateX(6px);pointer-events:none;white-space:nowrap;\n' +
+'  transition:opacity 0.25s var(--ease-out),transform 0.25s var(--ease-out),color 0.25s;\n' +
+'}\n' +
+'.rail-dash{\n' +
+'  width:14px;height:1px;background:var(--ink-soft);opacity:0.42;\n' +
+'  transition:width 0.3s var(--ease-out),background 0.25s,opacity 0.25s,box-shadow 0.25s;\n' +
+'}\n' +
+'.rail-item:hover .rail-label,.rail-item.is-active .rail-label{opacity:1;transform:translateX(0);}\n' +
+'.rail-item:hover{color:var(--ink);}\n' +
+'.rail-item.is-active{color:var(--ink);}\n' +
+'.rail-item.is-active .rail-dash{\n' +
+'  width:28px;height:1.5px;background:var(--accent);opacity:1;\n' +
+'  box-shadow:0 0 8px var(--accent-glow);\n' +
+'}\n' +
+'/* ================= 0-2.4s 精密机械光圈开场遮罩 ================= */\n' +
+'.intro-overlay{\n' +
+'  position:fixed;inset:0;z-index:100;\n' +
+'  display:grid;place-items:center;\n' +
+'  background:\n' +
+'    radial-gradient(ellipse 46% 42% at 78% 22%, var(--bloom-core) 0%, transparent 72%),\n' +
+'    radial-gradient(ellipse 40% 38% at 18% 76%, var(--bloom-mid) 0%, transparent 70%),\n' +
+'    #08080A;\n' +
+'  color:#F6F2EF;\n' +
+'  user-select:none;-webkit-user-select:none;touch-action:none;\n' +
+'  cursor:pointer;\n' +
+'  transition:opacity 0.52s var(--ease-out),transform 0.62s var(--ease-out);\n' +
+'}\n' +
+'.intro-overlay.is-unlocking{opacity:0;transform:scale(1.05);pointer-events:none;}\n' +
+'.intro-overlay.is-hidden{display:none;}\n' +
+'.intro-core{\n' +
+'  display:flex;flex-direction:column;align-items:center;justify-content:center;\n' +
+'  gap:28px;padding:24px;text-align:center;position:relative;z-index:2;\n' +
+'}\n' +
+'.reticle-wrap{\n' +
+'  position:relative;width:min(300px,70vw);height:min(300px,70vw);\n' +
+'  display:grid;place-items:center;\n' +
+'  color:var(--accent);\n' +
+'  transition:transform 0.35s var(--ease-out),filter 0.35s;\n' +
+'}\n' +
+'.intro-overlay.is-holding .reticle-wrap{\n' +
+'  transform:scale(0.95);\n' +
+'  filter:drop-shadow(0 0 22px var(--accent-glow));\n' +
+'}\n' +
+'.reticle-svg{width:100%;height:100%;overflow:visible;}\n' +
+'.reticle-outer-spin{transform-origin:200px 200px;animation:reticleSpin 28s linear infinite;}\n' +
+'.reticle-inner-spin{transform-origin:200px 200px;animation:reticleSpinRev 18s linear infinite;}\n' +
+'.intro-overlay.is-holding .reticle-outer-spin{animation-duration:4s;}\n' +
+'.intro-overlay.is-holding .reticle-inner-spin{animation-duration:2.6s;}\n' +
+'@keyframes reticleSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}\n' +
+'@keyframes reticleSpinRev{from{transform:rotate(360deg);}to{transform:rotate(0deg);}}\n' +
+'.reticle-progress{\n' +
+'  transform:rotate(-90deg);transform-origin:200px 200px;\n' +
+'  stroke-linecap:round;\n' +
+'  filter:drop-shadow(0 0 9px var(--accent-glow));\n' +
+'}\n' +
+'.intro-prompt{\n' +
+'  font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.34em;\n' +
+'  text-transform:uppercase;color:rgba(246,242,239,0.52);\n' +
+'}\n' +
+'.intro-subprompt{\n' +
+'  font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.24em;\n' +
+'  text-transform:uppercase;color:rgba(224,106,54,0.72);margin-top:6px;\n' +
+'}\n' +
+'.intro-rail-label{\n' +
+'  position:absolute;right:var(--hud-x);top:50%;transform:translateY(-50%);\n' +
+'  display:flex;align-items:center;gap:12px;\n' +
+'  font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.22em;color:rgba(246,242,239,0.62);\n' +
+'}\n' +
+'.intro-rail-label::after{content:"";width:28px;height:1.5px;background:var(--accent);}\n' +
+'.intro-skip{\n' +
+'  position:absolute;right:var(--hud-x);bottom:var(--hud-y);z-index:5;\n' +
+'  display:inline-flex;align-items:center;gap:10px;\n' +
+'  background:none;border:none;cursor:pointer;\n' +
+'  padding:8px 4px;\n' +
+'  font-family:var(--font-mono);font-size:10px;letter-spacing:0.22em;\n' +
+'  text-transform:uppercase;color:rgba(246,242,239,0.64);\n' +
+'  transition:color 0.25s;\n' +
+'}\n' +
+'.intro-skip::after{content:"";width:18px;height:1px;background:currentColor;transition:width 0.25s var(--ease-out);}\n' +
+'.intro-skip:hover{color:var(--accent);}\n' +
+'.intro-skip:hover::after{width:30px;}\n' +
+'.intro-brand{\n' +
+'  position:absolute;left:var(--hud-x);top:var(--hud-y);\n' +
+'  width:28px;height:28px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);\n' +
+'  display:grid;place-items:center;font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:0.10em;\n' +
+'}\n' +
+'/* ================= 00 · HERO 电影感左右非对称构图 (>70% 留白) ================= */\n' +
+'.site-shell{position:relative;z-index:2;width:100%;overflow-x:clip;}\n' +
+'.hero{\n' +
+'  position:relative;\n' +
+'  min-height:100svh;\n' +
+'  width:100%;\n' +
+'  display:grid;\n' +
+'  grid-template-rows:1fr auto;\n' +
+'  padding:clamp(74px, 9vh, 98px) clamp(26px, 6.2vw, 96px) clamp(22px, 3.2vh, 34px);\n' +
+'  overflow:hidden;\n' +
+'}\n' +
+'.hero-stage{\n' +
+'  width:min(1320px, 100%);\n' +
+'  margin:0 auto;\n' +
+'  display:grid;\n' +
+'  grid-template-columns:minmax(0, 1.18fr) minmax(0, 0.82fr);\n' +
+'  align-items:center;\n' +
+'  gap:clamp(24px, 4vw, 64px);\n' +
+'  padding-right:clamp(0px, 4vw, 68px);\n' +
+'}\n' +
+'.hero-copy{\n' +
+'  display:flex;\n' +
+'  flex-direction:column;\n' +
+'  align-items:flex-start;\n' +
+'  text-align:left;\n' +
+'  gap:clamp(16px, 2.4vh, 24px);\n' +
+'  min-width:0;\n' +
+'}\n' +
+'.hero-eyebrow{\n' +
+'  font-family:var(--font-mono);\n' +
+'  font-size:clamp(9.5px, 0.95vw, 11px);\n' +
+'  letter-spacing:0.26em;\n' +
+'  text-transform:uppercase;\n' +
+'  color:var(--muted);\n' +
+'  opacity:0.92;\n' +
+'}\n' +
+'.hero-h1{\n' +
+'  font-family:var(--font-display);\n' +
+'  font-size:clamp(48px, 6.5vw, 100px);\n' +
+'  font-weight:500;\n' +
+'  line-height:1.03;\n' +
+'  letter-spacing:-0.015em;\n' +
+'  color:var(--title-color);\n' +
+'  text-shadow:var(--title-shadow);\n' +
+'  word-break:break-word;\n' +
+'}\n' +
+'.hero-h1-line{display:block;}\n' +
+'.hero-tagline{\n' +
+'  font-family:var(--font-body);\n' +
+'  font-size:clamp(20px, 2.45vw, 35px);\n' +
+'  font-weight:300;\n' +
+'  line-height:1.36;\n' +
+'  letter-spacing:-0.01em;\n' +
+'  color:var(--ink-soft);\n' +
+'  margin-top:clamp(4px, 1vh, 10px);\n' +
+'  max-width:22ch;\n' +
+'}\n' +
+'.hero-tagline-line1{display:block;color:var(--ink-soft);}\n' +
+'.hero-tagline-accent{\n' +
+'  display:inline-block;\n' +
+'  color:var(--accent);\n' +
+'  border-bottom:1px solid var(--accent);\n' +
+'  padding-bottom:4px;\n' +
+'  margin-top:2px;\n' +
+'}\n' +
+'/* 右侧 3D 发光粒子点云雕像 */\n' +
+'.hero-bust-col{\n' +
+'  display:flex;\n' +
+'  flex-direction:column;\n' +
+'  align-items:center;\n' +
+'  justify-content:center;\n' +
+'  gap:8px;\n' +
+'  min-width:0;\n' +
+'}\n' +
+'.hero-bust-wrap{\n' +
+'  position:relative;\n' +
+'  width:min(400px, 100%);\n' +
+'  aspect-ratio:400 / 460;\n' +
+'  display:grid;\n' +
+'  place-items:center;\n' +
+'}\n' +
+'#hero-bust-canvas{\n' +
+'  width:100%;height:100%;display:block;\n' +
+'  filter:drop-shadow(0 0 28px rgba(224,106,54,0.16));\n' +
+'}\n' +
+'html[data-theme="orbital-cyan"] #hero-bust-canvas{filter:drop-shadow(0 0 28px rgba(56,189,248,0.18));}\n' +
+'html[data-theme="daylight-blueprint"] #hero-bust-canvas{filter:none;}\n' +
+'.human-specs-btn{\n' +
+'  background:none;border:none;cursor:pointer;\n' +
+'  display:inline-flex;align-items:center;gap:7px;\n' +
+'  padding:6px 10px;\n' +
+'  font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.24em;\n' +
+'  text-transform:uppercase;color:var(--muted);\n' +
+'  transition:color 0.25s;\n' +
+'}\n' +
+'.human-specs-btn::before{content:"";width:4px;height:4px;border-radius:999px;background:var(--muted);transition:background 0.25s;}\n' +
+'.human-specs-btn:hover{color:var(--accent);}\n' +
+'.human-specs-btn:hover::before{background:var(--accent);}\n' +
+'/* Hero 底部极简角标 */\n' +
+'.hero-foot{\n' +
+'  width:100%;\n' +
+'  display:flex;\n' +
+'  align-items:center;\n' +
+'  justify-content:space-between;\n' +
+'  gap:16px;\n' +
+'  padding:0 clamp(0px, 0.5vw, 8px);\n' +
+'  font-family:var(--font-mono);\n' +
+'  font-size:9.5px;\n' +
+'  letter-spacing:0.22em;\n' +
+'  text-transform:uppercase;\n' +
+'  color:var(--muted);\n' +
+'}\n' +
+'.scroll-cue{display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:color 0.25s;}\n' +
+'.scroll-cue:hover{color:var(--accent);}\n' +
+'/* ================= 中段通用版式与暗黑线框微按钮 ================= */\n' +
+'.section-wrap{\n' +
+'  position:relative;\n' +
+'  width:min(1280px, 100%);\n' +
+'  margin:0 auto;\n' +
+'  padding:clamp(76px, 9vw, 128px) clamp(22px, 5.5vw, 82px);\n' +
+'}\n' +
+'.section-head-row{\n' +
+'  display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;\n' +
+'  margin-bottom:clamp(32px, 4vw, 52px);\n' +
+'}\n' +
+'.section-head{display:flex;flex-direction:column;gap:14px;}\n' +
+'.section-eyebrow{\n' +
+'  display:inline-flex;align-items:center;gap:14px;\n' +
+'  font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.24em;\n' +
+'  text-transform:uppercase;color:var(--accent);\n' +
+'}\n' +
+'.section-eyebrow .ey-num{color:var(--muted);}\n' +
+'.section-eyebrow .ey-line{width:34px;height:1px;background:var(--line);}\n' +
+'.section-title{\n' +
+'  font-family:var(--font-display);\n' +
+'  font-size:clamp(32px, 4.6vw, 68px);\n' +
+'  font-weight:500;line-height:1.06;letter-spacing:-0.02em;\n' +
+'  color:var(--ink);max-width:18ch;\n' +
+'}\n' +
+'.section-sub{\n' +
+'  font-size:clamp(14px, 1.25vw, 16px);\n' +
+'  line-height:1.68;color:var(--muted);max-width:56ch;\n' +
+'}\n' +
+'.section-rule{\n' +
+'  height:1px;width:min(1280px, calc(100% - 44px));margin:0 auto;\n' +
+'  background:linear-gradient(90deg, transparent 0%, var(--line-subtle) 18%, var(--line-subtle) 82%, transparent 100%);\n' +
+'}\n' +
+'/* 严格统一：暗透明底 + 极细描边微药丸（禁用实心亮橙大按钮） */\n' +
+'.hud-btn{\n' +
+'  display:inline-flex;align-items:center;justify-content:center;gap:8px;\n' +
+'  padding:9px 17px;border-radius:999px;\n' +
+'  border:1px solid var(--line-subtle);\n' +
+'  background:rgba(255,255,255,0.02);\n' +
+'  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);\n' +
+'  font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;\n' +
+'  text-transform:uppercase;color:var(--ink-soft);cursor:pointer;\n' +
+'  transition:border-color 0.25s,background 0.25s,color 0.25s;\n' +
+'}\n' +
+'.hud-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}\n' +
+'.hud-btn.accent-wire{\n' +
+'  border-color:var(--line);color:var(--accent);background:rgba(224,106,54,0.06);\n' +
+'}\n' +
+'.hud-btn.accent-wire:hover{\n' +
+'  border-color:var(--accent-hot);color:var(--ink);background:var(--accent-soft);\n' +
+'}\n' +
+'/* ================= 01 · WORK 3D 可翻转任务卡片 ================= */\n' +
+'.work-toolbar{\n' +
+'  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;\n' +
+'  padding:14px 0 24px;margin-bottom:24px;\n' +
+'  border-top:1px solid var(--line-subtle);border-bottom:1px solid var(--line-subtle);\n' +
+'}\n' +
+'.filter-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}\n' +
+'.filter-pill{\n' +
+'  display:inline-flex;align-items:center;gap:7px;\n' +
+'  padding:6px 13px;border-radius:999px;\n' +
+'  border:1px solid var(--line-subtle);background:rgba(255,255,255,0.015);\n' +
+'  font-family:var(--font-mono);font-size:10px;letter-spacing:0.16em;\n' +
+'  text-transform:uppercase;color:var(--muted);cursor:pointer;\n' +
+'  transition:all 0.25s var(--ease-out);\n' +
+'}\n' +
+'.filter-pill .cnt{color:var(--accent);font-weight:600;opacity:0.85;}\n' +
+'.filter-pill:hover{border-color:var(--line);color:var(--ink);}\n' +
+'.filter-pill.is-active{\n' +
+'  background:var(--accent-soft);border-color:var(--line);color:var(--ink);\n' +
+'}\n' +
+'.work-counter{\n' +
+'  font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.20em;\n' +
+'  color:var(--muted);white-space:nowrap;\n' +
+'}\n' +
+'.work-counter strong{color:var(--accent);}\n' +
+'.missions-grid{\n' +
+'  display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:20px;\n' +
+'}\n' +
+'.mission-card{perspective:1400px;min-width:0;}\n' +
+'.mission-flipper{\n' +
+'  display:grid;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;\n' +
+'  transition:transform 0.65s var(--ease-out);height:100%;\n' +
+'}\n' +
+'.mission-card.is-flipped .mission-flipper{transform:rotateY(180deg);}\n' +
+'.mission-face{\n' +
+'  grid-area:1 / 1;\n' +
+'  backface-visibility:hidden;-webkit-backface-visibility:hidden;\n' +
+'  display:flex;flex-direction:column;\n' +
+'  background:var(--surface-glass);\n' +
+'  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);\n' +
+'  border:1px solid var(--line-subtle);\n' +
+'  border-radius:16px;overflow:hidden;\n' +
+'  box-shadow:var(--card-shadow);\n' +
+'  transition:border-color 0.3s;\n' +
+'  min-width:0;\n' +
+'}\n' +
+'.mission-card:hover .mission-face{border-color:var(--line);}\n' +
+'.mission-card.is-flipped .mission-face-back{border-color:var(--line);}\n' +
+'.mission-face-front{pointer-events:auto;}\n' +
+'.mission-face-back{transform:rotateY(180deg);pointer-events:none;background:var(--surface-strong);}\n' +
+'.mission-card.is-flipped .mission-face-front{pointer-events:none;}\n' +
+'.mission-card.is-flipped .mission-face-back{pointer-events:auto;}\n' +
+'.mission-cover{\n' +
+'  position:relative;aspect-ratio:16 / 10;width:100%;overflow:hidden;\n' +
+'  background:#0D0D10;border-bottom:1px solid var(--line-subtle);\n' +
+'}\n' +
+'.mission-cover img{width:100%;height:100%;object-fit:cover;transition:transform 0.6s var(--ease-out);}\n' +
+'.mission-card:hover .mission-cover img{transform:scale(1.04);}\n' +
+'.mission-cover-hud{\n' +
+'  position:absolute;inset:0;pointer-events:none;\n' +
+'  display:flex;align-items:flex-start;justify-content:space-between;padding:12px;\n' +
+'  background:linear-gradient(180deg, rgba(11,11,13,0.46) 0%, transparent 42%, rgba(11,11,13,0.38) 100%);\n' +
+'}\n' +
+'.mission-code-tag,.mission-year-tag{\n' +
+'  padding:3px 8px;border-radius:5px;\n' +
+'  background:rgba(11,11,13,0.68);border:1px solid rgba(255,255,255,0.14);\n' +
+'  font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.16em;color:#F6F2EF;\n' +
+'}\n' +
+'.mission-body{padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;flex:1;min-width:0;}\n' +
+'.mission-title{font-family:var(--font-display);font-size:20px;font-weight:500;letter-spacing:-0.01em;color:var(--ink);line-height:1.24;}\n' +
+'.mission-client{font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);}\n' +
+'.mission-tags{display:flex;flex-wrap:wrap;gap:6px;}\n' +
+'.m-tag{\n' +
+'  padding:2px 8px;border-radius:999px;\n' +
+'  border:1px solid var(--line-subtle);background:transparent;\n' +
+'  font-family:var(--font-mono);font-size:9px;letter-spacing:0.14em;\n' +
+'  text-transform:uppercase;color:var(--muted);\n' +
+'}\n' +
+'.mission-summary{font-size:13px;line-height:1.64;color:var(--ink-soft);flex:1;}\n' +
+'.mission-actions{\n' +
+'  display:flex;align-items:center;justify-content:space-between;gap:8px;\n' +
+'  padding-top:12px;margin-top:auto;border-top:1px solid var(--line-subtle);\n' +
+'}\n' +
+'.mini-btn{\n' +
+'  padding:6px 11px;border-radius:999px;\n' +
+'  border:1px solid var(--line-subtle);background:transparent;\n' +
+'  font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.14em;\n' +
+'  text-transform:uppercase;color:var(--ink-soft);cursor:pointer;\n' +
+'  transition:all 0.22s;\n' +
+'}\n' +
+'.mini-btn:hover{border-color:var(--line);color:var(--accent);}\n' +
+'.mini-btn.wire{border-color:var(--line);color:var(--accent);background:rgba(224,106,54,0.05);}\n' +
+'.mini-btn.wire:hover{border-color:var(--accent-hot);color:var(--ink);background:var(--accent-soft);}\n' +
+'.back-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 18px 12px;border-bottom:1px solid var(--line-subtle);}\n' +
+'.back-status{font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.14em;color:var(--accent);text-transform:uppercase;}\n' +
+'.back-body{padding:16px 18px;display:flex;flex-direction:column;gap:14px;flex:1;}\n' +
+'.spec-block{display:flex;flex-direction:column;gap:4px;}\n' +
+'.spec-block .sb-label{font-family:var(--font-mono);font-size:9px;letter-spacing:0.2em;color:var(--accent);text-transform:uppercase;}\n' +
+'.spec-block p{font-size:12.8px;line-height:1.62;color:var(--ink-soft);}\n' +
+'.stack-chips{display:flex;flex-wrap:wrap;gap:6px;}\n' +
+'.stack-chip{padding:3px 9px;border-radius:5px;border:1px solid var(--line-subtle);background:rgba(255,255,255,0.02);font-family:var(--font-mono);font-size:9.5px;color:var(--muted);}\n' +
+'/* ================= 02 · EXPERIENCE 飞行日志时间轴 ================= */\n' +
+'.timeline{display:flex;flex-direction:column;border-top:1px solid var(--line-subtle);}\n' +
+'.tl-row{\n' +
+'  display:grid;grid-template-columns:220px minmax(0, 1fr);gap:24px;\n' +
+'  padding:clamp(24px, 3vw, 34px) 0;border-bottom:1px solid var(--line-subtle);\n' +
+'  transition:background 0.25s;\n' +
+'}\n' +
+'.tl-row:hover{background:linear-gradient(90deg, var(--accent-soft) 0%, transparent 55%);}\n' +
+'.tl-period{display:flex;align-items:flex-start;gap:12px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.16em;color:var(--accent);padding-top:6px;}\n' +
+'.tl-dot{width:7px;height:7px;flex:0 0 7px;margin-top:4px;border-radius:999px;border:1px solid var(--accent);background:var(--bg);}\n' +
+'.tl-content{display:flex;flex-direction:column;gap:8px;min-width:0;}\n' +
+'.tl-role{font-family:var(--font-display);font-size:clamp(22px, 2.4vw, 32px);font-weight:500;line-height:1.18;color:var(--ink);}\n' +
+'.tl-org{font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);}\n' +
+'.tl-detail{font-size:14px;line-height:1.7;color:var(--ink-soft);max-width:66ch;margin-top:2px;}\n' +
+'/* ================= 03 · STACK 精密矩阵 ================= */\n' +
+'.stack-grid{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:18px;}\n' +
+'.stack-panel{\n' +
+'  padding:24px;border-radius:16px;border:1px solid var(--line-subtle);\n' +
+'  background:var(--surface-glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);\n' +
+'  display:flex;flex-direction:column;gap:16px;transition:border-color 0.25s;\n' +
+'}\n' +
+'.stack-panel:hover{border-color:var(--line);}\n' +
+'.stack-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line-subtle);}\n' +
+'.stack-group-name{font-family:var(--font-display);font-size:19px;font-weight:500;color:var(--ink);}\n' +
+'.stack-code{font-family:var(--font-mono);font-size:10px;letter-spacing:0.2em;color:var(--accent);}\n' +
+'.stack-list{display:flex;flex-wrap:wrap;gap:8px;}\n' +
+'.stack-item{padding:6px 11px;border-radius:6px;border:1px solid var(--line-subtle);background:transparent;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);transition:border-color 0.2s,color 0.2s;}\n' +
+'.stack-item:hover{border-color:var(--line);color:var(--accent);}\n' +
+'/* ================= 04 · METHOD 蓝图相位卡 ================= */\n' +
+'.method-grid{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:16px;}\n' +
+'.method-card{\n' +
+'  position:relative;padding:22px 20px;border-radius:14px;\n' +
+'  border:1px solid var(--line-subtle);background:var(--surface-glass);\n' +
+'  display:flex;flex-direction:column;gap:12px;overflow:hidden;\n' +
+'  transition:border-color 0.3s;\n' +
+'}\n' +
+'.method-card::before{content:"";position:absolute;top:0;left:0;width:30px;height:1.5px;background:var(--accent);opacity:0.7;transition:width 0.35s var(--ease-out);}\n' +
+'.method-card:hover{border-color:var(--line);}\n' +
+'.method-card:hover::before{width:100%;}\n' +
+'.method-num{display:flex;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:10px;letter-spacing:0.2em;color:var(--accent);}\n' +
+'.method-num span:last-child{color:var(--muted);}\n' +
+'.method-title{font-family:var(--font-display);font-size:19px;font-weight:500;color:var(--ink);}\n' +
+'.method-desc{font-size:13px;line-height:1.68;color:var(--muted);}\n' +
+'/* ================= 05 · CONTACT 联络控制台 ================= */\n' +
+'.contact-panel{\n' +
+'  padding:clamp(34px, 5vw, 64px);border-radius:20px;\n' +
+'  border:1px solid var(--line-subtle);\n' +
+'  background:radial-gradient(ellipse 60% 70% at 85% 20%, var(--bloom-mid) 0%, transparent 72%), var(--surface-glass);\n' +
+'  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);\n' +
+'  display:flex;flex-direction:column;gap:22px;\n' +
+'}\n' +
+'.contact-heading{font-family:var(--font-display);font-size:clamp(30px, 4.2vw, 58px);font-weight:500;line-height:1.08;letter-spacing:-0.02em;color:var(--ink);max-width:16ch;}\n' +
+'.contact-sub{font-size:15px;line-height:1.68;color:var(--muted);max-width:54ch;}\n' +
+'.contact-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px;}\n' +
+'.contact-email-box{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 14px;border-radius:999px;border:1px solid var(--line-subtle);background:rgba(255,255,255,0.02);font-family:var(--font-mono);font-size:12px;color:var(--ink);}\n' +
+'.contact-meta{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:20px;margin-top:6px;border-top:1px solid var(--line-subtle);font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.16em;color:var(--muted);}\n' +
+'.social-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}\n' +
+'.social-link{padding:4px 0;border-bottom:1px solid transparent;color:var(--ink-soft);transition:color 0.2s,border-color 0.2s;}\n' +
+'.social-link:hover{color:var(--accent);border-bottom-color:var(--accent);}\n' +
+'.site-footer{\n' +
+'  width:min(1280px,100%);margin:0 auto;\n' +
+'  padding:0 clamp(22px, 5.5vw, 82px) clamp(28px, 4vw, 46px);\n' +
+'  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;\n' +
+'  font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;color:var(--muted);\n' +
+'}\n' +
+'/* ================= Dossier & Human Specs Modals ================= */\n' +
+'.hud-modal{\n' +
+'  position:fixed;inset:0;z-index:120;\n' +
+'  display:none;align-items:center;justify-content:center;\n' +
+'  padding:20px;background:rgba(6,6,8,0.82);\n' +
+'  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);\n' +
+'}\n' +
+'.hud-modal.is-open{display:flex;}\n' +
+'.dossier-dialog{\n' +
+'  width:min(840px, 100%);max-height:min(88vh, 860px);overflow-y:auto;\n' +
+'  border-radius:18px;border:1px solid var(--line-subtle);\n' +
+'  background:var(--surface);box-shadow:0 32px 90px rgba(0,0,0,0.65);\n' +
+'  display:flex;flex-direction:column;\n' +
+'}\n' +
+'.specs-dialog{\n' +
+'  width:min(460px, 100%);padding:26px;\n' +
+'  border-radius:16px;border:1px solid var(--line);\n' +
+'  background:var(--surface-strong);box-shadow:0 32px 80px rgba(0,0,0,0.68);\n' +
+'  display:flex;flex-direction:column;gap:16px;\n' +
+'}\n' +
+'.specs-grid{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px;}\n' +
+'.spec-item{padding:12px;border-radius:10px;border:1px solid var(--line-subtle);background:rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:4px;}\n' +
+'.spec-item span:first-child{font-family:var(--font-mono);font-size:9px;letter-spacing:0.2em;color:var(--muted);}\n' +
+'.spec-item span:last-child{font-size:13px;color:var(--ink);}\n' +
+'.dossier-hero{position:relative;aspect-ratio:16/9;background:#0D0D10;border-bottom:1px solid var(--line-subtle);}\n' +
+'.dossier-hero img{width:100%;height:100%;object-fit:cover;}\n' +
+'.dossier-close{\n' +
+'  position:absolute;top:14px;right:14px;\n' +
+'  padding:6px 12px;border-radius:999px;\n' +
+'  border:1px solid rgba(255,255,255,0.22);background:rgba(11,11,13,0.72);\n' +
+'  color:#F6F2EF;font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.16em;\n' +
+'  cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);\n' +
+'}\n' +
+'.dossier-close:hover{border-color:var(--accent);color:var(--accent);}\n' +
+'.dossier-content{padding:24px clamp(18px,3vw,30px) 28px;display:flex;flex-direction:column;gap:16px;}\n' +
+'.dossier-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;color:var(--accent);}\n' +
+'.dossier-title{font-family:var(--font-display);font-size:clamp(24px, 3vw, 36px);font-weight:500;color:var(--ink);line-height:1.15;}\n' +
+'.dossier-grid{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:14px;}\n' +
+'.dossier-box{padding:14px;border-radius:10px;border:1px solid var(--line-subtle);background:rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:6px;}\n' +
+'.dossier-box h4{font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.2em;color:var(--accent);text-transform:uppercase;}\n' +
+'.dossier-box p{font-size:13px;line-height:1.68;color:var(--ink-soft);}\n' +
+'/* ================= Toast & 十字准星光标 ================= */\n' +
+'.hud-toast{\n' +
+'  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(14px);\n' +
+'  z-index:160;padding:8px 16px;border-radius:999px;\n' +
+'  border:1px solid var(--line);background:var(--surface-strong);\n' +
+'  font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;color:var(--ink);\n' +
+'  opacity:0;pointer-events:none;transition:all 0.25s var(--ease-out);\n' +
+'}\n' +
+'.hud-toast.is-show{opacity:1;transform:translateX(-50%) translateY(0);}\n' +
+'.hud-cursor{display:none;}\n' +
+'@media (hover:hover) and (pointer:fine){\n' +
+'  .hud-cursor{\n' +
+'    position:fixed;top:0;left:0;z-index:200;pointer-events:none;\n' +
+'    display:block;width:28px;height:28px;margin:-14px 0 0 -14px;\n' +
+'    border-radius:999px;border:1px solid var(--accent);\n' +
+'    opacity:0;transition:width 0.2s,height 0.2s,margin 0.2s,opacity 0.2s,background 0.2s;\n' +
+'  }\n' +
+'  .hud-cursor.is-visible{opacity:0.55;}\n' +
+'  .hud-cursor.is-hover{width:42px;height:42px;margin:-21px 0 0 -21px;background:var(--accent-soft);opacity:0.88;}\n' +
+'  .hud-cursor-dot{position:absolute;top:50%;left:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:999px;background:var(--accent);}\n' +
+'  .hud-cursor-deg{position:absolute;left:100%;top:-9px;margin-left:7px;white-space:nowrap;font-family:var(--font-mono);font-size:8.5px;letter-spacing:0.12em;color:var(--accent);}\n' +
+'}\n' +
+'/* ================= Responsive ================= */\n' +
+'@media (max-width:1100px){\n' +
+'  .missions-grid{grid-template-columns:repeat(2, minmax(0, 1fr));}\n' +
+'  .method-grid{grid-template-columns:repeat(2, minmax(0, 1fr));}\n' +
+'}\n' +
+'@media (max-width:940px){\n' +
+'  .chapter-rail,.intro-rail-label,.ambient-frame-line{display:none;}\n' +
+'  .hero-stage{grid-template-columns:1fr;text-align:center;padding-right:0;gap:24px;}\n' +
+'  .hero-copy{align-items:center;text-align:center;}\n' +
+'  .hero-bust-wrap{width:min(280px, 72vw);}\n' +
+'  .tl-row{grid-template-columns:1fr;gap:10px;}\n' +
+'  .stack-grid{grid-template-columns:1fr;}\n' +
+'}\n' +
+'@media (max-width:680px){\n' +
+'  .hud-topbar{padding:16px 16px;}\n' +
+'  .avail-role-suffix{display:none;}\n' +
+'  .avail-inline{font-size:9px;letter-spacing:0.14em;max-width:44vw;}\n' +
+'  .hud-controls{gap:6px;}\n' +
+'  .pill-toggle{width:40px;height:22px;}\n' +
+'  .pill-knob{width:16px;height:16px;}\n' +
+'  .pill-toggle[data-pos="right"] .pill-knob{transform:translateX(18px);}\n' +
+'  .hero{padding:76px 20px 22px;}\n' +
+'  .hero-h1{font-size:clamp(42px, 12vw, 62px);}\n' +
+'  .hero-tagline{font-size:clamp(19px, 5.2vw, 26px);}\n' +
+'  .hero-bust-wrap{width:min(250px, 68vw);}\n' +
+'  .missions-grid,.method-grid,.dossier-grid,.specs-grid{grid-template-columns:1fr;}\n' +
+'}\n' +
+'@media (prefers-reduced-motion:reduce){\n' +
+'  .reticle-outer-spin,.reticle-inner-spin{animation:none !important;}\n' +
+'}\n' +
+'</style>\n' +
+'</head>\n' +
+'<body class="intro-locked">\n' +
+'<div class="ambient-bg" aria-hidden="true"></div>\n' +
+'<div class="ambient-frame-line" aria-hidden="true"></div>\n' +
+'<div class="ambient-noise" aria-hidden="true"></div>\n' +
+'\n' +
+'<!-- 精密机械光圈开场遮罩（长按蓄力加速，2.35s 自动解锁进入 Hero，支持跳过与重播） -->\n' +
+'<div class="intro-overlay" id="intro-overlay" role="dialog" aria-label="Precision Intro">\n' +
+'  <div class="intro-brand" id="intro-monogram">' + escHtml(d.monogram || "LX") + '</div>\n' +
+'  <div class="intro-rail-label">INTRO</div>\n' +
+'  <div class="intro-core">\n' +
+'    <div class="reticle-wrap">\n' +
+'      <svg class="reticle-svg" viewBox="0 0 400 400" aria-hidden="true">\n' +
+'        <g class="reticle-outer-spin">' + reticleTicks +
+'          <circle cx="200" cy="200" r="146" fill="none" stroke="currentColor" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="4 6"/>' +
+'        </g>\n' +
+'        <line x1="200" y1="6" x2="200" y2="34" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.2"/>\n' +
+'        <line x1="200" y1="366" x2="200" y2="394" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.2"/>\n' +
+'        <line x1="6" y1="200" x2="34" y2="200" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.2"/>\n' +
+'        <line x1="366" y1="200" x2="394" y2="200" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.2"/>\n' +
+'        <g class="reticle-inner-spin">' +
+'          <circle cx="200" cy="200" r="126" fill="none" stroke="currentColor" stroke-opacity="0.65" stroke-width="1.25"/>' +
+          bladeRects +
+'          <circle cx="200" cy="200" r="96" fill="none" stroke="currentColor" stroke-opacity="0.58" stroke-width="1.15"/>' +
+          rivetDots +
+'        </g>\n' +
+'        <circle cx="200" cy="200" r="44" fill="none" stroke="currentColor" stroke-opacity="0.90" stroke-width="1.6"/>\n' +
+'        <circle cx="200" cy="200" r="36" fill="none" stroke="currentColor" stroke-opacity="0.42" stroke-width="1"/>\n' +
+'        <circle class="reticle-progress" id="reticle-progress" cx="200" cy="200" r="184" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="1156.11" stroke-dashoffset="1156.11"/>\n' +
+'      </svg>\n' +
+'    </div>\n' +
+'    <div>\n' +
+'      <div class="intro-prompt" id="intro-prompt">' + escHtml(d.introPrompt || "HOLD ANYWHERE") + '</div>\n' +
+'      <div class="intro-subprompt" id="intro-subprompt">000°</div>\n' +
+'    </div>\n' +
+'  </div>\n' +
+'  <button type="button" class="intro-skip" id="btn-skip-intro">' + escHtml(d.skipLabel || "SKIP INTRO") + '</button>\n' +
+'</div>\n' +
+'\n' +
+'<!-- 顶部极简栏（左上无框微字 + 右上严格 3 枚等大暗底白圆开关） -->\n' +
+'<header class="hud-topbar">\n' +
+'  <a href="#contact" class="hud-left" aria-label="Availability">\n' +
+'    <span class="mono-badge" id="hud-monogram">' + escHtml(d.monogram || "LX") + '</span>\n' +
+'    <span class="avail-inline">\n' +
+'      <span class="avail-dot" aria-hidden="true"></span>\n' +
+'      <span id="hud-avail-short">' + escHtml(d.availabilityShort || "AVAILABLE") + '</span>\n' +
+'      <span class="avail-role-suffix" id="hud-avail-suffix">' + escHtml(d.availabilitySuffix || "— FREELANCE CREATIVE DEVELOPER") + '</span>\n' +
+'    </span>\n' +
+'  </a>\n' +
+'  <div class="hud-controls">\n' +
+'    <button type="button" class="pill-toggle" id="btn-lang-toggle" data-pos="left" aria-label="Switch language">\n' +
+'      <span class="pill-knob" id="lang-knob">EN</span>\n' +
+'    </button>\n' +
+'    <button type="button" class="pill-toggle" id="btn-sound-toggle" data-pos="left" aria-pressed="true" aria-label="Toggle sound">\n' +
+'      <span class="pill-knob">\n' +
+'        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>\n' +
+'      </span>\n' +
+'    </button>\n' +
+'    <button type="button" class="pill-toggle" id="btn-theme-toggle" data-pos="left" aria-pressed="false" aria-label="Switch theme">\n' +
+'      <span class="pill-knob">\n' +
+'        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>\n' +
+'      </span>\n' +
+'    </button>\n' +
+'  </div>\n' +
+'</header>\n' +
+'\n' +
+'<!-- 右侧垂直章节标尺 -->\n' +
+'<nav class="chapter-rail" id="chapter-rail" aria-label="Section Chapters"></nav>\n' +
+'\n' +
+'<main class="site-shell">\n' +
+'  <!-- 00 · HERO（1:1 电影感非对称构图：左发光几何标题 + 右 3D 粒子点云雕像） -->\n' +
+'  <section class="hero" id="start" data-chapter="start">\n' +
+'    <div class="hero-stage">\n' +
+'      <div class="hero-copy">\n' +
+'        <div class="hero-eyebrow" id="hero-eyebrow"></div>\n' +
+'        <h1 class="hero-h1">\n' +
+'          <span class="hero-h1-line" id="hero-name-1"></span>\n' +
+'          <span class="hero-h1-line" id="hero-name-2"></span>\n' +
+'        </h1>\n' +
+'        <p class="hero-tagline">\n' +
+'          <span class="hero-tagline-line1" id="hero-tagline"></span>\n' +
+'          <span class="hero-tagline-accent" id="hero-tagline-accent"></span>\n' +
+'        </p>\n' +
+'      </div>\n' +
+'      <div class="hero-bust-col">\n' +
+'        <div class="hero-bust-wrap">\n' +
+'          <canvas id="hero-bust-canvas"></canvas>\n' +
+'        </div>\n' +
+'        <button type="button" class="human-specs-btn" id="btn-human-specs">HUMAN SPECS</button>\n' +
+'      </div>\n' +
+'    </div>\n' +
+'    <div class="hero-foot">\n' +
+'      <span id="hero-location"></span>\n' +
+'      <a href="#work" class="scroll-cue" id="hero-scroll-cue"></a>\n' +
+'    </div>\n' +
+'  </section>\n' +
+'\n' +
+'  <div class="section-rule"></div>\n' +
+'\n' +
+'  <!-- 01 · WORK -->\n' +
+'  <section class="section-wrap" id="work" data-chapter="work">\n' +
+'    <div class="section-head-row">\n' +
+'      <div class="section-head">\n' +
+'        <div class="section-eyebrow"><span class="ey-num">01</span><span class="ey-line"></span><span id="work-eyebrow-label"></span></div>\n' +
+'        <h2 class="section-title" id="work-heading"></h2>\n' +
+'        <p class="section-sub" id="work-subtitle"></p>\n' +
+'      </div>\n' +
+'      <button type="button" class="hud-btn" id="work-btn-replay"></button>\n' +
+'    </div>\n' +
+'    <div class="work-toolbar">\n' +
+'      <div class="filter-pills" id="filter-pills"></div>\n' +
+'      <div class="work-counter" id="work-counter"></div>\n' +
+'    </div>\n' +
+'    <div class="missions-grid" id="missions-grid"></div>\n' +
+'  </section>\n' +
+'\n' +
+'  <div class="section-rule"></div>\n' +
+'\n' +
+'  <!-- 02 · EXPERIENCE -->\n' +
+'  <section class="section-wrap" id="experience" data-chapter="experience">\n' +
+'    <div class="section-head" style="margin-bottom:clamp(32px,4vw,48px);">\n' +
+'      <div class="section-eyebrow"><span class="ey-num">02</span><span class="ey-line"></span><span id="exp-eyebrow-label"></span></div>\n' +
+'      <h2 class="section-title" id="exp-heading"></h2>\n' +
+'      <p class="section-sub" id="exp-subtitle"></p>\n' +
+'    </div>\n' +
+'    <div class="timeline" id="exp-timeline"></div>\n' +
+'  </section>\n' +
+'\n' +
+'  <div class="section-rule"></div>\n' +
+'\n' +
+'  <!-- 03 · STACK -->\n' +
+'  <section class="section-wrap" id="stack" data-chapter="stack">\n' +
+'    <div class="section-head" style="margin-bottom:clamp(32px,4vw,48px);">\n' +
+'      <div class="section-eyebrow"><span class="ey-num">03</span><span class="ey-line"></span><span id="stack-eyebrow-label"></span></div>\n' +
+'      <h2 class="section-title" id="stack-heading"></h2>\n' +
+'      <p class="section-sub" id="stack-subtitle"></p>\n' +
+'    </div>\n' +
+'    <div class="stack-grid" id="stack-grid"></div>\n' +
+'  </section>\n' +
+'\n' +
+'  <div class="section-rule"></div>\n' +
+'\n' +
+'  <!-- 04 · METHOD -->\n' +
+'  <section class="section-wrap" id="method" data-chapter="method">\n' +
+'    <div class="section-head" style="margin-bottom:clamp(32px,4vw,48px);">\n' +
+'      <div class="section-eyebrow"><span class="ey-num">04</span><span class="ey-line"></span><span id="method-eyebrow-label"></span></div>\n' +
+'      <h2 class="section-title" id="method-heading"></h2>\n' +
+'      <p class="section-sub" id="method-subtitle"></p>\n' +
+'    </div>\n' +
+'    <div class="method-grid" id="method-grid"></div>\n' +
+'  </section>\n' +
+'\n' +
+'  <div class="section-rule"></div>\n' +
+'\n' +
+'  <!-- 05 · CONTACT -->\n' +
+'  <section class="section-wrap" id="contact" data-chapter="contact">\n' +
+'    <div class="contact-panel">\n' +
+'      <div class="section-eyebrow"><span class="ey-num">05</span><span class="ey-line"></span><span id="contact-eyebrow-label"></span></div>\n' +
+'      <h2 class="contact-heading" id="contact-heading"></h2>\n' +
+'      <p class="contact-sub" id="contact-subheading"></p>\n' +
+'      <div class="contact-row">\n' +
+'        <div class="contact-email-box">\n' +
+'          <span id="contact-email"></span>\n' +
+'          <button type="button" class="mini-btn wire" id="btn-copy-email"></button>\n' +
+'        </div>\n' +
+'        <a class="hud-btn accent-wire" id="contact-mailto" href="#">SEND BRIEF →</a>\n' +
+'      </div>\n' +
+'      <div class="contact-meta">\n' +
+'        <span id="contact-location"></span>\n' +
+'        <div class="social-links" id="contact-socials"></div>\n' +
+'      </div>\n' +
+'    </div>\n' +
+'  </section>\n' +
+'</main>\n' +
+'\n' +
+'<footer class="site-footer">\n' +
+'  <span id="footer-copyright"></span>\n' +
+'  <button type="button" class="mini-btn" id="footer-btn-replay"></button>\n' +
+'</footer>\n' +
+'\n' +
+'<!-- 人物规格弹窗（点击点云下方 • HUMAN SPECS 开启） -->\n' +
+'<div class="hud-modal" id="specs-modal" role="dialog" aria-modal="true" aria-label="Human Specs">\n' +
+'  <div class="specs-dialog">\n' +
+'    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">\n' +
+'      <span class="section-eyebrow" style="margin:0;"><span class="ey-num">00</span><span class="ey-line"></span><span>HUMAN SPECS</span></span>\n' +
+'      <button type="button" class="mini-btn" id="btn-close-specs">ESC</button>\n' +
+'    </div>\n' +
+'    <div class="specs-grid" id="specs-modal-grid"></div>\n' +
+'  </div>\n' +
+'</div>\n' +
+'\n' +
+'<!-- 工程档案弹窗 -->\n' +
+'<div class="hud-modal" id="dossier-modal" role="dialog" aria-modal="true" aria-label="Mission Dossier">\n' +
+'  <div class="dossier-dialog">\n' +
+'    <div class="dossier-hero">\n' +
+'      <img id="dossier-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="">\n' +
+'      <button type="button" class="dossier-close" id="btn-close-dossier">CLOSE [ESC]</button>\n' +
+'    </div>\n' +
+'    <div class="dossier-content">\n' +
+'      <div class="dossier-meta"><span id="dossier-code"></span><span id="dossier-status"></span></div>\n' +
+'      <h3 class="dossier-title" id="dossier-title"></h3>\n' +
+'      <p class="section-sub" id="dossier-summary"></p>\n' +
+'      <div class="dossier-grid">\n' +
+'        <div class="dossier-box"><h4>PROBLEM</h4><p id="dossier-problem"></p></div>\n' +
+'        <div class="dossier-box"><h4>SOLUTION</h4><p id="dossier-solution"></p></div>\n' +
+'      </div>\n' +
+'      <div class="dossier-box" id="dossier-outcome-wrap"><h4>OUTCOME</h4><p id="dossier-outcome"></p></div>\n' +
+'      <div class="stack-chips" id="dossier-stack"></div>\n' +
+'      <div style="display:flex;gap:10px;flex-wrap:wrap;" id="dossier-links"></div>\n' +
+'    </div>\n' +
+'  </div>\n' +
+'</div>\n' +
+'\n' +
+'<div class="hud-toast" id="hud-toast" role="status" aria-live="polite"></div>\n' +
+'<div class="hud-cursor" id="hud-cursor" aria-hidden="true"><span class="hud-cursor-dot"></span><span class="hud-cursor-deg" id="hud-cursor-deg">000°</span></div>\n' +
+'\n' +
+'<script>\n' +
+'/* ================= 个人数据区（SITE_DATA） ================= */\n' +
+'window.__SITE_DATA = ' + safeDataStr + ';\n' +
+'window.__THEMES = ' + safeThemesStr + ';\n' +
+'\n' +
+'(function(){\n' +
+'  var STATE = window.__SITE_DATA || {};\n' +
+'  var THEMES = window.__THEMES || {};\n' +
+'  var THEME_ORDER = ["obsidian-ember", "orbital-cyan", "daylight-blueprint"];\n' +
+'  var activeFilter = "ALL";\n' +
+'  var flippedCodes = {};\n' +
+'  var langMode = "EN";\n' +
+'  var soundEnabled = true;\n' +
+'  var audioCtx = null;\n' +
+'  var turbineOsc = null;\n' +
+'  var turbineGain = null;\n' +
+'  var toastTimer = null;\n' +
+'\n' +
+'  function esc(v){\n' +
+'    return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\\x27/g,"&#39;");\n' +
+'  }\n' +
+'  function safeUrl(u){\n' +
+'    var s = String(u || "").trim();\n' +
+'    return /^(https?:|mailto:|tel:|#)/i.test(s) ? s : "";\n' +
+'  }\n' +
+'  function byId(id){ return document.getElementById(id); }\n' +
+'  function showToast(msg){\n' +
+'    var el = byId("hud-toast");\n' +
+'    if(!el) return;\n' +
+'    el.textContent = msg;\n' +
+'    el.classList.add("is-show");\n' +
+'    clearTimeout(toastTimer);\n' +
+'    toastTimer = setTimeout(function(){ el.classList.remove("is-show"); }, 2200);\n' +
+'  }\n' +
+'\n' +
+'  /* ---------- Web Audio 机械微声效 ---------- */\n' +
+'  function ensureAudio(){\n' +
+'    if(!soundEnabled) return null;\n' +
+'    try{\n' +
+'      if(!audioCtx){\n' +
+'        var AC = window.AudioContext || window.webkitAudioContext;\n' +
+'        if(AC) audioCtx = new AC();\n' +
+'      }\n' +
+'      if(audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function(){});\n' +
+'      return audioCtx;\n' +
+'    }catch(e){ return null; }\n' +
+'  }\n' +
+'  function playTick(freq, dur, vol){\n' +
+'    var ctx = ensureAudio();\n' +
+'    if(!ctx) return;\n' +
+'    try{\n' +
+'      var osc = ctx.createOscillator();\n' +
+'      var gain = ctx.createGain();\n' +
+'      osc.type = "triangle";\n' +
+'      osc.frequency.setValueAtTime(freq || 780, ctx.currentTime);\n' +
+'      osc.frequency.exponentialRampToValueAtTime((freq || 780) * 0.45, ctx.currentTime + (dur || 0.045));\n' +
+'      gain.gain.setValueAtTime(vol || 0.045, ctx.currentTime);\n' +
+'      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (dur || 0.045));\n' +
+'      osc.connect(gain); gain.connect(ctx.destination);\n' +
+'      osc.start(); osc.stop(ctx.currentTime + (dur || 0.05));\n' +
+'    }catch(e){}\n' +
+'  }\n' +
+'  function setTurbineHum(active, progress){\n' +
+'    if(!soundEnabled || !active){\n' +
+'      if(turbineGain && audioCtx){\n' +
+'        try{ turbineGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08); }catch(e){}\n' +
+'      }\n' +
+'      return;\n' +
+'    }\n' +
+'    var ctx = ensureAudio();\n' +
+'    if(!ctx) return;\n' +
+'    try{\n' +
+'      if(!turbineOsc){\n' +
+'        turbineOsc = ctx.createOscillator();\n' +
+'        turbineGain = ctx.createGain();\n' +
+'        turbineOsc.type = "sawtooth";\n' +
+'        var filt = ctx.createBiquadFilter();\n' +
+'        filt.type = "lowpass"; filt.frequency.value = 300;\n' +
+'        turbineGain.gain.value = 0.0001;\n' +
+'        turbineOsc.connect(filt); filt.connect(turbineGain); turbineGain.connect(ctx.destination);\n' +
+'        turbineOsc.start();\n' +
+'      }\n' +
+'      turbineOsc.frequency.setTargetAtTime(70 + progress * 135, ctx.currentTime, 0.06);\n' +
+'      turbineGain.gain.setTargetAtTime(0.028, ctx.currentTime, 0.08);\n' +
+'    }catch(e){}\n' +
+'  }\n' +
+'\n' +
+'  /* ---------- 主题切换 ---------- */\n' +
+'  function applyTheme(key){\n' +
+'    var tKey = THEMES[key] ? key : "obsidian-ember";\n' +
+'    STATE.theme = tKey;\n' +
+'    document.documentElement.setAttribute("data-theme", tKey);\n' +
+'    var tBtn = byId("btn-theme-toggle");\n' +
+'    if(tBtn){\n' +
+'      tBtn.setAttribute("data-pos", tKey === "daylight-blueprint" ? "right" : "left");\n' +
+'      tBtn.setAttribute("aria-pressed", tKey === "daylight-blueprint" ? "true" : "false");\n' +
+'    }\n' +
+'  }\n' +
+'\n' +
+'  /* ---------- 高精度 3D 发光橙白粒子点云雕像 (~3600 粒子 + 法线光照 + Fresnel 边缘辉光) ---------- */\n' +
+'  var bustRaf = 0;\n' +
+'  var bustPoints = [];\n' +
+'  var pointerX = 0, pointerY = 0;\n' +
+'  var targetYaw = 0, currentYaw = -0.22;\n' +
+'  var targetPitch = 0, currentPitch = 0.04;\n' +
+'\n' +
+'  function seededRand(seed){\n' +
+'    var s = seed % 2147483647;\n' +
+'    if(s <= 0) s += 2147483646;\n' +
+'    return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };\n' +
+'  }\n' +
+'\n' +
+'  function buildBustPointCloud(){\n' +
+'    var rnd = seededRand(20261228);\n' +
+'    var pts = [];\n' +
+'    function gauss(x, mu, sig){ var d = (x - mu) / sig; return Math.exp(-0.5 * d * d); }\n' +
+'\n' +
+'    // Parametric sculpted 3D human head + hair crest + ears + tapered neck\n' +
+'    function pushSurf(x, y, z, nx, ny, nz, weight, feature){\n' +
+'      var nl = Math.hypot(nx, ny, nz) || 1;\n' +
+'      pts.push({\n' +
+'        x: x, y: y, z: z,\n' +
+'        nx: nx / nl, ny: ny / nl, nz: nz / nl,\n' +
+'        w: weight || 1,\n' +
+'        f: feature || 0,\n' +
+'        ph: rnd() * Math.PI * 2,\n' +
+'        sz: 0.62 + rnd() * 0.92\n' +
+'      });\n' +
+'    }\n' +
+'\n' +
+'    // 1) Main sculpted head & cranium (~2950 points)\n' +
+'    for(var i = 0; i < 2950; i++){\n' +
+'      var u = rnd();\n' +
+'      var v = rnd();\n' +
+'      var theta = u * Math.PI * 2; // azimuth around Y\n' +
+'      var phi = Math.acos(2 * v - 1); // 0 = crown, PI = chin/base\n' +
+'      var sy = Math.cos(phi);\n' +
+'      var sr = Math.sin(phi);\n' +
+'      var sx = sr * Math.sin(theta);\n' +
+'      var sz = sr * Math.cos(theta); // +Z = front face\n' +
+'\n' +
+'      // Sculpt anatomical proportions\n' +
+'      var rx = 0.78;\n' +
+'      var ry = 1.06;\n' +
+'      var rz = 0.89;\n' +
+'\n' +
+'      // Taper jaw smoothly below equator\n' +
+'      if(sy < 0){\n' +
+'        var jt = -sy;\n' +
+'        var jawTaper = 1 - 0.34 * Math.pow(jt, 1.35);\n' +
+'        rx *= jawTaper;\n' +
+'        // Chin projects slightly forward on +Z\n' +
+'        if(sz > 0) rz *= (1 - 0.14 * jt + 0.08 * gauss(sy, -0.78, 0.22) * gauss(sx, 0, 0.35));\n' +
+'        else rz *= (1 - 0.38 * Math.pow(jt, 1.25));\n' +
+'      }\n' +
+'      // Slight cranium fullness at upper back (-Z, +Y)\n' +
+'      if(sy > 0.1 && sz < 0){\n' +
+'        rz *= (1 + 0.12 * gauss(sy, 0.48, 0.38));\n' +
+'        ry *= (1 + 0.04 * gauss(sz, -0.5, 0.4));\n' +
+'      }\n' +
+'      // Hair volume crest sweeping slightly up & forward at crown\n' +
+'      var hairMask = 0;\n' +
+'      if(sy > 0.46){\n' +
+'        var hTop = Math.pow((sy - 0.46) / 0.54, 0.9);\n' +
+'        var frontSweep = Math.max(0, sz) * 0.16;\n' +
+'        var crownRidge = Math.exp(-Math.pow(sx * 1.6, 2)) * 0.09;\n' +
+'        var jitterH = (rnd() - 0.35) * 0.09;\n' +
+'        var lift = hTop * (0.14 + frontSweep + crownRidge + jitterH);\n' +
+'        ry += lift * 0.85;\n' +
+'        rz += lift * (sz > 0 ? 0.35 : 0.18);\n' +
+'        hairMask = hTop;\n' +
+'      }\n' +
+'      // Facial sculpting on front (+Z)\n' +
+'      var faceAdd = 0;\n' +
+'      if(sz > 0.15){\n' +
+'        var fMask = Math.min(1, (sz - 0.15) / 0.65);\n' +
+'        // Brow ridge\n' +
+'        faceAdd += 0.065 * fMask * gauss(sy, 0.20, 0.09) * gauss(sx, 0, 0.48);\n' +
+'        // Recessed eye sockets\n' +
+'        var eyeL = gauss(sx, -0.30, 0.13) * gauss(sy, 0.06, 0.085);\n' +
+'        var eyeR = gauss(sx, 0.30, 0.13) * gauss(sy, 0.06, 0.085);\n' +
+'        faceAdd -= 0.095 * fMask * (eyeL + eyeR);\n' +
+'        // Defined cheekbones\n' +
+'        var ckL = gauss(sx, -0.44, 0.16) * gauss(sy, -0.10, 0.12);\n' +
+'        var ckR = gauss(sx, 0.44, 0.16) * gauss(sy, -0.10, 0.12);\n' +
+'        faceAdd += 0.055 * fMask * (ckL + ckR);\n' +
+'        // Prominent nose bridge & tip\n' +
+'        var noseBridge = gauss(sx, 0, 0.095) * gauss(sy, -0.05, 0.20) * (1 - 0.45 * Math.max(0, sy - 0.05));\n' +
+'        var noseTip = gauss(sx, 0, 0.105) * gauss(sy, -0.22, 0.075);\n' +
+'        faceAdd += (0.145 * noseBridge + 0.135 * noseTip) * fMask;\n' +
+'        // Upper & lower lips\n' +
+'        var mouth = gauss(sx, 0, 0.22) * (0.048 * gauss(sy, -0.44, 0.045) + 0.042 * gauss(sy, -0.54, 0.05) - 0.032 * gauss(sy, -0.49, 0.025));\n' +
+'        faceAdd += mouth * fMask;\n' +
+'        // Chin button\n' +
+'        faceAdd += 0.06 * fMask * gauss(sx, 0, 0.20) * gauss(sy, -0.78, 0.11);\n' +
+'        // Slightly flatter temples\n' +
+'        faceAdd -= 0.04 * fMask * (gauss(sx, -0.74, 0.16) + gauss(sx, 0.74, 0.16)) * gauss(sy, 0.24, 0.22);\n' +
+'      }\n' +
+'      // Subtle lidar scan micro-noise so points form organic velvet texture\n' +
+'      var micro = (rnd() - 0.5) * 0.022;\n' +
+'      var px = sx * rx + micro;\n' +
+'      var py = sy * ry + 0.16 + micro * 0.6;\n' +
+'      var pz = sz * rz + faceAdd + micro;\n' +
+'      // Approximate normal (enhanced along facial Z curvature)\n' +
+'      var nx = sx / rx;\n' +
+'      var ny = sy / ry;\n' +
+'      var nz = sz / rz + faceAdd * 2.2;\n' +
+'      var feature = (sz > 0.2 ? 0.5 : 0) + (hairMask * 0.55) + (faceAdd > 0.06 ? 0.45 : 0);\n' +
+'      pushSurf(px, py, pz, nx, ny, nz, 0.9 + rnd() * 0.35, feature);\n' +
+'    }\n' +
+'\n' +
+'    // 2) Sculpted ears (left & right)\n' +
+'    [-1, 1].forEach(function(side){\n' +
+'      for(var e = 0; e < 110; e++){\n' +
+'        var a = rnd() * Math.PI * 2;\n' +
+'        var er = 0.09 + rnd() * 0.07;\n' +
+'        var ex = side * (0.76 + er * 0.55 * Math.cos(a));\n' +
+'        var ey = 0.06 + Math.sin(a) * 0.22;\n' +
+'        var ez = -0.10 + Math.cos(a) * 0.11;\n' +
+'        pushSurf(ex, ey, ez, side * 0.9, Math.sin(a) * 0.2, Math.cos(a) * 0.3, 1.0, 0.6);\n' +
+'      }\n' +
+'    });\n' +
+'\n' +
+'    // 3) Tapered neck fading gently into darkness (~440 points)\n' +
+'    for(var n = 0; n < 440; n++){\n' +
+'      var nt = rnd(); // 0 = under jaw, 1 = collarbone fade\n' +
+'      var na = rnd() * Math.PI * 2;\n' +
+'      var nradX = 0.42 + 0.14 * Math.pow(nt, 1.4);\n' +
+'      var nradZ = 0.40 + 0.11 * Math.pow(nt, 1.2);\n' +
+'      var nx0 = Math.sin(na) * nradX + (rnd() - 0.5) * 0.02;\n' +
+'      var ny0 = -0.68 - nt * 0.58;\n' +
+'      var nz0 = Math.cos(na) * nradZ - 0.12 + (rnd() - 0.5) * 0.02;\n' +
+'      var fadeW = Math.max(0.15, 1 - nt * 0.78);\n' +
+'      pushSurf(nx0, ny0, nz0, Math.sin(na), -0.1, Math.cos(na), fadeW, 0.2);\n' +
+'    }\n' +
+'\n' +
+'    // 4) Extra crisp jawline / facial rim sparkles for unmistakable profile\n' +
+'    for(var r = 0; r < 140; r++){\n' +
+'      var rt = (rnd() - 0.5) * 2; // -1..1\n' +
+'      var ang = rt * 1.15;\n' +
+'      var jx = Math.sin(ang) * 0.64;\n' +
+'      var jy = -0.64 + Math.abs(rt) * 0.36 + (rnd() - 0.5) * 0.03;\n' +
+'      var jz = Math.cos(ang) * 0.68;\n' +
+'      pushSurf(jx, jy, jz, Math.sin(ang), -0.45, Math.cos(ang), 1.15, 0.85);\n' +
+'    }\n' +
+'    return pts;\n' +
+'  }\n' +
+'\n' +
+'  function initBustCanvas(){\n' +
+'    var canvas = byId("hero-bust-canvas");\n' +
+'    if(!canvas) return;\n' +
+'    var ctx = canvas.getContext("2d");\n' +
+'    if(!ctx) return;\n' +
+'    bustPoints = buildBustPointCloud();\n' +
+'    var w = 400, h = 460;\n' +
+'    var dpr = Math.min(window.devicePixelRatio || 1, 2);\n' +
+'    canvas.width = w * dpr;\n' +
+'    canvas.height = h * dpr;\n' +
+'    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n' +
+'\n' +
+'    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;\n' +
+'    var tStart = performance.now();\n' +
+'    if(bustRaf) cancelAnimationFrame(bustRaf);\n' +
+'\n' +
+'    function frame(now){\n' +
+'      var elapsed = (now - tStart) * 0.001;\n' +
+'      var themeObj = THEMES[STATE.theme] || THEMES["obsidian-ember"];\n' +
+'      ctx.clearRect(0, 0, w, h);\n' +
+'\n' +
+'      // Subtle idle rotation + mouse 3D parallax (matches classic 3/4 view)\n' +
+'      var idleYaw = reduced ? -0.34 : (-0.34 + Math.sin(elapsed * 0.36) * 0.28);\n' +
+'      targetYaw = idleYaw + pointerX * 0.42;\n' +
+'      targetPitch = 0.05 + Math.sin(elapsed * 0.26) * 0.03 + pointerY * 0.16;\n' +
+'      currentYaw += (targetYaw - currentYaw) * 0.06;\n' +
+'      currentPitch += (targetPitch - currentPitch) * 0.06;\n' +
+'\n' +
+'      var cy = Math.cos(currentYaw), sy = Math.sin(currentYaw);\n' +
+'      var cp = Math.cos(currentPitch), sp = Math.sin(currentPitch);\n' +
+'\n' +
+'      // Key light from upper-left-front (matching Hero headline glow!)\n' +
+'      var lx = -0.68, ly = 0.28, lz = 0.68;\n' +
+'      var scale = 152;\n' +
+'      var fov = 4.6;\n' +
+'      var cx = w * 0.50;\n' +
+'      var cyPos = h * 0.47;\n' +
+'\n' +
+'      // Soft internal volumetric glow behind bust\n' +
+'      var bgGlow = ctx.createRadialGradient(cx - 24, cyPos - 10, 12, cx, cyPos, 175);\n' +
+'      bgGlow.addColorStop(0, "rgba(" + themeObj.bustMid + ",0.10)");\n' +
+'      bgGlow.addColorStop(0.55, "rgba(" + themeObj.bustDark + ",0.05)");\n' +
+'      bgGlow.addColorStop(1, "rgba(" + themeObj.bustDark + ",0)");\n' +
+'      ctx.fillStyle = bgGlow;\n' +
+'      ctx.fillRect(0, 0, w, h);\n' +
+'\n' +
+'      var len = bustPoints.length;\n' +
+'      for(var i = 0; i < len; i++){\n' +
+'        var p = bustPoints[i];\n' +
+'        // Rotate around Y then X\n' +
+'        var rx = p.x * cy + p.z * sy;\n' +
+'        var rz1 = -p.x * sy + p.z * cy;\n' +
+'        var ry = p.y * cp - rz1 * sp;\n' +
+'        var rz = p.y * sp + rz1 * cp;\n' +
+'\n' +
+'        // Rotate normal\n' +
+'        var rnx = p.nx * cy + p.nz * sy;\n' +
+'        var rnz1 = -p.nx * sy + p.nz * cy;\n' +
+'        var rny = p.ny * cp - rnz1 * sp;\n' +
+'        var rnz = p.ny * sp + rnz1 * cp;\n' +
+'\n' +
+'        var depth = fov / (fov - rz);\n' +
+'        var sx = cx + rx * scale * depth;\n' +
+'        var sy2 = cyPos - ry * scale * depth;\n' +
+'\n' +
+'        // Lighting: diffuse + strong Fresnel grazing rim + faint shimmer sweep\n' +
+'        var diff = Math.max(0, rnx * lx + rny * ly + rnz * lz);\n' +
+'        var fresnel = Math.pow(1 - Math.min(1, Math.abs(rnz)), 2.0);\n' +
+'        var backDim = rnz < -0.15 ? 0.24 : 1.0;\n' +
+'        var shimmer = Math.sin(elapsed * 1.4 + p.ph) > 0.96 ? 0.35 : 0;\n' +
+'        var intensity = (0.18 + diff * 0.62 + fresnel * 0.72 + p.f * 0.14 + shimmer) * p.w * backDim;\n' +
+'        if(intensity < 0.08) continue;\n' +
+'\n' +
+'        var alpha = Math.min(0.96, intensity * 0.86);\n' +
+'        var col;\n' +
+'        if(intensity > 0.94 || shimmer > 0) col = themeObj.bustHot;\n' +
+'        else if(intensity > 0.48) col = themeObj.bustMid;\n' +
+'        else col = themeObj.bustDark;\n' +
+'\n' +
+'        var size = (p.sz * depth) * (intensity > 0.96 ? 1.15 : 0.92);\n' +
+'        ctx.fillStyle = "rgba(" + col + "," + alpha.toFixed(2) + ")";\n' +
+'        ctx.fillRect(sx - size * 0.5, sy2 - size * 0.5, size, size);\n' +
+'      }\n' +
+'\n' +
+'      bustRaf = requestAnimationFrame(frame);\n' +
+'    }\n' +
+'    bustRaf = requestAnimationFrame(frame);\n' +
+'  }\n' +
+'\n' +
+'  /* ---------- 渲染全站 ---------- */\n' +
+'  function renderChapters(){\n' +
+'    var rail = byId("chapter-rail");\n' +
+'    if(!rail) return;\n' +
+'    var chs = Array.isArray(STATE.chapters) && STATE.chapters.length ? STATE.chapters : [\n' +
+'      {id:"start",num:"00",label:"START"},{id:"work",num:"01",label:"WORK"},\n' +
+'      {id:"experience",num:"02",label:"EXPERIENCE"},{id:"stack",num:"03",label:"STACK"},\n' +
+'      {id:"method",num:"04",label:"METHOD"},{id:"contact",num:"05",label:"CONTACT"}\n' +
+'    ];\n' +
+'    rail.innerHTML = chs.map(function(c, idx){\n' +
+'      return "<button type=\\"button\\" class=\\"rail-item" + (idx === 0 ? " is-active" : "") + "\\" data-target=\\"" + esc(c.id) + "\\">" +\n' +
+'        "<span class=\\"rail-label\\">" + esc(c.num) + " · " + esc(c.label) + "</span>" +\n' +
+'        "<span class=\\"rail-dash\\"></span></button>";\n' +
+'    }).join("");\n' +
+'    Array.from(rail.querySelectorAll(".rail-item")).forEach(function(btn){\n' +
+'      btn.addEventListener("click", function(){\n' +
+'        var target = byId(btn.getAttribute("data-target"));\n' +
+'        if(target){ playTick(920, 0.04, 0.032); target.scrollIntoView({behavior:"smooth"}); }\n' +
+'      });\n' +
+'    });\n' +
+'  }\n' +
+'\n' +
+'  function getProjectDisciplines(p){\n' +
+'    var list = [];\n' +
+'    if(Array.isArray(p.disciplines) && p.disciplines.length) list = p.disciplines;\n' +
+'    else if(p.discipline) list = String(p.discipline).split(/[,/\\s]+/).filter(Boolean);\n' +
+'    return list.map(function(x){ return String(x).toUpperCase(); });\n' +
+'  }\n' +
+'\n' +
+'  function renderWorkSection(){\n' +
+'    var projects = Array.isArray(STATE.projects) ? STATE.projects : [];\n' +
+'    var pillsWrap = byId("filter-pills");\n' +
+'    var counterEl = byId("work-counter");\n' +
+'    var gridEl = byId("missions-grid");\n' +
+'    if(!pillsWrap || !gridEl) return;\n' +
+'\n' +
+'    var discList = Array.isArray(STATE.disciplines) && STATE.disciplines.length ? STATE.disciplines.slice() : ["ALL", "AI", "CREATIVE", "WEB", "SYSTEMS"];\n' +
+'    discList = discList.map(function(x){ return String(x).toUpperCase(); });\n' +
+'    if(discList.indexOf("ALL") === -1) discList.unshift("ALL");\n' +
+'    if(discList.indexOf(activeFilter) === -1) activeFilter = "ALL";\n' +
+'\n' +
+'    pillsWrap.innerHTML = discList.map(function(disc){\n' +
+'      var count = disc === "ALL" ? projects.length : projects.filter(function(p){ return getProjectDisciplines(p).indexOf(disc) !== -1; }).length;\n' +
+'      return "<button type=\\"button\\" class=\\"filter-pill" + (activeFilter === disc ? " is-active" : "") + "\\" data-disc=\\"" + esc(disc) + "\\">" +\n' +
+'        "<span>" + esc(disc) + "</span><span class=\\"cnt\\">" + count + "</span></button>";\n' +
+'    }).join("");\n' +
+'\n' +
+'    Array.from(pillsWrap.querySelectorAll(".filter-pill")).forEach(function(pill){\n' +
+'      pill.addEventListener("click", function(){\n' +
+'        activeFilter = pill.getAttribute("data-disc") || "ALL";\n' +
+'        playTick(840, 0.04, 0.03);\n' +
+'        renderWorkSection();\n' +
+'      });\n' +
+'    });\n' +
+'\n' +
+'    var filtered = activeFilter === "ALL" ? projects : projects.filter(function(p){ return getProjectDisciplines(p).indexOf(activeFilter) !== -1; });\n' +
+'    if(counterEl){\n' +
+'      counterEl.innerHTML = "<strong>" + String(filtered.length).padStart(2, "0") + "</strong> OF " + String(projects.length).padStart(2, "0");\n' +
+'    }\n' +
+'\n' +
+'    gridEl.innerHTML = filtered.map(function(p){\n' +
+'      var code = p.code || "000";\n' +
+'      var isFlipped = !!flippedCodes[code];\n' +
+'      var tags = getProjectDisciplines(p);\n' +
+'      var cover = p.image || "";\n' +
+'      var stackList = Array.isArray(p.stack) ? p.stack : String(p.stack || "").split(/[,/]/).map(function(s){return s.trim();}).filter(Boolean);\n' +
+'      return "<article class=\\"mission-card" + (isFlipped ? " is-flipped" : "") + "\\" data-code=\\"" + esc(code) + "\\">" +\n' +
+'        "<div class=\\"mission-flipper\\">" +\n' +
+'          "<div class=\\"mission-face mission-face-front\\">" +\n' +
+'            "<div class=\\"mission-cover\\">" +\n' +
+'              (cover ? "<img src=\\"" + esc(cover) + "\\" alt=\\"" + esc(p.title || "") + "\\" loading=\\"lazy\\">" : "") +\n' +
+'              "<div class=\\"mission-cover-hud\\">" +\n' +
+'                "<span class=\\"mission-code-tag\\">" + esc(code) + "</span>" +\n' +
+'                "<span class=\\"mission-year-tag\\">" + esc(p.years || "2026") + "</span>" +\n' +
+'              "</div>" +\n' +
+'            "</div>" +\n' +
+'            "<div class=\\"mission-body\\">" +\n' +
+'              "<div class=\\"mission-client\\">" + esc(p.client || p.status || "ARCHIVE") + "</div>" +\n' +
+'              "<h3 class=\\"mission-title\\">" + esc(p.title || "UNTITLED") + "</h3>" +\n' +
+'              "<div class=\\"mission-tags\\">" + tags.map(function(tg){ return "<span class=\\"m-tag\\">" + esc(tg) + "</span>"; }).join("") + "</div>" +\n' +
+'              "<p class=\\"mission-summary\\">" + esc(p.summary || "") + "</p>" +\n' +
+'              "<div class=\\"mission-actions\\">" +\n' +
+'                "<button type=\\"button\\" class=\\"mini-btn btn-flip\\">TURN CARD OVER ↻</button>" +\n' +
+'                "<button type=\\"button\\" class=\\"mini-btn wire btn-dossier\\">DOSSIER →</button>" +\n' +
+'              "</div>" +\n' +
+'            "</div>" +\n' +
+'          "</div>" +\n' +
+'          "<div class=\\"mission-face mission-face-back\\">" +\n' +
+'            "<div class=\\"back-head\\">" +\n' +
+'              "<span class=\\"mission-code-tag\\">" + esc(code) + "</span>" +\n' +
+'              "<span class=\\"back-status\\">" + esc(p.status || "DEPLOYED") + "</span>" +\n' +
+'            "</div>" +\n' +
+'            "<div class=\\"back-body\\">" +\n' +
+'              "<div class=\\"spec-block\\"><span class=\\"sb-label\\">PROBLEM</span><p>" + esc(p.problem || "") + "</p></div>" +\n' +
+'              "<div class=\\"spec-block\\"><span class=\\"sb-label\\">SOLUTION</span><p>" + esc(p.solution || "") + "</p></div>" +\n' +
+'              "<div class=\\"spec-block\\"><span class=\\"sb-label\\">ARCHITECTURE</span><div class=\\"stack-chips\\">" + stackList.map(function(st){ return "<span class=\\"stack-chip\\">" + esc(st) + "</span>"; }).join("") + "</div></div>" +\n' +
+'              "<div class=\\"mission-actions\\">" +\n' +
+'                "<button type=\\"button\\" class=\\"mini-btn btn-flip\\">↺ FLIP BACK</button>" +\n' +
+'                "<button type=\\"button\\" class=\\"mini-btn wire btn-dossier\\">FULL DOSSIER →</button>" +\n' +
+'              "</div>" +\n' +
+'            "</div>" +\n' +
+'          "</div>" +\n' +
+'        "</div>" +\n' +
+'      "</article>";\n' +
+'    }).join("");\n' +
+'\n' +
+'    Array.from(gridEl.querySelectorAll(".mission-card")).forEach(function(card){\n' +
+'      var code = card.getAttribute("data-code");\n' +
+'      var proj = projects.find(function(x){ return String(x.code) === String(code); });\n' +
+'      Array.from(card.querySelectorAll(".btn-flip")).forEach(function(btn){\n' +
+'        btn.addEventListener("click", function(e){\n' +
+'          e.stopPropagation();\n' +
+'          var next = !card.classList.contains("is-flipped");\n' +
+'          card.classList.toggle("is-flipped", next);\n' +
+'          flippedCodes[code] = next;\n' +
+'          playTick(next ? 620 : 510, 0.06, 0.036);\n' +
+'        });\n' +
+'      });\n' +
+'      Array.from(card.querySelectorAll(".btn-dossier")).forEach(function(btn){\n' +
+'        btn.addEventListener("click", function(e){\n' +
+'          e.stopPropagation();\n' +
+'          if(proj) openDossier(proj);\n' +
+'        });\n' +
+'      });\n' +
+'    });\n' +
+'  }\n' +
+'\n' +
+'  function renderSpecsModal(){\n' +
+'    var grid = byId("specs-modal-grid");\n' +
+'    if(!grid) return;\n' +
+'    var specs = Array.isArray(STATE.humanSpecs) ? STATE.humanSpecs : [];\n' +
+'    grid.innerHTML = specs.map(function(sp){\n' +
+'      return "<div class=\\"spec-item\\"><span>" + esc(sp.label || "") + "</span><span>" + esc(sp.value || "") + "</span></div>";\n' +
+'    }).join("");\n' +
+'  }\n' +
+'\n' +
+'  function openDossier(p){\n' +
+'    var modal = byId("dossier-modal");\n' +
+'    if(!modal) return;\n' +
+'    playTick(980, 0.06, 0.04);\n' +
+'    byId("dossier-img").src = p.image || "";\n' +
+'    byId("dossier-img").alt = p.title || "";\n' +
+'    byId("dossier-code").textContent = (p.code || "000") + " · " + (p.years || "") + " · " + (p.client || "");\n' +
+'    byId("dossier-status").textContent = p.status || "ARCHIVE";\n' +
+'    byId("dossier-title").textContent = p.title || "";\n' +
+'    byId("dossier-summary").textContent = p.summary || "";\n' +
+'    byId("dossier-problem").textContent = p.problem || "";\n' +
+'    byId("dossier-solution").textContent = p.solution || "";\n' +
+'    var outWrap = byId("dossier-outcome-wrap");\n' +
+'    if(p.outcome){ outWrap.style.display = ""; byId("dossier-outcome").textContent = p.outcome; }\n' +
+'    else { outWrap.style.display = "none"; }\n' +
+'    var stackList = Array.isArray(p.stack) ? p.stack : String(p.stack || "").split(/[,/]/).map(function(s){return s.trim();}).filter(Boolean);\n' +
+'    byId("dossier-stack").innerHTML = stackList.map(function(s){ return "<span class=\\"stack-chip\\">" + esc(s) + "</span>"; }).join("");\n' +
+'    var linksEl = byId("dossier-links");\n' +
+'    var lh = "";\n' +
+'    var lUrl = safeUrl(p.liveUrl), sUrl = safeUrl(p.sourceUrl);\n' +
+'    if(lUrl) lh += "<a class=\\"hud-btn accent-wire\\" href=\\"" + esc(lUrl) + "\\" target=\\"_blank\\" rel=\\"noopener noreferrer\\">LIVE SITE ↗</a>";\n' +
+'    if(sUrl) lh += "<a class=\\"hud-btn\\" href=\\"" + esc(sUrl) + "\\" target=\\"_blank\\" rel=\\"noopener noreferrer\\">SOURCE ↗</a>";\n' +
+'    linksEl.innerHTML = lh;\n' +
+'    modal.classList.add("is-open");\n' +
+'  }\n' +
+'  function closeModals(){\n' +
+'    var m1 = byId("dossier-modal"), m2 = byId("specs-modal");\n' +
+'    if(m1) m1.classList.remove("is-open");\n' +
+'    if(m2) m2.classList.remove("is-open");\n' +
+'  }\n' +
+'\n' +
+'  function resolveNameLines(){\n' +
+'    if(STATE.nameLine1 || STATE.nameLine2){\n' +
+'      return [STATE.nameLine1 || "", STATE.nameLine2 || ""];\n' +
+'    }\n' +
+'    var full = String(STATE.name || "Lin Xu Studio.").trim();\n' +
+'    var parts = full.split(/\\s+/);\n' +
+'    if(parts.length >= 2){\n' +
+'      return [parts[0], parts.slice(1).join(" ")];\n' +
+'    }\n' +
+'    return [full, ""];\n' +
+'  }\n' +
+'\n' +
+'  function renderAll(opts){\n' +
+'    opts = opts || {};\n' +
+'    document.title = STATE.siteTitle || STATE.name || "Precision HUD Cinema";\n' +
+'    applyTheme(STATE.theme);\n' +
+'\n' +
+'    byId("intro-monogram").textContent = STATE.monogram || "LX";\n' +
+'    byId("hud-monogram").textContent = STATE.monogram || "LX";\n' +
+'    var availFull = String(STATE.availability || "AVAILABLE — FREELANCE CREATIVE DEVELOPER");\n' +
+'    var availSplit = availFull.split(/\\s*[—–-]\\s*/);\n' +
+'    byId("hud-avail-short").textContent = availSplit[0] || "AVAILABLE";\n' +
+'    byId("hud-avail-suffix").textContent = availSplit.length > 1 ? ("— " + availSplit.slice(1).join(" — ")) : "";\n' +
+'\n' +
+'    byId("intro-prompt").textContent = STATE.introPrompt || "HOLD ANYWHERE";\n' +
+'    byId("btn-skip-intro").textContent = STATE.skipLabel || "SKIP INTRO";\n' +
+'\n' +
+'    byId("hero-eyebrow").textContent = STATE.eyebrow || "CREATIVE CODING · FULL-STACK · AI IN PRODUCTS";\n' +
+'    var lines = resolveNameLines();\n' +
+'    byId("hero-name-1").textContent = lines[0];\n' +
+'    byId("hero-name-2").textContent = lines[1];\n' +
+'    byId("hero-name-2").style.display = lines[1] ? "block" : "none";\n' +
+'\n' +
+'    byId("hero-tagline").textContent = STATE.tagline || "";\n' +
+'    byId("hero-tagline-accent").textContent = STATE.taglineAccent || "";\n' +
+'    byId("hero-location").textContent = STATE.locationLine || "REMOTE · WORLDWIDE";\n' +
+'    byId("hero-scroll-cue").textContent = STATE.scrollHint || "SCROLL ↓";\n' +
+'    byId("btn-human-specs").textContent = STATE.specsLabel || "HUMAN SPECS";\n' +
+'    renderSpecsModal();\n' +
+'\n' +
+'    var rLbl = "↻ " + (STATE.replayLabel || "REPLAY INTRO");\n' +
+'    byId("work-btn-replay").textContent = rLbl;\n' +
+'    byId("footer-btn-replay").textContent = rLbl;\n' +
+'\n' +
+'    renderChapters();\n' +
+'\n' +
+'    byId("work-eyebrow-label").textContent = STATE.workSectionLabel || "WORK";\n' +
+'    byId("work-heading").textContent = STATE.workHeading || "十二年工程档案。";\n' +
+'    byId("work-subtitle").textContent = STATE.workSubtitle || "";\n' +
+'    renderWorkSection();\n' +
+'\n' +
+'    byId("exp-eyebrow-label").textContent = STATE.expSectionLabel || "EXPERIENCE";\n' +
+'    byId("exp-heading").textContent = STATE.expHeading || "工程直觉从何而来。";\n' +
+'    byId("exp-subtitle").textContent = STATE.expSubtitle || "";\n' +
+'    var exps = Array.isArray(STATE.experiences) ? STATE.experiences : [];\n' +
+'    byId("exp-timeline").innerHTML = exps.map(function(ex){\n' +
+'      return "<div class=\\"tl-row\\">" +\n' +
+'        "<div class=\\"tl-period\\"><span class=\\"tl-dot\\"></span><span>" + esc(ex.period || "") + "</span></div>" +\n' +
+'        "<div class=\\"tl-content\\"><h3 class=\\"tl-role\\">" + esc(ex.role || "") + "</h3><div class=\\"tl-org\\">" + esc(ex.org || "") + "</div><p class=\\"tl-detail\\">" + esc(ex.detail || "") + "</p></div>" +\n' +
+'      "</div>";\n' +
+'    }).join("");\n' +
+'\n' +
+'    byId("stack-eyebrow-label").textContent = STATE.stackSectionLabel || "STACK";\n' +
+'    byId("stack-heading").textContent = STATE.stackHeading || "核心技术栈与矩阵。";\n' +
+'    byId("stack-subtitle").textContent = STATE.stackSubtitle || "";\n' +
+'    var sGroups = Array.isArray(STATE.stackGroups) ? STATE.stackGroups : [];\n' +
+'    byId("stack-grid").innerHTML = sGroups.map(function(sg, i){\n' +
+'      var items = Array.isArray(sg.items) ? sg.items : String(sg.items || "").split(/[,、]/).map(function(s){return s.trim();}).filter(Boolean);\n' +
+'      return "<div class=\\"stack-panel\\">" +\n' +
+'        "<div class=\\"stack-panel-head\\"><span class=\\"stack-group-name\\">" + esc(sg.group || "") + "</span><span class=\\"stack-code\\">" + esc(sg.code || ("S-0" + (i + 1))) + "</span></div>" +\n' +
+'        "<div class=\\"stack-list\\">" + items.map(function(it){ return "<span class=\\"stack-item\\">" + esc(it) + "</span>"; }).join("") + "</div>" +\n' +
+'      "</div>";\n' +
+'    }).join("");\n' +
+'\n' +
+'    byId("method-eyebrow-label").textContent = STATE.methodSectionLabel || "METHOD";\n' +
+'    byId("method-heading").textContent = STATE.methodHeading || "四段校准工作流。";\n' +
+'    byId("method-subtitle").textContent = STATE.methodSubtitle || "";\n' +
+'    var methods = Array.isArray(STATE.methods) ? STATE.methods : [];\n' +
+'    byId("method-grid").innerHTML = methods.map(function(m){\n' +
+'      return "<div class=\\"method-card\\">" +\n' +
+'        "<div class=\\"method-num\\"><span>" + esc(m.num || "01") + "</span><span>" + esc(m.code || "PHASE") + "</span></div>" +\n' +
+'        "<h3 class=\\"method-title\\">" + esc(m.title || "") + "</h3>" +\n' +
+'        "<p class=\\"method-desc\\">" + esc(m.desc || "") + "</p>" +\n' +
+'      "</div>";\n' +
+'    }).join("");\n' +
+'\n' +
+'    var ct = STATE.contact || {};\n' +
+'    byId("contact-eyebrow-label").textContent = STATE.contactSectionLabel || "CONTACT";\n' +
+'    byId("contact-heading").textContent = ct.heading || "准备好点火下一个项目了吗？";\n' +
+'    byId("contact-subheading").textContent = ct.subheading || "";\n' +
+'    byId("contact-email").textContent = ct.email || "";\n' +
+'    byId("btn-copy-email").textContent = ct.copyLabel || "COPY EMAIL";\n' +
+'    byId("contact-mailto").setAttribute("href", ct.email ? "mailto:" + ct.email : "#contact");\n' +
+'    byId("contact-location").textContent = (ct.location || "") + (ct.coordinates ? " · " + ct.coordinates : "");\n' +
+'    var socials = Array.isArray(ct.socials) ? ct.socials : [];\n' +
+'    byId("contact-socials").innerHTML = socials.map(function(sc){\n' +
+'      var href = safeUrl(sc.url);\n' +
+'      if(href) return "<a class=\\"social-link\\" href=\\"" + esc(href) + "\\" target=\\"_blank\\" rel=\\"noopener noreferrer\\">" + esc(sc.label) + " ↗</a>";\n' +
+'      return "<button type=\\"button\\" class=\\"social-link\\" style=\\"background:none;border-top:none;border-left:none;border-right:none;cursor:pointer;\\" data-copy=\\"" + esc(sc.value || sc.label) + "\\">" + esc(sc.label) + ": " + esc(sc.value || "") + "</button>";\n' +
+'    }).join("");\n' +
+'    Array.from(byId("contact-socials").querySelectorAll("[data-copy]")).forEach(function(btn){\n' +
+'      btn.addEventListener("click", function(){\n' +
+'        copyText(btn.getAttribute("data-copy"), "已复制：" + btn.getAttribute("data-copy"));\n' +
+'      });\n' +
+'    });\n' +
+'    byId("footer-copyright").textContent = STATE.copyright || "©2026 Precision HUD Cinema";\n' +
+'\n' +
+'    if(!opts.preserveScroll){ observeSections(); }\n' +
+'  }\n' +
+'\n' +
+'  function copyText(txt, toastMsg){\n' +
+'    var s = String(txt || "");\n' +
+'    if(!s) return;\n' +
+'    if(navigator.clipboard && navigator.clipboard.writeText){\n' +
+'      navigator.clipboard.writeText(s).then(function(){ showToast(toastMsg || "COPIED"); }).catch(function(){ fallbackCopy(s, toastMsg); });\n' +
+'    } else fallbackCopy(s, toastMsg);\n' +
+'  }\n' +
+'  function fallbackCopy(s, toastMsg){\n' +
+'    var ta = document.createElement("textarea");\n' +
+'    ta.value = s; ta.style.position = "fixed"; ta.style.opacity = "0";\n' +
+'    document.body.appendChild(ta); ta.select();\n' +
+'    try{ document.execCommand("copy"); showToast(toastMsg || "COPIED"); }catch(e){}\n' +
+'    document.body.removeChild(ta);\n' +
+'  }\n' +
+'\n' +
+'  /* ---------- 0-2.35s 精密机械光圈开场控制 ---------- */\n' +
+'  var INTRO_CIRCUMFERENCE = 2 * Math.PI * 184;\n' +
+'  var introRaf = 0;\n' +
+'  var introDone = false;\n' +
+'  var isHolding = false;\n' +
+'  var introProgress = 0;\n' +
+'  var introLastTs = 0;\n' +
+'\n' +
+'  function updateIntroVisual(p){\n' +
+'    var arc = byId("reticle-progress");\n' +
+'    var subEl = byId("intro-subprompt");\n' +
+'    var clamped = Math.max(0, Math.min(1, p));\n' +
+'    if(arc) arc.setAttribute("stroke-dashoffset", String((INTRO_CIRCUMFERENCE * (1 - clamped)).toFixed(2)));\n' +
+'    if(subEl) subEl.textContent = String(Math.round(clamped * 360)).padStart(3, "0") + "°";\n' +
+'  }\n' +
+'\n' +
+'  function unlockIntro(){\n' +
+'    if(introDone) return;\n' +
+'    introDone = true;\n' +
+'    isHolding = false;\n' +
+'    if(introRaf) cancelAnimationFrame(introRaf);\n' +
+'    setTurbineHum(false, 1);\n' +
+'    playTick(1080, 0.12, 0.048);\n' +
+'    var ov = byId("intro-overlay");\n' +
+'    if(ov){\n' +
+'      ov.classList.remove("is-holding");\n' +
+'      ov.classList.add("is-unlocking");\n' +
+'      setTimeout(function(){\n' +
+'        ov.classList.add("is-hidden");\n' +
+'        document.body.classList.remove("intro-locked");\n' +
+'      }, 420);\n' +
+'    } else {\n' +
+'      document.body.classList.remove("intro-locked");\n' +
+'    }\n' +
+'  }\n' +
+'\n' +
+'  function startIntro(){\n' +
+'    var ov = byId("intro-overlay");\n' +
+'    if(!ov) return;\n' +
+'    introDone = false;\n' +
+'    introProgress = 0;\n' +
+'    introLastTs = 0;\n' +
+'    isHolding = false;\n' +
+'    ov.classList.remove("is-hidden", "is-unlocking", "is-holding");\n' +
+'    document.body.classList.add("intro-locked");\n' +
+'    updateIntroVisual(0);\n' +
+'    if(introRaf) cancelAnimationFrame(introRaf);\n' +
+'    function step(ts){\n' +
+'      if(introDone) return;\n' +
+'      if(!introLastTs) introLastTs = ts;\n' +
+'      var dt = Math.min(0.08, (ts - introLastTs) / 1000);\n' +
+'      introLastTs = ts;\n' +
+'      var rate = isHolding ? 1.4 : (1 / 2.35);\n' +
+'      introProgress = Math.min(1, introProgress + dt * rate);\n' +
+'      updateIntroVisual(introProgress);\n' +
+'      if(isHolding) setTurbineHum(true, introProgress);\n' +
+'      if(introProgress >= 1){ unlockIntro(); return; }\n' +
+'      introRaf = requestAnimationFrame(step);\n' +
+'    }\n' +
+'    introRaf = requestAnimationFrame(step);\n' +
+'  }\n' +
+'\n' +
+'  var introOverlay = byId("intro-overlay");\n' +
+'  if(introOverlay){\n' +
+'    introOverlay.addEventListener("pointerdown", function(e){\n' +
+'      if(e.target && e.target.closest("#btn-skip-intro")) return;\n' +
+'      isHolding = true;\n' +
+'      introOverlay.classList.add("is-holding");\n' +
+'      playTick(540, 0.05, 0.036);\n' +
+'    });\n' +
+'    window.addEventListener("pointerup", function(){\n' +
+'      if(!isHolding) return;\n' +
+'      isHolding = false;\n' +
+'      if(introOverlay) introOverlay.classList.remove("is-holding");\n' +
+'      setTurbineHum(false, introProgress);\n' +
+'    });\n' +
+'  }\n' +
+'  window.addEventListener("keydown", function(e){\n' +
+'    if(e.key === "Escape") closeModals();\n' +
+'    if(e.code === "Space" && !introDone){\n' +
+'      e.preventDefault();\n' +
+'      isHolding = true;\n' +
+'      if(introOverlay) introOverlay.classList.add("is-holding");\n' +
+'    }\n' +
+'  });\n' +
+'  window.addEventListener("keyup", function(e){\n' +
+'    if(e.code === "Space" && isHolding){\n' +
+'      isHolding = false;\n' +
+'      if(introOverlay) introOverlay.classList.remove("is-holding");\n' +
+'      setTurbineHum(false, introProgress);\n' +
+'    }\n' +
+'  });\n' +
+'\n' +
+'  byId("btn-skip-intro").addEventListener("click", function(e){ e.stopPropagation(); unlockIntro(); });\n' +
+'  byId("work-btn-replay").addEventListener("click", function(){ window.scrollTo({top:0,behavior:"auto"}); startIntro(); });\n' +
+'  byId("footer-btn-replay").addEventListener("click", function(){ window.scrollTo({top:0,behavior:"auto"}); startIntro(); });\n' +
+'\n' +
+'  /* ---------- 顶栏 3 枚等大开关与弹窗 ---------- */\n' +
+'  byId("btn-lang-toggle").addEventListener("click", function(){\n' +
+'    langMode = langMode === "EN" ? "ZH" : "EN";\n' +
+'    this.setAttribute("data-pos", langMode === "ZH" ? "right" : "left");\n' +
+'    byId("lang-knob").textContent = langMode === "ZH" ? "中" : "EN";\n' +
+'    byId("hero-scroll-cue").textContent = langMode === "ZH" ? "向下探索 ↓" : (STATE.scrollHint || "SCROLL ↓");\n' +
+'    byId("btn-human-specs").textContent = langMode === "ZH" ? "人物规格" : (STATE.specsLabel || "HUMAN SPECS");\n' +
+'    playTick(820, 0.04, 0.032);\n' +
+'    showToast(langMode === "ZH" ? "已切换中文标注" : "LABEL MODE // EN");\n' +
+'  });\n' +
+'  byId("btn-sound-toggle").addEventListener("click", function(){\n' +
+'    soundEnabled = !soundEnabled;\n' +
+'    this.setAttribute("aria-pressed", soundEnabled ? "true" : "false");\n' +
+'    this.setAttribute("data-pos", soundEnabled ? "left" : "right");\n' +
+'    if(!soundEnabled) setTurbineHum(false, 0);\n' +
+'    else playTick(880, 0.04, 0.035);\n' +
+'    showToast(soundEnabled ? "SOUND ON" : "SOUND OFF");\n' +
+'  });\n' +
+'  byId("btn-theme-toggle").addEventListener("click", function(){\n' +
+'    var idx = THEME_ORDER.indexOf(STATE.theme);\n' +
+'    var next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];\n' +
+'    applyTheme(next);\n' +
+'    playTick(680, 0.04, 0.032);\n' +
+'    showToast("THEME // " + (THEMES[next] ? THEMES[next].label : next));\n' +
+'  });\n' +
+'  byId("btn-human-specs").addEventListener("click", function(){\n' +
+'    renderSpecsModal();\n' +
+'    byId("specs-modal").classList.add("is-open");\n' +
+'    playTick(920, 0.05, 0.035);\n' +
+'  });\n' +
+'  byId("btn-close-specs").addEventListener("click", closeModals);\n' +
+'  byId("specs-modal").addEventListener("click", function(e){ if(e.target === this) closeModals(); });\n' +
+'  byId("btn-copy-email").addEventListener("click", function(){\n' +
+'    var ct = STATE.contact || {};\n' +
+'    copyText(ct.email || "", ct.copiedLabel || "邮箱已复制到剪贴板");\n' +
+'  });\n' +
+'  byId("btn-close-dossier").addEventListener("click", closeModals);\n' +
+'  byId("dossier-modal").addEventListener("click", function(e){ if(e.target === this) closeModals(); });\n' +
+'\n' +
+'  /* ---------- 章节滚动高亮 ---------- */\n' +
+'  var observer = null;\n' +
+'  function observeSections(){\n' +
+'    if(observer) observer.disconnect();\n' +
+'    if(!("IntersectionObserver" in window)) return;\n' +
+'    observer = new IntersectionObserver(function(entries){\n' +
+'      entries.forEach(function(entry){\n' +
+'        if(entry.isIntersecting){\n' +
+'          var chId = entry.target.getAttribute("data-chapter");\n' +
+'          if(chId){\n' +
+'            Array.from(document.querySelectorAll(".rail-item")).forEach(function(it){\n' +
+'              it.classList.toggle("is-active", it.getAttribute("data-target") === chId);\n' +
+'            });\n' +
+'          }\n' +
+'        }\n' +
+'      });\n' +
+'    }, { rootMargin: "-32% 0px -48% 0px", threshold: 0.01 });\n' +
+'    Array.from(document.querySelectorAll("[data-chapter]")).forEach(function(el){ observer.observe(el); });\n' +
+'  }\n' +
+'\n' +
+'  /* ---------- 精密十字准星光标 ---------- */\n' +
+'  var cursor = byId("hud-cursor");\n' +
+'  var cursorDeg = byId("hud-cursor-deg");\n' +
+'  var cx = window.innerWidth / 2, cy = window.innerHeight / 2, tx = cx, ty = cy;\n' +
+'  var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;\n' +
+'  window.addEventListener("pointermove", function(e){\n' +
+'    pointerX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;\n' +
+'    pointerY = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;\n' +
+'    if(!canHover || !cursor) return;\n' +
+'    tx = e.clientX; ty = e.clientY;\n' +
+'    cursor.classList.add("is-visible");\n' +
+'    var isInt = !!(e.target && e.target.closest("a, button, .filter-pill, .mission-card"));\n' +
+'    cursor.classList.toggle("is-hover", isInt);\n' +
+'    if(cursorDeg){\n' +
+'      var deg = Math.round(((Math.atan2(pointerY, pointerX) * 180 / Math.PI) + 360) % 360);\n' +
+'      cursorDeg.textContent = String(deg).padStart(3, "0") + "°";\n' +
+'    }\n' +
+'  });\n' +
+'  if(canHover && cursor){\n' +
+'    (function moveCursor(){\n' +
+'      cx += (tx - cx) * 0.22;\n' +
+'      cy += (ty - cy) * 0.22;\n' +
+'      cursor.style.transform = "translate3d(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px,0)";\n' +
+'      requestAnimationFrame(moveCursor);\n' +
+'    })();\n' +
+'  }\n' +
+'\n' +
+'  /* ---------- 制作器实时热更新（不重播开场） ---------- */\n' +
+'  window.addEventListener("message", function(e){\n' +
+'    var msg = e && e.data;\n' +
+'    if(!msg || typeof msg !== "object") return;\n' +
+'    if(msg.type === "UPDATE_DATA" && msg.data){\n' +
+'      STATE = msg.data;\n' +
+'      window.__SITE_DATA = STATE;\n' +
+'      renderAll({ preserveScroll: true });\n' +
+'    } else if(msg.type === "REPLAY_INTRO"){\n' +
+'      window.scrollTo({top:0,behavior:"auto"});\n' +
+'      startIntro();\n' +
+'    } else if(msg.type === "SKIP_INTRO"){\n' +
+'      unlockIntro();\n' +
+'    } else if(msg.type === "SET_THEME" && msg.theme){\n' +
+'      applyTheme(msg.theme);\n' +
+'    }\n' +
+'  });\n' +
+'\n' +
+'  window.__replayPrecisionIntro = function(){ window.scrollTo({top:0,behavior:"auto"}); startIntro(); };\n' +
+'  window.__skipPrecisionIntro = unlockIntro;\n' +
+'  window.__setPrecisionTheme = applyTheme;\n' +
+'\n' +
+'  renderAll();\n' +
+'  initBustCanvas();\n' +
+'  startIntro();\n' +
+'})();\n' +
+'<\/script>\n' +
+'</body>\n' +
+'</html>';
+}
+
+
+(function () {
+  var state = {"siteTitle":"Lin Xu Precision — 暗黑机械仪表 · 创意技术工程师个人站","monogram":"LX","name":"Lin Xu Precision.","nameLine1":"Lin Xu","nameLine2":"Precision.","availability":"AVAILABLE — FREELANCE CREATIVE DEVELOPER","eyebrow":"CREATIVE CODING · FULL-STACK · AI IN PRODUCTS","tagline":"用航天级工程精度，","taglineAccent":"雕刻令人过目不忘的交互。","specsLabel":"HUMAN SPECS","locationLine":"SHANGHAI · REMOTE WORLDWIDE","scrollHint":"SCROLL ↓","theme":"obsidian-ember","introPrompt":"HOLD ANYWHERE","skipLabel":"SKIP INTRO","replayLabel":"REPLAY INTRO","workSectionLabel":"WORK · 工程档案","workHeading":"十二年项目档案馆。","workSubtitle":"四大工程象限同台校准。点击卡片翻转查看问题、架构与技术方案，或开启完整档案。","expSectionLabel":"EXPERIENCE · 飞行日志","expHeading":"工程直觉从何而来。","expSubtitle":"横跨嵌入式图形、创意前端、AI 产品工程与独立工作室的完整履历轨迹。","stackSectionLabel":"STACK · 仪器清单","stackHeading":"核心技术栈与工具矩阵。","stackSubtitle":"从像素着色器到高并发系统，只保留经过真实交付验证的精密工具。","methodSectionLabel":"METHOD · 校准流程","methodHeading":"从概念到落地的四段校准。","methodSubtitle":"像调试一台精密飞行器一样推进每一个数字产品，不堆多余装饰，直击核心体验。","contactSectionLabel":"CONTACT · 联络台","copyright":"©2026 林序 LIN XU · PRECISION HUD ARCHIVE","chapters":[{"id":"start","num":"00","label":"START"},{"id":"work","num":"01","label":"WORK"},{"id":"experience","num":"02","label":"EXPERIENCE"},{"id":"stack","num":"03","label":"STACK"},{"id":"method","num":"04","label":"METHOD"},{"id":"contact","num":"05","label":"CONTACT"}],"humanSpecs":[{"label":"MODE","value":"远程 / 全球协作"},{"label":"EXPERIENCE","value":"10+ 年研发与设计"},{"label":"FOCUS","value":"动效 · AI · 工程美学"},{"label":"RESPONSE","value":"24H 内响应 Brief"}],"disciplines":["ALL","AI","CREATIVE","WEB","SYSTEMS"],"projects":[{"code":"001","years":"2025–26","title":"Aether HUD 实时遥测控制台","client":"AETHER AEROSPACE LAB","disciplines":["AI","CREATIVE","WEB"],"status":"DEPLOYED · 线上运行","summary":"面向无人机编队的低延迟浏览器端遥测仪表盘，集成 AI 异常轨迹预测与 60FPS 雷达视觉。","problem":"传统地面站界面冗杂拥挤，飞手在多机并发报警时无法在 2 秒内定位异常坐标与姿态漂移。","solution":"重构暗黑高对比度准星视觉层级，将传感器流式数据聚合为单屏径向刻度盘与高亮告警轨迹，搭配键盘快捷锁定。","outcome":"决策识别耗时缩短 58%，单浏览器实例稳定渲染 24 架目标实时回传。","stack":["Canvas 2D","WebSockets","TypeScript","Web Audio","LLM Anomaly API"],"liveUrl":"","sourceUrl":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CiAgICAKICAgIDxkZWZzPgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ctMDAxIiBjeD0iNTIlIiBjeT0iNDglIiByPSI1NCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNGRjhBNEMiIHN0b3Atb3BhY2l0eT0iMC4zMiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjRkY4QTRDIiBzdG9wLW9wYWNpdHk9IjAuMDgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBCMEQiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhZGUtMDAxIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0MTQxOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MDkwQiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjZmFkZS0wMDEpIi8+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0idXJsKCNnbG93LTAwMSkiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC4xMSIgc3Ryb2tlLXdpZHRoPSIxIj4KICAgICAgPHBhdGggZD0iTTAgOTBoOTYwTTAgMTgwaDk2ME0wIDI3MGg5NjBNMCAzNjBoOTYwTTAgNDUwaDk2MCIvPgogICAgICA8cGF0aCBkPSJNMTIwIDB2NTQwTTI0MCAwdjU0ME0zNjAgMHY1NDBNNDgwIDB2NTQwTTYwMCAwdjU0ME03MjAgMHY1NDBNODQwIDB2NTQwIi8+CiAgICA8L2c+CiAgICAKICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDgwIDI2NSkiPgogICAgICAgIDxjaXJjbGUgcj0iMTc2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjI2IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgNyIvPgogICAgICAgIDxjaXJjbGUgcj0iMTM2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjUyIiBzdHJva2Utd2lkdGg9IjEuNCIvPgogICAgICAgIDxjaXJjbGUgcj0iOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLW9wYWNpdHk9IjAuMzQiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtZGFzaGFycmF5PSIxMCA2Ii8+CiAgICAgICAgPGNpcmNsZSByPSI0NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC44OCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICAgICAgPHBhdGggZD0iTTAgMEwxMjggLTExOEExNzYgMTc2IDAgMCAxIDE3NiAwWiIgZmlsbD0iI0ZGOEE0QyIgZmlsbC1vcGFjaXR5PSIwLjE4Ii8+CiAgICAgICAgPHBhdGggZD0iTS0yMTAgMGg0MjBNMCAtMTk1djM5MCIgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC4yOCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgICAgPGNpcmNsZSBjeD0iODgiIGN5PSItNjQiIHI9IjUiIGZpbGw9IiNGRjhBNEMiLz4KICAgICAgICA8Y2lyY2xlIGN4PSI4OCIgY3k9Ii02NCIgcj0iMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLW9wYWNpdHk9IjAuNiIvPgogICAgICAgIDxjaXJjbGUgY3g9Ii02MiIgY3k9Ijc2IiByPSIzLjUiIGZpbGw9IiNGNkYyRUYiLz4KICAgICAgICA8bGluZSB4MT0iODgiIHkxPSItNjQiIHgyPSIxNzgiIHkyPSItMTEyIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICAgIDx0ZXh0IHg9IjE4NCIgeT0iLTEwOCIgZmlsbD0iI0ZGOEE0QyIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgbGV0dGVyLXNwYWNpbmc9IjIiPkxPQ0sgMDQyLjjCsDwvdGV4dD4KICAgICAgPC9nPgogICAgCiAgICA8ZyBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjI0IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0ibm9uZSI+CiAgICAgIDxwYXRoIGQ9Ik0yOCA1MlYyOGgyNE05MzIgNTJWMjhoLTI0TTI4IDQ4OHYyNGgyNE05MzIgNDg4djI0aC0yNCIvPgogICAgPC9nPgogICAgPHRleHQgeD0iNDgiIHk9IjQ5MiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjYyIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBsZXR0ZXItc3BhY2luZz0iMyI+QUVUSEVSIEhVRCDCtyBPUkJJVEFMIFJBREFSPC90ZXh0PgogICAgPHRleHQgeD0iOTEyIiB5PSI0OTIiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiNGRjhBNEMiIGZpbGwtb3BhY2l0eT0iMC43OCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMyIgbGV0dGVyLXNwYWNpbmc9IjIiPlVOSVQgLy8gMDAxPC90ZXh0PgogIDwvc3ZnPg=="},{"code":"002","years":"2025","title":"Kronos Synth 浏览器合成器","client":"INDEPENDENT RELEASE","disciplines":["CREATIVE","SYSTEMS"],"status":"OPEN SOURCE · 开源","summary":"零依赖 Web Audio 模块化谐波合成引擎，将工业旋钮机械阻尼与实时频谱波形融为一体。","problem":"多数网页端音频实验只注重声效而忽略操作手感，缺乏实体硬件仪表般精准的参数反馈。","solution":"自研多声部振荡器调度与低通滤波器拓扑，结合 SVG 角度刻度与机械点击音效，实现毫秒级实时响应。","outcome":"上线首月获得 4,200+ 开发者收藏，被多所交互媒体课程选为示范案例。","stack":["Web Audio API","AudioWorklet","SVG Geometry","Vanilla JS"],"liveUrl":"","sourceUrl":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CiAgICAKICAgIDxkZWZzPgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ctMDAyIiBjeD0iNTIlIiBjeT0iNDglIiByPSI1NCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNGRjlBNUMiIHN0b3Atb3BhY2l0eT0iMC4zMiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjRkY5QTVDIiBzdG9wLW9wYWNpdHk9IjAuMDgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBCMEQiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhZGUtMDAyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0MTQxOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MDkwQiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjZmFkZS0wMDIpIi8+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0idXJsKCNnbG93LTAwMikiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRkY5QTVDIiBzdHJva2Utb3BhY2l0eT0iMC4xMSIgc3Ryb2tlLXdpZHRoPSIxIj4KICAgICAgPHBhdGggZD0iTTAgOTBoOTYwTTAgMTgwaDk2ME0wIDI3MGg5NjBNMCAzNjBoOTYwTTAgNDUwaDk2MCIvPgogICAgICA8cGF0aCBkPSJNMTIwIDB2NTQwTTI0MCAwdjU0ME0zNjAgMHY1NDBNNDgwIDB2NTQwTTYwMCAwdjU0ME03MjAgMHY1NDBNODQwIDB2NTQwIi8+CiAgICA8L2c+CiAgICAKICAgICAgPGNpcmNsZSBjeD0iNDgwIiBjeT0iMjY1IiByPSIxNTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGOUE1QyIgc3Ryb2tlLW9wYWNpdHk9IjAuMjQiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICAgIDxyZWN0IHg9IjE0MCIgeT0iMjM0IiB3aWR0aD0iOCIgaGVpZ2h0PSI2MiIgcng9IjIiIGZpbGw9IiNGRjlBNUMiIGZpbGwtb3BhY2l0eT0iMC44NiIvPjxyZWN0IHg9IjE1OSIgeT0iMjIzIiB3aWR0aD0iOCIgaGVpZ2h0PSI4NCIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjE3OCIgeT0iMjAxLjUiIHdpZHRoPSI4IiBoZWlnaHQ9IjEyNyIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjE5NyIgeT0iMTg4IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNTQiIHJ4PSIyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSIyMTYiIHk9IjE4NS41IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNTkiIHJ4PSIyIiBmaWxsPSIjRkY5QTVDIiBmaWxsLW9wYWNpdHk9IjAuODYiLz48cmVjdCB4PSIyMzUiIHk9IjE3OSIgd2lkdGg9IjgiIGhlaWdodD0iMTcyIiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMjU0IiB5PSIyMTEuNSIgd2lkdGg9IjgiIGhlaWdodD0iMTA3IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMjczIiB5PSIyMzYiIHdpZHRoPSI4IiBoZWlnaHQ9IjU4IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMjkyIiB5PSIyMzUiIHdpZHRoPSI4IiBoZWlnaHQ9IjYwIiByeD0iMiIgZmlsbD0iI0ZGOUE1QyIgZmlsbC1vcGFjaXR5PSIwLjg2Ii8+PHJlY3QgeD0iMzExIiB5PSIyMTEiIHdpZHRoPSI4IiBoZWlnaHQ9IjEwOCIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjMzMCIgeT0iMTc4IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNzQiIHJ4PSIyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSIzNDkiIHk9IjE4NS41IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNTkiIHJ4PSIyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSIzNjgiIHk9IjE4OC41IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNTMiIHJ4PSIyIiBmaWxsPSIjRkY5QTVDIiBmaWxsLW9wYWNpdHk9IjAuODYiLz48cmVjdCB4PSIzODciIHk9IjIwMiIgd2lkdGg9IjgiIGhlaWdodD0iMTI2IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNDA2IiB5PSIyMjQiIHdpZHRoPSI4IiBoZWlnaHQ9IjgyIiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNDI1IiB5PSIyMzMiIHdpZHRoPSI4IiBoZWlnaHQ9IjY0IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNDQ0IiB5PSIyMjIiIHdpZHRoPSI4IiBoZWlnaHQ9Ijg2IiByeD0iMiIgZmlsbD0iI0ZGOUE1QyIgZmlsbC1vcGFjaXR5PSIwLjg2Ii8+PHJlY3QgeD0iNDYzIiB5PSIyMDAuNSIgd2lkdGg9IjgiIGhlaWdodD0iMTI5IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNDgyIiB5PSIxODcuNSIgd2lkdGg9IjgiIGhlaWdodD0iMTU1IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNTAxIiB5PSIxODUuNSIgd2lkdGg9IjgiIGhlaWdodD0iMTU5IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNTIwIiB5PSIxNzkuNSIgd2lkdGg9IjgiIGhlaWdodD0iMTcxIiByeD0iMiIgZmlsbD0iI0ZGOUE1QyIgZmlsbC1vcGFjaXR5PSIwLjg2Ii8+PHJlY3QgeD0iNTM5IiB5PSIyMTIuNSIgd2lkdGg9IjgiIGhlaWdodD0iMTA1IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNTU4IiB5PSIyMzciIHdpZHRoPSI4IiBoZWlnaHQ9IjU2IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNTc3IiB5PSIyMzQiIHdpZHRoPSI4IiBoZWlnaHQ9IjYyIiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNTk2IiB5PSIyMTAiIHdpZHRoPSI4IiBoZWlnaHQ9IjExMCIgcng9IjIiIGZpbGw9IiNGRjlBNUMiIGZpbGwtb3BhY2l0eT0iMC44NiIvPjxyZWN0IHg9IjYxNSIgeT0iMTc3LjUiIHdpZHRoPSI4IiBoZWlnaHQ9IjE3NSIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjYzNCIgeT0iMTg1IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNjAiIHJ4PSIyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSI2NTMiIHk9IjE4OSIgd2lkdGg9IjgiIGhlaWdodD0iMTUyIiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNjcyIiB5PSIyMDMiIHdpZHRoPSI4IiBoZWlnaHQ9IjEyNCIgcng9IjIiIGZpbGw9IiNGRjlBNUMiIGZpbGwtb3BhY2l0eT0iMC44NiIvPjxyZWN0IHg9IjY5MSIgeT0iMjI1IiB3aWR0aD0iOCIgaGVpZ2h0PSI4MCIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjcxMCIgeT0iMjMyIiB3aWR0aD0iOCIgaGVpZ2h0PSI2NiIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjcyOSIgeT0iMjIxIiB3aWR0aD0iOCIgaGVpZ2h0PSI4OCIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9Ijc0OCIgeT0iMjAwIiB3aWR0aD0iOCIgaGVpZ2h0PSIxMzAiIHJ4PSIyIiBmaWxsPSIjRkY5QTVDIiBmaWxsLW9wYWNpdHk9IjAuODYiLz48cmVjdCB4PSI3NjciIHk9IjE4Ny41IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNTUiIHJ4PSIyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSI3ODYiIHk9IjE4NS41IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNTkiIHJ4PSIyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSI4MDUiIHk9IjE4MCIgd2lkdGg9IjgiIGhlaWdodD0iMTcwIiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+CiAgICAgIDxwYXRoIGQ9Ik0xMjAgMjY1UTI0MCAxNjUgMzYwIDI2NVQ2MDAgMjY1VDg0MCAyNjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGOUE1QyIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1vcGFjaXR5PSIwLjkiLz4KICAgICAgPHRleHQgeD0iMTQwIiB5PSIxMjgiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC41OCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgbGV0dGVyLXNwYWNpbmc9IjMiPjQ4LjAgS0haIMK3IEhBUk1PTklDIEVOR0lORTwvdGV4dD4KICAgIAogICAgPGcgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utb3BhY2l0eT0iMC4yNCIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9Im5vbmUiPgogICAgICA8cGF0aCBkPSJNMjggNTJWMjhoMjRNOTMyIDUyVjI4aC0yNE0yOCA0ODh2MjRoMjRNOTMyIDQ4OHYyNGgtMjQiLz4KICAgIDwvZz4KICAgIDx0ZXh0IHg9IjQ4IiB5PSI0OTIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC42MiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgbGV0dGVyLXNwYWNpbmc9IjMiPktST05PUyBTWU5USCDCtyA0OEtIWiBEU1A8L3RleHQ+CiAgICA8dGV4dCB4PSI5MTIiIHk9IjQ5MiIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iI0ZGOUE1QyIgZmlsbC1vcGFjaXR5PSIwLjc4IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBsZXR0ZXItc3BhY2luZz0iMiI+VU5JVCAvLyAwMDI8L3RleHQ+CiAgPC9zdmc+"},{"code":"003","years":"2024–25","title":"Sylva Lattice 生成式植物图谱","client":"BOTANICA DIGITAL ARCHIVE","disciplines":["AI","CREATIVE"],"status":"EXHIBITED · 展览作品","summary":"基于形式文法与提示词解析的植物形态生成引擎，可一键导出高精度 SVG 矢量解剖图版。","problem":"数字展览中传统静态插画难以随观众输入产生有机演化，实时渲染又容易失去印刷级细腻线条。","solution":"以自然语言驱动参数化分枝与对称叶序算法，在浏览器端直接编译为无限放大不失真的双色蓝图矢量稿。","outcome":"入选 2025 数字艺术双年展主视觉单元，累计生成 18,000+ 张专属图谱。","stack":["L-System Grammar","Structured AI","SVG Export","Canvas Pipeline"],"liveUrl":"","sourceUrl":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CiAgICAKICAgIDxkZWZzPgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ctMDAzIiBjeD0iNTIlIiBjeT0iNDglIiByPSI1NCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNGRjhBNEMiIHN0b3Atb3BhY2l0eT0iMC4zMiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjRkY4QTRDIiBzdG9wLW9wYWNpdHk9IjAuMDgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBCMEQiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhZGUtMDAzIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0MTQxOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MDkwQiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjZmFkZS0wMDMpIi8+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0idXJsKCNnbG93LTAwMykiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC4xMSIgc3Ryb2tlLXdpZHRoPSIxIj4KICAgICAgPHBhdGggZD0iTTAgOTBoOTYwTTAgMTgwaDk2ME0wIDI3MGg5NjBNMCAzNjBoOTYwTTAgNDUwaDk2MCIvPgogICAgICA8cGF0aCBkPSJNMTIwIDB2NTQwTTI0MCAwdjU0ME0zNjAgMHY1NDBNNDgwIDB2NTQwTTYwMCAwdjU0ME03MjAgMHY1NDBNODQwIDB2NTQwIi8+CiAgICA8L2c+CiAgICAKICAgICAgPGVsbGlwc2UgY3g9IjQ4MCIgY3k9IjE3NiIgcng9IjIyIiByeT0iODYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLW9wYWNpdHk9IjAuNzIiIHN0cm9rZS13aWR0aD0iMS4yIiB0cmFuc2Zvcm09InJvdGF0ZSgwIDQ4MCAyNjUpIi8+PGVsbGlwc2UgY3g9IjQ4MCIgY3k9IjE3NiIgcng9IjIyIiByeT0iODYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLW9wYWNpdHk9IjAuMjYiIHN0cm9rZS13aWR0aD0iMS4yIiB0cmFuc2Zvcm09InJvdGF0ZSgzMCA0ODAgMjY1KSIvPjxlbGxpcHNlIGN4PSI0ODAiIGN5PSIxNzYiIHJ4PSIyMiIgcnk9Ijg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjcyIiBzdHJva2Utd2lkdGg9IjEuMiIgdHJhbnNmb3JtPSJyb3RhdGUoNjAgNDgwIDI2NSkiLz48ZWxsaXBzZSBjeD0iNDgwIiBjeT0iMTc2IiByeD0iMjIiIHJ5PSI4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utb3BhY2l0eT0iMC4yNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIHRyYW5zZm9ybT0icm90YXRlKDkwIDQ4MCAyNjUpIi8+PGVsbGlwc2UgY3g9IjQ4MCIgY3k9IjE3NiIgcng9IjIyIiByeT0iODYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLW9wYWNpdHk9IjAuNzIiIHN0cm9rZS13aWR0aD0iMS4yIiB0cmFuc2Zvcm09InJvdGF0ZSgxMjAgNDgwIDI2NSkiLz48ZWxsaXBzZSBjeD0iNDgwIiBjeT0iMTc2IiByeD0iMjIiIHJ5PSI4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utb3BhY2l0eT0iMC4yNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIHRyYW5zZm9ybT0icm90YXRlKDE1MCA0ODAgMjY1KSIvPjxlbGxpcHNlIGN4PSI0ODAiIGN5PSIxNzYiIHJ4PSIyMiIgcnk9Ijg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjcyIiBzdHJva2Utd2lkdGg9IjEuMiIgdHJhbnNmb3JtPSJyb3RhdGUoMTgwIDQ4MCAyNjUpIi8+PGVsbGlwc2UgY3g9IjQ4MCIgY3k9IjE3NiIgcng9IjIyIiByeT0iODYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLW9wYWNpdHk9IjAuMjYiIHN0cm9rZS13aWR0aD0iMS4yIiB0cmFuc2Zvcm09InJvdGF0ZSgyMTAgNDgwIDI2NSkiLz48ZWxsaXBzZSBjeD0iNDgwIiBjeT0iMTc2IiByeD0iMjIiIHJ5PSI4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC43MiIgc3Ryb2tlLXdpZHRoPSIxLjIiIHRyYW5zZm9ybT0icm90YXRlKDI0MCA0ODAgMjY1KSIvPjxlbGxpcHNlIGN4PSI0ODAiIGN5PSIxNzYiIHJ4PSIyMiIgcnk9Ijg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjI2IiBzdHJva2Utd2lkdGg9IjEuMiIgdHJhbnNmb3JtPSJyb3RhdGUoMjcwIDQ4MCAyNjUpIi8+PGVsbGlwc2UgY3g9IjQ4MCIgY3k9IjE3NiIgcng9IjIyIiByeT0iODYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLW9wYWNpdHk9IjAuNzIiIHN0cm9rZS13aWR0aD0iMS4yIiB0cmFuc2Zvcm09InJvdGF0ZSgzMDAgNDgwIDI2NSkiLz48ZWxsaXBzZSBjeD0iNDgwIiBjeT0iMTc2IiByeD0iMjIiIHJ5PSI4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utb3BhY2l0eT0iMC4yNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIHRyYW5zZm9ybT0icm90YXRlKDMzMCA0ODAgMjY1KSIvPgogICAgICA8Y2lyY2xlIGN4PSI0ODAiIGN5PSIyNjUiIHI9IjExOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC40NSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI1IDUiLz4KICAgICAgPGNpcmNsZSBjeD0iNDgwIiBjeT0iMjY1IiByPSIyNCIgZmlsbD0iI0ZGOEE0QyIgZmlsbC1vcGFjaXR5PSIwLjI0IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjQ4MCIgY3k9IjI2NSIgcj0iNiIgZmlsbD0iI0Y2RjJFRiIvPgogICAgCiAgICA8ZyBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjI0IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0ibm9uZSI+CiAgICAgIDxwYXRoIGQ9Ik0yOCA1MlYyOGgyNE05MzIgNTJWMjhoLTI0TTI4IDQ4OHYyNGgyNE05MzIgNDg4djI0aC0yNCIvPgogICAgPC9nPgogICAgPHRleHQgeD0iNDgiIHk9IjQ5MiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjYyIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBsZXR0ZXItc3BhY2luZz0iMyI+U1lMVkEgTEFUVElDRSDCtyBHRU5FUkFUSVZFPC90ZXh0PgogICAgPHRleHQgeD0iOTEyIiB5PSI0OTIiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiNGRjhBNEMiIGZpbGwtb3BhY2l0eT0iMC43OCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMyIgbGV0dGVyLXNwYWNpbmc9IjIiPlVOSVQgLy8gMDAzPC90ZXh0PgogIDwvc3ZnPg=="},{"code":"004","years":"2024","title":"Helios Core 硬件发布旗舰站","client":"HELIOS ROBOTICS","disciplines":["SYSTEMS","WEB"],"status":"SHIPPED · 已交付","summary":"为新一代固态热管理模块打造的互动式发布网站，采用等轴测剖面蓝图与滚动驱动参数拆解。","problem":"硬核工业参数枯燥晦涩，渠道客户与投资人在常规图文页里极难直观理解核心散热结构优势。","solution":"设计四段等轴测结构拆解视图与实时热流对比滑块，全站离线单文件打包保证展会大屏零延迟秒开。","outcome":"发布会后 72 小时内收集高意向 B2B 询盘 340+ 条，停留时长提升 2.4 倍。","stack":["Scroll Choreography","Vector Blueprints","Static Bundling","CSS Grid"],"liveUrl":"","sourceUrl":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CiAgICAKICAgIDxkZWZzPgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ctMDA0IiBjeD0iNTIlIiBjeT0iNDglIiByPSI1NCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMzOEJERjgiIHN0b3Atb3BhY2l0eT0iMC4zMiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMzhCREY4IiBzdG9wLW9wYWNpdHk9IjAuMDgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBCMEQiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhZGUtMDA0IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0MTQxOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MDkwQiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjZmFkZS0wMDQpIi8+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0idXJsKCNnbG93LTAwNCkiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjMzhCREY4IiBzdHJva2Utb3BhY2l0eT0iMC4xMSIgc3Ryb2tlLXdpZHRoPSIxIj4KICAgICAgPHBhdGggZD0iTTAgOTBoOTYwTTAgMTgwaDk2ME0wIDI3MGg5NjBNMCAzNjBoOTYwTTAgNDUwaDk2MCIvPgogICAgICA8cGF0aCBkPSJNMTIwIDB2NTQwTTI0MCAwdjU0ME0zNjAgMHY1NDBNNDgwIDB2NTQwTTYwMCAwdjU0ME03MjAgMHY1NDBNODQwIDB2NTQwIi8+CiAgICA8L2c+CiAgICAKICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDgwIDI2NSkiIGZpbGw9Im5vbmUiPgogICAgICAgIDxwb2x5Z29uIHBvaW50cz0iMCwtMTM4IDE2OCwtNTggMTY4LDcyIDAsMTUyIC0xNjgsNzIgLTE2OCwtNTgiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1vcGFjaXR5PSIwLjg2IiBmaWxsPSIjMzhCREY4IiBmaWxsLW9wYWNpdHk9IjAuMDYiLz4KICAgICAgICA8cG9seWdvbiBwb2ludHM9IjAsLTEzOCAxNjgsLTU4IDAsMjIgLTE2OCwtNTgiIHN0cm9rZT0iI0VFRjRGQSIgc3Ryb2tlLW9wYWNpdHk9IjAuNDIiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICAgICAgPGxpbmUgeDE9IjAiIHkxPSIyMiIgeDI9IjAiIHkyPSIxNTIiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLW9wYWNpdHk9IjAuNjUiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICAgICAgPHBvbHlnb24gcG9pbnRzPSIwLC04NCAxMDIsLTM2IDEwMiw0MiAwLDkwIC0xMDIsNDIgLTEwMiwtMzYiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0IiBzdHJva2Utb3BhY2l0eT0iMC42MiIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICAgICAgICA8Y2lyY2xlIGN4PSIwIiBjeT0iLTYiIHI9IjI2IiBzdHJva2U9IiMzOEJERjgiIHN0cm9rZS13aWR0aD0iMiIvPgogICAgICAgIDxjaXJjbGUgY3g9IjAiIGN5PSItNiIgcj0iOCIgZmlsbD0iIzM4QkRGOCIvPgogICAgICAgIDxsaW5lIHgxPSIxNjgiIHkxPSItNTgiIHgyPSIyMzUiIHkyPSItOTIiIHN0cm9rZT0iI0VFRjRGQSIgc3Ryb2tlLW9wYWNpdHk9IjAuNDUiLz4KICAgICAgICA8dGV4dCB4PSIyNDIiIHk9Ii04OCIgZmlsbD0iI0VFRjRGQSIgZmlsbC1vcGFjaXR5PSIwLjcyIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBsZXR0ZXItc3BhY2luZz0iMiI+Q09SRSAxMi40TU08L3RleHQ+CiAgICAgIDwvZz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRUVGNEZBIiBzdHJva2Utb3BhY2l0eT0iMC4yNCIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9Im5vbmUiPgogICAgICA8cGF0aCBkPSJNMjggNTJWMjhoMjRNOTMyIDUyVjI4aC0yNE0yOCA0ODh2MjRoMjRNOTMyIDQ4OHYyNGgtMjQiLz4KICAgIDwvZz4KICAgIDx0ZXh0IHg9IjQ4IiB5PSI0OTIiIGZpbGw9IiNFRUY0RkEiIGZpbGwtb3BhY2l0eT0iMC42MiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgbGV0dGVyLXNwYWNpbmc9IjMiPkhFTElPUyBDT1JFIMK3IElTT01FVFJJQyBTUEVDPC90ZXh0PgogICAgPHRleHQgeD0iOTEyIiB5PSI0OTIiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiMzOEJERjgiIGZpbGwtb3BhY2l0eT0iMC43OCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMyIgbGV0dGVyLXNwYWNpbmc9IjIiPlVOSVQgLy8gMDA0PC90ZXh0PgogIDwvc3ZnPg=="},{"code":"005","years":"2023–24","title":"Vortex OS 智能工作流编排器","client":"VORTEX STUDIO","disciplines":["AI","SYSTEMS"],"status":"PRODUCTION · 生产环境","summary":"面向创意团队的节点式多模态 AI 编排画布，打通文稿、视觉生成与质量自检流水线。","problem":"团队在多个独立工具间反复复制粘贴提示词，版本难以溯源且批量交付一致性极低。","solution":"设计确定性有向无环图调度内核，每个节点自带输入校验与结果快照，支持一键回滚与模板复用。","outcome":"单次内容企划制作周期从 3 天压缩至 4 小时，团队交付返工率下降 71%。","stack":["DAG Engine","Node.js","Multi-Agent Routing","State Snapshots"],"liveUrl":"","sourceUrl":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CiAgICAKICAgIDxkZWZzPgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ctMDA1IiBjeD0iNTIlIiBjeT0iNDglIiByPSI1NCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNGRjhBNEMiIHN0b3Atb3BhY2l0eT0iMC4zMiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjRkY4QTRDIiBzdG9wLW9wYWNpdHk9IjAuMDgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBCMEQiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhZGUtMDA1IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0MTQxOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MDkwQiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjZmFkZS0wMDUpIi8+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0idXJsKCNnbG93LTAwNSkiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC4xMSIgc3Ryb2tlLXdpZHRoPSIxIj4KICAgICAgPHBhdGggZD0iTTAgOTBoOTYwTTAgMTgwaDk2ME0wIDI3MGg5NjBNMCAzNjBoOTYwTTAgNDUwaDk2MCIvPgogICAgICA8cGF0aCBkPSJNMTIwIDB2NTQwTTI0MCAwdjU0ME0zNjAgMHY1NDBNNDgwIDB2NTQwTTYwMCAwdjU0ME03MjAgMHY1NDBNODQwIDB2NTQwIi8+CiAgICA8L2c+CiAgICA8bGluZSB4MT0iMjEwIiB5MT0iMTgwIiB4Mj0iNDEwIiB5Mj0iMTQ1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMTgwIiB4Mj0iNDEwIiB5Mj0iMjI1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMTgwIiB4Mj0iNDEwIiB5Mj0iMzA1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMTgwIiB4Mj0iNDEwIiB5Mj0iMzg1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMjY1IiB4Mj0iNDEwIiB5Mj0iMTQ1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMjY1IiB4Mj0iNDEwIiB5Mj0iMjI1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMjY1IiB4Mj0iNDEwIiB5Mj0iMzA1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMjY1IiB4Mj0iNDEwIiB5Mj0iMzg1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMzUwIiB4Mj0iNDEwIiB5Mj0iMTQ1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMzUwIiB4Mj0iNDEwIiB5Mj0iMjI1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMzUwIiB4Mj0iNDEwIiB5Mj0iMzA1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMzUwIiB4Mj0iNDEwIiB5Mj0iMzg1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMTQ1IiB4Mj0iNjEwIiB5Mj0iMTg1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMTQ1IiB4Mj0iNjEwIiB5Mj0iMjY1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMTQ1IiB4Mj0iNjEwIiB5Mj0iMzQ1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMjI1IiB4Mj0iNjEwIiB5Mj0iMTg1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMjI1IiB4Mj0iNjEwIiB5Mj0iMjY1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMjI1IiB4Mj0iNjEwIiB5Mj0iMzQ1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMzA1IiB4Mj0iNjEwIiB5Mj0iMTg1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMzA1IiB4Mj0iNjEwIiB5Mj0iMjY1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMzA1IiB4Mj0iNjEwIiB5Mj0iMzQ1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMzg1IiB4Mj0iNjEwIiB5Mj0iMTg1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMzg1IiB4Mj0iNjEwIiB5Mj0iMjY1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMzg1IiB4Mj0iNjEwIiB5Mj0iMzQ1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNjEwIiB5MT0iMTg1IiB4Mj0iNzgwIiB5Mj0iMjY1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjU4IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxsaW5lIHgxPSI2MTAiIHkxPSIyNjUiIHgyPSI3ODAiIHkyPSIyNjUiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLW9wYWNpdHk9IjAuNTgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9IjYxMCIgeTE9IjM0NSIgeDI9Ijc4MCIgeTI9IjI2NSIgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC41OCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48Y2lyY2xlIGN4PSIyMTAiIGN5PSIxODAiIHI9IjkiIGZpbGw9IiMwRDBEMTEiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSIyMTAiIGN5PSIxODAiIHI9IjIuNSIgZmlsbD0iI0ZGOEE0QyIvPjxjaXJjbGUgY3g9IjIxMCIgY3k9IjI2NSIgcj0iOSIgZmlsbD0iIzBEMEQxMSIgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjIxMCIgY3k9IjI2NSIgcj0iMi41IiBmaWxsPSIjRkY4QTRDIi8+PGNpcmNsZSBjeD0iMjEwIiBjeT0iMzUwIiByPSI5IiBmaWxsPSIjMEQwRDExIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSBjeD0iMjEwIiBjeT0iMzUwIiByPSIyLjUiIGZpbGw9IiNGRjhBNEMiLz48Y2lyY2xlIGN4PSI0MTAiIGN5PSIxNDUiIHI9IjkiIGZpbGw9IiMwRDBEMTEiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI0MTAiIGN5PSIxNDUiIHI9IjIuNSIgZmlsbD0iI0ZGOEE0QyIvPjxjaXJjbGUgY3g9IjQxMCIgY3k9IjIyNSIgcj0iOSIgZmlsbD0iIzBEMEQxMSIgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjQxMCIgY3k9IjIyNSIgcj0iMi41IiBmaWxsPSIjRkY4QTRDIi8+PGNpcmNsZSBjeD0iNDEwIiBjeT0iMzA1IiByPSI5IiBmaWxsPSIjMEQwRDExIiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSBjeD0iNDEwIiBjeT0iMzA1IiByPSIyLjUiIGZpbGw9IiNGRjhBNEMiLz48Y2lyY2xlIGN4PSI0MTAiIGN5PSIzODUiIHI9IjkiIGZpbGw9IiMwRDBEMTEiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI0MTAiIGN5PSIzODUiIHI9IjIuNSIgZmlsbD0iI0ZGOEE0QyIvPjxjaXJjbGUgY3g9IjYxMCIgY3k9IjE4NSIgcj0iOSIgZmlsbD0iIzBEMEQxMSIgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjYxMCIgY3k9IjE4NSIgcj0iMi41IiBmaWxsPSIjRkY4QTRDIi8+PGNpcmNsZSBjeD0iNjEwIiBjeT0iMjY1IiByPSI5IiBmaWxsPSIjMEQwRDExIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSBjeD0iNjEwIiBjeT0iMjY1IiByPSIyLjUiIGZpbGw9IiNGRjhBNEMiLz48Y2lyY2xlIGN4PSI2MTAiIGN5PSIzNDUiIHI9IjkiIGZpbGw9IiMwRDBEMTEiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI2MTAiIGN5PSIzNDUiIHI9IjIuNSIgZmlsbD0iI0ZGOEE0QyIvPjxjaXJjbGUgY3g9Ijc4MCIgY3k9IjI2NSIgcj0iMTgiIGZpbGw9IiMwRDBEMTEiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48Y2lyY2xlIGN4PSI3ODAiIGN5PSIyNjUiIHI9IjUiIGZpbGw9IiNGRjhBNEMiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utb3BhY2l0eT0iMC4yNCIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9Im5vbmUiPgogICAgICA8cGF0aCBkPSJNMjggNTJWMjhoMjRNOTMyIDUyVjI4aC0yNE0yOCA0ODh2MjRoMjRNOTMyIDQ4OHYyNGgtMjQiLz4KICAgIDwvZz4KICAgIDx0ZXh0IHg9IjQ4IiB5PSI0OTIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC42MiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgbGV0dGVyLXNwYWNpbmc9IjMiPlZPUlRFWCBPUyDCtyBORVVSQUwgR1JBUEg8L3RleHQ+CiAgICA8dGV4dCB4PSI5MTIiIHk9IjQ5MiIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iI0ZGOEE0QyIgZmlsbC1vcGFjaXR5PSIwLjc4IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBsZXR0ZXItc3BhY2luZz0iMiI+VU5JVCAvLyAwMDU8L3RleHQ+CiAgPC9zdmc+"},{"code":"006","years":"2023","title":"Solstice Editorial 建筑杂志官网","client":"SOLSTICE PRESS","disciplines":["WEB","CREATIVE"],"status":"AWARDED · 精选收录","summary":"致敬瑞士网格与工业制图美学的独立建筑年刊数字版，兼顾阅读呼吸感与电影级转场节奏。","problem":"移动端阅读体验与桌面大屏杂志排版长期割裂，大量高清图集导致首屏加载迟缓。","solution":"建立基于比例尺的流体字号系统与渐进式画幅骨架，同时引入极简明暗双模式满足夜间沉浸阅读。","outcome":"年刊数字版订阅转化率提升 49%，全站性能评分稳定保持 98+。","stack":["Fluid Typography","Progressive Media","Theme Tokens","A11y"],"liveUrl":"","sourceUrl":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CiAgICAKICAgIDxkZWZzPgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ctMDA2IiBjeD0iNTIlIiBjeT0iNDglIiByPSI1NCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNEOTUzMUUiIHN0b3Atb3BhY2l0eT0iMC4zMiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjRDk1MzFFIiBzdG9wLW9wYWNpdHk9IjAuMDgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBCMEQiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhZGUtMDA2IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0MTQxOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MDkwQiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjZmFkZS0wMDYpIi8+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0idXJsKCNnbG93LTAwNikiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRDk1MzFFIiBzdHJva2Utb3BhY2l0eT0iMC4xMSIgc3Ryb2tlLXdpZHRoPSIxIj4KICAgICAgPHBhdGggZD0iTTAgOTBoOTYwTTAgMTgwaDk2ME0wIDI3MGg5NjBNMCAzNjBoOTYwTTAgNDUwaDk2MCIvPgogICAgICA8cGF0aCBkPSJNMTIwIDB2NTQwTTI0MCAwdjU0ME0zNjAgMHY1NDBNNDgwIDB2NTQwTTYwMCAwdjU0ME03MjAgMHY1NDBNODQwIDB2NTQwIi8+CiAgICA8L2c+CiAgICAKICAgICAgPGcgZmlsbD0ibm9uZSI+CiAgICAgICAgPHBhdGggZD0iTTEyMCA0MjBMMzYwIDExMGgyNDBMODQwIDQyMHoiIHN0cm9rZT0iI0Q5NTMxRSIgc3Ryb2tlLW9wYWNpdHk9IjAuNTIiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgICAgICAgPHBhdGggZD0iTTE5NiAzNDBoNTY4TTI2OCAyNTBoNDI0TTMzNCAxNjZoMjkyIiBzdHJva2U9IiNEOTUzMUUiIHN0cm9rZS1vcGFjaXR5PSIwLjM0IiBzdHJva2Utd2lkdGg9IjEiLz4KICAgICAgICA8cGF0aCBkPSJNNDgwIDExMHYzMTBNMzk2IDExMEwyODAgNDIwTTU2NCAxMTBMNjgwIDQyMCIgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utb3BhY2l0eT0iMC4yNCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgICAgPHJlY3QgeD0iMzMwIiB5PSIxOTYiIHdpZHRoPSIzMDAiIGhlaWdodD0iMTI4IiByeD0iOCIgZmlsbD0iIzEwMTAxNSIgc3Ryb2tlPSIjRDk1MzFFIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogICAgICAgIDxsaW5lIHgxPSIzNTgiIHkxPSIyMzQiIHgyPSI1NDAiIHkyPSIyMzQiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2Utb3BhY2l0eT0iMC44MiIvPgogICAgICAgIDxsaW5lIHgxPSIzNTgiIHkxPSIyNjIiIHgyPSI1OTQiIHkyPSIyNjIiIHN0cm9rZT0iI0Q5NTMxRSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2Utb3BhY2l0eT0iMC43MiIvPgogICAgICAgIDxsaW5lIHgxPSIzNTgiIHkxPSIyODYiIHgyPSI0ODYiIHkyPSIyODYiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2Utb3BhY2l0eT0iMC4zOCIvPgogICAgICA8L2c+CiAgICAKICAgIDxnIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLW9wYWNpdHk9IjAuMjQiIHN0cm9rZS13aWR0aD0iMS4yIiBmaWxsPSJub25lIj4KICAgICAgPHBhdGggZD0iTTI4IDUyVjI4aDI0TTkzMiA1MlYyOGgtMjRNMjggNDg4djI0aDI0TTkzMiA0ODh2MjRoLTI0Ii8+CiAgICA8L2c+CiAgICA8dGV4dCB4PSI0OCIgeT0iNDkyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuNjIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGxldHRlci1zcGFjaW5nPSIzIj5TT0xTVElDRSDCtyBLSU5FVElDIEdSSUQ8L3RleHQ+CiAgICA8dGV4dCB4PSI5MTIiIHk9IjQ5MiIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iI0Q5NTMxRSIgZmlsbC1vcGFjaXR5PSIwLjc4IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBsZXR0ZXItc3BhY2luZz0iMiI+VU5JVCAvLyAwMDY8L3RleHQ+CiAgPC9zdmc+"}],"experiences":[{"period":"2023 — PRESENT","role":"独立创意技术总监 / 合伙人","org":"PRECISION LAB · 上海 / 远程","detail":"主导高审美交互官网、AI 原生创意工具与发布会视觉系统全案交付，服务科技硬件、设计机构与独立创始人。"},{"period":"2020 — 2023","role":"首席前端架构师 & 动效负责人","org":"NOVA INTERACTIVE STUDIO","detail":"搭建公司级设计系统与 60FPS 动效渲染内核，带领 8 人跨学科团队完成 20+ 个海内外旗舰品牌项目。"},{"period":"2017 — 2020","role":"高级全栈与图形工程师","org":"ORBITAL DATA SYSTEMS","detail":"负责实时数据可视化控制台与 Canvas/SVG 高密度图表引擎研发，将百万级点云交互帧率稳定至 55FPS+。"},{"period":"2015 — 2017","role":"嵌入式界面研发工程师","org":"HELIOS INSTRUMENTS","detail":"参与便携式测绘仪与工业控制台 HMI 人机交互界面开发，奠定对精密刻度、触控反馈与低延迟的长期执念。"}],"stackGroups":[{"code":"S-01","group":"视觉与动效引擎","items":["Canvas 2D","SVG Geometry","CSS 3D Transforms","Web Audio Synth","Particle Systems","Fluid Type"]},{"code":"S-02","group":"前端与架构工程","items":["TypeScript","Vanilla JS","Single-File Bundling","Zero-CDN Offline","IntersectionObserver","A11y"]},{"code":"S-03","group":"AI 与自动化系统","items":["Structured Outputs","DAG Workflows","Prompt Engineering","Node.js","Edge Functions","Telemetry"]},{"code":"S-04","group":"设计系统与工艺","items":["Design Tokens","Multi-Theme CSS","HUD Grids","Micro-Interactions","Motion Curves","QA Probing"]}],"methods":[{"num":"01","code":"SCOUT","title":"信号侦察与拆解","desc":"剥离无效修饰，梳理品牌真正的核心记忆点、受众路径与工程约束，建立清晰的视觉基准与叙事锚点。"},{"num":"02","code":"PROTOTYPE","title":"交互原型点火","desc":"在 48 小时内跑通可真实上手的核心手感原型（开场节奏、转场阻尼、主视觉光影），用真实体感替代空谈。"},{"num":"03","code":"ENGINEER","title":"精密工程实现","desc":"坚持单文件零冗余架构、桌面与移动端双端响应式适配与 100% 可编辑数据模型，确保高速稳定加载。"},{"num":"04","code":"IGNITE","title":"压力测试与发布","desc":"执行零报错、零溢出、多主题对比度与弱网离线校验，交付开箱即用且易于长期迭代的成品网页。"}],"contact":{"heading":"准备好点火下一个项目了吗？","subheading":"无论是品牌旗舰官网、互动作品集、AI 产品原型还是发布会演示系统，欢迎发一封简短 Brief 聊聊。","email":"hello@linxu-precision.cn","copyLabel":"复制邮箱","copiedLabel":"邮箱已复制到剪贴板","location":"SHANGHAI · CHINA","coordinates":"31.2304°N, 121.4737°E","socials":[{"label":"GitHub","value":"@linxu-lab","url":""},{"label":"小红书","value":"@林序Precision","url":""},{"label":"微信","value":"linxu_hud_2026","url":""}]}};
+  var iframe = document.getElementById("preview-iframe");
+  var statusEl = document.getElementById("builder-status");
+  var iframeLoaded = false;
+
+  function setStatus(msg) {
+    statusEl.textContent = msg;
+    setTimeout(function () { if (statusEl.textContent === msg) statusEl.textContent = ""; }, 2200);
+  }
+
+  function compressImageFile(file, maxW, quality, cb) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var scale = img.width > maxW ? maxW / img.width : 1;
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        var out = canvas.toDataURL("image/webp", quality);
+        if (out.indexOf("data:image/webp") !== 0) out = canvas.toDataURL("image/jpeg", quality);
+        cb(out);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Initial render once; subsequent edits push via postMessage WITHOUT replaying intro!
+  function mountPreviewOnce() {
+    iframeLoaded = false;
+    iframe.srcdoc = generateStandaloneHTML(state);
+  }
+  iframe.addEventListener("load", function () { iframeLoaded = true; });
+
+  function pushLiveUpdate() {
+    if (iframeLoaded && iframe.contentWindow) {
+      try {
+        iframe.contentWindow.postMessage({ type: "UPDATE_DATA", data: JSON.parse(JSON.stringify(state)) }, "*");
+        return;
+      } catch (err) {}
+    }
+    mountPreviewOnce();
+  }
+
+  function bindField(id, getter, setter) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.value = getter() == null ? "" : getter();
+    el.oninput = function () { setter(el.value); pushLiveUpdate(); };
+  }
+
+  function updateThemeBtns() {
+    Array.from(document.querySelectorAll(".theme-card")).forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-theme") === state.theme);
+    });
+  }
+
+  function syncSimpleFields() {
+    bindField("f-siteTitle", function () { return state.siteTitle; }, function (v) { state.siteTitle = v; });
+    bindField("f-monogram", function () { return state.monogram; }, function (v) { state.monogram = v; });
+    bindField("f-replayLabel", function () { return state.replayLabel; }, function (v) { state.replayLabel = v; });
+    bindField("f-availability", function () { return state.availability; }, function (v) { state.availability = v; });
+    bindField("f-introPrompt", function () { return state.introPrompt; }, function (v) { state.introPrompt = v; });
+    bindField("f-skipLabel", function () { return state.skipLabel; }, function (v) { state.skipLabel = v; });
+
+    bindField("f-nameLine1", function () { return state.nameLine1; }, function (v) { state.nameLine1 = v; state.name = (state.nameLine1 + " " + state.nameLine2).trim(); });
+    bindField("f-nameLine2", function () { return state.nameLine2; }, function (v) { state.nameLine2 = v; state.name = (state.nameLine1 + " " + state.nameLine2).trim(); });
+    bindField("f-eyebrow", function () { return state.eyebrow; }, function (v) { state.eyebrow = v; });
+    bindField("f-tagline", function () { return state.tagline; }, function (v) { state.tagline = v; });
+    bindField("f-taglineAccent", function () { return state.taglineAccent; }, function (v) { state.taglineAccent = v; });
+    bindField("f-specsLabel", function () { return state.specsLabel; }, function (v) { state.specsLabel = v; });
+    bindField("f-locationLine", function () { return state.locationLine; }, function (v) { state.locationLine = v; });
+    bindField("f-scrollHint", function () { return state.scrollHint; }, function (v) { state.scrollHint = v; });
+
+    bindField("f-workSectionLabel", function () { return state.workSectionLabel; }, function (v) { state.workSectionLabel = v; });
+    bindField("f-workHeading", function () { return state.workHeading; }, function (v) { state.workHeading = v; });
+    bindField("f-workSubtitle", function () { return state.workSubtitle; }, function (v) { state.workSubtitle = v; });
+
+    bindField("f-expHeading", function () { return state.expHeading; }, function (v) { state.expHeading = v; });
+    bindField("f-stackHeading", function () { return state.stackHeading; }, function (v) { state.stackHeading = v; });
+    bindField("f-methodHeading", function () { return state.methodHeading; }, function (v) { state.methodHeading = v; });
+
+    bindField("f-contactHeading", function () { return state.contact.heading; }, function (v) { state.contact.heading = v; });
+    bindField("f-contactSub", function () { return state.contact.subheading; }, function (v) { state.contact.subheading = v; });
+    bindField("f-contactEmail", function () { return state.contact.email; }, function (v) { state.contact.email = v; });
+    bindField("f-contactCopyLabel", function () { return state.contact.copyLabel; }, function (v) { state.contact.copyLabel = v; });
+    bindField("f-contactLocation", function () { return state.contact.location; }, function (v) { state.contact.location = v; });
+    bindField("f-contactCoords", function () { return state.contact.coordinates; }, function (v) { state.contact.coordinates = v; });
+    bindField("f-copyright", function () { return state.copyright; }, function (v) { state.copyright = v; });
+    updateThemeBtns();
+  }
+
+  Array.from(document.querySelectorAll(".theme-card")).forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.theme = b.getAttribute("data-theme") || "obsidian-ember";
+      updateThemeBtns();
+      pushLiveUpdate();
+      setStatus("已切换配色");
+    });
+  });
+
+  function renderSpecsEditor() {
+    var wrap = document.getElementById("specs-list");
+    wrap.innerHTML = "";
+    (state.humanSpecs || []).forEach(function (sp, idx) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML =
+        '<div class="row2">' +
+          '<div class="field"><label>指标名</label><input type="text" class="sp-k"></div>' +
+          '<div class="field"><label>参数值</label><input type="text" class="sp-v"></div>' +
+        '</div>' +
+        '<button type="button" class="danger-btn" style="align-self:flex-end;">删除</button>';
+      box.querySelector(".sp-k").value = sp.label || "";
+      box.querySelector(".sp-v").value = sp.value || "";
+      box.querySelector(".sp-k").addEventListener("input", function (e) { sp.label = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".sp-v").addEventListener("input", function (e) { sp.value = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".danger-btn").addEventListener("click", function () {
+        if (state.humanSpecs.length <= 1) return;
+        state.humanSpecs.splice(idx, 1); renderSpecsEditor(); pushLiveUpdate();
+      });
+      wrap.appendChild(box);
+    });
+  }
+  document.getElementById("btn-add-spec").addEventListener("click", function () {
+    state.humanSpecs.push({ label: "STATUS", value: "新规格参数" });
+    renderSpecsEditor(); pushLiveUpdate();
+  });
+
+  function renderProjectsEditor() {
+    var wrap = document.getElementById("projects-list");
+    wrap.innerHTML = "";
+    (state.projects || []).forEach(function (p, idx) {
+      var card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML =
+        '<div class="item-head">' +
+          '<div class="upload-row"><img class="thumb-mini" alt=""><label class="upload-label">上传封面图（自动压缩）<input type="file" class="p-file" accept="image/*"></label></div>' +
+          '<button type="button" class="danger-btn">删除</button>' +
+        '</div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>编号</label><input type="text" class="p-code"></div>' +
+          '<div class="field"><label>年份</label><input type="text" class="p-years"></div>' +
+        '</div>' +
+        '<div class="field"><label>项目标题</label><input type="text" class="p-title"></div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>客户/归属</label><input type="text" class="p-client"></div>' +
+          '<div class="field"><label>状态</label><input type="text" class="p-status"></div>' +
+        '</div>' +
+        '<div class="field"><label>分类标签（逗号分隔，如 AI, WEB）</label><input type="text" class="p-disc"></div>' +
+        '<div class="field"><label>正面简介</label><textarea class="p-summary"></textarea></div>' +
+        '<div class="field"><label>背面 PROBLEM（问题）</label><textarea class="p-prob"></textarea></div>' +
+        '<div class="field"><label>背面 SOLUTION（方案）</label><textarea class="p-sol"></textarea></div>' +
+        '<div class="field"><label>技术栈（逗号分隔）</label><input type="text" class="p-stack"></div>';
+      var imgEl = card.querySelector(".thumb-mini");
+      imgEl.src = p.image || "";
+      card.querySelector(".p-code").value = p.code || "";
+      card.querySelector(".p-years").value = p.years || "";
+      card.querySelector(".p-title").value = p.title || "";
+      card.querySelector(".p-client").value = p.client || "";
+      card.querySelector(".p-status").value = p.status || "";
+      card.querySelector(".p-disc").value = Array.isArray(p.disciplines) ? p.disciplines.join(", ") : (p.discipline || "");
+      card.querySelector(".p-summary").value = p.summary || "";
+      card.querySelector(".p-prob").value = p.problem || "";
+      card.querySelector(".p-sol").value = p.solution || "";
+      card.querySelector(".p-stack").value = Array.isArray(p.stack) ? p.stack.join(", ") : (p.stack || "");
+
+      card.querySelector(".p-code").addEventListener("input", function (e) { p.code = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".p-years").addEventListener("input", function (e) { p.years = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".p-title").addEventListener("input", function (e) { p.title = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".p-client").addEventListener("input", function (e) { p.client = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".p-status").addEventListener("input", function (e) { p.status = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".p-disc").addEventListener("input", function (e) {
+        p.disciplines = e.target.value.split(/[,，]/).map(function (s) { return s.trim().toUpperCase(); }).filter(Boolean);
+        pushLiveUpdate();
+      });
+      card.querySelector(".p-summary").addEventListener("input", function (e) { p.summary = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".p-prob").addEventListener("input", function (e) { p.problem = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".p-sol").addEventListener("input", function (e) { p.solution = e.target.value; pushLiveUpdate(); });
+      card.querySelector(".p-stack").addEventListener("input", function (e) {
+        p.stack = e.target.value.split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
+        pushLiveUpdate();
+      });
+      card.querySelector(".p-file").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0]; if (!file) return;
+        compressImageFile(file, 1200, 0.82, function (dataUrl) {
+          p.image = dataUrl; imgEl.src = dataUrl; pushLiveUpdate(); setStatus("封面图已压缩内嵌");
+        });
+      });
+      card.querySelector(".danger-btn").addEventListener("click", function () {
+        if (state.projects.length <= 1) return;
+        state.projects.splice(idx, 1); renderProjectsEditor(); pushLiveUpdate();
+      });
+      wrap.appendChild(card);
+    });
+  }
+  document.getElementById("btn-add-project").addEventListener("click", function () {
+    var nextCode = String(state.projects.length + 1).padStart(3, "0");
+    state.projects.push({
+      code: nextCode,
+      years: "2026",
+      title: "新工程任务 " + nextCode,
+      client: "NEW STUDIO",
+      disciplines: ["WEB", "CREATIVE"],
+      status: "IN PROGRESS",
+      summary: "一句话概括任务核心价值与视觉亮点。",
+      problem: "描述项目面临的核心业务或体验瓶颈。",
+      solution: "描述你采用的架构设计与交互解法。",
+      outcome: "量化项目上线后的结果与反馈。",
+      stack: ["Canvas", "TypeScript", "Design System"],
+      liveUrl: "",
+      sourceUrl: "",
+      image: state.projects[0] ? state.projects[0].image : ""
+    });
+    renderProjectsEditor(); pushLiveUpdate();
+  });
+
+  function renderExpEditor() {
+    var wrap = document.getElementById("exp-list");
+    wrap.innerHTML = "";
+    (state.experiences || []).forEach(function (ex, idx) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML =
+        '<div class="item-head"><span style="font-size:11px;color:var(--accent);">履历 #' + (idx + 1) + '</span><button type="button" class="danger-btn">删除</button></div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>时间段</label><input type="text" class="ex-p"></div>' +
+          '<div class="field"><label>机构/团队</label><input type="text" class="ex-o"></div>' +
+        '</div>' +
+        '<div class="field"><label>职位/角色</label><input type="text" class="ex-r"></div>' +
+        '<div class="field"><label>关键成果</label><textarea class="ex-d"></textarea></div>';
+      box.querySelector(".ex-p").value = ex.period || "";
+      box.querySelector(".ex-o").value = ex.org || "";
+      box.querySelector(".ex-r").value = ex.role || "";
+      box.querySelector(".ex-d").value = ex.detail || "";
+      box.querySelector(".ex-p").addEventListener("input", function (e) { ex.period = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".ex-o").addEventListener("input", function (e) { ex.org = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".ex-r").addEventListener("input", function (e) { ex.role = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".ex-d").addEventListener("input", function (e) { ex.detail = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".danger-btn").addEventListener("click", function () {
+        if (state.experiences.length <= 1) return;
+        state.experiences.splice(idx, 1); renderExpEditor(); pushLiveUpdate();
+      });
+      wrap.appendChild(box);
+    });
+  }
+  document.getElementById("btn-add-exp").addEventListener("click", function () {
+    state.experiences.unshift({ period: "2026", role: "新职位 / 顾问", org: "STUDIO LAB", detail: "补充你在该阶段的核心产出与代表成果。" });
+    renderExpEditor(); pushLiveUpdate();
+  });
+
+  function renderStackEditor() {
+    var wrap = document.getElementById("stack-list");
+    wrap.innerHTML = "";
+    (state.stackGroups || []).forEach(function (sg, idx) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML =
+        '<div class="item-head"><span style="font-size:11px;color:var(--accent);">技术组 #' + (idx + 1) + '</span><button type="button" class="danger-btn">删除</button></div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>分组编号</label><input type="text" class="sg-c"></div>' +
+          '<div class="field"><label>分组名称</label><input type="text" class="sg-g"></div>' +
+        '</div>' +
+        '<div class="field"><label>技能项（逗号分隔）</label><input type="text" class="sg-i"></div>';
+      box.querySelector(".sg-c").value = sg.code || "";
+      box.querySelector(".sg-g").value = sg.group || "";
+      box.querySelector(".sg-i").value = Array.isArray(sg.items) ? sg.items.join(", ") : (sg.items || "");
+      box.querySelector(".sg-c").addEventListener("input", function (e) { sg.code = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".sg-g").addEventListener("input", function (e) { sg.group = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".sg-i").addEventListener("input", function (e) {
+        sg.items = e.target.value.split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
+        pushLiveUpdate();
+      });
+      box.querySelector(".danger-btn").addEventListener("click", function () {
+        if (state.stackGroups.length <= 1) return;
+        state.stackGroups.splice(idx, 1); renderStackEditor(); pushLiveUpdate();
+      });
+      wrap.appendChild(box);
+    });
+  }
+  document.getElementById("btn-add-stack").addEventListener("click", function () {
+    state.stackGroups.push({ code: "S-0" + (state.stackGroups.length + 1), group: "新工具矩阵", items: ["Tool A", "Tool B"] });
+    renderStackEditor(); pushLiveUpdate();
+  });
+
+  function renderMethodsEditor() {
+    var wrap = document.getElementById("method-list");
+    wrap.innerHTML = "";
+    (state.methods || []).forEach(function (m) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML =
+        '<div class="row2">' +
+          '<div class="field"><label>步骤代号</label><input type="text" class="m-code"></div>' +
+          '<div class="field"><label>步骤标题</label><input type="text" class="m-title"></div>' +
+        '</div>' +
+        '<div class="field"><label>说明文案</label><textarea class="m-desc"></textarea></div>';
+      box.querySelector(".m-code").value = m.code || "";
+      box.querySelector(".m-title").value = m.title || "";
+      box.querySelector(".m-desc").value = m.desc || "";
+      box.querySelector(".m-code").addEventListener("input", function (e) { m.code = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".m-title").addEventListener("input", function (e) { m.title = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".m-desc").addEventListener("input", function (e) { m.desc = e.target.value; pushLiveUpdate(); });
+      wrap.appendChild(box);
+    });
+  }
+
+  function renderSocialsEditor() {
+    var wrap = document.getElementById("socials-list");
+    wrap.innerHTML = "";
+    (state.contact.socials || []).forEach(function (sc, idx) {
+      var box = document.createElement("div");
+      box.className = "item-card";
+      box.innerHTML =
+        '<div class="row2">' +
+          '<div class="field"><label>平台</label><input type="text" class="sc-l"></div>' +
+          '<div class="field"><label>账号展示</label><input type="text" class="sc-v"></div>' +
+        '</div>' +
+        '<div class="field"><label>跳转链接（留空则点击复制）</label><input type="text" class="sc-u" placeholder="https://..."></div>' +
+        '<button type="button" class="danger-btn" style="align-self:flex-end;">删除</button>';
+      box.querySelector(".sc-l").value = sc.label || "";
+      box.querySelector(".sc-v").value = sc.value || "";
+      box.querySelector(".sc-u").value = sc.url || "";
+      box.querySelector(".sc-l").addEventListener("input", function (e) { sc.label = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".sc-v").addEventListener("input", function (e) { sc.value = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".sc-u").addEventListener("input", function (e) { sc.url = e.target.value; pushLiveUpdate(); });
+      box.querySelector(".danger-btn").addEventListener("click", function () {
+        state.contact.socials.splice(idx, 1); renderSocialsEditor(); pushLiveUpdate();
+      });
+      wrap.appendChild(box);
+    });
+  }
+  document.getElementById("btn-add-social").addEventListener("click", function () {
+    state.contact.socials.push({ label: "新渠道", value: "@your_id", url: "" });
+    renderSocialsEditor(); pushLiveUpdate();
+  });
+
+  function renderAllEditors() {
+    syncSimpleFields();
+    renderSpecsEditor();
+    renderProjectsEditor();
+    renderExpEditor();
+    renderStackEditor();
+    renderMethodsEditor();
+    renderSocialsEditor();
+  }
+
+  var wrapEl = document.getElementById("preview-wrap");
+  var btnD = document.getElementById("btn-desktop"), btnM = document.getElementById("btn-mobile");
+  btnD.addEventListener("click", function () { wrapEl.classList.remove("mobile"); btnD.classList.add("active"); btnM.classList.remove("active"); });
+  btnM.addEventListener("click", function () { wrapEl.classList.add("mobile"); btnM.classList.add("active"); btnD.classList.remove("active"); });
+
+  document.getElementById("btn-replay").addEventListener("click", function () {
+    if (iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ type: "REPLAY_INTRO" }, "*");
+    } else mountPreviewOnce();
+  });
+
+  document.getElementById("btn-export-html").addEventListener("click", function () {
+    var blob = new Blob([generateStandaloneHTML(state)], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "index.html";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus("已导出 index.html");
+  });
+
+  document.getElementById("btn-export-json").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "precision-hud-config.json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus("已导出 JSON");
+  });
+
+  document.getElementById("input-import-json").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0]; if (!file) return;
+    var r = new FileReader();
+    r.onload = function (ev) {
+      try {
+        var parsed = JSON.parse(ev.target.result);
+        state = Object.assign({}, state, parsed);
+        renderAllEditors();
+        pushLiveUpdate();
+        setStatus("JSON 已导入");
+      } catch (err) { setStatus("JSON 格式有误"); }
+    };
+    r.readAsText(file, "utf-8");
+  });
+
+  window.__getBuilderState = function () { return state; };
+  window.__exportStandaloneHtml = function () { return generateStandaloneHTML(state); };
+
+  renderAllEditors();
+  mountPreviewOnce();
+})();
+</script>
+</body>
+</html>

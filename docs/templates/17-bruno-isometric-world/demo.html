@@ -1,0 +1,1836 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="可拖动、可驾驶的等距微缩世界个人作品集，八件作品藏在五处地标里。">
+<title>林野的等距微缩宇宙 — 可驾驶个人作品集</title>
+<style>
+/* === 1. 主题配色变量与基础重置 === */
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+html { background: #100b26; }
+body {
+  --font-display: "Amatic SC", "Segoe Print", "Bradley Hand", "KaiTi", "STKaiti", cursive;
+  --font-body: "Nunito", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, ui-monospace, monospace;
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 60% 48%, var(--bg-glow) 0%, transparent 42%),
+    linear-gradient(160deg, var(--bg) 0%, var(--bg-2) 100%);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body[data-theme="neon-night"]{--bg:#100b26;--bg-2:#1d1721;--bg-glow:#2d2358;--surface:#191235;--surface-2:#241a4a;--surface-3:#30235f;--ink:#fff7ff;--muted:#b9a9dd;--accent:#ffb23e;--accent-2:#6b5cff;--accent-text:#1a1029;--line:rgba(255,247,255,0.14);--line-strong:rgba(255,247,255,0.28);--card:rgba(25,18,53,0.84);--card-solid:#191235;--shadow:rgba(7,4,22,0.6);--grid:#4d3ec7;--grid-cross:#8a78ff;--foliage:#e85c7a;--rim:#fff1ff;}
+body[data-theme="dusk-coral"]{--bg:#1a0b10;--bg-2:#27131b;--bg-glow:#51202c;--surface:#2a1420;--surface-2:#3a1f2b;--surface-3:#4d2832;--ink:#fff2e8;--muted:#d3a89f;--accent:#ff8b3d;--accent-2:#ff476d;--accent-text:#211017;--line:rgba(255,242,232,0.14);--line-strong:rgba(255,242,232,0.3);--card:rgba(42,20,32,0.86);--card-solid:#2a1420;--shadow:rgba(20,5,10,0.6);--grid:#c25a74;--grid-cross:#ff8aa0;--foliage:#ff7565;--rim:#fff0d6;}
+body[data-theme="mint-dawn"]{--bg:#e9efe5;--bg-2:#d8e4da;--bg-glow:#f7fbf2;--surface:#f7fbf3;--surface-2:#e6f0e7;--surface-3:#d7e8da;--ink:#14231e;--muted:#546d63;--accent:#d9532b;--accent-2:#2c7a67;--accent-text:#ffffff;--line:rgba(20,35,30,0.14);--line-strong:rgba(20,35,30,0.3);--card:rgba(247,251,243,0.88);--card-solid:#f7fbf3;--shadow:rgba(48,79,65,0.24);--grid:#8caa9d;--grid-cross:#5f8c7a;--foliage:#5aa270;--rim:#ffffff;}
+button, a { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+button { border: 0; background: none; padding: 0; cursor: pointer; }
+a { color: inherit; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--accent-text); }
+
+/* === 2. 全屏等距世界舞台 === */
+#app { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
+#world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+.vignette {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 60% 52%, transparent 34%, color-mix(in srgb, var(--bg) 52%, transparent) 72%, color-mix(in srgb, var(--bg) 86%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 57%, transparent) 0%, transparent 20%, transparent 78%, color-mix(in srgb, var(--bg) 66%, transparent) 100%);
+}
+.grain {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .08; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+
+/* === 3. 顶部 HUD === */
+.hud-top {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+  display: flex; align-items: center; gap: 18px;
+  padding: 22px 28px;
+  pointer-events: none;
+}
+.hud-top > * { pointer-events: auto; }
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 0 0 auto; }
+.brand-mark {
+  display: grid; place-items: center; width: 46px; height: 46px; flex: 0 0 auto;
+  border: 1px solid var(--line-strong); border-radius: 13px;
+  color: var(--accent); background: var(--card); backdrop-filter: blur(16px);
+  font: 700 10px/1 var(--font-mono); letter-spacing: .02em;
+  transform: rotate(-4deg); box-shadow: 0 10px 26px var(--shadow);
+}
+.brand-name { display: block; font-size: 14px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+.brand-role { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+.top-nav {
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+  margin: 0 auto; padding: 5px; min-width: 0;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); backdrop-filter: blur(20px);
+  box-shadow: 0 16px 44px var(--shadow);
+}
+.top-nav button {
+  height: 36px; padding: 0 13px; border-radius: 999px;
+  color: var(--muted); font-size: 12px; white-space: nowrap;
+  transition: background .22s ease, color .22s ease, transform .22s ease;
+}
+.top-nav button:hover { color: var(--ink); background: color-mix(in srgb, var(--surface-3) 78%, transparent); transform: translateY(-1px); }
+.top-nav button.is-active { color: var(--accent-text); background: var(--accent); font-weight: 800; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+.hud-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex: 0 0 auto; }
+.hud-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; padding: 0 12px; white-space: nowrap;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--muted); font-size: 11px;
+  backdrop-filter: blur(16px); transition: color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.hud-btn:hover { color: var(--ink); border-color: var(--line-strong); transform: translateY(-1px); }
+.hud-btn .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.hud-btn.is-on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 48%, transparent); }
+
+/* === 4. 左侧手写标题与 CTA === */
+.hero-copy {
+  position: absolute; z-index: 10; left: clamp(24px, 3.6vw, 58px); top: 50%;
+  width: clamp(320px, 32.5vw, 510px); transform: translateY(-46%);
+  pointer-events: none;
+}
+.hero-copy > * { pointer-events: auto; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 9px; margin-bottom: 18px;
+  color: var(--accent); font: 700 10px/1.2 var(--font-mono); letter-spacing: .13em; text-transform: uppercase;
+}
+.hero-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 16px var(--accent); }
+.hero-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 3.2vw, 3rem);
+  font-weight: 700; line-height: .94; letter-spacing: -.035em;
+  text-shadow: 0 14px 40px var(--shadow);
+}
+.hero-title span { display: block; }
+.hero-title span:last-child { color: var(--accent); }
+.hero-subtitle { margin: 20px 0 0; max-width: 390px; color: var(--muted); font-size: 13px; line-height: 1.78; }
+.hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+.cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 46px; padding: 0 19px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; letter-spacing: .02em;
+  transition: transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s ease, background .25s ease;
+}
+.cta:hover { transform: translateY(-2px) rotate(-1deg); }
+.cta-primary { color: var(--accent-text); background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, var(--accent-2))); box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) 34%, transparent); }
+.cta-ghost { color: var(--ink); border: 1px solid var(--line-strong); background: var(--card); backdrop-filter: blur(16px); }
+.cta svg { width: 16px; height: 16px; }
+.hero-ticker { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 24px; color: var(--muted); font: 600 10px/1.2 var(--font-mono); letter-spacing: .08em; }
+.hero-ticker span { display: inline-flex; align-items: center; gap: 7px; }
+.hero-ticker i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: .75; }
+
+/* === 5. 底部地标停靠条 === */
+.dock {
+  position: absolute; z-index: 24; left: 50%; bottom: 20px; transform: translateX(-50%);
+  display: flex; align-items: stretch; gap: 7px; max-width: calc(100vw - 32px);
+  padding: 7px; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--card); backdrop-filter: blur(22px);
+  box-shadow: 0 20px 60px var(--shadow);
+  overflow-x: auto; scrollbar-width: none;
+}
+.dock::-webkit-scrollbar { display: none; }
+.stop-btn {
+  display: flex; align-items: center; gap: 10px; min-width: 142px; padding: 8px 12px 8px 9px;
+  border: 1px solid transparent; border-radius: 12px; text-align: left;
+  transition: background .24s ease, border-color .24s ease, transform .24s ease;
+}
+.stop-btn:hover { background: color-mix(in srgb, var(--surface-3) 62%, transparent); border-color: var(--line); transform: translateY(-2px); }
+.stop-btn.is-active { background: color-mix(in srgb, var(--accent) 15%, var(--surface-2)); border-color: color-mix(in srgb, var(--accent) 48%, transparent); }
+.stop-num {
+  display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border-radius: 50%;
+  border: 1px solid var(--line-strong); color: var(--accent); font: 700 10px/1 var(--font-mono);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  transition: background .24s ease, color .24s ease, transform .24s ease;
+}
+.stop-btn.is-active .stop-num { color: var(--accent-text); background: var(--accent); transform: scale(1.06); }
+.stop-label { display: block; color: var(--ink); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.stop-caption { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+
+/* === 6. 地标信息面板（桌面右侧 / 手机底部抽屉） === */
+.panel {
+  position: absolute; z-index: 28; right: 24px; top: 94px; bottom: 92px; width: 408px;
+  display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 24px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--surface-2) 90%, transparent), var(--card));
+  backdrop-filter: blur(24px); box-shadow: 0 30px 90px var(--shadow);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateX(calc(100% + 48px));
+  transition: transform .5s cubic-bezier(.16,1,.3,1), opacity .3s ease, visibility .5s;
+}
+.panel.is-open { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(0); }
+.panel-inner { width: 100%; height: 100%; overflow-y: auto; padding: 25px 24px 28px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
+.panel-kicker { display: flex; align-items: center; gap: 9px; color: var(--accent); font: 700 10px/1.2 var(--font-mono); letter-spacing: .08em; }
+.panel-kicker b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 9px; }
+.panel-title { margin: 11px 0 0; font-family: var(--font-display); font-size: 2.05rem; line-height: 1.02; letter-spacing: -.02em; }
+.panel-close, .modal-close, .modal-nav {
+  display: grid; place-items: center; flex: 0 0 auto; width: 36px; height: 36px;
+  border: 1px solid var(--line); border-radius: 50%; color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  transition: color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.panel-close:hover, .modal-close:hover, .modal-nav:hover { color: var(--ink); border-color: var(--line-strong); transform: rotate(5deg); }
+.panel-lead { margin: 0 0 18px; color: var(--muted); font-size: 12px; line-height: 1.72; }
+.panel-body { display: grid; gap: 15px; }
+.panel-foot { display: flex; justify-content: flex-end; gap: 9px; margin-top: 18px; padding-top: 2px; }
+.panel-foot .cta { min-height: 38px; padding: 0 14px; font-size: 11px; }
+.info-card { padding: 14px 15px; border: 1px solid var(--line); border-radius: 15px; background: color-mix(in srgb, var(--surface) 52%, transparent); }
+.info-card h3, .panel-subhead { margin: 0 0 8px; color: var(--accent); font: 700 10px/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+.info-card p { margin: 0; color: var(--ink); font-size: 12px; line-height: 1.72; }
+.info-card p + p { margin-top: 7px; color: var(--muted); }
+.fact-list, .plain-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.fact-list li { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.fact-list li::before { content: ""; width: 5px; height: 5px; margin-top: 5px; flex: 0 0 auto; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.project-list { display: grid; gap: 9px; }
+.project-row {
+  display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: 10px;
+  width: 100%; padding: 10px 10px 10px 8px; text-align: left;
+  border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface) 48%, transparent);
+  transition: background .22s ease, border-color .22s ease, transform .22s ease;
+}
+.project-row:hover { background: color-mix(in srgb, var(--surface-3) 82%, transparent); border-color: var(--line-strong); transform: translateX(3px); }
+.project-dot {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px;
+  color: var(--accent-text); background: var(--row-accent, var(--accent)); font: 800 10px/1 var(--font-mono);
+}
+.project-row-title { display: block; overflow: hidden; color: var(--ink); font-size: 12px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.project-row-meta { display: block; margin-top: 2px; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.project-row-arrow { color: var(--muted); font-size: 15px; transition: transform .2s ease, color .2s ease; }
+.project-row:hover .project-row-arrow { color: var(--accent); transform: translateX(2px); }
+.skill { display: grid; gap: 6px; }
+.skill-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.skill-name { color: var(--ink); font-size: 12px; font-weight: 700; }
+.skill-num { color: var(--accent); font: 700 10px/1 var(--font-mono); }
+.skill-track { height: 6px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--surface-3) 76%, transparent); }
+.skill-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-2), var(--accent)); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); }
+.skill-note { color: var(--muted); font-size: 10px; line-height: 1.45; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { padding: 6px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: color-mix(in srgb, var(--surface) 46%, transparent); font: 600 10px/1.2 var(--font-mono); }
+.process-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: step; }
+.process-list li { display: grid; grid-template-columns: 22px 1fr; gap: 9px; align-items: start; color: var(--muted); font-size: 11px; line-height: 1.5; counter-increment: step; }
+.process-list li::before { content: counter(step, decimal-leading-zero); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font: 700 9px/1 var(--font-mono); }
+.timeline { display: grid; gap: 10px; }
+.timeline-item { display: grid; grid-template-columns: 44px 1fr; gap: 11px; padding-top: 10px; border-top: 1px solid var(--line); }
+.timeline-year { color: var(--accent); font: 700 10px/1.4 var(--font-mono); }
+.timeline-role { color: var(--ink); font-size: 12px; font-weight: 800; }
+.timeline-detail { margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.email-card { display: grid; gap: 11px; }
+.email-address { color: var(--ink); font: 700 17px/1.3 var(--font-mono); overflow-wrap: anywhere; }
+.copy-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 15px;
+  border-radius: 999px; background: var(--accent); color: var(--accent-text); font-size: 11px; font-weight: 800;
+}
+.socials { display: grid; gap: 7px; }
+.social-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; text-decoration: none; }
+.social-row:hover { color: var(--accent); }
+.social-row span:last-child { color: var(--ink); text-align: right; overflow-wrap: anywhere; }
+.map-stop-row { display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px; text-align: left; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface) 50%, transparent); transition: transform .2s ease, border-color .2s ease; }
+.map-stop-row:hover { transform: translateX(3px); border-color: var(--line-strong); }
+
+/* === 7. 项目档案模态 === */
+.project-modal {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 26px;
+  background: color-mix(in srgb, var(--bg) 75%, transparent);
+  backdrop-filter: blur(12px);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .3s ease, visibility .3s ease;
+}
+.project-modal.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+.modal-card {
+  position: relative; display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr);
+  width: min(860px, 100%); max-height: min(88vh, 760px); overflow: hidden;
+  border: 1px solid var(--line-strong); border-radius: 26px; background: var(--surface);
+  box-shadow: 0 36px 100px rgba(0,0,0,.5);
+  transform: translateY(24px) scale(.97);
+  transition: transform .48s cubic-bezier(.16,1,.3,1);
+}
+.project-modal.is-open .modal-card { transform: translateY(0) scale(1); }
+.project-poster { position: relative; min-height: 430px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; color: #fff; background: var(--poster-bg, linear-gradient(145deg,var(--accent-2),var(--accent))); }
+.project-poster::before { content: ""; position: absolute; inset: -20%; background: radial-gradient(circle at 28% 22%, rgba(255,255,255,.35), transparent 26%), radial-gradient(circle at 80% 78%, var(--accent), transparent 34%); opacity: .72; pointer-events: none; }
+.project-poster::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, transparent 48%, rgba(0,0,0,.26)); mix-blend-mode: multiply; pointer-events: none; }
+.poster-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.project-poster > * { position: relative; z-index: 1; }
+.poster-kicker { font: 700 10px/1.2 var(--font-mono); letter-spacing: .14em; }
+.poster-number { font-family: var(--font-display); font-size: clamp(6rem, 13vw, 10.5rem); line-height: .76; letter-spacing: -.06em; opacity: .92; }
+.poster-title { margin: 0; max-width: 310px; font-family: var(--font-display); font-size: 2.35rem; line-height: .98; letter-spacing: -.02em; }
+.poster-emoji { position: absolute; right: 22px; bottom: 22px; z-index: 1; font-size: 2.5rem; opacity: .86; transform: rotate(8deg); }
+.modal-content { display: flex; flex-direction: column; min-height: 0; padding: 27px 27px 23px; overflow-y: auto; }
+.modal-topline { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.modal-kicker { color: var(--accent); font: 700 10px/1.2 var(--font-mono); letter-spacing: .13em; }
+.modal-title { margin: 13px 0 4px; font-family: var(--font-display); font-size: clamp(2.2rem, 3vw, 3.1rem); line-height: .94; letter-spacing: -.03em; }
+.modal-meta { color: var(--muted); font-size: 11px; }
+.modal-summary { margin: 18px 0 0; color: var(--ink); font-size: 13px; line-height: 1.75; }
+.modal-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 0; }
+.modal-fact { padding: 11px 12px; border: 1px solid var(--line); border-radius: 13px; background: color-mix(in srgb, var(--surface-2) 76%, transparent); }
+.modal-fact small { display: block; color: var(--muted); font: 700 9px/1.2 var(--font-mono); letter-spacing: .08em; }
+.modal-fact strong { display: block; margin-top: 4px; color: var(--ink); font-size: 11px; line-height: 1.5; }
+.modal-section { margin-top: 17px; }
+.modal-section h4 { margin: 0 0 8px; color: var(--muted); font: 700 10px/1.2 var(--font-mono); letter-spacing: .1em; }
+.modal-deliverables { display: flex; flex-wrap: wrap; gap: 7px; }
+.modal-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 19px; align-self: flex-start; min-height: 40px; padding: 0 15px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink); font-size: 11px; font-weight: 800; text-decoration: none; }
+.modal-link:hover { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+.modal-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 22px; }
+.modal-nav { width: auto; height: 38px; padding: 0 13px; border-radius: 999px; display: inline-flex; gap: 7px; font-size: 11px; }
+.modal-count { color: var(--muted); font: 700 10px/1 var(--font-mono); }
+
+/* === 8. 开场覆盖层与可重播动画 === */
+.boot-overlay {
+  position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px;
+  text-align: center; background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--bg-glow) 58%, transparent), transparent 42%),
+    var(--bg);
+  opacity: 0; visibility: hidden; pointer-events: none;
+}
+.boot-overlay.is-show { visibility: visible; animation: bootOut 1.22s cubic-bezier(.7,0,.2,1) .38s both; }
+.boot-kicker { color: var(--accent); font: 700 10px/1.2 var(--font-mono); letter-spacing: .18em; }
+.boot-hint { margin: 16px auto 8px; max-width: 980px; color: var(--ink); font-family: var(--font-display); font-size: clamp(3.7rem, 7vw, 6.8rem); font-weight: 700; line-height: .82; letter-spacing: -.04em; transform: rotate(-4deg); text-shadow: 0 0 42px color-mix(in srgb, var(--accent-2) 55%, transparent); }
+.boot-cn { margin: 22px 0 0; color: var(--muted); font-size: 13px; letter-spacing: .12em; }
+.boot-line { width: min(260px, 55vw); height: 1px; margin: 22px auto 0; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+.skip-intro {
+  position: absolute; right: 26px; bottom: 24px; z-index: 75; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font-size: 11px;
+  opacity: 0; visibility: hidden; transition: opacity .3s ease, color .2s ease, border-color .2s ease;
+}
+.skip-intro.is-show { opacity: 1; visibility: visible; }
+.skip-intro:hover { color: var(--ink); border-color: var(--line-strong); }
+.is-revealing .hud-top { animation: dropIn .8s .08s cubic-bezier(.16,1,.3,1) both; }
+.is-revealing .hero-badge { animation: riseIn .7s .68s cubic-bezier(.16,1,.3,1) both; }
+.is-revealing .hero-title { animation: riseIn .85s .8s cubic-bezier(.16,1,.3,1) both; }
+.is-revealing .hero-subtitle { animation: riseIn .8s 1.0s cubic-bezier(.16,1,.3,1) both; }
+.is-revealing .hero-actions { animation: riseIn .8s 1.15s cubic-bezier(.16,1,.3,1) both; }
+.is-revealing .hero-ticker { animation: riseIn .8s 1.28s cubic-bezier(.16,1,.3,1) both; }
+.is-revealing .dock { animation: dockIn .85s .78s cubic-bezier(.16,1,.3,1) both; }
+@keyframes bootOut { 0% { opacity: 1; } 68% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes dockIn { from { opacity: 0; transform: translate(-50%, 24px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* === 9. 提示、底部文字、自定义光标 === */
+.toast {
+  position: absolute; left: 50%; bottom: 100px; z-index: 66; transform: translate(-50%, 14px);
+  max-width: min(460px, calc(100vw - 32px)); padding: 10px 15px; border: 1px solid var(--line-strong); border-radius: 999px;
+  color: var(--ink); background: var(--card-solid); box-shadow: 0 16px 44px var(--shadow);
+  font-size: 11px; text-align: center; opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease, visibility .25s;
+}
+.toast.is-show { opacity: 1; visibility: visible; transform: translate(-50%,0); }
+.corner-note { position: absolute; z-index: 12; left: 30px; bottom: 26px; color: var(--muted); font: 600 10px/1.3 var(--font-mono); letter-spacing: .06em; pointer-events: none; opacity: .8; }
+.corner-copy { position: absolute; z-index: 12; right: 30px; bottom: 26px; color: var(--muted); font: 600 10px/1.3 var(--font-mono); letter-spacing: .04em; pointer-events: none; opacity: .72; }
+.cursor-ring {
+  position: fixed; left: 0; top: 0; z-index: 90; display: grid; place-items: center;
+  width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 1px solid var(--accent); border-radius: 50%;
+  pointer-events: none; opacity: 0; transform: translate3d(-100px,-100px,0) scale(1);
+  transition: width .2s ease, height .2s ease, margin .2s ease, background .2s ease, opacity .2s ease;
+  mix-blend-mode: screen; will-change: transform;
+}
+.cursor-ring::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+.cursor-ring.is-hover { width: 58px; height: 58px; margin: -29px 0 0 -29px; background: color-mix(in srgb, var(--accent) 13%, transparent); }
+.cursor-label {
+  position: absolute; left: 50%; top: calc(100% + 7px); transform: translateX(-50%);
+  padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card-solid); color: var(--ink); font: 600 9px/1.1 var(--font-mono); white-space: nowrap;
+  opacity: 0; transition: opacity .18s ease;
+}
+.cursor-ring.is-hover .cursor-label { opacity: 1; }
+@media (pointer: coarse), (max-width: 760px) { .cursor-ring, .cursor-dot { display: none !important; } }
+
+/* === 10. 响应式：平板与手机 === */
+@media (max-width: 1080px) {
+  .brand-role { display: none; }
+  .hud-top { gap: 10px; padding: 18px 20px; }
+  .top-nav button { padding: 0 10px; }
+  .hero-copy { width: clamp(280px, 34vw, 400px); }
+  .hero-title { font-size: clamp(1.9rem, 3.4vw, 2.6rem); }
+  .hero-subtitle { max-width: 320px; }
+  .stop-btn { min-width: 126px; }
+  .stop-caption { display: none; }
+  .panel { width: 370px; }
+}
+@media (max-width: 760px) {
+  .hud-top { flex-wrap: wrap; align-items: center; padding: 12px 12px 8px; gap: 8px; }
+  .brand { flex: 1 1 auto; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 10px; font-size: 9px; }
+  .brand-name { font-size: 12px; }
+  .hud-actions { gap: 5px; }
+  .hud-btn { height: 34px; padding: 0 10px; font-size: 10px; }
+  .hud-btn .dot { display: none; }
+  .top-nav { order: 3; flex: 0 0 100%; width: 100%; max-width: 100%; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding: 4px; }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav button { flex: 0 0 auto; height: 32px; padding: 0 10px; font-size: 10px; }
+  .hero-copy { left: 16px; right: 16px; top: 112px; width: auto; transform: none; }
+  .hero-badge { margin-bottom: 10px; font-size: 8px; letter-spacing: .09em; }
+  .hero-title { max-width: 360px; font-size: clamp(1.85rem, 8.2vw, 2.35rem); line-height: .98; }
+  .hero-subtitle { margin-top: 11px; max-width: 342px; font-size: 11px; line-height: 1.6; }
+  .hero-actions { margin-top: 14px; gap: 7px; }
+  .cta { min-height: 38px; padding: 0 13px; font-size: 10px; }
+  .hero-ticker { display: none; }
+  .dock { left: 10px; right: 10px; bottom: 10px; transform: none; max-width: none; padding: 6px; border-radius: 16px; }
+  .is-revealing .dock { animation-name: dockInMobile; }
+  .stop-btn { min-width: 94px; gap: 7px; padding: 6px 9px 6px 6px; }
+  .stop-num { width: 30px; height: 30px; font-size: 9px; }
+  .stop-label { font-size: 11px; }
+  .panel { right: 10px; left: 10px; top: auto; bottom: 78px; width: auto; max-height: 56vh; border-radius: 22px; opacity: 0; transform: translateY(calc(100% + 110px)); transition: transform .46s cubic-bezier(.16,1,.3,1), opacity .25s ease, visibility .46s; }
+  .panel.is-open { transform: translateY(0); }
+  .panel-inner { padding: 20px 18px 22px; }
+  .panel-title { font-size: 1.75rem; line-height: 1.05; }
+  .project-modal { padding: 10px; }
+  .modal-card { grid-template-columns: 1fr; max-height: 88vh; border-radius: 22px; overflow-y: auto; }
+  .project-poster { min-height: 178px; padding: 18px; }
+  .poster-number { font-size: 5.4rem; }
+  .poster-title { font-size: 1.7rem; max-width: 240px; }
+  .poster-emoji { font-size: 1.8rem; }
+  .modal-content { overflow: visible; padding: 20px 18px 20px; }
+  .modal-title { font-size: 2.2rem; }
+  .modal-facts { grid-template-columns: 1fr; }
+  .corner-note, .corner-copy { display: none; }
+  .toast { bottom: 82px; font-size: 10px; }
+  .boot-hint { font-size: clamp(3.1rem, 15vw, 4.6rem); }
+  .skip-intro { right: 12px; bottom: 74px; }
+}
+@keyframes dockInMobile { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .is-revealing .hud-top, .is-revealing .hero-badge, .is-revealing .hero-title, .is-revealing .hero-subtitle, .is-revealing .hero-actions, .is-revealing .hero-ticker, .is-revealing .dock { animation-duration: .01ms !important; animation-delay: 0s !important; }
+}
+</style>
+</head>
+<body data-theme="neon-night">
+<!-- === 2. 站点可编辑数据 SITE_DATA（全部界面文案均来自这里） === -->
+<div id="world-root"></div>
+<script>
+/* === 引擎数据：主题与 SITE_DATA === */
+var THEMES = {"neon-night":{"name":"霓虹夜游","subtitle":"深靛紫夜色 × 珊瑚红树冠 × 琥珀车灯","bg":"#100b26","bg2":"#1d1721","bgGlow":"#2d2358","surface":"#191235","surface2":"#241a4a","surface3":"#30235f","ink":"#fff7ff","muted":"#b9a9dd","accent":"#ffb23e","accent2":"#6b5cff","accentText":"#1a1029","line":"rgba(255,247,255,0.14)","lineStrong":"rgba(255,247,255,0.28)","grid":"#4d3ec7","gridCross":"#8a78ff","ground":"#7e4b5f","ground2":"#a65d66","groundDark":"#2d1c3d","groundEdge":"#1a102e","foliage":"#e85c7a","foliage2":"#ff8d8a","foliageDark":"#5c2a74","foliageLit":"#ffd2c2","grass":"#f0a55f","grass2":"#b76075","truck":"#e8525d","truck2":"#a32347","truckDark":"#35172f","truckGlass":"#20275a","headlight":"#ffd35c","rim":"#fff1ff","card":"rgba(25,18,53,0.84)","cardSolid":"#191235","shadow":"rgba(7,4,22,0.6)"},"dusk-coral":{"name":"暮色珊瑚","subtitle":"炭黑暖暮 × 橙红树冠 × 落日车灯","bg":"#1a0b10","bg2":"#27131b","bgGlow":"#51202c","surface":"#2a1420","surface2":"#3a1f2b","surface3":"#4d2832","ink":"#fff2e8","muted":"#d3a89f","accent":"#ff8b3d","accent2":"#ff476d","accentText":"#211017","line":"rgba(255,242,232,0.14)","lineStrong":"rgba(255,242,232,0.3)","grid":"#c25a74","gridCross":"#ff8aa0","ground":"#a3533c","ground2":"#d76c47","groundDark":"#4c2524","groundEdge":"#2a1015","foliage":"#ff7565","foliage2":"#ffb07e","foliageDark":"#7e263c","foliageLit":"#ffe2bf","grass":"#ffc77d","grass2":"#d3654e","truck":"#e94b42","truck2":"#a11e32","truckDark":"#3a161a","truckGlass":"#2b2140","headlight":"#ffe76d","rim":"#fff0d6","card":"rgba(42,20,32,0.86)","cardSolid":"#2a1420","shadow":"rgba(20,5,10,0.6)"},"mint-dawn":{"name":"薄荷晨雾","subtitle":"浅色纸感 × 薄荷绿树冠 × 朱砂车灯","bg":"#e9efe5","bg2":"#d8e4da","bgGlow":"#f7fbf2","surface":"#f7fbf3","surface2":"#e6f0e7","surface3":"#d7e8da","ink":"#14231e","muted":"#546d63","accent":"#d9532b","accent2":"#2c7a67","accentText":"#ffffff","line":"rgba(20,35,30,0.14)","lineStrong":"rgba(20,35,30,0.3)","grid":"#8caa9d","gridCross":"#5f8c7a","ground":"#c8b58f","ground2":"#ddcc9f","groundDark":"#8a7d68","groundEdge":"#56665d","foliage":"#5aa270","foliage2":"#8ec68b","foliageDark":"#2c6d5a","foliageLit":"#dbf5c4","grass":"#7ca76c","grass2":"#4f8669","truck":"#db5a37","truck2":"#9b3627","truckDark":"#3c342d","truckGlass":"#294a50","headlight":"#ffe282","rim":"#ffffff","card":"rgba(247,251,243,0.88)","cardSolid":"#f7fbf3","shadow":"rgba(48,79,65,0.24)"}};
+var DEFAULT_SITE_DATA = {"theme":"neon-night","meta":{"pageTitle":"林野的等距微缩宇宙 — 可驾驶个人作品集","description":"可拖动、可驾驶的等距微缩世界个人作品集，八件作品藏在五处地标里。","brandMark":"LY / 17","brandName":"林野 LIN YE","brandRole":"独立创意开发者 · 可驾驶作品集","copyright":"© 2026 林野 · FOLIOCRAFT 17"},"opening":{"kicker":"FOLIOCRAFT · 17 / ISOMETRIC WORLD","startHint":"CLICK TO START","startHintCn":"点击世界，发动引擎","introLine":"准备好开进我的作品集了吗？","skipLabel":"跳过开场"},"nav":{"mapLabel":"世界地图","projectsLabel":"作品街区","labLabel":"实验室","aboutLabel":"休息站","contactLabel":"邮局","soundOnLabel":"开启声音","soundOffLabel":"关闭声音"},"hero":{"badge":"创意开发者 · 数字体验设计","title":"把作品集，做进一座\n能开进去的微缩世界。","subtitle":"一辆橙色皮卡、五处地标、八件作品。拖动视角环顾，点一下岛上的灯牌，或者直接按地图导航。","primaryCta":"启动皮卡","secondaryCta":"浏览作品","ticker":["拖动视角","点击地标","进入作品"]},"ui":{"replayLabel":"重播开场","resetViewLabel":"复位视角","closeLabel":"关闭","panelCloseLabel":"关闭面板","detailsLabel":"项目详情","prevProjectLabel":"上一个项目","nextProjectLabel":"下一个项目","visitLabel":"查看线上案例","driveLabel":"让皮卡巡游","honkLabel":"按喇叭","projectCounterLabel":"项目","emailCopiedToast":"邮箱已复制，欢迎来信","driveToast":"皮卡出发，下一站：","honkToast":"嘀嘀！皮卡正在等你的项目。","openingSkipToast":"已进入世界","resetToast":"视角已复位","mapHint":"拖动旋转视角 · 点击地标展开内容","cursorDrag":"拖动","cursorExplore":"探索","cursorCar":"按喇叭","cursorStop":"进入","projectImageAlt":"项目封面","statusOnlineLabel":"WORLD ONLINE · 17","emptySlotLabel":"暂无作品","noLinkLabel":"暂无线上链接","detailsMetaSeparator":" · ","driveBadge":"READY TO DRIVE","stopCountSuffix":"处地标","projectCountSuffix":"件作品","clientLabel":"客户","yearLabel":"年份","roleLabel":"职责","deliverablesLabel":"核心交付","metricsLabel":"项目成果","summaryLabel":"项目摘要","panelIndexLabel":"第","panelIndexSuffix":"站","copyPromptLabel":"点击复制邮箱","socialLinksLabel":"找到我","availabilityLabel":"排期状态","timelineLabel":"经历时间线","skillsLabel":"能力刻度","processLabel":"合作流程","stackLabel":"常用工具","factsLabel":"几个事实","nowLabel":"最近在做","projectModalKicker":"PROJECT ARCHIVE","selectedProjectSuffix":"号档案","loadingLabel":"正在发动引擎…","canvasAriaLabel":"可拖动、可点击的等距微缩世界","worldDockAriaLabel":"世界地标导航"},"map":{"title":"世界地图","subtitle":"点击任意地标，皮卡会载你过去。","signTitle":"LIN YE WORLD","signSubtitle":"FOLIOCRAFT / 17","compassLabel":"N","stops":[{"id":"home","kind":"garage","marker":"01","label":"车库","caption":"起点与自我介绍","panelTitle":"欢迎来到我的微缩宇宙","panelLead":"这里没有标准模板，只有一辆随时出发的皮卡。先从一座车库认识我。"},{"id":"projects","kind":"studio","marker":"02","label":"作品街区","caption":"8 个高定案例","panelTitle":"作品街区 · 8 件作品","panelLead":"品牌、包装、空间、数字体验与编辑设计。点开任意一栋小楼，查看完整项目档案。"},{"id":"lab","kind":"lab","marker":"03","label":"实验室","caption":"技能、工具与工作流","panelTitle":"实验室里常用的方法","panelLead":"把策略、视觉与代码放进同一张工作台，让想法尽快成为可验证的实物。"},{"id":"about","kind":"camp","marker":"04","label":"休息站","caption":"经历、状态与日常","panelTitle":"休息站 · 关于我","panelLead":"不赶路的时候，我在这里整理经历、做陶、露营，也记录下一件想做的事。"},{"id":"contact","kind":"mailbox","marker":"05","label":"邮局","caption":"项目询盘与合作","panelTitle":"往信箱里投一封合作邀请","panelLead":"品牌官网、互动发布、展览视觉与数字内容都可以聊。带上目标、时间与预算范围，回复会更快。"}]},"projects":[{"id":"p1","index":"01","title":"COBALT RAMEN 蓝噪拉面","category":"品牌识别 · 包装","year":"2026","client":"蓝噪餐饮实验室","role":"艺术指导 / 视觉系统","summary":"用钴蓝霓虹与手绘拉面碗建立夜间食堂识别，让一碗面从外卖列表里跳出来。","deliverables":["品牌标志与字体","包装与贴纸系统","门店导视与动态物料"],"metrics":"首月社媒自然曝光 180 万","accent":"#6c5cff","emoji":"✦","liveUrl":"https://example.com/cobalt-ramen","coverDataUrl":""},{"id":"p2","index":"02","title":"ORBIT CAMP 山系露营节","category":"活动视觉 · 空间导视","year":"2026","client":"ORBIT 户外社群","role":"主视觉 / 空间体验","summary":"把星图轨迹折成露营灯轮廓，做一套能贴在山野、贴在咖啡杯上的完整导视。","deliverables":["主视觉与票务","营地导视","周边与社媒模板"],"metrics":"三天到场 4,200 人 · 周边售罄","accent":"#ffb23e","emoji":"△","liveUrl":"https://example.com/orbit-camp","coverDataUrl":""},{"id":"p3","index":"03","title":"HELIOS OS 智能座舱","category":"数字体验 · 界面设计","year":"2025","client":"HELIOS 移动实验室","role":"体验概念 / 动效原型","summary":"一块不会抢驾驶者注意力的车载屏幕：分层信息、低干扰光感与可定制的旅程仪表。","deliverables":["信息架构","动态原型","设计规范"],"metrics":"可用性测试任务完成时间 -32%","accent":"#20c9b5","emoji":"◈","liveUrl":"https://example.com/helios-os","coverDataUrl":""},{"id":"p4","index":"04","title":"MARGIN 独立杂志 07","category":"编辑设计 · 印刷品","year":"2025","client":"MARGIN 编辑部","role":"客座艺术指导","summary":"以“城市里的空白”为题，把留白做成可翻阅的节奏：超大页码、图解边注和荧光橙章节。","deliverables":["162 页版面","封面系统","限定海报"],"metrics":"首印 3,000 册 · 再版 2 次","accent":"#ff6b55","emoji":"▤","liveUrl":"https://example.com/margin-07","coverDataUrl":""},{"id":"p5","index":"05","title":"POCKET BOTANIC 口袋图鉴","category":"产品设计 · 插画系统","year":"2025","client":"POCKET BOTANIC","role":"视觉系统 / 插画","summary":"给阳台种植新手做一本真正放得进口袋的植物图鉴，把养护步骤压缩成一眼能懂的颜色卡。","deliverables":["植物插画库","包装与卡片","小程序视觉"],"metrics":"上市 6 周复购率 41%","accent":"#52b788","emoji":"❖","liveUrl":"https://example.com/pocket-botanic","coverDataUrl":""},{"id":"p6","index":"06","title":"NIGHT MARKET FM 夜间频率","category":"声音可视化 · 互动装置","year":"2024","client":"城市夜游计划","role":"互动艺术 / 视觉编程","summary":"收集二十个夜市的叫卖声与锅铲声，把它们变成会呼吸的霓虹声波墙，观众靠近便会混合。","deliverables":["声音采集与剪辑","声波生成系统","投影空间设计"],"metrics":"展期 21 天 · 互动 1.6 万人次","accent":"#ff5e9c","emoji":"≋","liveUrl":"https://example.com/night-market-fm","coverDataUrl":""},{"id":"p7","index":"07","title":"MINT ARCHIVE 数字画廊","category":"数字空间 · 网页体验","year":"2024","client":"MINT 艺术档案","role":"创意开发 / 交互设计","summary":"用时间作为浏览器：滚动不是向下，而是沿着艺术家的一天向前，让档案检索变成一次散步。","deliverables":["概念与原型","前端体验","内容管理模板"],"metrics":"平均停留 4 分 12 秒","accent":"#58c7ff","emoji":"◇","liveUrl":"https://example.com/mint-archive","coverDataUrl":""},{"id":"p8","index":"08","title":"WEEKEND STUDIO 周末工作室","category":"网站设计 · 动态品牌","year":"2024","client":"WEEKEND STUDIO","role":"品牌 / 网站 / 动效","summary":"把周末的松弛感写进字体节奏：大字号、轻量动效与像贴纸一样的工作室作品墙。","deliverables":["品牌识别","单页网站","提案模板"],"metrics":"询盘转化率提升 46%","accent":"#ff9f43","emoji":"☼","liveUrl":"https://example.com/weekend-studio","coverDataUrl":""}],"lab":{"lead":"我喜欢把复杂问题拆成能看见、能触摸的零件，再用视觉系统把它们重新拼回去。","skills":[{"name":"品牌与视觉系统","level":94,"note":"从命名前的策略工作坊到完整品牌手册"},{"name":"互动与创意开发","level":88,"note":"Canvas、WebGL 与轻量微交互原型"},{"name":"编辑与版式","level":91,"note":"长文阅读、杂志与展览导览系统"},{"name":"产品体验","level":86,"note":"信息架构、用户流程与可用性测试"}],"stackTitle":"常用工具","stack":["Figma","Illustrator","After Effects","Blender","JavaScript","Canvas","Web Audio"],"processTitle":"合作流程","process":["对齐目标与边界","用低保真验证方向","建立可复用系统","交付并一起上线"]},"about":{"lead":"嗨，我是林野，一名把策略、设计与代码混在一起用的独立创意开发者。","bio":"过去七年，我和餐饮、户外、科技与艺术机构一起做品牌升级、数字体验和线下空间。我的工作方式像一个周末改造工：先把问题画在纸上，再动手做能跑的原型，最后留下别人也能继续使用的系统。","facts":["常驻：上海 / 杭州","状态：接受 2026 Q2–Q3 项目","偏爱的颜色：钴蓝与柿子橙"],"timeline":[{"year":"2026","role":"独立创意开发者","detail":"创立林野工作室，专注可交互品牌体验与数字发布。"},{"year":"2023","role":"创意总监 · Field Notes","detail":"带领六人团队服务餐饮、户外与文化机构。"},{"year":"2020","role":"交互设计师 · Studio Drift","detail":"参与声音可视化装置与展览导视设计。"}],"nowTitle":"最近在做","nowText":"一个关于城市夜行的小型互动展览，以及一套只画低多边形物件的个人字体实验。"},"contact":{"lead":"有想做的品牌、官网或线下体验？给我写一封邮件，附上项目背景、目标、时间表与大概预算。","availability":"开放 2026 Q2–Q3 品牌项目","email":"hello@linye.world","copyLabel":"复制邮箱","note":"通常两个工作日内回复；如果主题很大，我们先约 30 分钟聊清楚边界。","socials":[{"label":"小红书","value":"@林野的微缩世界","url":""},{"label":"站酷","value":"林野 / Field Notes","url":""},{"label":"Behance","value":"behance.net/linye-world","url":"https://example.com/linye-world"}]}};
+function normalizeSiteData(raw) {
+  var base = JSON.parse(JSON.stringify(DEFAULT_SITE_DATA));
+  function merge(a, b) {
+    if (b === undefined) return a;
+    if (Array.isArray(b)) return JSON.parse(JSON.stringify(b));
+    if (b && typeof b === "object") {
+      var out = {};
+      var keys = Object.keys(a || {});
+      var extra = Object.keys(b);
+      keys.forEach(function (k) { out[k] = merge(a[k], Object.prototype.hasOwnProperty.call(b, k) ? b[k] : undefined); });
+      extra.forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(out, k)) out[k] = b[k]; });
+      return out;
+    }
+    return b;
+  }
+  return merge(base, raw || {});
+}
+function escHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+(function () {
+  /* === 等距世界运行时：投影、场景、交互、面板 === */
+  function bootIsometricWorld(d, THEMES, opts) {
+    var opts = opts || {};
+    var T = THEMES[d.theme] || THEMES["neon-night"];
+    var root = document.getElementById("world-root");
+    if (!root) return;
+  
+    function esc(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+    function escLines(value) {
+      return String(value == null ? "" : value).split(/\r?\n/).map(esc).join("<br>");
+    }
+    function hexA(hex, alpha) {
+      var h = String(hex || "#ffffff").replace("#", "");
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      var n = parseInt(h, 16);
+      if (isNaN(n)) return "rgba(255,255,255," + alpha + ")";
+      return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha + ")";
+    }
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function easeOutCubic(t) { return 1 - Math.pow(1 - clamp(t, 0, 1), 3); }
+    function easeOutQuint(t) { return 1 - Math.pow(1 - clamp(t, 0, 1), 5); }
+    function smoothFactor(dt, speed) { return 1 - Math.exp(-dt * speed); }
+    function randFactory(seed) {
+      var a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function r2(n) { return Math.round(n * 100) / 100; }
+    function pathRound(ctx, x, y, w, h, r) {
+      var rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h - rr);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      ctx.lineTo(x + rr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+      ctx.lineTo(x, y + rr);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.closePath();
+    }
+  
+    var iconCar = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h18l-1.2-4.2-2.1-2.8H8.2L6 10.2 3 11.5V14Z"/><circle cx="7" cy="16.4" r="1.8"/><circle cx="17" cy="16.4" r="1.8"/><path d="M8.5 7.5h7"/></svg>';
+  
+    var navButtons = [
+      '<button type="button" data-open-map="true">' + esc(d.nav.mapLabel) + '</button>',
+      '<button type="button" data-top-stop="1">' + esc(d.nav.projectsLabel) + '</button>',
+      '<button type="button" data-top-stop="2">' + esc(d.nav.labLabel) + '</button>',
+      '<button type="button" data-top-stop="3">' + esc(d.nav.aboutLabel) + '</button>',
+      '<button type="button" data-top-stop="4">' + esc(d.nav.contactLabel) + '</button>'
+    ].join("");
+    var dockButtons = d.map.stops.map(function (stop, i) {
+      return '<button type="button" class="stop-btn' + (i === 0 ? ' is-active' : '') + '" data-stop="' + i + '">' +
+        '<span class="stop-num">' + esc(stop.marker) + '</span>' +
+        '<span><span class="stop-label">' + esc(stop.label) + '</span><span class="stop-caption">' + esc(stop.caption) + '</span></span>' +
+        '</button>';
+    }).join("");
+    var tickerHtml = (d.hero.ticker || []).map(function (item) { return '<span><i></i>' + esc(item) + '</span>'; }).join("");
+    var titleHtml = String(d.hero.title || "").split(/\r?\n/).filter(Boolean).map(function (line) { return '<span>' + esc(line) + '</span>'; }).join("");
+  
+    root.innerHTML =
+      '<div id="app">' +
+        '<canvas id="world-canvas" aria-label="' + esc(d.ui.canvasAriaLabel) + '" tabindex="0"></canvas>' +
+        '<div class="vignette" aria-hidden="true"></div>' +
+        '<div class="grain" aria-hidden="true"></div>' +
+  
+        '<header class="hud-top">' +
+          '<button class="brand" type="button" data-scroll-top="true" data-top-stop="0" aria-label="' + esc(d.meta.brandName) + '">' +
+            '<span class="brand-mark">' + esc(d.meta.brandMark) + '</span>' +
+            '<span><span class="brand-name">' + esc(d.meta.brandName) + '</span><span class="brand-role">' + esc(d.meta.brandRole) + '</span></span>' +
+          '</button>' +
+          '<nav class="top-nav" aria-label="' + esc(d.ui.worldDockAriaLabel) + '">' + navButtons + '</nav>' +
+          '<div class="hud-actions">' +
+            '<button class="hud-btn" type="button" data-action="replay">' + esc(d.ui.replayLabel) + '</button>' +
+            '<button class="hud-btn" type="button" data-action="sound" aria-pressed="false"><span class="dot"></span><span id="sound-label">' + esc(d.nav.soundOnLabel) + '</span></button>' +
+            '<button class="hud-btn" type="button" data-action="reset">' + esc(d.ui.resetViewLabel) + '</button>' +
+          '</div>' +
+        '</header>' +
+  
+        '<section class="hero-copy" aria-label="' + esc(d.meta.brandName) + '">' +
+          '<div class="hero-badge">' + esc(d.hero.badge) + '</div>' +
+          '<h1 class="hero-title">' + titleHtml + '</h1>' +
+          '<p class="hero-subtitle">' + esc(d.hero.subtitle) + '</p>' +
+          '<div class="hero-actions">' +
+            '<button class="cta cta-primary" type="button" data-action="drive">' + iconCar + '<span>' + esc(d.hero.primaryCta) + '</span></button>' +
+            '<button class="cta cta-ghost" type="button" data-top-stop="1">' + esc(d.hero.secondaryCta) + '</button>' +
+          '</div>' +
+          '<div class="hero-ticker">' + tickerHtml + '</div>' +
+        '</section>' +
+  
+        '<nav class="dock" aria-label="' + esc(d.ui.worldDockAriaLabel) + '">' + dockButtons + '</nav>' +
+        '<aside class="panel" id="stop-panel" aria-live="polite"><div class="panel-inner" id="panel-inner"></div></aside>' +
+        '<div class="project-modal" id="project-modal" role="dialog" aria-modal="true" aria-label="' + esc(d.ui.detailsLabel) + '">' +
+          '<div class="modal-card" id="modal-card"></div>' +
+        '</div>' +
+        '<div class="toast" id="toast" role="status" aria-live="polite"></div>' +
+        '<div class="corner-note">' + esc(d.ui.mapHint) + '</div>' +
+        '<div class="corner-copy">' + esc(d.meta.copyright) + '</div>' +
+  
+        '<div class="boot-overlay" id="boot-overlay" aria-hidden="true">' +
+          '<div>' +
+            '<div class="boot-kicker">' + esc(d.opening.kicker) + '</div>' +
+            '<div class="boot-hint">' + esc(d.opening.startHint) + '</div>' +
+            '<div class="boot-line"></div>' +
+            '<div class="boot-cn">' + esc(d.opening.startHintCn) + '</div>' +
+            '<div class="boot-cn">' + esc(d.opening.introLine) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<button class="skip-intro" id="skip-intro" type="button">' + esc(d.opening.skipLabel) + '</button>' +
+        '<div class="cursor-ring" id="cursor-ring" aria-hidden="true"><span class="cursor-label" id="cursor-label"></span></div>' +
+      '</div>';
+  
+    var app = document.getElementById("app");
+    var canvas = document.getElementById("world-canvas");
+    var ctx = canvas.getContext("2d", { alpha: true });
+    var bootOverlay = document.getElementById("boot-overlay");
+    var skipBtn = document.getElementById("skip-intro");
+    var panel = document.getElementById("stop-panel");
+    var panelInner = document.getElementById("panel-inner");
+    var projectModal = document.getElementById("project-modal");
+    var modalCard = document.getElementById("modal-card");
+    var toastEl = document.getElementById("toast");
+    var soundLabel = document.getElementById("sound-label");
+    var cursorRing = document.getElementById("cursor-ring");
+    var cursorLabel = document.getElementById("cursor-label");
+  
+    var stops = (d.map.stops || []).slice(0, 5);
+    var projectList = d.projects || [];
+    var W = 1440, H = 900, DPR = 1;
+    var baseScale = 148;
+    var sceneScale = 1;
+    var yaw = 0;
+    var introStart = performance.now();
+    var introDuration = 2800;
+    var cam = {
+      yaw: -0.17, targetYaw: -0.17,
+      focusX: 0, focusY: 0, targetFocusX: 0, targetFocusY: 0,
+      zoom: 1, targetZoom: 1
+    };
+    var pointer = { x: 0, y: 0, nx: 0, ny: 0, sx: 0, sy: 0, down: false, moved: 0, lastX: 0, lastY: 0, hoverStop: -1, hoverCar: false };
+    var activeStop = 0;
+    var panelMode = "";
+    var modalIndex = -1;
+    var soundOn = false;
+    var audioCtx = null;
+    var toastTimer = null;
+    var bootTimer = null;
+    var hitStops = [];
+    var hitCar = { x: -999, y: -999, r: 40 };
+    var car = { angle: -1.05, targetAngle: -1.05, moving: false, honk: 0, x: 0, y: 0 };
+    var lastTime = performance.now();
+    var compassDrawing = false;
+  
+    function centerX() {
+      if (W < 760) return W * 0.5;
+      if (W < 1120) return W * 0.65;
+      return W * 0.6;
+    }
+    function centerY() {
+      return W < 760 ? H * 0.61 : H * 0.53;
+    }
+    function getYaw() { return cam.yaw + pointer.sx * 0.024; }
+    function rotatePoint(x, y) {
+      var c = Math.cos(getYaw()), s = Math.sin(getYaw());
+      return { x: x * c - y * s, y: x * s + y * c };
+    }
+    function project(x, y, z) {
+      var r = rotatePoint(x - cam.focusX, y - cam.focusY);
+      var k = baseScale * cam.zoom * sceneScale;
+      var ox = centerX() + pointer.sx * 8;
+      var oy = centerY() + pointer.sy * 6;
+      return {
+        x: ox + (r.x - r.y) * 0.866 * k,
+        y: oy + (r.x + r.y) * 0.5 * k - (z || 0) * k * 0.88,
+        d: r.x + r.y,
+        k: k
+      };
+    }
+    function depthOf(x, y) { var r = rotatePoint(x - cam.focusX, y - cam.focusY); return r.x + r.y; }
+    function stopAngle(i) {
+      return -Math.PI * 0.5 + i * (Math.PI * 2 / Math.max(1, stops.length));
+    }
+    function stopWorld(i) {
+      var a = stopAngle(i), r = 1.64;
+      return { x: Math.cos(a) * r, y: Math.sin(a) * r, angle: a };
+    }
+    function localToWorld(cx, cy, rot, lx, ly) {
+      var c = Math.cos(rot), s = Math.sin(rot);
+      return { x: cx + lx * c - ly * s, y: cy + lx * s + ly * c };
+    }
+    function carWorld() {
+      var r = 0.86;
+      return { x: Math.cos(car.angle) * r, y: Math.sin(car.angle) * r, rot: car.angle + Math.PI / 2 };
+    }
+  
+    // Deterministic scenery (all generated locally, no bitmap or network).
+    var treeDefs = [
+      { x: -1.18, y: -1.45, size: 1.02, seed: 11 },
+      { x: -0.34, y: -1.82, size: 0.92, seed: 23 },
+      { x: 1.05, y: -1.52, size: 0.90, seed: 37 },
+      { x: 1.92, y: 0.08, size: 0.78, seed: 49 },
+      { x: 1.36, y: 1.48, size: 0.74, seed: 67 },
+      { x: -1.82, y: 0.18, size: 0.76, seed: 83 },
+      { x: -1.28, y: 1.54, size: 0.72, seed: 101 }
+    ];
+    treeDefs.forEach(function (tree) {
+      var rng = randFactory(tree.seed);
+      tree.puffs = [];
+      for (var i = 0; i < 24; i++) {
+        var angle = rng() * Math.PI * 2;
+        var radius = Math.sqrt(rng());
+        var shadeRoll = rng();
+        var shade = shadeRoll < 0.20 ? 0 : shadeRoll < 0.58 ? 1 : shadeRoll < 0.82 ? 2 : shadeRoll < 0.94 ? 3 : 4;
+        tree.puffs.push({
+          dx: Math.cos(angle) * radius * 0.47,
+          dy: Math.sin(angle) * radius * 0.24 - (1 - radius) * 0.10,
+          r: 0.19 + rng() * 0.17,
+          shade: shade
+        });
+      }
+      tree.puffs.sort(function (a, b) { return b.r - a.r; });
+    });
+    var lampDefs = [
+      { x: -1.6, y: 0.72, phase: 0.2 },
+      { x: 1.5, y: 0.86, phase: 1.7 }
+    ];
+    var rockDefs = [
+      { x: 1.62, y: -0.76, s: 1.0 },
+      { x: -1.83, y: 0.95, s: 0.75 },
+      { x: 0.42, y: 1.88, s: 0.8 },
+      { x: -0.26, y: 1.96, s: 0.56 },
+      { x: 1.85, y: 1.05, s: 0.5 }
+    ];
+    var patchDefs = [
+      { x: 0.95, y: -0.28, r: 0.62, a: 0.18 },
+      { x: -0.9, y: -0.2, r: 0.54, a: 0.14 },
+      { x: 0.18, y: 1.25, r: 0.6, a: 0.13 },
+      { x: -1.2, y: 1.42, r: 0.36, a: 0.16 },
+      { x: 1.38, y: 0.02, r: 0.34, a: 0.14 }
+    ];
+    var grassDefs = [];
+    (function () {
+      var rng = randFactory(7717);
+      for (var i = 0; i < 46; i++) {
+        var a = rng() * Math.PI * 2, r = 1.28 + rng() * 0.96;
+        grassDefs.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, h: 0.10 + rng() * 0.20, w: 0.03 + rng() * 0.025, hue: rng() > 0.5 ? 1 : 0 });
+      }
+    })();
+    var particles = [];
+    (function () {
+      var rng = randFactory(90817);
+      for (var i = 0; i < 42; i++) {
+        particles.push({ a: rng() * Math.PI * 2, r: 1.0 + rng() * 1.5, phase: rng(), speed: 0.45 + rng() * 0.8, size: 0.7 + rng() * 1.8, warm: rng() > 0.45 });
+      }
+    })();
+  
+    function resizeCanvas() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      DPR = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.max(1, Math.round(W * DPR));
+      canvas.height = Math.max(1, Math.round(H * DPR));
+      baseScale = W < 760
+        ? clamp(W * 0.205, 70, 84)
+        : W < 1120
+          ? clamp(Math.min(W, H) * 0.145, 100, 135)
+          : clamp(Math.min(W, H) * 0.165, 104, 162);
+      ctx = canvas.getContext("2d", { alpha: true });
+    }
+  
+    function showToast(message) {
+      if (!message) return;
+      toastEl.textContent = message;
+      toastEl.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove("is-show"); }, 2300);
+    }
+  
+    function ensureAudio() {
+      try {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+      } catch (error) {}
+    }
+    function beep(freq, duration, type, delay, gainValue) {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      try {
+        var t0 = audioCtx.currentTime + (delay || 0);
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(gainValue || 0.04, t0 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0 + duration + 0.03);
+      } catch (error) {}
+    }
+    function blip() { beep(520, 0.07, "sine", 0, 0.025); beep(760, 0.08, "triangle", 0.045, 0.018); }
+    function honkSound() {
+      beep(300, 0.15, "sawtooth", 0, 0.035);
+      beep(392, 0.18, "sawtooth", 0.07, 0.032);
+    }
+  
+    function setTopNavActive() {
+      Array.prototype.forEach.call(app.querySelectorAll(".top-nav [data-top-stop]"), function (btn) {
+        btn.classList.toggle("is-active", panelMode !== "map" && Number(btn.getAttribute("data-top-stop")) === activeStop);
+      });
+      Array.prototype.forEach.call(app.querySelectorAll(".top-nav [data-open-map]"), function (btn) {
+        btn.classList.toggle("is-active", panelMode === "map");
+      });
+      Array.prototype.forEach.call(app.querySelectorAll(".dock [data-stop]"), function (btn) {
+        btn.classList.toggle("is-active", Number(btn.getAttribute("data-stop")) === activeStop);
+      });
+    }
+  
+    function renderPanelHeader(marker, title) {
+      return '<div class="panel-head"><div>' +
+        '<div class="panel-kicker"><b>' + esc(marker) + '</b><span>' + esc(d.ui.projectModalKicker) + '</span></div>' +
+        '<h2 class="panel-title">' + esc(title) + '</h2>' +
+        '</div><button class="panel-close" type="button" data-action="close-panel" aria-label="' + esc(d.ui.panelCloseLabel) + '">×</button></div>';
+    }
+    function renderPanelFooter(closeAction) {
+      return '<div class="panel-foot"><button class="cta cta-ghost" type="button" data-action="' + closeAction + '">' + esc(d.ui.closeLabel) + '</button></div>';
+    }
+    function renderProjectsPanel(stop) {
+      var rows = projectList.map(function (p, i) {
+        return '<button class="project-row" type="button" data-project-open="' + i + '" style="--row-accent:' + esc(p.accent || T.accent) + '">' +
+          '<span class="project-dot">' + esc(p.index || ("0" + (i + 1)).slice(-2)) + '</span>' +
+          '<span><span class="project-row-title">' + esc(p.title) + '</span><span class="project-row-meta">' + esc((p.category || "") + d.ui.detailsMetaSeparator + (p.year || "")) + '</span></span>' +
+          '<span class="project-row-arrow" aria-hidden="true">↗</span>' +
+          '</button>';
+      }).join("");
+      if (!rows) rows = '<div class="info-card"><p>' + esc(d.ui.emptySlotLabel) + '</p></div>';
+      return '<p class="panel-lead">' + esc(stop.panelLead) + '</p><div class="panel-body"><div class="project-list">' + rows + '</div></div>';
+    }
+    function renderLabPanel(stop) {
+      var skills = (d.lab.skills || []).map(function (s) {
+        var level = clamp(Number(s.level) || 0, 0, 100);
+        return '<div class="skill"><div class="skill-top"><span class="skill-name">' + esc(s.name) + '</span><span class="skill-num">' + level + '</span></div>' +
+          '<div class="skill-track"><div class="skill-fill" style="width:' + level + '%"></div></div><div class="skill-note">' + esc(s.note) + '</div></div>';
+      }).join("");
+      var stack = (d.lab.stack || []).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join("");
+      var process = (d.lab.process || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("");
+      return '<p class="panel-lead">' + esc(stop.panelLead) + '</p><div class="panel-body">' +
+        '<div class="info-card"><h3>' + esc(d.ui.skillsLabel) + '</h3><div style="display:grid;gap:13px">' + skills + '</div></div>' +
+        '<div class="info-card"><h3>' + esc(d.lab.stackTitle) + '</h3><div class="chip-row">' + stack + '</div></div>' +
+        '<div class="info-card"><h3>' + esc(d.lab.processTitle) + '</h3><ol class="process-list">' + process + '</ol></div>' +
+        '</div>';
+    }
+    function renderAboutPanel(stop) {
+      var facts = (d.about.facts || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("");
+      var timeline = (d.about.timeline || []).map(function (item) {
+        return '<div class="timeline-item"><div class="timeline-year">' + esc(item.year) + '</div><div><div class="timeline-role">' + esc(item.role) + '</div><div class="timeline-detail">' + esc(item.detail) + '</div></div></div>';
+      }).join("");
+      return '<p class="panel-lead">' + esc(stop.panelLead) + '</p><div class="panel-body">' +
+        '<div class="info-card"><h3>' + esc(d.ui.nowLabel) + '</h3><p>' + esc(d.about.lead) + '</p><p>' + esc(d.about.bio) + '</p></div>' +
+        '<div class="info-card"><h3>' + esc(d.ui.factsLabel) + '</h3><ul class="fact-list">' + facts + '</ul></div>' +
+        '<div class="info-card"><h3>' + esc(d.ui.timelineLabel) + '</h3><div class="timeline">' + timeline + '</div></div>' +
+        '</div>';
+    }
+    function renderContactPanel(stop) {
+      var socials = (d.contact.socials || []).map(function (s) {
+        var content = '<span>' + esc(s.label) + '</span><span>' + esc(s.value) + '</span>';
+        return s.url ? '<a class="social-row" href="' + esc(s.url) + '" target="_blank" rel="noreferrer">' + content + '</a>' : '<div class="social-row">' + content + '</div>';
+      }).join("");
+      return '<p class="panel-lead">' + esc(stop.panelLead) + '</p><div class="panel-body">' +
+        '<div class="info-card"><h3>' + esc(d.ui.availabilityLabel) + '</h3><p>' + esc(d.contact.availability) + '</p><p>' + esc(d.contact.note) + '</p></div>' +
+        '<div class="info-card email-card"><h3>' + esc(d.ui.contactLabel || d.nav.contactLabel) + '</h3>' +
+          '<div class="email-address">' + esc(d.contact.email) + '</div>' +
+          '<button class="copy-btn" type="button" data-action="copy-email">' + esc(d.contact.copyLabel) + '</button>' +
+        '</div>' +
+        '<div class="info-card"><h3>' + esc(d.ui.socialLinksLabel) + '</h3><div class="socials">' + socials + '</div></div>' +
+        '</div>';
+    }
+    function renderHomePanel(stop) {
+      var facts = (d.about.facts || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("");
+      return '<p class="panel-lead">' + esc(stop.panelLead) + '</p><div class="panel-body">' +
+        '<div class="info-card"><h3>' + esc(stop.label) + '</h3><p>' + esc(d.about.lead) + '</p><p>' + esc(d.about.bio) + '</p></div>' +
+        '<div class="info-card"><h3>' + esc(d.ui.factsLabel) + '</h3><ul class="fact-list">' + facts + '</ul></div>' +
+        '</div>';
+    }
+    function openPanelByMode(mode, stopIndex) {
+      panelMode = mode;
+      if (mode === "map") {
+        var rows = stops.map(function (s, i) {
+          return '<button class="map-stop-row" type="button" data-panel-stop="' + i + '"><span class="stop-num">' + esc(s.marker) + '</span><span><span class="stop-label">' + esc(s.label) + '</span><span class="stop-caption">' + esc(s.caption) + '</span></span></button>';
+        }).join("");
+        panelInner.innerHTML =
+          renderPanelHeader(d.map.compassLabel, d.map.title) +
+          '<p class="panel-lead">' + esc(d.map.subtitle) + '</p>' +
+          '<div class="panel-body" style="gap:9px">' + rows + '</div>' +
+          renderPanelFooter("close-panel");
+        panel.classList.add("is-open");
+        setTopNavActive();
+        return;
+      }
+      var i = typeof stopIndex === "number" ? stopIndex : activeStop;
+      activeStop = i;
+      var stop = stops[i];
+      if (!stop) return;
+      var body = "";
+      if (stop.id === "projects") body = renderProjectsPanel(stop);
+      else if (stop.id === "lab") body = renderLabPanel(stop);
+      else if (stop.id === "about") body = renderAboutPanel(stop);
+      else if (stop.id === "contact") body = renderContactPanel(stop);
+      else body = renderHomePanel(stop);
+      panelInner.innerHTML =
+        renderPanelHeader(stop.marker, stop.panelTitle) +
+        body +
+        renderPanelFooter("close-panel");
+      panel.classList.add("is-open");
+      setTopNavActive();
+    }
+    function closePanel() {
+      panel.classList.remove("is-open");
+      panelMode = "";
+      setTopNavActive();
+    }
+  
+    function driveCarTo(angle) {
+      var target = angle;
+      var current = car.angle;
+      var diff = ((target - current) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      if (diff > Math.PI) diff -= Math.PI * 2;
+      car.targetAngle = current + diff;
+      car.moving = true;
+    }
+    function selectStop(index, shouldDrive) {
+      if (index < 0 || index >= stops.length) return;
+      activeStop = index;
+      var stop = stops[index];
+      if (shouldDrive) {
+        driveCarTo(stopAngle(index) - 0.22);
+        if (W >= 760) showToast(d.ui.driveToast + stop.label);
+      }
+      var pos = stopWorld(index);
+      cam.targetFocusX = pos.x * 0.12;
+      cam.targetFocusY = pos.y * 0.12;
+      cam.targetZoom = W < 760 ? 1.02 : 1.04;
+      openPanelByMode("stop", index);
+      blip();
+    }
+    function openWorldMap() {
+      panelMode = "map";
+      cam.targetFocusX = 0; cam.targetFocusY = 0; cam.targetZoom = 1;
+      openPanelByMode("map");
+      blip();
+    }
+  
+    function renderProjectModal(index) {
+      if (!projectList.length) return;
+      modalIndex = ((index % projectList.length) + projectList.length) % projectList.length;
+      var p = projectList[modalIndex];
+      var posterStyle = '--poster-bg:linear-gradient(145deg,' + esc(p.accent || T.accent2) + ',' + esc(T.accent) + ')';
+      var posterMedia = p.coverDataUrl
+        ? '<img class="poster-image" src="' + esc(p.coverDataUrl) + '" alt="' + esc(d.ui.projectImageAlt) + '">'
+        : '';
+      var deliverables = (p.deliverables || []).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join("");
+      var link = p.liveUrl
+        ? '<a class="modal-link" href="' + esc(p.liveUrl) + '" target="_blank" rel="noreferrer">' + esc(d.ui.visitLabel) + ' ↗</a>'
+        : '';
+      modalCard.innerHTML =
+        '<div class="project-poster" style="' + posterStyle + '">' +
+          posterMedia +
+          '<div class="poster-kicker">' + esc(p.category || "") + '</div>' +
+          '<div><div class="poster-number">' + esc(p.index || ("0" + (modalIndex + 1)).slice(-2)) + '</div><h3 class="poster-title">' + esc(p.title) + '</h3></div>' +
+          '<div class="poster-emoji" aria-hidden="true">' + esc(p.emoji || "✦") + '</div>' +
+        '</div>' +
+        '<div class="modal-content">' +
+          '<div class="modal-topline"><div><div class="modal-kicker">' + esc(d.ui.projectModalKicker) + ' · ' + esc(p.index || ("0" + (modalIndex + 1)).slice(-2)) + ' ' + esc(d.ui.selectedProjectSuffix) + '</div>' +
+            '<h2 class="modal-title">' + esc(p.title) + '</h2><div class="modal-meta">' + esc((p.category || "") + d.ui.detailsMetaSeparator + (p.year || "")) + '</div></div>' +
+            '<button class="modal-close" type="button" data-action="close-modal" aria-label="' + esc(d.ui.closeLabel) + '">×</button></div>' +
+          '<p class="modal-summary">' + esc(p.summary) + '</p>' +
+          '<div class="modal-facts">' +
+            '<div class="modal-fact"><small>' + esc(d.ui.clientLabel) + '</small><strong>' + esc(p.client || "") + '</strong></div>' +
+            '<div class="modal-fact"><small>' + esc(d.ui.yearLabel) + '</small><strong>' + esc(p.year || "") + '</strong></div>' +
+            '<div class="modal-fact"><small>' + esc(d.ui.roleLabel) + '</small><strong>' + esc(p.role || "") + '</strong></div>' +
+            '<div class="modal-fact"><small>' + esc(d.ui.metricsLabel) + '</small><strong>' + esc(p.metrics || "") + '</strong></div>' +
+          '</div>' +
+          '<div class="modal-section"><h4>' + esc(d.ui.deliverablesLabel) + '</h4><div class="modal-deliverables">' + deliverables + '</div></div>' +
+          link +
+          '<div class="modal-nav-row">' +
+            '<button class="modal-nav" type="button" data-action="prev-project">← ' + esc(d.ui.prevProjectLabel) + '</button>' +
+            '<span class="modal-count">' + esc(d.ui.projectCounterLabel) + ' ' + (modalIndex + 1) + ' / ' + projectList.length + '</span>' +
+            '<button class="modal-nav" type="button" data-action="next-project">' + esc(d.ui.nextProjectLabel) + ' →</button>' +
+          '</div>' +
+        '</div>';
+    }
+    function openProject(index) {
+      renderProjectModal(index);
+      projectModal.classList.add("is-open");
+      blip();
+    }
+    function closeProject() {
+      projectModal.classList.remove("is-open");
+      modalIndex = -1;
+    }
+    function closeAllOverlays() {
+      closeProject();
+      closePanel();
+      setTopNavActive();
+    }
+  
+    function copyText(text) {
+      function fallback() {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (error) { return false; }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { showToast(d.ui.emailCopiedToast); }).catch(function () {
+          if (fallback()) showToast(d.ui.emailCopiedToast);
+        });
+      } else if (fallback()) {
+        showToast(d.ui.emailCopiedToast);
+      }
+    }
+  
+    function resetView(showMessage) {
+      cam.targetYaw = -0.17; cam.targetFocusX = 0; cam.targetFocusY = 0; cam.targetZoom = 1;
+      if (showMessage) showToast(d.ui.resetToast);
+    }
+    function showBootLayer() {
+      bootOverlay.classList.remove("is-show");
+      skipBtn.classList.remove("is-show");
+      void bootOverlay.offsetWidth;
+      if (!opts.instant) {
+        bootOverlay.classList.add("is-show");
+        skipBtn.classList.add("is-show");
+        clearTimeout(bootTimer);
+        bootTimer = setTimeout(function () { skipBtn.classList.remove("is-show"); }, 2800);
+      }
+    }
+    function restartRevealCss() {
+      document.body.classList.remove("is-revealing");
+      document.body.classList.remove("is-instant");
+      void document.body.offsetWidth;
+      document.body.classList.add("is-revealing");
+    }
+    function replayIntro() {
+      if (opts.instant) {
+        document.body.classList.remove("is-instant");
+        opts.instant = false;
+      }
+      introStart = performance.now();
+      car.angle = -1.05; car.targetAngle = -1.05; car.moving = false; car.honk = 0;
+      resetView(false);
+      restartRevealCss();
+      showBootLayer();
+      blip();
+    }
+    function skipIntro() {
+      clearTimeout(bootTimer);
+      bootOverlay.classList.remove("is-show");
+      skipBtn.classList.remove("is-show");
+      document.body.classList.remove("is-revealing");
+      introStart = performance.now() - introDuration - 10;
+      showToast(d.ui.openingSkipToast);
+    }
+  
+    // === Canvas drawing primitives ===
+    function drawGrid(time, elapsed) {
+      var gridAlpha = clamp(elapsed / 520, 0, 1);
+      var active = 0.12 + gridAlpha * 0.32;
+      var pulse = 0.88 + Math.sin(time * 0.8) * 0.12;
+      var step = 3.35;
+      var lim = 8;
+      var edge = 27;
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = hexA(T.grid, active * pulse);
+      for (var i = -lim; i <= lim; i++) {
+        var v = i * step;
+        var p1 = project(v, -edge, 0), p2 = project(v, edge, 0);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        var p3 = project(-edge, v, 0), p4 = project(edge, v, 0);
+        ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
+      }
+      var ty = getYaw();
+      var phase = 0.72 + Math.sin(time * 1.15) * 0.12;
+      ctx.strokeStyle = hexA(T.gridCross, active * 1.75 * phase);
+      ctx.lineWidth = 1.25;
+      var nodes = 7;
+      var cA = Math.cos(ty + Math.PI * 0.25), sA = Math.sin(ty + Math.PI * 0.25);
+      for (var xi = -nodes; xi <= nodes; xi++) {
+        for (var yi = -nodes; yi <= nodes; yi++) {
+          var x = xi * step, y = yi * step;
+          if (Math.hypot(x, y) > 23) continue;
+          var p = project(x, y, 0);
+          if (p.x < -20 || p.x > W + 20 || p.y < -20 || p.y > H + 20) continue;
+          var tw = 0.78 + 0.22 * Math.sin(time * 1.7 + xi * 0.7 + yi * 1.1);
+          var arm = 3.7 * (0.88 + 0.12 * tw) * (baseScale / 148);
+          ctx.globalAlpha = (0.65 + tw * 0.35) * clamp(gridAlpha, 0, 1);
+          var dx1 = cA * arm, dy1 = sA * arm * 0.56;
+          ctx.beginPath();
+          ctx.moveTo(p.x - dx1, p.y - dy1); ctx.lineTo(p.x + dx1, p.y + dy1);
+          ctx.moveTo(p.x - dx1, p.y + dy1); ctx.lineTo(p.x + dx1, p.y - dy1);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    function drawGroundPolygon(points, fill, stroke, lineWidth) {
+      ctx.beginPath();
+      points.forEach(function (pt, i) {
+        var p = project(pt.x, pt.y, pt.z || 0);
+        if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth || 1; ctx.stroke(); }
+    }
+    function circlePoints(cx, cy, radius, z, segments) {
+      var arr = [];
+      var count = segments || 48;
+      for (var i = 0; i < count; i++) {
+        var a = i / count * Math.PI * 2;
+        arr.push({ x: cx + Math.cos(a) * radius, y: cy + Math.sin(a) * radius, z: z });
+      }
+      return arr;
+    }
+    function drawIsland(time, introScale) {
+      var R = 2.42;
+      // Soft dark underside gives the circular island a chunky low-poly skirt.
+      drawGroundPolygon(circlePoints(0, 0, R * 1.035, -0.26, 64), T.groundEdge, null, 0);
+      drawGroundPolygon(circlePoints(0, 0, R * 1.01, -0.13, 64), T.groundDark, null, 0);
+      // top surface with a screen-space warm gradient
+      var top = circlePoints(0, 0, R, 0, 64);
+      var cp = project(0, 0, 0);
+      var k = baseScale * cam.zoom * sceneScale;
+      var grad = ctx.createRadialGradient(cp.x - k * 0.64, cp.y - k * 0.42, k * 0.15, cp.x, cp.y, k * 2.7);
+      grad.addColorStop(0, T.ground2);
+      grad.addColorStop(0.48, T.ground);
+      grad.addColorStop(1, T.groundDark);
+      ctx.save();
+      drawGroundPolygon(top, grad, null, 0);
+      ctx.restore();
+      // subtle terrain patches
+      patchDefs.forEach(function (pt, idx) {
+        var points = [];
+        for (var j = 0; j < 14; j++) {
+          var a = j / 14 * Math.PI * 2;
+          var wob = 0.84 + 0.16 * Math.sin(j * 2.7 + idx);
+          points.push({ x: pt.x + Math.cos(a) * pt.r * wob, y: pt.y + Math.sin(a) * pt.r * 0.55 * wob, z: 0.008 });
+        }
+        drawGroundPolygon(points, hexA(idx % 2 ? T.groundDark : T.foliageDark, pt.a), null, 0);
+      });
+      // circular driving loop
+      var road = circlePoints(0, 0, 0.86, 0.015, 64);
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = hexA(T.bg, 0.46);
+      ctx.lineWidth = k * 0.155;
+      ctx.beginPath();
+      road.forEach(function (pt, i) { var p = project(pt.x, pt.y, pt.z); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = hexA(T.accent, 0.23);
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 11]);
+      ctx.beginPath();
+      road.forEach(function (pt, i) { var p = project(pt.x * 0.99, pt.y * 0.99, pt.z + 0.01); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.closePath(); ctx.stroke();
+      ctx.restore();
+      // active beacon ring on the terrain
+      var activePos = stopWorld(activeStop);
+      var pulse = 0.5 + 0.5 * Math.sin(time * 2.4);
+      var activeRing = circlePoints(activePos.x, activePos.y, 0.31 + pulse * 0.04, 0.027, 28);
+      drawGroundPolygon(activeRing, null, hexA(T.accent, 0.68 + pulse * 0.24), 2);
+      // luminous rim
+      ctx.save();
+      ctx.strokeStyle = hexA(T.rim, 0.92 * clamp(introScale, 0, 1));
+      ctx.shadowColor = T.rim;
+      ctx.shadowBlur = 28;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      top.forEach(function (pt, i) { var p = project(pt.x, pt.y, 0.025); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.closePath(); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = hexA(T.rim, 0.22);
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.restore();
+    }
+    function drawGrass(rngOffset) {
+      var k = baseScale * cam.zoom * sceneScale;
+      ctx.save();
+      grassDefs.forEach(function (g) {
+        var base = project(g.x, g.y, 0.012);
+        var top = project(g.x + 0.02, g.y, g.h);
+        var left = project(g.x - g.w, g.y, 0.02);
+        var right = project(g.x + g.w, g.y, 0.02);
+        ctx.beginPath();
+        ctx.moveTo(left.x, left.y); ctx.lineTo(top.x, top.y); ctx.lineTo(right.x, right.y); ctx.closePath();
+        ctx.fillStyle = g.hue ? hexA(T.grass, 0.76) : hexA(T.grass2, 0.76);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+    function drawBoxLocal(cx, cy, rot, w, depth, h, z0, colors) {
+      var ht = (colors && colors.highlight) || T.rim;
+      var edges = [
+        [-w / 2, -depth / 2], [w / 2, -depth / 2], [-w / 2, depth / 2], [w / 2, depth / 2]
+      ];
+      var pts = [];
+      for (var zi = 0; zi < 2; zi++) {
+        for (var yi = 0; yi < 2; yi++) {
+          for (var xi = 0; xi < 2; xi++) {
+            var c = Math.cos(rot), s = Math.sin(rot);
+            var lx = (xi === 0 ? -w / 2 : w / 2), ly = (yi === 0 ? -depth / 2 : depth / 2);
+            var wx = cx + lx * c - ly * s;
+            var wy = cy + lx * s + ly * c;
+            pts.push(project(wx, wy, z0 + zi * h));
+          }
+        }
+      }
+      var faces = [
+        { n: "top", idx: [4, 5, 7, 6] },
+        { n: "yLow", idx: [0, 1, 5, 4] },
+        { n: "yHigh", idx: [2, 3, 7, 6] },
+        { n: "xLow", idx: [0, 2, 6, 4] },
+        { n: "xHigh", idx: [1, 3, 7, 5] }
+      ];
+      faces.forEach(function (f) {
+        f.f = f.idx.map(function (idx) { return pts[idx]; });
+        f.depth = f.f.reduce(function (sum, p) { return sum + p.d; }, 0) / 4;
+      });
+      faces.sort(function (a, b) { return a.depth - b.depth; });
+      faces.forEach(function (face) {
+        ctx.beginPath();
+        face.f.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        ctx.closePath();
+        var color = (colors && colors[face.n]) || (colors && colors.side) || T.truck2;
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = hexA(T.bg, 0.22);
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+        if (face.n === "top") {
+          ctx.strokeStyle = hexA(ht, 0.20);
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      });
+    }
+    function pushGlow(glows, x, y, r, color, alpha) {
+      glows.push({ x: x, y: y, r: r, color: color, alpha: alpha });
+    }
+    function drawTree(tree, time, glows) {
+      var k = baseScale * cam.zoom * sceneScale;
+      var sway = Math.sin(time * 0.72 + tree.x * 1.7) * 0.025;
+      drawBoxLocal(tree.x, tree.y, -0.1, 0.14 * tree.size, 0.14 * tree.size, 0.63 * tree.size, 0, {
+        top: T.groundDark, yLow: T.groundDark, yHigh: T.groundEdge, xLow: T.groundEdge, xHigh: T.groundDark
+      });
+      var center = project(tree.x, tree.y, 1.02 * tree.size);
+      var palette = [T.foliageDark, T.foliageDark, T.foliage, T.foliage2, T.foliageLit];
+      tree.puffs.forEach(function (puff, idx) {
+        var pr = puff.r * k * tree.size;
+        var px = center.x + (puff.dx + sway * puff.r) * k * tree.size;
+        var py = center.y + puff.dy * k * tree.size + Math.sin(time * 0.9 + idx) * 0.8;
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fillStyle = palette[puff.shade];
+        ctx.fill();
+        if (puff.shade >= 3) {
+          ctx.globalAlpha = puff.shade === 4 ? 0.52 : 0.24;
+          ctx.fillStyle = T.foliageLit;
+          ctx.beginPath();
+          ctx.arc(px - pr * 0.26, py - pr * 0.30, pr * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      });
+    }
+    function drawRock(rock) {
+      var k = baseScale * cam.zoom * sceneScale;
+      var p = project(rock.x, rock.y, 0.05);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(rock.s, rock.s * 0.68);
+      ctx.beginPath();
+      ctx.moveTo(-k * 0.10, 0); ctx.lineTo(-k * 0.045, -k * 0.075); ctx.lineTo(k * 0.032, -k * 0.10); ctx.lineTo(k * 0.11, -k * 0.025); ctx.lineTo(k * 0.08, k * 0.035); ctx.lineTo(-k * 0.04, k * 0.05); ctx.closePath();
+      ctx.fillStyle = hexA(T.groundDark, 0.88);
+      ctx.fill();
+      ctx.strokeStyle = hexA(T.rim, 0.22);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-k * 0.045, -k * 0.075); ctx.lineTo(k * 0.032, -k * 0.10); ctx.lineTo(k * 0.01, -k * 0.02); ctx.closePath();
+      ctx.fillStyle = hexA(T.ground2, 0.70);
+      ctx.fill();
+      ctx.restore();
+    }
+    function drawLamp(lamp, time, glows) {
+      var k = baseScale * cam.zoom * sceneScale;
+      drawBoxLocal(lamp.x, lamp.y, 0, 0.12, 0.12, 0.12, 0, {
+        top: T.groundDark, yLow: T.groundDark, yHigh: T.groundEdge, xLow: T.groundEdge, xHigh: T.groundDark
+      });
+      drawBoxLocal(lamp.x, lamp.y, 0, 0.075, 0.075, 0.94, 0.12, {
+        top: T.groundDark, yLow: T.groundDark, yHigh: T.groundEdge, xLow: T.groundEdge, xHigh: T.groundDark
+      });
+      var flicker = 0.92 + Math.sin(time * 3.0 + lamp.phase) * 0.05;
+      drawBoxLocal(lamp.x, lamp.y, 0.06, 0.22, 0.22, 0.20, 1.03, {
+        top: T.headlight, yLow: T.accent, yHigh: T.accent2, xLow: T.accent2, xHigh: T.accent, highlight: T.rim
+      });
+      var top = project(lamp.x, lamp.y, 1.17);
+      pushGlow(glows, top.x, top.y, k * 0.78 * flicker, T.accent, 0.38);
+    }
+    function drawStopLandmark(stop, index, time, glows) {
+      var pos = stopWorld(index);
+      var kind = stop.kind || "garage";
+      var k = baseScale * cam.zoom * sceneScale;
+      var pulse = 0.5 + 0.5 * Math.sin(time * 2.2 + index);
+      if (kind === "garage") {
+        drawBoxLocal(pos.x, pos.y, 0, 0.62, 0.50, 0.38, 0, {
+          top: T.surface3, yLow: T.surface2, yHigh: T.groundDark, xLow: T.groundDark, xHigh: T.surface2
+        });
+        drawBoxLocal(pos.x, pos.y, 0, 0.74, 0.60, 0.075, 0.38, {
+          top: T.accent2, yLow: T.accent2, yHigh: T.surface3, xLow: T.surface3, xHigh: T.accent2, highlight: T.rim
+        });
+        drawBoxLocal(pos.x - 0.16, pos.y + 0.255, 0, 0.18, 0.035, 0.18, 0.10, {
+          top: T.headlight, yLow: T.headlight, yHigh: T.accent, xLow: T.accent, xHigh: T.headlight, highlight: T.rim
+        });
+        drawBoxLocal(pos.x + 0.14, pos.y + 0.255, 0, 0.18, 0.035, 0.18, 0.10, {
+          top: T.headlight, yLow: T.headlight, yHigh: T.accent, xLow: T.accent, xHigh: T.headlight, highlight: T.rim
+        });
+        pushGlow(glows, project(pos.x, pos.y, 0.22).x, project(pos.x, pos.y, 0.22).y, k * 0.34, T.accent, 0.17);
+      } else if (kind === "studio") {
+        drawBoxLocal(pos.x, pos.y, 0, 0.68, 0.54, 0.42, 0, {
+          top: T.surface3, yLow: T.surface2, yHigh: T.groundDark, xLow: T.groundDark, xHigh: T.surface2
+        });
+        drawBoxLocal(pos.x - 0.16, pos.y - 0.02, 0, 0.30, 0.32, 0.44, 0.42, {
+          top: T.accent2, yLow: T.accent2, yHigh: T.surface3, xLow: T.surface3, xHigh: T.accent2
+        });
+        drawBoxLocal(pos.x - 0.16, pos.y - 0.02, 0, 0.34, 0.36, 0.055, 0.86, {
+          top: T.accent, yLow: T.accent, yHigh: T.accent, xLow: T.accent, xHigh: T.accent, highlight: T.rim
+        });
+        drawBoxLocal(pos.x + 0.14, pos.y + 0.28, 0, 0.20, 0.035, 0.22, 0.11, {
+          top: T.accent, yLow: T.accent, yHigh: T.accent, xLow: T.accent, xHigh: T.accent, highlight: T.rim
+        });
+        drawBoxLocal(pos.x - 0.19, pos.y - 0.05, 0, 0.10, 0.035, 0.15, 0.53, {
+          top: T.headlight, yLow: T.headlight, yHigh: T.headlight, xLow: T.headlight, xHigh: T.headlight
+        });
+        pushGlow(glows, project(pos.x, pos.y, 0.52).x, project(pos.x, pos.y, 0.52).y, k * 0.38, T.accent, 0.16);
+      } else if (kind === "lab") {
+        drawBoxLocal(pos.x, pos.y, 0, 0.54, 0.50, 0.34, 0, {
+          top: T.surface3, yLow: T.surface2, yHigh: T.groundDark, xLow: T.groundDark, xHigh: T.surface2
+        });
+        var dish = project(pos.x, pos.y, 0.68);
+        ctx.save();
+        ctx.translate(dish.x, dish.y);
+        ctx.rotate(-0.45);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, k * 0.19, k * 0.09, 0, 0, Math.PI * 2);
+        ctx.fillStyle = T.accent2;
+        ctx.fill();
+        ctx.strokeStyle = hexA(T.rim, 0.72);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(k * 0.02, 0); ctx.lineTo(k * 0.18, -k * 0.16);
+        ctx.strokeStyle = T.accent;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+        for (var w = 0; w < 2; w++) {
+          var radius = k * (0.28 + w * 0.12 + pulse * 0.04);
+          ctx.beginPath();
+          ctx.arc(dish.x + k * 0.02, dish.y - k * 0.10, radius, Math.PI * 1.08, Math.PI * 1.72);
+          ctx.strokeStyle = hexA(T.accent, (0.48 - w * 0.16) * (0.7 + pulse * 0.3));
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+        pushGlow(glows, dish.x, dish.y, k * 0.42, T.accent2, 0.19);
+      } else if (kind === "camp") {
+        var apex = project(pos.x, pos.y, 0.72);
+        var b1 = project(pos.x - 0.34, pos.y + 0.25, 0.01);
+        var b2 = project(pos.x + 0.34, pos.y + 0.25, 0.01);
+        var b3 = project(pos.x + 0.34, pos.y - 0.25, 0.01);
+        var b4 = project(pos.x - 0.34, pos.y - 0.25, 0.01);
+        var tentFaces = [
+          { pts: [b1, b2, apex], color: T.accent },
+          { pts: [b4, b3, apex], color: T.accent2 },
+          { pts: [b2, b3, apex], color: T.surface2 },
+          { pts: [b4, b1, apex], color: T.surface3 }
+        ];
+        tentFaces.forEach(function (f) { f.depth = (f.pts[0].d + f.pts[1].d + f.pts[2].d) / 3; });
+        tentFaces.sort(function (a, b) { return a.depth - b.depth; });
+        ctx.save();
+        tentFaces.forEach(function (f) {
+          ctx.beginPath();
+          f.pts.forEach(function (p, idx) { if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+          ctx.closePath();
+          ctx.fillStyle = f.color; ctx.fill();
+          ctx.strokeStyle = hexA(T.bg, 0.28); ctx.lineWidth = 1; ctx.stroke();
+        });
+        ctx.restore();
+        var fire = project(pos.x + 0.28, pos.y + 0.32, 0.12);
+        pushGlow(glows, fire.x, fire.y, k * 0.42 * (0.92 + pulse * 0.1), T.accent, 0.44);
+        ctx.beginPath();
+        ctx.arc(fire.x, fire.y, Math.max(2, k * 0.035), 0, Math.PI * 2);
+        ctx.fillStyle = T.headlight; ctx.fill();
+      } else {
+        // mailbox / post office
+        drawBoxLocal(pos.x - 0.06, pos.y, 0, 0.10, 0.10, 0.58, 0, {
+          top: T.groundDark, yLow: T.groundDark, yHigh: T.groundEdge, xLow: T.groundEdge, xHigh: T.groundDark
+        });
+        drawBoxLocal(pos.x, pos.y - 0.05, 0, 0.40, 0.30, 0.23, 0.58, {
+          top: T.accent, yLow: T.accent2, yHigh: T.surface2, xLow: T.accent, xHigh: T.accent2, highlight: T.rim
+        });
+        drawBoxLocal(pos.x + 0.15, pos.y - 0.13, 0, 0.04, 0.16, 0.23, 0.78, {
+          top: T.rim, yLow: T.rim, yHigh: T.rim, xLow: T.rim, xHigh: T.rim
+        });
+        pushGlow(glows, project(pos.x, pos.y, 0.76).x, project(pos.x, pos.y, 0.76).y, k * 0.36, T.accent, 0.22);
+      }
+    }
+    function drawTruck(time, glows) {
+      var cw = carWorld();
+      car.x = cw.x; car.y = cw.y;
+      var k = baseScale * cam.zoom * sceneScale;
+      var bounce = (car.moving ? Math.sin(time * 16) * 0.018 : 0) + Math.sin(time * 2.3) * 0.008;
+      var rot = cw.rot;
+      // ground shadow
+      var gp = project(cw.x, cw.y, 0.014);
+      ctx.save();
+      ctx.translate(gp.x, gp.y);
+      ctx.rotate(-0.35 + getYaw() * 0.4);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, k * 0.42, k * 0.24, 0, 0, Math.PI * 2);
+      ctx.fillStyle = hexA(T.bg, 0.44); ctx.fill();
+      ctx.restore();
+      // headlight beam on the ground
+      var front = localToWorld(cw.x, cw.y, rot, 0, 0.56);
+      var farL = localToWorld(cw.x, cw.y, rot, -0.30, 1.45);
+      var farR = localToWorld(cw.x, cw.y, rot, 0.30, 1.45);
+      var bp0 = project(front.x, front.y, 0.035), bp1 = project(farL.x, farL.y, 0.035), bp2 = project(farR.x, farR.y, 0.035);
+      ctx.save();
+      var beam = ctx.createLinearGradient(bp0.x, bp0.y, bp1.x, bp1.y);
+      beam.addColorStop(0, hexA(T.headlight, 0.23)); beam.addColorStop(1, hexA(T.headlight, 0));
+      ctx.fillStyle = beam;
+      ctx.beginPath(); ctx.moveTo(bp0.x, bp0.y); ctx.lineTo(bp1.x, bp1.y); ctx.lineTo(bp2.x, bp2.y); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      // wheels
+      var wheelPos = [[-0.34, -0.34], [0.34, -0.34], [-0.34, 0.34], [0.34, 0.34]];
+      wheelPos.forEach(function (w) {
+        var p = localToWorld(cw.x, cw.y, rot, w[0], w[1]);
+        drawBoxLocal(p.x, p.y, rot, 0.13, 0.19, 0.16, 0.035 + bounce, {
+          top: T.truckDark, yLow: T.bg, yHigh: T.bg, xLow: T.truckDark, xHigh: T.truckDark
+        });
+      });
+      // chassis + hood
+      drawBoxLocal(cw.x, cw.y, rot, 0.72, 1.10, 0.23, 0.16 + bounce, {
+        top: T.truck, yLow: T.truck2, yHigh: T.truckDark, xLow: T.truck2, xHigh: T.truck, highlight: T.rim
+      });
+      // hood accent plate
+      var hood = localToWorld(cw.x, cw.y, rot, 0, 0.24);
+      drawBoxLocal(hood.x, hood.y, rot, 0.56, 0.42, 0.08, 0.39 + bounce, {
+        top: T.truck, yLow: T.truck2, yHigh: T.truck2, xLow: T.truck2, xHigh: T.truck, highlight: T.rim
+      });
+      // cab
+      var cab = localToWorld(cw.x, cw.y, rot, 0, -0.23);
+      drawBoxLocal(cab.x, cab.y, rot, 0.58, 0.44, 0.27, 0.39 + bounce, {
+        top: T.truck, yLow: T.truck2, yHigh: T.truckDark, xLow: T.truck2, xHigh: T.truck, highlight: T.rim
+      });
+      // glass block
+      var glass = localToWorld(cw.x, cw.y, rot, 0, -0.18);
+      drawBoxLocal(glass.x, glass.y, rot, 0.45, 0.27, 0.13, 0.66 + bounce, {
+        top: T.truckGlass, yLow: T.truckGlass, yHigh: T.truckDark, xLow: T.truckGlass, xHigh: T.truckGlass, highlight: T.rim
+      });
+      // roof light bar
+      var bar = localToWorld(cw.x, cw.y, rot, 0, -0.10);
+      drawBoxLocal(bar.x, bar.y, rot, 0.34, 0.055, 0.045, 0.80 + bounce, {
+        top: T.headlight, yLow: T.headlight, yHigh: T.headlight, xLow: T.headlight, xHigh: T.headlight, highlight: T.rim
+      });
+      // headlights
+      [-0.21, 0.21].forEach(function (lx) {
+        var p = localToWorld(cw.x, cw.y, rot, lx, 0.57);
+        drawBoxLocal(p.x, p.y, rot, 0.14, 0.06, 0.085, 0.24 + bounce, {
+          top: T.headlight, yLow: T.headlight, yHigh: T.headlight, xLow: T.headlight, xHigh: T.headlight, highlight: T.rim
+        });
+      });
+      // rear lights
+      [-0.25, 0.25].forEach(function (lx) {
+        var p = localToWorld(cw.x, cw.y, rot, lx, -0.57);
+        drawBoxLocal(p.x, p.y, rot, 0.09, 0.045, 0.06, 0.25 + bounce, {
+          top: T.accent, yLow: T.accent, yHigh: T.accent, xLow: T.accent, xHigh: T.accent
+        });
+      });
+      // front glow
+      var frontGlow = project(front.x, front.y, 0.33);
+      pushGlow(glows, frontGlow.x, frontGlow.y, k * 0.45, T.headlight, 0.35);
+      // honk ring
+      if (car.honk > 0) {
+        var cp = project(cw.x, cw.y, 0.48);
+        ctx.save();
+        ctx.globalAlpha = car.honk * 0.65;
+        ctx.strokeStyle = T.accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cp.x, cp.y, (1 - car.honk) * k * 0.9 + k * 0.26, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      hitCar.x = gp.x; hitCar.y = gp.y - k * 0.14; hitCar.r = Math.max(34, k * 0.34);
+    }
+  
+    function drawGlows(glows) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      glows.forEach(function (g) {
+        var grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r);
+        grad.addColorStop(0, hexA(g.color, g.alpha));
+        grad.addColorStop(0.34, hexA(g.color, g.alpha * 0.45));
+        grad.addColorStop(1, hexA(g.color, 0));
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    }
+    function drawParticles(time) {
+      var k = baseScale * cam.zoom * sceneScale;
+      ctx.save();
+      particles.forEach(function (p) {
+        var cycle = (time * 0.055 * p.speed + p.phase) % 1;
+        var z = 0.14 + cycle * 1.65;
+        var a = p.a + time * 0.018 * p.speed;
+        var screen = project(Math.cos(a) * p.r, Math.sin(a) * p.r, z);
+        var alpha = Math.sin(cycle * Math.PI) * 0.68;
+        ctx.fillStyle = hexA(p.warm ? T.accent : T.foliageLit, alpha);
+        ctx.beginPath();
+        ctx.arc(screen.x, screen.y, p.size * (k / 148), 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+    function drawStopsAndLabels(time) {
+      var k = baseScale * cam.zoom * sceneScale;
+      hitStops = [];
+      stops.forEach(function (stop, i) {
+        var pos = stopWorld(i);
+        var kind = stop.kind || "garage";
+        var height = kind === "lab" ? 1.18 : kind === "camp" ? 1.08 : kind === "mailbox" ? 1.20 : 1.18;
+        var pulse = 0.5 + 0.5 * Math.sin(time * 2.5 + i * 1.2);
+        var p = project(pos.x, pos.y, height + pulse * 0.035);
+        var isActive = i === activeStop;
+        var isHover = i === pointer.hoverStop;
+        var radius = (isActive || isHover) ? 15 : 12;
+        ctx.save();
+        if (isActive || isHover) {
+          ctx.globalAlpha = 0.30 + pulse * 0.22;
+          ctx.fillStyle = T.accent;
+          ctx.beginPath(); ctx.arc(p.x, p.y, radius + 11 + pulse * 4, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        ctx.beginPath(); ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = isActive || isHover ? T.accent : T.cardSolid;
+        ctx.fill();
+        ctx.strokeStyle = isActive || isHover ? T.accent : hexA(T.rim, 0.72);
+        ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = isActive || isHover ? T.accentText : T.ink;
+        ctx.font = '700 ' + (k / 148 * 9.5).toFixed(1) + 'px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(stop.marker, p.x, p.y + 0.6);
+        if (isActive || isHover) {
+          var label = stop.label;
+          ctx.font = '700 12px ' + getComputedStyle(document.body).getPropertyValue('--font-body');
+          var tw = ctx.measureText(label).width;
+          var bx = p.x - tw / 2 - 12, by = p.y - 44, bw = tw + 24, bh = 28;
+          pathRound(ctx, bx, by, bw, bh, 14);
+          ctx.fillStyle = T.cardSolid; ctx.fill();
+          ctx.strokeStyle = hexA(T.accent, 0.68); ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = T.ink; ctx.fillText(label, p.x, by + bh / 2 + 0.5);
+        }
+        ctx.restore();
+        hitStops[i] = { x: p.x, y: p.y, r: Math.max(26, radius + 13) };
+      });
+    }
+    function drawSignAndCompass(time) {
+      // little roadside sign, text comes from SITE_DATA.map
+      var sp = project(0.05, -1.12, 1.12);
+      var k = baseScale * cam.zoom * sceneScale;
+      var w = Math.max(82, k * 0.72), h = k * 0.3;
+      ctx.save();
+      ctx.translate(sp.x, sp.y);
+      ctx.rotate((getYaw() + 0.08) * 0.22 - 0.055);
+      pathRound(ctx, -w / 2, -h / 2, w, h, 6);
+      ctx.fillStyle = hexA(T.surface, 0.88); ctx.fill();
+      ctx.strokeStyle = hexA(T.rim, 0.52); ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = T.accent; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = '700 ' + Math.max(11, k * 0.105).toFixed(1) + 'px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+      ctx.fillText(d.map.signTitle, 0, -h * 0.11);
+      ctx.fillStyle = T.muted;
+      ctx.font = '600 ' + Math.max(8, k * 0.060).toFixed(1) + 'px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+      ctx.fillText(d.map.signSubtitle, 0, h * 0.25);
+      ctx.restore();
+      // compass in lower-right
+      var cx = W - (W < 760 ? 34 : 46), cy = H - (W < 760 ? 102 : 114);
+      var r = W < 760 ? 21 : 26;
+      ctx.save();
+      ctx.globalAlpha = 0.78;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = hexA(T.cardSolid, 0.7); ctx.fill();
+      ctx.strokeStyle = hexA(T.rim, 0.38); ctx.lineWidth = 1; ctx.stroke();
+      ctx.translate(cx, cy);
+      ctx.rotate(-getYaw() * 0.7 - 0.15);
+      ctx.beginPath(); ctx.moveTo(0, -r * 0.68); ctx.lineTo(r * 0.20, 0); ctx.lineTo(-r * 0.20, 0); ctx.closePath();
+      ctx.fillStyle = T.accent; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, r * 0.68); ctx.lineTo(r * 0.20, 0); ctx.lineTo(-r * 0.20, 0); ctx.closePath();
+      ctx.fillStyle = hexA(T.muted, 0.7); ctx.fill();
+      ctx.rotate(-(-getYaw() * 0.7 - 0.15));
+      ctx.fillStyle = T.ink; ctx.font = '700 10px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(d.map.compassLabel, 0, 1);
+      ctx.restore();
+    }
+  
+    function render(now) {
+      var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      var time = now * 0.001;
+      var elapsed = now - introStart;
+      var introT = clamp(elapsed / introDuration, 0, 1);
+      var introScale = 0.77 + 0.23 * easeOutCubic((introT - 0.05) / 0.62);
+      sceneScale = introScale;
+  
+      var follow = smoothFactor(dt, 8.5);
+      cam.yaw = lerp(cam.yaw, cam.targetYaw, follow);
+      cam.focusX = lerp(cam.focusX, cam.targetFocusX, follow);
+      cam.focusY = lerp(cam.focusY, cam.targetFocusY, follow);
+      cam.zoom = lerp(cam.zoom, cam.targetZoom, follow);
+      pointer.sx = lerp(pointer.sx, pointer.nx, smoothFactor(dt, 5.5));
+      pointer.sy = lerp(pointer.sy, pointer.ny, smoothFactor(dt, 5.5));
+  
+      var diff = car.targetAngle - car.angle;
+      if (Math.abs(diff) > 0.003) {
+        car.angle += Math.sign(diff) * Math.min(Math.abs(diff), dt * 3.25);
+        car.moving = true;
+      } else {
+        car.angle = car.targetAngle;
+        car.moving = false;
+      }
+      car.honk = Math.max(0, car.honk - dt * 1.3);
+  
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      // soft radial atmosphere behind the floating island
+      var center = { x: centerX(), y: centerY() };
+      var halo = ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, Math.max(W, H) * 0.48);
+      halo.addColorStop(0, hexA(T.foliage, 0.08 + 0.06 * introT));
+      halo.addColorStop(0.42, hexA(T.accent2, 0.055));
+      halo.addColorStop(1, hexA(T.bg, 0));
+      ctx.fillStyle = halo; ctx.fillRect(0, 0, W, H);
+  
+      drawGrid(time, elapsed);
+      drawIsland(time, introScale);
+      drawGrass();
+  
+      var glows = [];
+      var items = [];
+      treeDefs.forEach(function (tree, i) { items.push({ kind: "tree", x: tree.x, y: tree.y, depth: depthOf(tree.x, tree.y), data: tree, id: i }); });
+      lampDefs.forEach(function (lamp, i) { items.push({ kind: "lamp", x: lamp.x, y: lamp.y, depth: depthOf(lamp.x, lamp.y), data: lamp, id: i }); });
+      rockDefs.forEach(function (rock, i) { items.push({ kind: "rock", x: rock.x, y: rock.y, depth: depthOf(rock.x, rock.y), data: rock, id: i }); });
+      stops.forEach(function (stop, i) {
+        var pos = stopWorld(i);
+        items.push({ kind: "stop", x: pos.x, y: pos.y, depth: depthOf(pos.x, pos.y), data: stop, id: i });
+      });
+      var cw = carWorld();
+      items.push({ kind: "car", x: cw.x, y: cw.y, depth: depthOf(cw.x, cw.y), id: 99 });
+      items.sort(function (a, b) { return a.depth - b.depth; });
+      items.forEach(function (item) {
+        if (item.kind === "tree") drawTree(item.data, time, glows);
+        else if (item.kind === "lamp") drawLamp(item.data, time, glows);
+        else if (item.kind === "rock") drawRock(item.data);
+        else if (item.kind === "stop") drawStopLandmark(item.data, item.id, time, glows);
+        else if (item.kind === "car") drawTruck(time, glows);
+      });
+  
+      drawGlows(glows);
+      drawParticles(time);
+      drawSignAndCompass(time);
+      drawStopsAndLabels(time);
+  
+      updateCursorLabel();
+      requestAnimationFrame(render);
+    }
+  
+    function pointInHit(x, y, hit) {
+      return hit && Math.hypot(x - hit.x, y - hit.y) <= hit.r;
+    }
+    function findHover(x, y) {
+      for (var i = hitStops.length - 1; i >= 0; i--) {
+        if (pointInHit(x, y, hitStops[i])) return i;
+      }
+      return -1;
+    }
+    function isCarHit(x, y) { return Math.hypot(x - hitCar.x, y - hitCar.y) <= hitCar.r; }
+    function updateCursorLabel() {
+      if (!cursorRing || !cursorLabel || isCoarse()) return;
+      var text = pointer.down ? d.ui.cursorDrag : pointer.hoverCar ? d.ui.cursorCar : pointer.hoverStop >= 0 ? d.ui.cursorStop : d.ui.cursorDrag;
+      if (cursorLabel.textContent !== text) cursorLabel.textContent = text;
+      cursorRing.classList.toggle("is-hover", pointer.down || pointer.hoverCar || pointer.hoverStop >= 0);
+    }
+    function isCoarse() {
+      return window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    }
+    function handleCanvasTap(x, y) {
+      if (isCarHit(x, y)) {
+        car.honk = 1;
+        car.targetAngle = car.angle + Math.PI * 2;
+        showToast(d.ui.honkToast);
+        honkSound();
+        return;
+      }
+      var hi = findHover(x, y);
+      if (hi >= 0) {
+        selectStop(hi, true);
+        return;
+      }
+      showToast(d.ui.mapHint);
+    }
+  
+    // === Event bindings ===
+    window.addEventListener("resize", resizeCanvas);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        if (projectModal.classList.contains("is-open")) closeProject();
+        else if (panel.classList.contains("is-open")) closePanel();
+      }
+      if (projectModal.classList.contains("is-open")) {
+        if (event.key === "ArrowLeft") renderProjectModal(modalIndex - 1);
+        if (event.key === "ArrowRight") renderProjectModal(modalIndex + 1);
+      }
+    });
+    document.addEventListener("click", function (event) {
+      var target = event.target.closest ? event.target.closest("button,a,[data-stop],[data-top-stop],[data-project-open],[data-panel-stop],[data-open-map]") : null;
+      if (!target) return;
+      if (target.hasAttribute("data-scroll-top")) target.blur();
+      if (target.hasAttribute("data-open-map")) { openWorldMap(); return; }
+      if (target.hasAttribute("data-top-stop")) {
+        var topIndex = Number(target.getAttribute("data-top-stop"));
+        selectStop(topIndex, topIndex !== 0 || activeStop !== 0);
+        return;
+      }
+      if (target.hasAttribute("data-stop")) { selectStop(Number(target.getAttribute("data-stop")), true); return; }
+      if (target.hasAttribute("data-panel-stop")) { selectStop(Number(target.getAttribute("data-panel-stop")), true); return; }
+      if (target.hasAttribute("data-project-open")) { openProject(Number(target.getAttribute("data-project-open"))); return; }
+      var action = target.getAttribute("data-action");
+      if (!action) return;
+      if (action === "replay") replayIntro();
+      else if (action === "sound") toggleSound();
+      else if (action === "reset") resetView(true);
+      else if (action === "drive") {
+        car.targetAngle = car.angle + Math.PI * 2;
+        showToast(d.ui.driveLabel + d.ui.detailsMetaSeparator + d.ui.honkLabel);
+        blip();
+      } else if (action === "close-panel") closePanel();
+      else if (action === "close-modal") closeProject();
+      else if (action === "prev-project") renderProjectModal(modalIndex - 1);
+      else if (action === "next-project") renderProjectModal(modalIndex + 1);
+      else if (action === "copy-email") copyText(d.contact.email);
+    });
+    projectModal.addEventListener("click", function (event) {
+      if (event.target === projectModal) closeProject();
+    });
+    skipBtn.addEventListener("click", skipIntro);
+    canvas.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      pointer.down = true;
+      pointer.moved = 0;
+      pointer.lastX = event.clientX;
+      pointer.lastY = event.clientY;
+      try { canvas.setPointerCapture(event.pointerId); } catch (error) {}
+    });
+    canvas.addEventListener("pointermove", function (event) {
+      var rect = canvas.getBoundingClientRect();
+      var x = event.clientX - rect.left, y = event.clientY - rect.top;
+      if (pointer.down) {
+        var dx = event.clientX - pointer.lastX;
+        var dy = event.clientY - pointer.lastY;
+        pointer.moved += Math.abs(dx) + Math.abs(dy);
+        pointer.lastX = event.clientX;
+        pointer.lastY = event.clientY;
+        cam.targetYaw = clamp(cam.targetYaw + dx * 0.005, -0.92, 0.92);
+      } else {
+        pointer.x = x; pointer.y = y;
+        pointer.nx = clamp(x / W * 2 - 1, -1, 1);
+        pointer.ny = clamp(y / H * 2 - 1, -1, 1);
+        pointer.hoverStop = findHover(x, y);
+        pointer.hoverCar = isCarHit(x, y);
+      }
+      if (cursorRing) updateCursorLabel();
+    });
+    canvas.addEventListener("pointerup", function (event) {
+      var wasDown = pointer.down;
+      pointer.down = false;
+      if (!wasDown) return;
+      var rect = canvas.getBoundingClientRect();
+      var x = event.clientX - rect.left, y = event.clientY - rect.top;
+      if (pointer.moved < 8) handleCanvasTap(x, y);
+      try { canvas.releasePointerCapture(event.pointerId); } catch (error) {}
+    });
+    canvas.addEventListener("pointercancel", function () { pointer.down = false; });
+    canvas.addEventListener("pointerleave", function () { pointer.hoverStop = -1; pointer.hoverCar = false; });
+    canvas.addEventListener("wheel", function (event) {
+      event.preventDefault();
+      cam.targetZoom = clamp(cam.targetZoom - event.deltaY * 0.0006, 0.9, 1.16);
+    }, { passive: false });
+    if (cursorRing && !isCoarse()) {
+      var cursorX = -100, cursorY = -100, cursorTX = -100, cursorTY = -100;
+      window.addEventListener("pointermove", function (event) {
+        cursorTX = event.clientX; cursorTY = event.clientY;
+        cursorRing.style.opacity = "1";
+      });
+      (function moveCursor() {
+        cursorX = lerp(cursorX, cursorTX, 0.22);
+        cursorY = lerp(cursorY, cursorTY, 0.22);
+        cursorRing.style.transform = "translate3d(" + cursorX.toFixed(1) + "px," + cursorY.toFixed(1) + "px,0) scale(" + (pointer.down ? 0.82 : 1) + ")";
+        requestAnimationFrame(moveCursor);
+      })();
+    }
+  
+    function toggleSound() {
+      soundOn = !soundOn;
+      if (soundOn) {
+        ensureAudio();
+        soundLabel.textContent = d.nav.soundOffLabel;
+        var soundBtn = app.querySelector('[data-action="sound"]');
+        if (soundBtn) { soundBtn.classList.add("is-on"); soundBtn.setAttribute("aria-pressed", "true"); }
+        blip();
+      } else {
+        soundLabel.textContent = d.nav.soundOnLabel;
+        var soundBtn2 = app.querySelector('[data-action="sound"]');
+        if (soundBtn2) { soundBtn2.classList.remove("is-on"); soundBtn2.setAttribute("aria-pressed", "false"); }
+      }
+    }
+  
+    window.addEventListener("message", function (event) {
+      if (event.data && event.data.type === "foliocraft:replay") replayIntro();
+    });
+    window.__replayOpening = replayIntro;
+    window.__foliocraftWorld = {
+      selectStop: selectStop,
+      openMap: openWorldMap,
+      openProject: openProject,
+      closeAll: closeAllOverlays,
+      getState: function () {
+        return { activeStop: activeStop, panelMode: panelMode, modalIndex: modalIndex, soundOn: soundOn };
+      }
+    };
+  
+    resizeCanvas();
+    setTopNavActive();
+    if (opts.instant) {
+      introStart = performance.now() - introDuration - 20;
+      document.body.classList.add("is-instant");
+      document.body.classList.remove("is-revealing");
+    } else {
+      restartRevealCss();
+      showBootLayer();
+    }
+    lastTime = performance.now();
+    requestAnimationFrame(render);
+  }
+  var SITE_DATA = normalizeSiteData({"theme":"neon-night","meta":{"pageTitle":"林野的等距微缩宇宙 — 可驾驶个人作品集","description":"可拖动、可驾驶的等距微缩世界个人作品集，八件作品藏在五处地标里。","brandMark":"LY / 17","brandName":"林野 LIN YE","brandRole":"独立创意开发者 · 可驾驶作品集","copyright":"© 2026 林野 · FOLIOCRAFT 17"},"opening":{"kicker":"FOLIOCRAFT · 17 / ISOMETRIC WORLD","startHint":"CLICK TO START","startHintCn":"点击世界，发动引擎","introLine":"准备好开进我的作品集了吗？","skipLabel":"跳过开场"},"nav":{"mapLabel":"世界地图","projectsLabel":"作品街区","labLabel":"实验室","aboutLabel":"休息站","contactLabel":"邮局","soundOnLabel":"开启声音","soundOffLabel":"关闭声音"},"hero":{"badge":"创意开发者 · 数字体验设计","title":"把作品集，做进一座\n能开进去的微缩世界。","subtitle":"一辆橙色皮卡、五处地标、八件作品。拖动视角环顾，点一下岛上的灯牌，或者直接按地图导航。","primaryCta":"启动皮卡","secondaryCta":"浏览作品","ticker":["拖动视角","点击地标","进入作品"]},"ui":{"replayLabel":"重播开场","resetViewLabel":"复位视角","closeLabel":"关闭","panelCloseLabel":"关闭面板","detailsLabel":"项目详情","prevProjectLabel":"上一个项目","nextProjectLabel":"下一个项目","visitLabel":"查看线上案例","driveLabel":"让皮卡巡游","honkLabel":"按喇叭","projectCounterLabel":"项目","emailCopiedToast":"邮箱已复制，欢迎来信","driveToast":"皮卡出发，下一站：","honkToast":"嘀嘀！皮卡正在等你的项目。","openingSkipToast":"已进入世界","resetToast":"视角已复位","mapHint":"拖动旋转视角 · 点击地标展开内容","cursorDrag":"拖动","cursorExplore":"探索","cursorCar":"按喇叭","cursorStop":"进入","projectImageAlt":"项目封面","statusOnlineLabel":"WORLD ONLINE · 17","emptySlotLabel":"暂无作品","noLinkLabel":"暂无线上链接","detailsMetaSeparator":" · ","driveBadge":"READY TO DRIVE","stopCountSuffix":"处地标","projectCountSuffix":"件作品","clientLabel":"客户","yearLabel":"年份","roleLabel":"职责","deliverablesLabel":"核心交付","metricsLabel":"项目成果","summaryLabel":"项目摘要","panelIndexLabel":"第","panelIndexSuffix":"站","copyPromptLabel":"点击复制邮箱","socialLinksLabel":"找到我","availabilityLabel":"排期状态","timelineLabel":"经历时间线","skillsLabel":"能力刻度","processLabel":"合作流程","stackLabel":"常用工具","factsLabel":"几个事实","nowLabel":"最近在做","projectModalKicker":"PROJECT ARCHIVE","selectedProjectSuffix":"号档案","loadingLabel":"正在发动引擎…","canvasAriaLabel":"可拖动、可点击的等距微缩世界","worldDockAriaLabel":"世界地标导航"},"map":{"title":"世界地图","subtitle":"点击任意地标，皮卡会载你过去。","signTitle":"LIN YE WORLD","signSubtitle":"FOLIOCRAFT / 17","compassLabel":"N","stops":[{"id":"home","kind":"garage","marker":"01","label":"车库","caption":"起点与自我介绍","panelTitle":"欢迎来到我的微缩宇宙","panelLead":"这里没有标准模板，只有一辆随时出发的皮卡。先从一座车库认识我。"},{"id":"projects","kind":"studio","marker":"02","label":"作品街区","caption":"8 个高定案例","panelTitle":"作品街区 · 8 件作品","panelLead":"品牌、包装、空间、数字体验与编辑设计。点开任意一栋小楼，查看完整项目档案。"},{"id":"lab","kind":"lab","marker":"03","label":"实验室","caption":"技能、工具与工作流","panelTitle":"实验室里常用的方法","panelLead":"把策略、视觉与代码放进同一张工作台，让想法尽快成为可验证的实物。"},{"id":"about","kind":"camp","marker":"04","label":"休息站","caption":"经历、状态与日常","panelTitle":"休息站 · 关于我","panelLead":"不赶路的时候，我在这里整理经历、做陶、露营，也记录下一件想做的事。"},{"id":"contact","kind":"mailbox","marker":"05","label":"邮局","caption":"项目询盘与合作","panelTitle":"往信箱里投一封合作邀请","panelLead":"品牌官网、互动发布、展览视觉与数字内容都可以聊。带上目标、时间与预算范围，回复会更快。"}]},"projects":[{"id":"p1","index":"01","title":"COBALT RAMEN 蓝噪拉面","category":"品牌识别 · 包装","year":"2026","client":"蓝噪餐饮实验室","role":"艺术指导 / 视觉系统","summary":"用钴蓝霓虹与手绘拉面碗建立夜间食堂识别，让一碗面从外卖列表里跳出来。","deliverables":["品牌标志与字体","包装与贴纸系统","门店导视与动态物料"],"metrics":"首月社媒自然曝光 180 万","accent":"#6c5cff","emoji":"✦","liveUrl":"https://example.com/cobalt-ramen","coverDataUrl":""},{"id":"p2","index":"02","title":"ORBIT CAMP 山系露营节","category":"活动视觉 · 空间导视","year":"2026","client":"ORBIT 户外社群","role":"主视觉 / 空间体验","summary":"把星图轨迹折成露营灯轮廓，做一套能贴在山野、贴在咖啡杯上的完整导视。","deliverables":["主视觉与票务","营地导视","周边与社媒模板"],"metrics":"三天到场 4,200 人 · 周边售罄","accent":"#ffb23e","emoji":"△","liveUrl":"https://example.com/orbit-camp","coverDataUrl":""},{"id":"p3","index":"03","title":"HELIOS OS 智能座舱","category":"数字体验 · 界面设计","year":"2025","client":"HELIOS 移动实验室","role":"体验概念 / 动效原型","summary":"一块不会抢驾驶者注意力的车载屏幕：分层信息、低干扰光感与可定制的旅程仪表。","deliverables":["信息架构","动态原型","设计规范"],"metrics":"可用性测试任务完成时间 -32%","accent":"#20c9b5","emoji":"◈","liveUrl":"https://example.com/helios-os","coverDataUrl":""},{"id":"p4","index":"04","title":"MARGIN 独立杂志 07","category":"编辑设计 · 印刷品","year":"2025","client":"MARGIN 编辑部","role":"客座艺术指导","summary":"以“城市里的空白”为题，把留白做成可翻阅的节奏：超大页码、图解边注和荧光橙章节。","deliverables":["162 页版面","封面系统","限定海报"],"metrics":"首印 3,000 册 · 再版 2 次","accent":"#ff6b55","emoji":"▤","liveUrl":"https://example.com/margin-07","coverDataUrl":""},{"id":"p5","index":"05","title":"POCKET BOTANIC 口袋图鉴","category":"产品设计 · 插画系统","year":"2025","client":"POCKET BOTANIC","role":"视觉系统 / 插画","summary":"给阳台种植新手做一本真正放得进口袋的植物图鉴，把养护步骤压缩成一眼能懂的颜色卡。","deliverables":["植物插画库","包装与卡片","小程序视觉"],"metrics":"上市 6 周复购率 41%","accent":"#52b788","emoji":"❖","liveUrl":"https://example.com/pocket-botanic","coverDataUrl":""},{"id":"p6","index":"06","title":"NIGHT MARKET FM 夜间频率","category":"声音可视化 · 互动装置","year":"2024","client":"城市夜游计划","role":"互动艺术 / 视觉编程","summary":"收集二十个夜市的叫卖声与锅铲声，把它们变成会呼吸的霓虹声波墙，观众靠近便会混合。","deliverables":["声音采集与剪辑","声波生成系统","投影空间设计"],"metrics":"展期 21 天 · 互动 1.6 万人次","accent":"#ff5e9c","emoji":"≋","liveUrl":"https://example.com/night-market-fm","coverDataUrl":""},{"id":"p7","index":"07","title":"MINT ARCHIVE 数字画廊","category":"数字空间 · 网页体验","year":"2024","client":"MINT 艺术档案","role":"创意开发 / 交互设计","summary":"用时间作为浏览器：滚动不是向下，而是沿着艺术家的一天向前，让档案检索变成一次散步。","deliverables":["概念与原型","前端体验","内容管理模板"],"metrics":"平均停留 4 分 12 秒","accent":"#58c7ff","emoji":"◇","liveUrl":"https://example.com/mint-archive","coverDataUrl":""},{"id":"p8","index":"08","title":"WEEKEND STUDIO 周末工作室","category":"网站设计 · 动态品牌","year":"2024","client":"WEEKEND STUDIO","role":"品牌 / 网站 / 动效","summary":"把周末的松弛感写进字体节奏：大字号、轻量动效与像贴纸一样的工作室作品墙。","deliverables":["品牌识别","单页网站","提案模板"],"metrics":"询盘转化率提升 46%","accent":"#ff9f43","emoji":"☼","liveUrl":"https://example.com/weekend-studio","coverDataUrl":""}],"lab":{"lead":"我喜欢把复杂问题拆成能看见、能触摸的零件，再用视觉系统把它们重新拼回去。","skills":[{"name":"品牌与视觉系统","level":94,"note":"从命名前的策略工作坊到完整品牌手册"},{"name":"互动与创意开发","level":88,"note":"Canvas、WebGL 与轻量微交互原型"},{"name":"编辑与版式","level":91,"note":"长文阅读、杂志与展览导览系统"},{"name":"产品体验","level":86,"note":"信息架构、用户流程与可用性测试"}],"stackTitle":"常用工具","stack":["Figma","Illustrator","After Effects","Blender","JavaScript","Canvas","Web Audio"],"processTitle":"合作流程","process":["对齐目标与边界","用低保真验证方向","建立可复用系统","交付并一起上线"]},"about":{"lead":"嗨，我是林野，一名把策略、设计与代码混在一起用的独立创意开发者。","bio":"过去七年，我和餐饮、户外、科技与艺术机构一起做品牌升级、数字体验和线下空间。我的工作方式像一个周末改造工：先把问题画在纸上，再动手做能跑的原型，最后留下别人也能继续使用的系统。","facts":["常驻：上海 / 杭州","状态：接受 2026 Q2–Q3 项目","偏爱的颜色：钴蓝与柿子橙"],"timeline":[{"year":"2026","role":"独立创意开发者","detail":"创立林野工作室，专注可交互品牌体验与数字发布。"},{"year":"2023","role":"创意总监 · Field Notes","detail":"带领六人团队服务餐饮、户外与文化机构。"},{"year":"2020","role":"交互设计师 · Studio Drift","detail":"参与声音可视化装置与展览导视设计。"}],"nowTitle":"最近在做","nowText":"一个关于城市夜行的小型互动展览，以及一套只画低多边形物件的个人字体实验。"},"contact":{"lead":"有想做的品牌、官网或线下体验？给我写一封邮件，附上项目背景、目标、时间表与大概预算。","availability":"开放 2026 Q2–Q3 品牌项目","email":"hello@linye.world","copyLabel":"复制邮箱","note":"通常两个工作日内回复；如果主题很大，我们先约 30 分钟聊清楚边界。","socials":[{"label":"小红书","value":"@林野的微缩世界","url":""},{"label":"站酷","value":"林野 / Field Notes","url":""},{"label":"Behance","value":"behance.net/linye-world","url":"https://example.com/linye-world"}]}});
+  bootIsometricWorld(SITE_DATA, THEMES, {"instant":false});
+})();
+</script>
+</body>
+</html>

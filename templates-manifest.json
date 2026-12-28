@@ -1,0 +1,950 @@
+[
+  {
+    "id": "01",
+    "slug": "01-editorial-magazine",
+    "sourceDir": "01-editorial-magazine",
+    "name": "Editorial Magazine",
+    "nameZh": "欧洲高端杂志画报",
+    "tagline": "Luxury print-grade serif editorial portfolio with smooth curtain reveals & 3 paper palettes.",
+    "taglineZh": "欧洲人文画报与人物专访大片感，衬线混排、揭幕动效与 3 套高定纸感配色。",
+    "category": "editorial",
+    "categoryLabel": "Editorial / 画报",
+    "tags": [
+      "杂志风",
+      "衬线排版",
+      "3套配色",
+      "平滑滚轮"
+    ],
+    "featured": false,
+    "accent": "#C85A32",
+    "bgTone": "light",
+    "inspiredBy": "Matteo Munno",
+    "highlights": [
+      "3套杂志高定配色",
+      "平滑视差滚轮",
+      "作品/书单/经历全可编"
+    ],
+    "inspiredUrl": "https://matteomunno.com/"
+  },
+  {
+    "id": "02",
+    "slug": "02-smoke-multiview-folio",
+    "sourceDir": "02-smoke-multiview-folio",
+    "name": "Smoke Multiview Folio",
+    "nameZh": "流体烟雾 · 四视图变身",
+    "tagline": "Real-time fluid smoke shader canvas, Dark/Light switch, and 4 seamless morphing layouts.",
+    "taglineZh": "实时动态流体烟雾背景、暗/亮双模式一键切换，4 种高审美视图丝滑无缝变形。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "流体烟雾",
+      "4视图切换",
+      "暗亮双模",
+      "WebGL"
+    ],
+    "featured": true,
+    "accent": "#6E85B7",
+    "bgTone": "dark",
+    "inspiredBy": "H. Mongouachon",
+    "highlights": [
+      "WebGL 实时烟雾画布",
+      "4种视图一键变形",
+      "暗/亮双模式切换"
+    ],
+    "inspiredUrl": "https://hmongouachon.com/"
+  },
+  {
+    "id": "03",
+    "slug": "04-bold-kinetic-folio",
+    "sourceDir": "04-bold-kinetic-folio",
+    "name": "Bold Kinetic Manifesto",
+    "nameZh": "酷感大字报 · 态度滚屏",
+    "tagline": "Oversized kinetic typography, scroll-lit manifesto, hover image trails & high-contrast palettes.",
+    "taglineZh": "电影字幕级巨型排版、滚轮逐字点亮宣言、整行反色悬停大图预览，极客酷感拉满。",
+    "category": "bold",
+    "categoryLabel": "Bold / 酷感大字",
+    "tags": [
+      "大字报",
+      "逐字点亮",
+      "悬停大图",
+      "强对比"
+    ],
+    "featured": false,
+    "accent": "#FF4D00",
+    "bgTone": "dark",
+    "inspiredBy": "Surya Aditya",
+    "highlights": [
+      "滚轮逐字点亮宣言",
+      "悬停跟随高清大图",
+      "3套强对比酷感配色"
+    ],
+    "inspiredUrl": "https://surya-aditya.com/"
+  },
+  {
+    "id": "04",
+    "slug": "06-paparazza-film",
+    "sourceDir": "06-paparazza-film",
+    "name": "Paparazza Film Archive",
+    "nameZh": "电影胶片 · 暗房摄影画册",
+    "tagline": "Cinema shutter intro, silver-halide grain overlay, hover color-develop & fullscreen lightbox.",
+    "taglineZh": "快门显影开场、细腻银盐颗粒质感、黑白悬停显色与全屏暗房灯箱，私房电影画册。",
+    "category": "cinema",
+    "categoryLabel": "Cinema / 电影摄影",
+    "tags": [
+      "胶片电影",
+      "快门开场",
+      "悬停显色",
+      "摄影画册"
+    ],
+    "featured": false,
+    "accent": "#D9381E",
+    "bgTone": "dark",
+    "inspiredBy": "Paparazza©",
+    "highlights": [
+      "电影快门显影开场",
+      "黑白/彩色悬停显影",
+      "全屏暗房灯箱"
+    ],
+    "inspiredUrl": "https://cristinagottardi.com/"
+  },
+  {
+    "id": "05",
+    "slug": "07-viki-square-studio",
+    "sourceDir": "07-viki-square-studio",
+    "name": "Viki Square Universe",
+    "nameZh": "几何方块宇宙 · 2D/3D + 贪吃蛇",
+    "tagline": "Square-split intro, interactive geometric grid, instant 2D/3D perspective toggle & playable Snake easter egg.",
+    "taglineZh": "标志性方块分裂开场、2D/3D 空间一键切换，内置可玩极简几何贪吃蛇隐藏彩蛋。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "2D/3D切换",
+      "贪吃蛇彩蛋",
+      "几何网格",
+      "好玩"
+    ],
+    "featured": true,
+    "accent": "#1E50FF",
+    "bgTone": "light",
+    "inspiredBy": "Viki Studio",
+    "highlights": [
+      "2D/3D 空间一键切换",
+      "内置可玩贪吃蛇彩蛋",
+      "动态交互几何网格"
+    ],
+    "inspiredUrl": "https://viki-studio.com/"
+  },
+  {
+    "id": "06",
+    "slug": "09-fourstripes-interactive",
+    "sourceDir": "09-fourstripes-interactive",
+    "name": "Four Stripes Playground",
+    "nameZh": "大胆撞色 · 拖拽物理互动",
+    "tagline": "Draggable polaroid stickers with physics, elastic pull-to-stretch band & 'Don't Hover' chaos easter egg.",
+    "taglineZh": "可自由拖拽甩飞的贴纸照片墙、橡皮筋弹性拉扯交互，页脚“千万别悬停”王炸彩蛋。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "可拖拽贴纸",
+      "物理弹性",
+      "撞色海报",
+      "别悬停彩蛋"
+    ],
+    "featured": false,
+    "accent": "#1640FF",
+    "bgTone": "light",
+    "inspiredBy": "Four Stripes",
+    "highlights": [
+      "真实物理拖拽贴纸墙",
+      "橡皮筋拉扯回弹交互",
+      "页脚“别悬停”彩蛋"
+    ],
+    "inspiredUrl": "https://fourstripes.com.au/"
+  },
+  {
+    "id": "07",
+    "slug": "10-gavril-swiss-screensaver",
+    "sourceDir": "10-gavril-swiss-screensaver",
+    "name": "Gavril Swiss Screensaver",
+    "nameZh": "巴黎瑞士网格 · HDR 流光屏保",
+    "tagline": "Precision 1px Swiss grid, Parisian typographic discipline & wide-gamut live fluid screensaver mode.",
+    "taglineZh": "精密 1px 瑞士网格秩序与巴黎高定排版，一键切入宽色域流光艺术屏保时钟模式。",
+    "category": "editorial",
+    "categoryLabel": "Editorial / 画报",
+    "tags": [
+      "瑞士网格",
+      "流光屏保",
+      "巴黎极简",
+      "高定秩序"
+    ],
+    "featured": false,
+    "accent": "#2563EB",
+    "bgTone": "light",
+    "inspiredBy": "Gavril&Co",
+    "highlights": [
+      "一键进入流光艺术屏保",
+      "1px 精密瑞士网格",
+      "3套巴黎高定配色"
+    ],
+    "inspiredUrl": "https://gavrilenko.fr/"
+  },
+  {
+    "id": "08",
+    "slug": "11-luna-noir-gallery",
+    "sourceDir": "11-luna-noir-gallery",
+    "name": "Luna Noir Gallery",
+    "nameZh": "暗黑高定 · 独立艺术画廊",
+    "tagline": "Museum-grade obsidian noir gallery with sculptural serifs, clip-path reveals & quiet exhibition drawers.",
+    "taglineZh": "深夜独立美术馆气场，极致克制暗黑留白、雕塑感衬线与遮罩显影鉴赏抽屉。",
+    "category": "cinema",
+    "categoryLabel": "Cinema / 电影摄影",
+    "tags": [
+      "暗黑画廊",
+      "奢侈品感",
+      "遮罩显影",
+      "美术馆"
+    ],
+    "featured": false,
+    "accent": "#C9B38C",
+    "bgTone": "dark",
+    "inspiredBy": "Luna Black",
+    "highlights": [
+      "9.00分暗黑美术馆气场",
+      "Clip-path 遮罩显影",
+      "3套暗调高定皮肤"
+    ],
+    "inspiredUrl": "https://lunablack.co.za/"
+  },
+  {
+    "id": "09",
+    "slug": "12-jose-prism-archive",
+    "sourceDir": "12-jose-prism-archive",
+    "name": "Jose Prism Archive",
+    "nameZh": "玻璃棱镜丝带 · 弯曲动效字体",
+    "tagline": "Endless liquid ribbon refracted through a glass mark, velocity-bending type & grid/list morphing archive.",
+    "taglineZh": "透过磨砂棱镜徽标折射的液态丝带、滚轮速度弯曲字体与网格/列表变形档案馆。",
+    "category": "bold",
+    "categoryLabel": "Bold / 酷感大字",
+    "tags": [
+      "玻璃棱镜",
+      "弯曲字体",
+      "网格列表变形",
+      "数字艺术"
+    ],
+    "featured": false,
+    "accent": "#7C3AED",
+    "bgTone": "light",
+    "inspiredBy": "Jose Sentis",
+    "highlights": [
+      "棱镜玻璃折射流光丝带",
+      "滚轮速度弹性弯曲字体",
+      "网格↔列表丝滑变形"
+    ],
+    "inspiredUrl": "https://josesentis.com/"
+  },
+  {
+    "id": "10",
+    "slug": "13-red-thread-story",
+    "sourceDir": "13-red-thread-story",
+    "name": "One Thread · 3D Cosmic Cinema",
+    "nameZh": "一镜到底 · 3D 星海光门叙事",
+    "tagline": "Flagship Three.js 3D cosmic fly-through across 5 holographic portals, particle orb rebirth & Web Audio ambient score.",
+    "taglineZh": "旗舰级 Three.js 3D 星海穿梭、5 座全息作品光门、星核粒子破壳与原生环境音配乐。",
+    "category": "3d",
+    "categoryLabel": "3D / 旗舰炫技",
+    "tags": [
+      "Three.js 3D",
+      "一镜到底",
+      "全息光门",
+      "原生配乐"
+    ],
+    "featured": true,
+    "accent": "#60A5FA",
+    "bgTone": "dark",
+    "inspiredBy": "One Thread (Yogi Suria)",
+    "highlights": [
+      "Three.js 一镜到底 3D 穿梭",
+      "5座全息作品光门展示",
+      "原生环境音+音效开关"
+    ],
+    "inspiredUrl": "https://ysuriadesign.co/"
+  },
+  {
+    "id": "11",
+    "slug": "14-parinaz-os-desktop",
+    "sourceDir": "14-parinaz-os-desktop",
+    "name": "Parinaz Desktop OS",
+    "nameZh": "拟态桌面操作系统 · 多窗口个人站",
+    "tagline": "Grainy sky-blue lock screen unlocking into an interactive macOS-style desktop with 8 live apps, Web Audio synth & synced cursor themes.",
+    "taglineZh": "颗粒渐变大时钟锁屏一键解锁进入拟态桌面，8 大交互应用窗口、实时合成器与同步变色光标。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "拟态桌面OS",
+      "锁屏解锁",
+      "8大应用",
+      "实时合成器"
+    ],
+    "featured": true,
+    "accent": "#20559B",
+    "bgTone": "light",
+    "inspiredBy": "Parinaz Kassemi",
+    "highlights": [
+      "颗粒渐变时钟锁屏解锁",
+      "8大交互应用+合成器",
+      "4套壁纸同步变色光标"
+    ],
+    "inspiredUrl": "https://www.parinazkassemi.com/"
+  },
+  {
+    "id": "12",
+    "slug": "15-colombel-kinetic-folio",
+    "sourceDir": "15-colombel-kinetic-folio",
+    "name": "Colombel Luminous Stele",
+    "nameZh": "巴黎先锋石碑 · 5通道实时渲染站",
+    "tagline": "Dual-canvas luminous dune & sculpted monolith with 5 live render passes (beauty/uv/wireframe/normals/clay) & debug-window intro.",
+    "taglineZh": "双画布流光沙丘与悬浮雕刻石碑，6 调试窗开场、5 通道实时渲染切换与镂空邻题轮播。",
+    "category": "bold",
+    "categoryLabel": "Bold / 酷感大字",
+    "tags": [
+      "5通道渲染",
+      "雕刻石碑",
+      "调试窗开场",
+      "双画布"
+    ],
+    "featured": true,
+    "accent": "#FFDAB0",
+    "bgTone": "dark",
+    "inspiredBy": "Guillaume Colombel",
+    "highlights": [
+      "6调试窗电影级开场",
+      "5通道实时着色切换",
+      "镂空描边邻题轮播"
+    ],
+    "inspiredUrl": "https://guillaumecolombel.fr/"
+  },
+  {
+    "id": "13",
+    "slug": "18-immersive-relief-atelier",
+    "sourceDir": "18-immersive-relief-atelier",
+    "name": "Immersive Relief Atelier",
+    "nameZh": "雪花石膏浮雕 · 诗意数字画室",
+    "tagline": "Alabaster relief light field, oversized serif project scroll, floating specimen plates & a black contact finale.",
+    "taglineZh": "全幅石膏浮雕光场、超大衬线项目长卷、错落浮动画片与黑底巨型邮箱，克制而高级的数字画室。",
+    "category": "editorial",
+    "categoryLabel": "Editorial / 画报",
+    "tags": [
+      "浮雕光场",
+      "超大衬线",
+      "项目长卷",
+      "3套材质"
+    ],
+    "featured": false,
+    "accent": "#5F6B63",
+    "bgTone": "light",
+    "inspiredBy": "Immersive Garden",
+    "highlights": [
+      "Canvas 石膏浮雕光场",
+      "18 项衬线项目长卷",
+      "错落画片与横向图版拖拽",
+      "3 套材质主题全可编辑"
+    ],
+    "inspiredUrl": "https://immersive-g.com/"
+  },
+  {
+    "id": "14",
+    "slug": "20-pacome-spiral-folio",
+    "sourceDir": "20-pacome-spiral-folio",
+    "name": "Pacôme Spiral Folio",
+    "nameZh": "3D 螺旋画廊 · 巴黎声画剧场",
+    "tagline": "Breathing chrome smiley-sphere intro, draggable 3D spiral stage, instant Spiral/List morph & native Web Audio toggle.",
+    "taglineZh": "呼吸铬金属球开场、可拖拽滚轮的 3D 螺旋作品舞台、巨字列表丝滑切换与白底抽屉菜单，黑底画廊级张力。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "3D螺旋画廊",
+      "列表切换",
+      "声画剧场",
+      "3套主题"
+    ],
+    "featured": true,
+    "accent": "#58FF9D",
+    "bgTone": "dark",
+    "inspiredBy": "Pacôme Pertant",
+    "highlights": [
+      "铬金属笑脸球开场与声效开关",
+      "可拖拽/滚轮旋转的 3D 螺旋舞台",
+      "Spiral ↔ 巨字列表一键变形",
+      "白底抽屉菜单与沉浸项目层"
+    ],
+    "inspiredUrl": "https://pacomepertant.com/"
+  },
+  {
+    "id": "15",
+    "slug": "19-synchronized-brutalist-folio",
+    "sourceDir": "19-synchronized-brutalist-folio",
+    "name": "Synchronized Brutalist Studio",
+    "nameZh": "粗野新瑞士 · 错位巨排工作室",
+    "tagline": "Neo-Swiss brutalist studio folio with 0–98% split-screen counter intro, staggered giant typography, paper case dossiers & 3 themes.",
+    "taglineZh": "近黑银流噪点底与 0%→98% 分屏巨排开场、错位三行巨字、白纸案例档案卡与 3 套主题皮肤。",
+    "category": "bold",
+    "categoryLabel": "Bold / 酷感大字",
+    "tags": [
+      "粗野新瑞士",
+      "错位巨排",
+      "分屏开场",
+      "白纸档案"
+    ],
+    "featured": true,
+    "accent": "#E8E4DC",
+    "bgTone": "dark",
+    "inspiredBy": "Synchronized Studio",
+    "highlights": [
+      "0%→98% 计数分屏开场",
+      "错位巨排与环形跑字",
+      "白纸案例档案弹窗",
+      "3 套新瑞士主题全可编辑"
+    ],
+    "inspiredUrl": "https://synchronized.studio/"
+  },
+  {
+    "id": "16",
+    "slug": "16-lando-telemetry-folio",
+    "sourceDir": "16-lando-telemetry-folio",
+    "name": "Lando Telemetry Folio",
+    "nameZh": "酸橙地形图 · 个人机能主页",
+    "tagline": "Topographic contour canvas, acid-lime #D2FF00 telemetry HUD, helmet mask reveal & high-velocity editorial rhythm.",
+    "taglineZh": "浅白地形等高线画布、酸橙荧光绿遥测 HUD、头盔剪影揭示与赛车级高燃节奏。",
+    "category": "bold",
+    "categoryLabel": "Bold / 酷感大字",
+    "tags": [
+      "酸橙荧光",
+      "等高线画布",
+      "遥测HUD",
+      "SOTY标杆"
+    ],
+    "featured": true,
+    "accent": "#D2FF00",
+    "bgTone": "light",
+    "inspiredBy": "Lando Norris (SOTY 2025)",
+    "highlights": [
+      "动态等高线地形背景",
+      "酸橙机能遥测 HUD",
+      "3套高燃机能配色"
+    ],
+    "inspiredUrl": "https://landonorris.com/"
+  },
+  {
+    "id": "17",
+    "slug": "17-bruno-isometric-world",
+    "sourceDir": "17-bruno-isometric-world",
+    "name": "Bruno Isometric World",
+    "nameZh": "等距微缩宇宙 · 可驾驶 3D 个人站",
+    "tagline": "Playable twilight neon isometric miniature world where visitors drive across interactive project landmarks.",
+    "taglineZh": "暮紫霓虹等距微缩 3D 沙盒地图，访客可驾驶小车漫游解锁作品地标与个人故事。",
+    "category": "3d",
+    "categoryLabel": "3D / 旗舰炫技",
+    "tags": [
+      "等距3D沙盒",
+      "可驾驶漫游",
+      "作品地标",
+      "SOTM标杆"
+    ],
+    "featured": true,
+    "accent": "#A855F7",
+    "bgTone": "dark",
+    "inspiredBy": "Bruno Simon (SOTM 2026)",
+    "highlights": [
+      "可驾驶等距微缩地图",
+      "键盘/触屏丝滑控车",
+      "地标弹窗作品展示"
+    ],
+    "inspiredUrl": "https://bruno-simon.com/"
+  },
+  {
+    "id": "18",
+    "slug": "21-round-gallery-3d",
+    "sourceDir": "21-round-gallery-3d",
+    "name": "Round Gallery 3D",
+    "nameZh": "360° 环形美术馆 · 漫游画廊",
+    "tagline": "Interactive 360° cylindrical plaster museum rotunda with skylight grid, floor reflections & instant list catalogue.",
+    "taglineZh": "纯白建筑感 360° 环形美术馆展厅、顶棚圆形格栅天窗与抛光地面反射，滚轮拖拽漫游画作与列表一键切换。",
+    "category": "3d",
+    "categoryLabel": "3D / 旗舰炫技",
+    "tags": [
+      "360°环形展厅",
+      "美术馆画廊",
+      "地面反射",
+      "列表切换"
+    ],
+    "featured": true,
+    "accent": "#18181B",
+    "bgTone": "light",
+    "inspiredBy": "Frantz Lamothe",
+    "highlights": [
+      "360° 环形美术馆空间漫游",
+      "天窗格栅与抛光水泥反射",
+      "画作放大鉴赏与列表视图"
+    ],
+    "inspiredUrl": "https://frantz-lamothe.com/"
+  },
+  {
+    "id": "19",
+    "slug": "22-liquid-terminal-folio",
+    "sourceDir": "22-liquid-terminal-folio",
+    "name": "Liquid Terminal Folio",
+    "nameZh": "液态棱镜终端 · 独立开发者站",
+    "tagline": "Pure-white editorial portfolio with chromatic liquid-glass zsh terminal intro, native Web Audio chimes & interactive app showcase.",
+    "taglineZh": "极纯白画布悬浮虹彩液态玻璃 zsh 终端开场，支持敲回车运行、原生 Web Audio 声效与苹果级产品展陈。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "液态棱镜",
+      "终端开场",
+      "独立开发者",
+      "Web Audio"
+    ],
+    "featured": true,
+    "accent": "#2563EB",
+    "bgTone": "light",
+    "inspiredBy": "Adam Perlis (SOTD)",
+    "highlights": [
+      "虹彩液态玻璃终端交互开场",
+      "原生 Web Audio 轻敲与钟琴声效",
+      "苹果级产品展陈与章节导轨"
+    ],
+    "inspiredUrl": "https://adamperlis.com/"
+  },
+  {
+    "id": "20",
+    "slug": "23-constellation-grid-folio",
+    "sourceDir": "23-constellation-grid-folio",
+    "name": "Constellation Grid Folio",
+    "nameZh": "暗黑星图矩阵 · 准星星座站",
+    "tagline": "Obsidian magnetic crosshair matrix with frosted geometric prism core, orbital project constellation & brutalist list morph.",
+    "taglineZh": "深炭黑全屏动态 + 准星磁场矩阵、磨砂几何星核与项目轨道星座，一键无缝变形为极客列表档案。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "星图轨道",
+      "准星矩阵",
+      "双视图变形",
+      "暗黑先锋"
+    ],
+    "featured": true,
+    "accent": "#F1EDE9",
+    "bgTone": "dark",
+    "inspiredBy": "Kube & Pill",
+    "highlights": [
+      "鼠标引力弯曲 + 准星矩阵",
+      "可拖拽星图轨道 ↔ 列表变形",
+      "Space 脉冲与磨砂档案抽屉"
+    ],
+    "inspiredUrl": "https://kubeandpill.xyz/"
+  },
+  {
+    "id": "21",
+    "slug": "24-bauhaus-editorial-folio",
+    "sourceDir": "24-bauhaus-editorial-folio",
+    "name": "Bauhaus Editorial Folio",
+    "nameZh": "包豪斯撞色 · 巨型排版个人站",
+    "tagline": "Warm paper Swiss-Bauhaus portfolio with floating black pill nav, live kinetic geometric canvas, ASK Q&A & DOS backend flip.",
+    "taglineZh": "暖米白纸底、悬浮纯黑胶囊导航、钴蓝荧光黄包豪斯动态几何画布，自带时间码播放、站点问答与 DOS 彩蛋。",
+    "category": "bold",
+    "categoryLabel": "Bold / 酷感大字",
+    "tags": [
+      "包豪斯撞色",
+      "巨型排版",
+      "动态几何画布",
+      "DOS彩蛋"
+    ],
+    "featured": true,
+    "accent": "#E0281A",
+    "bgTone": "light",
+    "inspiredBy": "Braz De Pina",
+    "highlights": [
+      "可播放时间码包豪斯动态画布",
+      "悬浮黑胶囊导航与 ASK 问答",
+      "一键翻转复古 DOS 后台彩蛋"
+    ],
+    "inspiredUrl": "https://brazdepina.com/"
+  },
+  {
+    "id": "22",
+    "slug": "25-precision-hud-cinema",
+    "sourceDir": "25-precision-hud-cinema",
+    "name": "Precision HUD Cinema",
+    "nameZh": "暗黑机械仪表 · 长按启动站",
+    "tagline": "Obsidian ember aerospace HUD with hold-to-ignite degree reticle, vertical chapter rail & 3D flippable engineering mission cards.",
+    "taglineZh": "黑曜石暖橙余晖底与航天精密刻度准星 HUD，支持长按蓄力启动引擎、右侧章节导轨与 3D 翻转工程卡片。",
+    "category": "cinema",
+    "categoryLabel": "Cinema / 电影摄影",
+    "tags": [
+      "机械HUD",
+      "长按蓄力",
+      "3D翻转卡片",
+      "暗黑科技"
+    ],
+    "featured": true,
+    "accent": "#FF8A4C",
+    "bgTone": "dark",
+    "inspiredBy": "Geoffrey Heckmann",
+    "highlights": [
+      "烧橙色精密刻度长按蓄力开场",
+      "3D 翻转工程任务卡片与筛选",
+      "暗黑余晖 / 昼间蓝图一键切换"
+    ],
+    "inspiredUrl": "https://geoffreyheckmann.com/"
+  },
+  {
+    "id": "23",
+    "slug": "26-carnevale-spatial-folio",
+    "sourceDir": "26-carnevale-spatial-folio",
+    "name": "Carnevale Spatial Folio",
+    "nameZh": "暖沙云境空间站 · 穿云漫游站",
+    "tagline": "Warm-sand spatial universe with translucent silk clouds, floating app icons & Z-axis dive into case clusters.",
+    "taglineZh": "暖奶油沙纸画布悬浮 3 朵半透明丝绸云环与漂浮 App 图标宇宙，滚轮 Z 轴穿云漫游 4 大章节与案例抽屉。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "穿云漫游",
+      "暖沙空间",
+      "漂浮图标",
+      "案例抽屉"
+    ],
+    "featured": true,
+    "accent": "#FF5A1F",
+    "bgTone": "light",
+    "inspiredBy": "CARNEVALE",
+    "highlights": [
+      "3 朵丝绸云环与 9 枚视差漂浮图标",
+      "滚轮 Z 轴穿云俯冲 4 大章节",
+      "全部项目筛选浮层与 3 套高定皮肤"
+    ],
+    "inspiredUrl": "https://carnevale.co/"
+  },
+  {
+    "id": "24",
+    "slug": "27-pixelence-arcade-cv",
+    "sourceDir": "27-pixelence-arcade-cv",
+    "name": "Pixelence Arcade CV",
+    "nameZh": "赛博街机 · 可玩互动简历站",
+    "tagline": "Playable 8-bit cyber-arcade portfolio with live 144 FPS HUD, [F]-key free-flight ship mode & playable CV minigame.",
+    "taglineZh": "深空暗黑 8-bit 霓虹街机个人站，自带实时 144 FPS HUD、按 F 键开飞船满屏漫游、可玩简历小游戏与卡带槽位。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "赛博街机",
+      "可玩简历",
+      "飞船飞行",
+      "8-bit音效"
+    ],
+    "featured": true,
+    "accent": "#57F29B",
+    "bgTone": "dark",
+    "inspiredBy": "Pixelence.me",
+    "highlights": [
+      "按 F 键启动全屏霓虹飞船自由飞行",
+      "PLAY MY CV 内置可玩街机简历",
+      "SLOT 01–04 卡带槽位与 LV01–06 关卡"
+    ],
+    "inspiredUrl": "https://pixelence.me/"
+  },
+  {
+    "id": "25",
+    "slug": "28-konrad-noir-kinetic",
+    "sourceDir": "28-konrad-noir-kinetic",
+    "name": "Konrad Noir Kinetic",
+    "nameZh": "炭黑噪点滑板 · 巨排个人站",
+    "tagline": "Film-grain charcoal designer folio with 4-column Swiss mono HUD, edge-to-edge giant wordmark & physics 3D skateboard.",
+    "taglineZh": "深炭黑胶片噪点底、4 列瑞士等宽顶栏、全宽 200px 巨型小写标识、真物理可抓甩 3D 滑板与斜切黑白转场。",
+    "category": "bold",
+    "categoryLabel": "Bold / 酷感大字",
+    "tags": [
+      "3D物理滑板",
+      "瑞士等宽",
+      "斜切转场",
+      "炭黑噪点"
+    ],
+    "featured": true,
+    "accent": "#FFBA19",
+    "bgTone": "dark",
+    "inspiredBy": "Konrad.design",
+    "highlights": [
+      "鼠标可抓甩旋转的真物理 3D 滑板",
+      "滚轮巡航驱动暗黑→米白大斜切转场",
+      "4 列瑞士等宽顶栏与全宽巨排标识"
+    ],
+    "inspiredUrl": "https://konrad.design/"
+  },
+  {
+    "id": "26",
+    "slug": "29-aristide-editorial-gallery",
+    "sourceDir": "29-aristide-editorial-gallery",
+    "name": "Aristide Editorial Gallery",
+    "nameZh": "暗黑胶片条带 · 独立影展画廊",
+    "tagline": "Obsidian darkroom cinema gallery with 30-tick ruler, monochrome vertical film-strip slats & inertial drag expansion.",
+    "taglineZh": "极深暗房炭黑画布、四角极简银灰 HUD、30 道精密刻度尺与黑白高定摄影竖条胶片带，阻尼滑动与全屏鉴赏。",
+    "category": "editorial",
+    "categoryLabel": "Editorial / 画报",
+    "tags": [
+      "暗房影展",
+      "胶片竖条带",
+      "阻尼滑动",
+      "FWA标杆"
+    ],
+    "featured": true,
+    "accent": "#BAC4B8",
+    "bgTone": "dark",
+    "inspiredBy": "Aristide Benoist (FWA / IOTY)",
+    "highlights": [
+      "12 幅高定银盐黑白摄影竖条胶片带",
+      "阻尼惯性滑行与顶部 30 道刻度联动",
+      "全屏项目档案与 ABOUT 瑞士履历页"
+    ],
+    "inspiredUrl": "https://aristidebenoist.com/"
+  },
+  {
+    "id": "27",
+    "slug": "30-cyd-sticker-physics",
+    "sourceDir": "30-cyd-sticker-physics",
+    "name": "Cyd Sticker Physics",
+    "nameZh": "物理涂鸦贴纸池 · 撞色杂志个人站",
+    "tagline": "Interactive 2D physics sticker playground with draggable hand-drawn doodles, bold pop-color cards & stacked case studies.",
+    "taglineZh": "可抓取甩飞碰撞的 2D 物理重力手绘涂鸦与彩色标签贴纸池、撞色杂志卡片、巨幅视差项目卡与纯黑贴纸页脚。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "2D物理贴纸",
+      "手绘涂鸦",
+      "撞色杂志",
+      "全活交互"
+    ],
+    "featured": true,
+    "accent": "#C6007E",
+    "bgTone": "light",
+    "inspiredBy": "Cyd Stumpel",
+    "highlights": [
+      "92 枚可抓取甩飞的 2D 物理涂鸦贴纸池",
+      "6 大全活斜杠导航与撞色文章阅读器",
+      "4 张巨幅视差项目卡与纯黑贴纸页脚"
+    ],
+    "inspiredUrl": "https://cydstumpel.nl/"
+  },
+  {
+    "id": "28",
+    "slug": "31-basement-wireframe-3d",
+    "sourceDir": "31-basement-wireframe-3d",
+    "name": "Basement Wireframe 3D",
+    "nameZh": "纯黑 3D 线框建筑 · 极客工作室站",
+    "tagline": "Pure black 3D architectural wireframe room with mouse parallax, live HUMAN/MACHINE protocol switch & giant BSMNT.26 footer.",
+    "taglineZh": "纯黑全屏 3D 建筑室内线框空间、底部 HUMAN/MACHINE 双态协议切换与超宽横贯全屏的 BSMNT.26 巨排页脚。",
+    "category": "3d",
+    "categoryLabel": "3D / 旗舰炫技",
+    "tags": [
+      "3D建筑线框",
+      "双态协议",
+      "暗黑极客",
+      "FWA标杆"
+    ],
+    "featured": true,
+    "accent": "#FF4D00",
+    "bgTone": "dark",
+    "inspiredBy": "Basement Studio",
+    "highlights": [
+      "实时 3D 建筑线框空间与 HYBRID/PURE 切换",
+      "HUMAN ↔ MACHINE 一键切机器可读协议",
+      "Featured Projects 抽屉与 BSMNT.26 巨排页脚"
+    ],
+    "inspiredUrl": "https://basement.studio/"
+  },
+  {
+    "id": "29",
+    "slug": "32-locomotive-crimson-cinema",
+    "sourceDir": "32-locomotive-crimson-cinema",
+    "name": "Locomotive Crimson Cinema",
+    "nameZh": "绯红胶片撞色 · 蒙特利尔先锋机构站",
+    "tagline": "Full-bleed crimson cinema portrait with electric-cyan serif lockup, 1px Swiss ruled archive, studio merch store & glyph footer.",
+    "taglineZh": "满幅绯红影棚电影人像首屏、电光青高反差衬线徽标、纯白 1px 瑞士作品/文化/周边长卷与殿堂级符号混排页脚。",
+    "category": "cinema",
+    "categoryLabel": "Cinema / 电影摄影",
+    "tags": [
+      "绯红电影感",
+      "电光青撞色",
+      "瑞士1px长卷",
+      "符号巨排"
+    ],
+    "featured": true,
+    "accent": "#E11D48",
+    "bgTone": "dark",
+    "inspiredBy": "Locomotive (Agency of the Year)",
+    "highlights": [
+      "绯红影棚电影人像与电光青反色导航",
+      "1px 瑞士作品悬停预览与潮牌周边购物袋",
+      "殿堂级 3 行几何符号混排巨字地址页脚"
+    ],
+    "inspiredUrl": "https://locomotive.ca/en"
+  },
+  {
+    "id": "30",
+    "slug": "33-kyson-product-director",
+    "sourceDir": "33-kyson-product-director",
+    "name": "Kyson Product Director",
+    "nameZh": "硅谷设计总监 · 朱红胶囊巨排站",
+    "tagline": "Ultra-tight 100px Silicon Valley director manifesto, vermilion pill CTAs, full-bleed product photography & dark Connect card.",
+    "taglineZh": "100px 超紧字距 3 行硅谷设计总监宣言、朱红胶囊与全宽圆角大横幅、商业航拍大片案例卡与深黑可提交订阅页脚。",
+    "category": "bold",
+    "categoryLabel": "Bold / 酷感大字",
+    "tags": [
+      "硅谷设计总监",
+      "朱红胶囊",
+      "商业大片",
+      "SOTD标杆"
+    ],
+    "featured": true,
+    "accent": "#FF3B00",
+    "bgTone": "light",
+    "inspiredBy": "Kyson Dana (SOTD)",
+    "highlights": [
+      "100px 超紧字距 3 行宣言与内嵌品牌胶囊",
+      "4 张全宽圆角商业摄影级沉浸案例大卡",
+      "朱红巨幅横幅与真实可提交 Connect 订阅"
+    ],
+    "inspiredUrl": "https://kysondana.com/"
+  },
+  {
+    "id": "31",
+    "slug": "34-studio-freight-mosaic",
+    "sourceDir": "34-studio-freight-mosaic",
+    "name": "Studio Freight Mosaic",
+    "nameZh": "纯白马赛克阶梯 · 潮牌创意机构站",
+    "tagline": "Porcelain-white stepped 25-tile editorial mosaic framing classical serif typography with full filterable archive & Aeon lab.",
+    "taglineZh": "极净纯白画布中央悬浮古典衬线宣言，四周环绕 25 格阶梯式高定潮牌摄影方阵，每格可悬停亮题、点击展开深度案例页。",
+    "category": "editorial",
+    "categoryLabel": "Editorial / 画报",
+    "tags": [
+      "马赛克方阵",
+      "纯白画廊",
+      "潮牌摄影",
+      "FWA标杆"
+    ],
+    "featured": true,
+    "accent": "#FF3B00",
+    "bgTone": "light",
+    "inspiredBy": "Studio Freight",
+    "highlights": [
+      "25 格精准非对称阶梯高定摄影方阵",
+      "Work 筛选归档与 Aeon 交互实验画布",
+      "3 套纯白/暖宣/黑曜高定皮肤"
+    ],
+    "inspiredUrl": "https://studiofreight.com/"
+  },
+  {
+    "id": "32",
+    "slug": "35-toyfight-pixel-collage",
+    "sourceDir": "35-toyfight-pixel-collage",
+    "name": "ToyFight Pixel Collage",
+    "nameZh": "复古像素拼贴 · 潮玩设计工作室",
+    "tagline": "Warm cream pixel-collage studio with draggable color-shifting word blocks, real [/] command palette & interactive 8-bit grid.",
+    "taglineZh": "暖米纸底可拖拽换色的离线像素字体拼贴词块、按 / 呼出 17 项复古命令面板、荧光黄多语切换问候与暗黑大卡。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "像素拼贴",
+      "命令面板",
+      "潮玩工作室",
+      "可拖拽词块"
+    ],
+    "featured": true,
+    "accent": "#FFE44D",
+    "bgTone": "light",
+    "inspiredBy": "ToyFight",
+    "highlights": [
+      "可拖拽换色 5 枚离线 SVG 像素拼贴词块",
+      "真实键盘 / 键呼出 17 项复古命令面板",
+      "多语切换问候条与 8-bit 像素画板"
+    ],
+    "inspiredUrl": "https://toyfight.co/"
+  },
+  {
+    "id": "33",
+    "slug": "36-rejouice-cinema-agency",
+    "sourceDir": "36-rejouice-cinema-agency",
+    "name": "Rejouice Cinema Agency",
+    "nameZh": "暗黑巨标电影 · 欧洲高定机构站",
+    "tagline": "Edge-to-edge bespoke geometric wordmark, magnetic Play Reel cursor, 3-chapter cinema modal & luxury glance showcase strip.",
+    "taglineZh": "纯黑顶天立地定制几何巨标、磁性 Play Reel 跟随光标、3 章节影院弹窗与纯白 Glance 金环高定横滑画廊。",
+    "category": "cinema",
+    "categoryLabel": "Cinema / 电影摄影",
+    "tags": [
+      "定制巨标",
+      "磁性光标",
+      "影院弹窗",
+      "欧洲高定"
+    ],
+    "featured": true,
+    "accent": "#FF5F38",
+    "bgTone": "dark",
+    "inspiredBy": "Rejouice",
+    "highlights": [
+      "手写满宽定制几何 wordmark 与黑白自适应顶栏",
+      "磁性 Play Reel 光标与 3 章节影院弹窗",
+      "可拖拽 Glance 高定画廊与可提交订阅"
+    ],
+    "inspiredUrl": "https://www.rejouice.com/"
+  },
+  {
+    "id": "34",
+    "slug": "37-monopo-luminous-nyc",
+    "sourceDir": "37-monopo-luminous-nyc",
+    "name": "Monopo Luminous NYC",
+    "nameZh": "东京纽约幽光 · 昼夜双模美学站",
+    "tagline": "Moss-aurora luminous dark agency with instant DAY/NIGHT mode switch, mixed sans-serif lockup, client wheel & live world clocks.",
+    "taglineZh": "暗绿苔藓流光底、顶部 DAY/NIGHT 昼夜一键丝滑切换、粗无衬线与斜体衬线错落混排、焦距渐显客户滚轴与四城实时时钟。",
+    "category": "bold",
+    "categoryLabel": "Bold / 酷感大字",
+    "tags": [
+      "昼夜双模",
+      "幽光渐变",
+      "客户滚轴",
+      "四城时钟"
+    ],
+    "featured": true,
+    "accent": "#C9DA9E",
+    "bgTone": "dark",
+    "inspiredBy": "Monopo NYC",
+    "highlights": [
+      "顶部 DAY MODE / NIGHT MODE 昼夜丝滑切换",
+      "括号 Showreel 小窗与焦距渐显客户滚轴",
+      "东京/伦敦/巴黎/纽约四城实时本地时钟"
+    ],
+    "inspiredUrl": "https://monopo.nyc/"
+  },
+  {
+    "id": "35",
+    "slug": "38-botdesk-clay-folio",
+    "sourceDir": "38-botdesk-clay-folio",
+    "name": "BotDesk Clay Folio",
+    "nameZh": "暖杏 3D 粘土方盒机 · 通用开发者站",
+    "tagline": "Warm apricot 3D clay workstation starring a universal cute box-bot mascot with clickable desk hotspots & playful project grid.",
+    "taglineZh": "暖杏奶白 3D 粘土书桌，由男女通吃的呆萌 3D 小方盒机器人坐镇，支持点击方盒机/双屏终端/软木板热区与虚线约稿卡。",
+    "category": "3d",
+    "categoryLabel": "3D / 旗舰炫技",
+    "tags": [
+      "3D粘土风",
+      "方盒机器人",
+      "可点热区",
+      "通用高颜值"
+    ],
+    "featured": true,
+    "accent": "#FF8A00",
+    "bgTone": "light",
+    "inspiredBy": "David Heckhoff (BotDesk Edition)",
+    "highlights": [
+      "首屏与页脚统一的 3D 粘土小方盒萌机",
+      "方盒机气泡/双屏终端/软木板 3 大可点热区",
+      "5 张 3D 项目卡与虚线 Start a new project"
+    ],
+    "inspiredUrl": "https://david-hckh.com/"
+  }
+]

@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PageZero · 开源高审美个人网站档案馆</title>
+  <meta name="description" content="PageZero — 持续更新的高审美个人网站开源档案馆。零代码浏览器直改，一键导出独立离线单文件 index.html，逐一署名致敬原作者。" />
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg: #0b0b0c;
+      --bg-elev: #121214;
+      --bg-card: #111113;
+      --bg-hover: #18181b;
+      --ink: #f2f0eb;
+      --ink-2: #a3a098;
+      --ink-3: #686660;
+      --line: rgba(242, 240, 235, 0.11);
+      --line-strong: rgba(242, 240, 235, 0.24);
+      --btn-bg: #f2f0eb;
+      --btn-ink: #0b0b0c;
+      --pill-bg: rgba(242, 240, 235, 0.06);
+      --pill-active-bg: #f2f0eb;
+      --pill-active-ink: #0b0b0c;
+      --dot: #4ade80;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --glass: rgba(11, 11, 12, 0.84);
+    }
+
+    [data-theme="light"] {
+      --bg: #f7f6f2;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-hover: #f0eee8;
+      --ink: #111111;
+      --ink-2: #57554f;
+      --ink-3: #8c8980;
+      --line: rgba(17, 17, 17, 0.10);
+      --line-strong: rgba(17, 17, 17, 0.24);
+      --btn-bg: #111111;
+      --btn-ink: #f7f6f2;
+      --pill-bg: rgba(17, 17, 17, 0.05);
+      --pill-active-bg: #111111;
+      --pill-active-ink: #f7f6f2;
+      --dot: #16a34a;
+      --shadow: 0 18px 44px rgba(17, 17, 17, 0.08);
+      --glass: rgba(247, 246, 242, 0.86);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Inter", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.04em;
+    }
+
+    /* Top Minimal Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 60px;
+      padding: 0 clamp(16px, 3vw, 40px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-size: 11px;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--dot);
+      box-shadow: 0 0 8px var(--dot);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      white-space: nowrap;
+    }
+
+    .top-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+      background: var(--pill-bg);
+    }
+
+    .top-btn.primary {
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      border-color: transparent;
+      font-weight: 500;
+    }
+
+    .top-btn.primary:hover {
+      opacity: 0.9;
+    }
+
+    /* Editorial Masthead (Compact — Gallery visible above the fold!) */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 3vw, 40px);
+    }
+
+    .masthead {
+      padding: clamp(28px, 4vw, 52px) 0 clamp(22px, 3vw, 34px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: 24px 48px;
+      align-items: end;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .masthead h1 {
+      font-size: clamp(28px, 3.6vw, 50px);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+
+    .masthead h1 span {
+      color: var(--ink-2);
+    }
+
+    .masthead-side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-self: end;
+      max-width: 440px;
+    }
+
+    .masthead-desc {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-2);
+    }
+
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+
+    /* Filter & Search Bar */
+    .toolbar {
+      padding: 18px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .pill.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-ink);
+      border-color: transparent;
+      font-weight: 500;
+    }
+
+    .pill .cnt {
+      font-size: 10.5px;
+      opacity: 0.65;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      height: 32px;
+      width: 240px;
+      padding: 0 12px 0 30px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-elev);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.2s, width 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--line-strong);
+      width: 280px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      font-size: 12px;
+      color: var(--ink-3);
+      pointer-events: none;
+    }
+
+    .sort-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .sort-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    /* Archive Grid */
+    .grid {
+      padding: 28px 0 64px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px 22px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
+    }
+
+    .card:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #161618;
+      border-bottom: 1px solid var(--line);
+      display: block;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card:hover .thumb-wrap img {
+      transform: scale(1.03);
+    }
+
+    .thumb-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.32);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .card:hover .thumb-overlay {
+      opacity: 1;
+    }
+
+    .thumb-cta {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(11, 11, 12, 0.86);
+      color: #f2f0eb;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 12px;
+      font-weight: 500;
+      backdrop-filter: blur(8px);
+    }
+
+    .card-body {
+      padding: 15px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 38px;
+    }
+
+    .credit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    .credit-link {
+      color: var(--ink-2);
+      font-weight: 500;
+      transition: color 0.18s;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .credit-link:hover {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .act-btn {
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .act-btn:hover {
+      border-color: var(--line-strong);
+      background: var(--pill-bg);
+    }
+
+    .act-btn.solid {
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      border-color: transparent;
+    }
+
+    .act-btn.solid:hover {
+      opacity: 0.88;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 72px 20px;
+      text-align: center;
+      color: var(--ink-2);
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--line);
+      padding: 36px 0 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) auto;
+      gap: 24px 40px;
+      align-items: start;
+    }
+
+    .footer-note {
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--ink-2);
+      max-width: 680px;
+    }
+
+    .footer-note strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* Guide Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      width: min(480px, 94vw);
+      background: var(--bg-elev);
+      border-left: 1px solid var(--line);
+      padding: 24px 28px 36px;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .drawer-head h2 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .drawer-step {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-step .num {
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .drawer-step h3 {
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .drawer-step p {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink-2);
+    }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--pill-bg);
+    }
+
+    .drawer-tab {
+      height: 32px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .drawer-tab.active {
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+    }
+
+    .deploy-card {
+      padding: 14px 15px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .deploy-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .deploy-card h3 {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .deploy-tag {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-2);
+    }
+
+    .deploy-card p {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink-2);
+    }
+
+    .deploy-tip {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px dashed var(--line-strong);
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--ink-2);
+      margin-bottom: 12px;
+    }
+
+    .deploy-tip strong { color: var(--ink); }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .masthead { grid-template-columns: 1fr; }
+      .masthead-side { justify-self: start; max-width: 640px; }
+    }
+
+    @media (max-width: 680px) {
+      .topbar { height: 56px; }
+      .status-chip { display: none; }
+      .hide-sm { display: none; }
+      .grid { grid-template-columns: 1fr; gap: 20px; }
+      .search-input, .search-input:focus { width: 100%; }
+      .toolbar-right { width: 100%; }
+      .search-box { flex: 1; }
+      .footer { grid-template-columns: 1fr; }
+      .footer-links { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <a class="brand" href="#top">
+        <span class="brand-mark mono">00</span>
+        <span>PageZero</span>
+      </a>
+      <span class="status-chip mono">
+        <span class="status-dot"></span>
+        <span id="liveCount">35 ARCHIVED · ONGOING</span>
+      </span>
+    </div>
+
+    <div class="top-actions">
+      <button class="top-btn" id="guideBtn" type="button">使用与上线教程</button>
+      <button class="top-btn" id="themeBtn" type="button" title="Toggle Dark / Light">☀ 亮色</button>
+      <button class="top-btn mono" id="langBtn" type="button">EN</button>
+      <a class="top-btn hide-sm" id="suggestTopLink" href="https://github.com/" target="_blank" rel="noopener noreferrer">推荐原站 ↗</a>
+      <a class="top-btn primary" id="repoTopLink" href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <section class="masthead">
+      <div>
+        <h1 id="heroTitle">开源高审美个人网站档案馆。<br><span>零代码改字，单文件离线导出。</span></h1>
+      </div>
+      <div class="masthead-side">
+        <p class="masthead-desc" id="heroDesc">
+          精选全球 Awwwards / FWA / Godly / Siteinspire 获奖级设计美学，全部从零重构为纯离线单文件 HTML 与零代码可视化制作器。不设上限，持续收录，逐一署名致敬原作者。
+        </p>
+        <div class="masthead-meta mono" id="heroMeta">
+          <span>MIT OPEN SOURCE</span>
+          <span>·</span>
+          <span>ZERO BUILD</span>
+          <span>·</span>
+          <span>SINGLE INDEX.HTML</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Archive Filters">
+      <div class="filter-pills" id="filterPills"></div>
+      <div class="toolbar-right">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input class="search-input" id="searchInput" type="search" placeholder="搜索模板、风格或原站作者..." />
+        </div>
+        <button class="sort-btn mono" id="sortBtn" type="button">最新收录 ↓</button>
+      </div>
+    </section>
+
+    <section class="grid" id="templateGrid" aria-live="polite"></section>
+
+    <footer class="footer">
+      <div class="footer-note" id="footerNote">
+        <strong>原创致敬与开源声明</strong> — PageZero 收录的每一套模板均为从零编写的独立离线单文件开源工程，旨在研究并传播全球优秀独立设计师与创意工作室的排版与交互美学。每张卡片均明确标注灵感出处并附直达原站链接，请点击前往支持原作者。采用 MIT 开源协议，可自由用于个人与商业项目。
+      </div>
+      <div class="footer-links">
+        <a class="top-btn" id="suggestFootLink" href="https://github.com/" target="_blank" rel="noopener noreferrer">推荐你想看的原站 ↗</a>
+        <a class="top-btn" id="repoFootLink" href="https://github.com/" target="_blank" rel="noopener noreferrer">Star on GitHub ↗</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Minimal Slide-over Guide & Free Deploy Tutorial Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="guideDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 id="drawerTitle">使用与免费上线教程</h2>
+      <button class="top-btn" id="closeDrawerBtn" type="button">关闭 [ESC]</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" id="tabDeploy" type="button">免费上线教程</button>
+      <button class="drawer-tab" id="tabSteps" type="button">3 步改字导出</button>
+    </div>
+    <div id="drawerBody"></div>
+  </aside>
+
+  <script src="./templates-data.js"></script>
+  <script>
+    (function () {
+      const DATA = Array.isArray(window.PAGEZERO_TEMPLATES)
+        ? window.PAGEZERO_TEMPLATES
+        : (Array.isArray(window.FOLIOCRAFT_TEMPLATES) ? window.FOLIOCRAFT_TEMPLATES : []);
+
+      // Auto-detect GitHub repository URL when hosted on GitHub Pages
+      function resolveRepoUrls() {
+        const host = location.hostname || '';
+        const segs = (location.pathname || '').split('/').filter(Boolean);
+        if (host.endsWith('.github.io')) {
+          const user = host.replace('.github.io', '');
+          const repo = segs[0] || 'PageZero';
+          const base = `https://github.com/${user}/${repo}`;
+          return {
+            repo: base,
+            suggest: `${base}/issues/new?template=suggest-a-site.md`
+          };
+        }
+        return {
+          repo: 'https://github.com/nomorenicotine/PageZero',
+          suggest: 'https://github.com/nomorenicotine/PageZero/issues/new?template=suggest-a-site.md'
+        };
+      }
+
+      const repoUrls = resolveRepoUrls();
+      document.getElementById('repoTopLink').href = repoUrls.repo;
+      document.getElementById('repoFootLink').href = repoUrls.repo;
+      document.getElementById('suggestTopLink').href = repoUrls.suggest;
+      document.getElementById('suggestFootLink').href = repoUrls.suggest;
+
+      const state = {
+        lang: 'zh',
+        theme: 'dark',
+        category: 'all',
+        query: '',
+        sort: 'newest',
+        drawerTab: 'deploy'
+      };
+
+      const I18N = {
+        zh: {
+          title: 'PageZero · 开源高审美个人网站档案馆',
+          liveCount: (n) => `${n} ARCHIVED · 持续收录`,
+          guideBtn: '上线教程',
+          tabDeploy: '免费上线教程',
+          tabSteps: '3 步改字导出',
+          deployTip: '<strong>前置小动作（3 秒）：</strong>在桌面新建一个空文件夹（如 <code>my-site</code>），把导出的文件放入其中，并确认文件名严格为全小写 <code>index.html</code>（不要改成中文名）。',
+          deployMethods: [
+            {
+              name: '① Cloudflare Pages（海内外通用 · 永久免费）',
+              tag: '推荐 · 无需代码',
+              url: 'https://dash.cloudflare.com/',
+              desc: '注册免费账号 → 左侧「Workers 和 Pages」→ 创建 → 选 Pages → 点底部「直接上传」→ 把整个 my-site 文件夹拖进去点部署，10 秒生成全球 HTTPS 网址，支持免费绑自己的域名。'
+            },
+            {
+              name: '② 腾讯云 EdgeOne Pages（国内打开极快）',
+              tag: '国内优选',
+              url: 'https://edgeone.ai/',
+              desc: '登录控制台 → 创建项目 → 选择「直接上传 (Direct Upload)」→ 上传 my-site 文件夹或 zip 包，几秒获得高速访问链接，适合发微信、小红书和求职简历。'
+            },
+            {
+              name: '③ Netlify Drop（真正 10 秒拖拽上线）',
+              tag: '最省事',
+              url: 'https://app.netlify.com/drop',
+              desc: '打开网页，把 my-site 文件夹直接拖入中央虚线框即可生成网址，免费注册登录后可永久保留并自定义前缀。'
+            },
+            {
+              name: '④ GitHub Pages（纯网页上传 · 永久免费）',
+              tag: '开发者常用',
+              url: 'https://github.com/new',
+              desc: '新建 Public 空仓库 → 点 uploading an existing file 把 index.html 拖进去 Commit → Settings → Pages 里 Branch 选 main + /root 点 Save，30 秒上线。'
+            }
+          ],
+          fullDeployLink: '查看完整图文教程与绑域名指南 (DEPLOY.md) ↗',
+          suggestTop: '推荐原站 ↗',
+          heroTitle: '开源高审美个人网站档案馆。<br><span>零代码改字，单文件离线导出。</span>',
+          heroDesc: '精选全球 Awwwards / FWA / Godly / Siteinspire 获奖级设计美学，全部从零重构为纯离线单文件 HTML 与零代码可视化制作器。不设上限，持续收录，逐一署名致敬原作者。',
+          searchPlaceholder: '搜索模板、风格或原站作者...',
+          sortNewest: '最新收录 ↓',
+          sortId: '按编号 ↑',
+          cats: {
+            all: '全部',
+            interactive: '互动',
+            '3d': '3D',
+            cinema: '电影摄影',
+            editorial: '画报',
+            bold: '酷感大字'
+          },
+          creditPrefix: '原站致敬',
+          demoBtn: '试玩 Demo',
+          builderBtn: '在线零代码制作',
+          hoverCta: '全屏试玩交互 ↗',
+          empty: '没有找到匹配的模板，换个关键词或分类试试。',
+          footerNote: '<strong>原创致敬与开源声明</strong> — PageZero 收录的每一套模板均为从零编写的独立离线单文件开源工程，旨在研究并传播全球优秀独立设计师与创意工作室的排版与交互美学。每张卡片均明确标注灵感出处并附直达原站链接，请点击前往支持原作者。采用 MIT 开源协议，可自由用于个人与商业项目。',
+          suggestFoot: '推荐你想看的原站 ↗',
+          drawerTitle: '3 步拥有你的独立高定网站',
+          closeBtn: '关闭 [ESC]',
+          steps: [
+            { num: 'STEP 01', title: '挑一款心动美学', desc: '点击任意卡片的「试玩 Demo」全屏体验真实交互、物理动效与暗亮皮肤，也可点击「原站致敬 ↗」欣赏原作者网站。' },
+            { num: 'STEP 02', title: '浏览器直开零代码改字换图', desc: '点击「在线零代码制作」，直接在左侧可折叠表单修改姓名、介绍、项目与上传自己的本地图片（前端自动压缩转 Base64，绝不裂图），右侧实时预览电脑与手机效果。' },
+            { num: 'STEP 03', title: '导出单文件 index.html · 10 秒免费上线', desc: '点击制作器顶部「一键导出 index.html」，把这单个文件拖进 GitHub Pages、Vercel、Cloudflare Pages 或 EdgeOne Pages，立即获得全球可访问的专属独立网址。' }
+          ]
+        },
+        en: {
+          title: 'PageZero · Open-Source Archive of High-Craft Personal Sites',
+          liveCount: (n) => `${n} ARCHIVED · ONGOING`,
+          guideBtn: 'Deploy Guide',
+          tabDeploy: 'Free Hosting Guide',
+          tabSteps: '3-Step Customize',
+          deployTip: '<strong>Quick Prep (3s):</strong> Put your exported file inside a new empty folder (e.g. <code>my-site</code>) and make sure the filename is strictly lowercase <code>index.html</code>.',
+          deployMethods: [
+            {
+              name: '1. Cloudflare Pages (Unlimited Bandwidth · Free)',
+              tag: 'Recommended',
+              url: 'https://dash.cloudflare.com/',
+              desc: 'Sign up free → Workers & Pages → Create → Pages → Upload assets → Drag your my-site folder and click Deploy. Live with HTTPS in 10 seconds, custom domains free.'
+            },
+            {
+              name: '2. Netlify Drop (10-Second Drag & Drop)',
+              tag: 'Fastest',
+              url: 'https://app.netlify.com/drop',
+              desc: 'Drop your my-site folder straight onto the page to get a live URL instantly. Sign in free to keep it permanently.'
+            },
+            {
+              name: '3. Tencent EdgeOne Pages (Fast in Asia / China)',
+              tag: 'Asia Edge',
+              url: 'https://edgeone.ai/',
+              desc: 'Create Project → Direct Upload → Upload your my-site folder or zip archive for low-latency global & China edge delivery.'
+            },
+            {
+              name: '4. GitHub Pages (Browser Upload · Free Forever)',
+              tag: 'GitHub',
+              url: 'https://github.com/new',
+              desc: 'Create a public repo → click uploading an existing file → drop index.html & Commit → Settings → Pages → Branch: main / root → Save.'
+            }
+          ],
+          fullDeployLink: 'Read full deploy & custom domain guide (DEPLOY.md) ↗',
+          suggestTop: 'Suggest a Site ↗',
+          heroTitle: 'Open-source archive of crafted personal sites.<br><span>Edit in browser. Export one offline HTML.</span>',
+          heroDesc: 'Inspired by standout Awwwards, FWA, Godly & Siteinspire creations — rebuilt from scratch as zero-dependency single-file HTML templates with visual in-browser builders. Continuously growing, crediting every original creator.',
+          searchPlaceholder: 'Search template, track, or original creator...',
+          sortNewest: 'Newest ↓',
+          sortId: 'By Index ↑',
+          cats: {
+            all: 'All',
+            interactive: 'Interactive',
+            '3d': '3D',
+            cinema: 'Cinema',
+            editorial: 'Editorial',
+            bold: 'Bold Type'
+          },
+          creditPrefix: 'Inspired by',
+          demoBtn: 'Live Demo',
+          builderBtn: 'Visual Builder',
+          hoverCta: 'Launch Interactive Demo ↗',
+          empty: 'No matching templates found. Try another keyword or filter.',
+          footerNote: '<strong>Credits & Open-Source Attribution</strong> — Every study in PageZero is an independent, from-scratch single-file HTML project created to explore and share world-class web typography and interaction craft. Every card credits and links directly to the original creator. Released under the MIT License.',
+          suggestFoot: 'Suggest a Site ↗',
+          drawerTitle: 'Launch Your Site in 3 Steps',
+          closeBtn: 'Close [ESC]',
+          steps: [
+            { num: 'STEP 01', title: 'Explore & Preview', desc: 'Click Live Demo on any card to experience the real 3D, WebGL, or editorial interactions full-screen, or follow the creator credit link to visit the original inspiration.' },
+            { num: 'STEP 02', title: 'Customize Visually in Browser', desc: 'Click Visual Builder to edit 100% of copy, themes, projects, and photos inside the collapsible sidebar. Uploaded images are compressed to Base64 locally — zero server required.' },
+            { num: 'STEP 03', title: 'Export One index.html & Publish Free', desc: 'Click Export index.html to download a single self-contained file. Drop it into GitHub Pages, Vercel, Cloudflare Pages, or Netlify Drop to go live in 10 seconds.' }
+          ]
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function renderStaticCopy() {
+        const t = I18N[state.lang];
+        document.title = t.title;
+        document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+        $('liveCount').textContent = t.liveCount(DATA.length);
+        $('guideBtn').textContent = t.guideBtn;
+        $('suggestTopLink').textContent = t.suggestTop;
+        $('heroTitle').innerHTML = t.heroTitle;
+        $('heroDesc').textContent = t.heroDesc;
+        $('searchInput').placeholder = t.searchPlaceholder;
+        $('sortBtn').textContent = state.sort === 'newest' ? t.sortNewest : t.sortId;
+        $('footerNote').innerHTML = t.footerNote;
+        $('suggestFootLink').textContent = t.suggestFoot;
+        $('drawerTitle').textContent = t.drawerTitle;
+        $('closeDrawerBtn').textContent = t.closeBtn;
+        $('langBtn').textContent = state.lang === 'zh' ? 'EN' : '中文';
+        $('themeBtn').textContent = state.theme === 'dark'
+          ? (state.lang === 'zh' ? '☀ 亮色' : '☀ Light')
+          : (state.lang === 'zh' ? '☾ 暗色' : '☾ Dark');
+
+        $('tabDeploy').textContent = t.tabDeploy;
+        $('tabSteps').textContent = t.tabSteps;
+        $('tabDeploy').classList.toggle('active', state.drawerTab === 'deploy');
+        $('tabSteps').classList.toggle('active', state.drawerTab === 'steps');
+
+        if (state.drawerTab === 'deploy') {
+          $('drawerBody').innerHTML = `
+            <div class="deploy-tip">${t.deployTip}</div>
+            ${t.deployMethods.map((m) => `
+              <div class="deploy-card">
+                <div class="deploy-card-head">
+                  <h3>${m.name}</h3>
+                  <span class="deploy-tag mono">${m.tag}</span>
+                </div>
+                <p>${m.desc}</p>
+                <a class="credit-link mono" style="font-size:11.5px;margin-top:2px" href="${m.url}" target="_blank" rel="noopener noreferrer">${m.url.replace('https://', '')} ↗</a>
+              </div>
+            `).join('')}
+            <a class="act-btn solid" style="width:100%;margin-top:6px" href="${repoUrls.repo}/blob/main/DEPLOY.md" target="_blank" rel="noopener noreferrer">${t.fullDeployLink}</a>
+          `;
+        } else {
+          $('drawerBody').innerHTML = t.steps.map((s) => `
+            <div class="drawer-step">
+              <span class="num mono">${s.num}</span>
+              <h3>${s.title}</h3>
+              <p>${s.desc}</p>
+            </div>
+          `).join('');
+        }
+      }
+
+      function renderFilters() {
+        const t = I18N[state.lang];
+        const order = ['all', 'interactive', '3d', 'cinema', 'editorial', 'bold'];
+        const counts = { all: DATA.length };
+        DATA.forEach((item) => {
+          counts[item.category] = (counts[item.category] || 0) + 1;
+        });
+
+        $('filterPills').innerHTML = order.map((cat) => `
+          <button class="pill ${state.category === cat ? 'active' : ''}" data-cat="${cat}" type="button">
+            <span>${t.cats[cat] || cat}</span>
+            <span class="cnt mono">${counts[cat] || 0}</span>
+          </button>
+        `).join('');
+      }
+
+      function renderGrid() {
+        const t = I18N[state.lang];
+        const q = state.query.trim().toLowerCase();
+
+        let list = DATA.filter((item) => {
+          if (state.category !== 'all' && item.category !== state.category) return false;
+          if (!q) return true;
+          const hay = [
+            item.id,
+            item.name,
+            item.nameZh,
+            item.tagline,
+            item.taglineZh,
+            item.inspiredBy,
+            item.category,
+            ...(item.tags || [])
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        list = state.sort === 'newest' ? [...list].reverse() : [...list];
+
+        if (!list.length) {
+          $('templateGrid').innerHTML = `<div class="empty-state">${t.empty}</div>`;
+          return;
+        }
+
+        $('templateGrid').innerHTML = list.map((item) => {
+          const title = state.lang === 'zh' ? item.nameZh : item.name;
+          const desc = state.lang === 'zh' ? item.taglineZh : item.tagline;
+          const catLabel = t.cats[item.category] || item.category;
+          const creditHtml = item.inspiredUrl
+            ? `<a class="credit-link" href="${item.inspiredUrl}" target="_blank" rel="noopener noreferrer" title="${item.inspiredUrl}">${item.inspiredBy} ↗</a>`
+            : `<span class="credit-link">${item.inspiredBy}</span>`;
+
+          return `
+            <article class="card">
+              <a class="thumb-wrap" href="${item.demoUrl}" target="_blank" rel="noopener noreferrer">
+                <img src="${item.preview}" alt="${item.name}" loading="lazy" />
+                <div class="thumb-overlay"><span class="thumb-cta">${t.hoverCta}</span></div>
+              </a>
+              <div class="card-body">
+                <div class="card-meta mono">
+                  <span>NO.${item.id} · ${catLabel.toUpperCase()}</span>
+                  <span>${item.demoKB || '—'} KB</span>
+                </div>
+                <div class="card-title-row">
+                  <h2 class="card-title">${title}</h2>
+                </div>
+                <p class="card-desc">${desc}</p>
+                <div class="credit-row">
+                  <span>${t.creditPrefix}</span>
+                  ${creditHtml}
+                </div>
+                <div class="card-actions">
+                  <a class="act-btn" href="${item.demoUrl}" target="_blank" rel="noopener noreferrer">${t.demoBtn}</a>
+                  <a class="act-btn solid" href="${item.builderUrl}" target="_blank" rel="noopener noreferrer">${t.builderBtn}</a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderStaticCopy();
+        renderFilters();
+        renderGrid();
+      }
+
+      // Events
+      $('filterPills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        state.category = btn.getAttribute('data-cat');
+        renderFilters();
+        renderGrid();
+      });
+
+      $('searchInput').addEventListener('input', (e) => {
+        state.query = e.target.value;
+        renderGrid();
+      });
+
+      $('sortBtn').addEventListener('click', () => {
+        state.sort = state.sort === 'newest' ? 'id' : 'newest';
+        renderStaticCopy();
+        renderGrid();
+      });
+
+      $('langBtn').addEventListener('click', () => {
+        state.lang = state.lang === 'zh' ? 'en' : 'zh';
+        renderAll();
+      });
+
+      $('themeBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        renderStaticCopy();
+      });
+
+      function setDrawer(open) {
+        $('drawerBackdrop').classList.toggle('open', open);
+        $('guideDrawer').classList.toggle('open', open);
+        $('guideDrawer').setAttribute('aria-hidden', String(!open));
+      }
+
+      $('guideBtn').addEventListener('click', () => setDrawer(true));
+      $('closeDrawerBtn').addEventListener('click', () => setDrawer(false));
+      $('drawerBackdrop').addEventListener('click', () => setDrawer(false));
+      $('tabDeploy').addEventListener('click', () => { state.drawerTab = 'deploy'; renderStaticCopy(); });
+      $('tabSteps').addEventListener('click', () => { state.drawerTab = 'steps'; renderStaticCopy(); });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setDrawer(false);
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

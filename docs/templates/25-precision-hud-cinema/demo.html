@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="obsidian-ember">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lin Xu Precision — 暗黑机械仪表 · 创意技术工程师个人站</title>
+<style>
+/* ================= 配色区（可直接修改色值二次定制） ================= */
+html[data-theme="obsidian-ember"]{--bg:#0B0B0D;--bg-alt:#111014;--surface:#121216;--surface-glass:rgba(18, 17, 21, 0.72);--surface-strong:rgba(15, 14, 18, 0.94);--ink:#F6F2EF;--ink-soft:#BAB4BA;--muted:#7D7880;--accent:#E06A36;--accent-hot:#FF8A4C;--accent-soft:rgba(224, 106, 54, 0.12);--accent-glow:rgba(255, 134, 68, 0.45);--line:rgba(224, 106, 54, 0.30);--line-subtle:rgba(246, 242, 239, 0.10);--bloom-core:rgba(164, 68, 42, 0.36);--bloom-mid:rgba(92, 42, 34, 0.19);--bloom-edge:rgba(24, 18, 22, 0.08);--title-color:#FFF8F2;--title-shadow:0 0 8px rgba(255,224,198,0.52), 0 0 24px rgba(255,134,68,0.52), 0 0 54px rgba(224,96,40,0.28);--toggle-track:rgba(255, 255, 255, 0.06);--toggle-border:rgba(255, 255, 255, 0.11);--toggle-knob:#F4F1EE;--toggle-icon:#0B0B0D;--card-shadow:0 24px 60px rgba(0, 0, 0, 0.54);--noise-opacity:0.055;}
+html[data-theme="orbital-cyan"]{--bg:#090D12;--bg-alt:#0D131B;--surface:#101720;--surface-glass:rgba(14, 21, 30, 0.74);--surface-strong:rgba(11, 17, 25, 0.94);--ink:#EEF4FA;--ink-soft:#B3C3D4;--muted:#728296;--accent:#38BDF8;--accent-hot:#7DD3FC;--accent-soft:rgba(56, 189, 248, 0.12);--accent-glow:rgba(56, 189, 248, 0.42);--line:rgba(56, 189, 248, 0.28);--line-subtle:rgba(238, 244, 250, 0.10);--bloom-core:rgba(28, 118, 168, 0.30);--bloom-mid:rgba(22, 56, 108, 0.18);--bloom-edge:rgba(12, 20, 32, 0.08);--title-color:#F2FAFF;--title-shadow:0 0 8px rgba(196,238,255,0.48), 0 0 24px rgba(56,189,248,0.48), 0 0 54px rgba(14,116,144,0.26);--toggle-track:rgba(255, 255, 255, 0.06);--toggle-border:rgba(255, 255, 255, 0.11);--toggle-knob:#EEF4FA;--toggle-icon:#090D12;--card-shadow:0 24px 60px rgba(0, 4, 12, 0.58);--noise-opacity:0.045;}
+html[data-theme="daylight-blueprint"]{--bg:#F2EFE9;--bg-alt:#EAE5DC;--surface:#E8E3DA;--surface-glass:rgba(239, 235, 227, 0.80);--surface-strong:rgba(242, 239, 233, 0.96);--ink:#141416;--ink-soft:#3B3936;--muted:#706B65;--accent:#C94A19;--accent-hot:#A83A10;--accent-soft:rgba(201, 74, 25, 0.10);--accent-glow:rgba(201, 74, 25, 0.20);--line:rgba(201, 74, 25, 0.34);--line-subtle:rgba(20, 20, 22, 0.11);--bloom-core:rgba(201, 74, 25, 0.11);--bloom-mid:rgba(20, 20, 22, 0.04);--bloom-edge:rgba(20, 20, 22, 0.0);--title-color:#141416;--title-shadow:none;--toggle-track:rgba(20, 20, 22, 0.08);--toggle-border:rgba(20, 20, 22, 0.16);--toggle-knob:#141416;--toggle-icon:#F2EFE9;--card-shadow:0 18px 44px rgba(20, 20, 22, 0.10);--noise-opacity:0.032;}
+:root{
+  --font-display:"Chakra Petch","Bahnschrift","DIN Alternate","Eurostile","PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  --font-body:"Inter","PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code","SFMono-Regular","Consolas",ui-monospace,monospace;
+  --ease-out:cubic-bezier(0.22,1,0.36,1);
+  --ease-snap:cubic-bezier(0.16,1,0.3,1);
+  --hud-x:clamp(22px, 3vw, 42px);
+  --hud-y:clamp(20px, 2.8vh, 30px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--font-body);
+  scroll-behavior:smooth;
+  overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body{
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--ink);
+  overflow-x:clip;
+  position:relative;
+  transition:background 0.45s var(--ease-out),color 0.45s var(--ease-out);
+}
+body.intro-locked{overflow:hidden;height:100vh;}
+button,input,textarea{font-family:inherit;color:inherit;}
+a{color:inherit;text-decoration:none;}
+img{display:block;max-width:100%;}
+/* ================= 电影感暖铜棕暗雾底 + 微胶片颗粒 ================= */
+.ambient-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:
+    radial-gradient(ellipse 46% 56% at 45% 44%, var(--bloom-core) 0%, var(--bloom-mid) 36%, var(--bloom-edge) 66%, transparent 100%),
+    radial-gradient(ellipse 64% 60% at 14% 88%, var(--bloom-edge) 0%, transparent 72%),
+    var(--bg);
+}
+.ambient-frame-line{
+  position:fixed;top:0;bottom:0;left:clamp(14px, 1.6vw, 24px);width:1px;
+  background:var(--line-subtle);opacity:0.45;pointer-events:none;z-index:10;
+}
+.ambient-noise{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:var(--noise-opacity);
+}
+/* ================= 顶部极简 HUD 栏（严格 1:1 比例） ================= */
+.hud-topbar{
+  position:fixed;top:0;left:0;right:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:var(--hud-y) var(--hud-x);
+  pointer-events:none;
+}
+.hud-topbar > *{pointer-events:auto;}
+.hud-left{
+  display:inline-flex;align-items:center;gap:11px;min-width:0;
+  cursor:pointer;
+}
+.mono-badge{
+  width:28px;height:28px;flex:0 0 28px;border-radius:999px;
+  display:grid;place-items:center;
+  border:1px solid var(--line-subtle);
+  background:transparent;
+  font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:0.10em;
+  color:var(--ink);
+  transition:border-color 0.25s,color 0.25s;
+}
+.hud-left:hover .mono-badge{border-color:var(--accent);color:var(--accent);}
+.avail-inline{
+  display:inline-flex;align-items:center;gap:8px;min-width:0;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:0.20em;
+  text-transform:uppercase;color:var(--ink-soft);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:58vw;
+  transition:color 0.25s;
+}
+.hud-left:hover .avail-inline{color:var(--ink);}
+.avail-dot{
+  width:5px;height:5px;flex:0 0 5px;border-radius:999px;
+  background:var(--accent);
+  box-shadow:0 0 6px var(--accent-glow);
+}
+/* 右上角：严格 3 枚等大暗底微胶囊白圆开关 */
+.hud-controls{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+.pill-toggle{
+  position:relative;width:44px;height:24px;border-radius:999px;
+  border:1px solid var(--toggle-border);
+  background:var(--toggle-track);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  cursor:pointer;display:flex;align-items:center;padding:2px;
+  transition:border-color 0.25s,background 0.25s;
+}
+.pill-toggle:hover{border-color:var(--line);}
+.pill-knob{
+  width:18px;height:18px;border-radius:999px;
+  background:var(--toggle-knob);color:var(--toggle-icon);
+  display:grid;place-items:center;
+  font-family:var(--font-mono);font-size:8px;font-weight:700;line-height:1;letter-spacing:0.02em;
+  transition:transform 0.28s var(--ease-snap),background 0.25s,color 0.25s;
+}
+.pill-toggle[data-pos="right"] .pill-knob{transform:translateX(20px);}
+.pill-toggle svg{width:10.5px;height:10.5px;}
+/* ================= 右侧垂直章节标尺（极简 6 档细线） ================= */
+.chapter-rail{
+  position:fixed;right:var(--hud-x);top:50%;transform:translateY(-50%);
+  z-index:35;display:flex;flex-direction:column;align-items:flex-end;gap:22px;
+}
+.rail-item{
+  display:flex;align-items:center;gap:14px;
+  background:none;border:none;cursor:pointer;
+  padding:2px 0;color:var(--muted);
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.20em;
+  text-transform:uppercase;
+  transition:color 0.25s;
+}
+.rail-label{
+  opacity:0;transform:translateX(6px);pointer-events:none;white-space:nowrap;
+  transition:opacity 0.25s var(--ease-out),transform 0.25s var(--ease-out),color 0.25s;
+}
+.rail-dash{
+  width:14px;height:1px;background:var(--ink-soft);opacity:0.42;
+  transition:width 0.3s var(--ease-out),background 0.25s,opacity 0.25s,box-shadow 0.25s;
+}
+.rail-item:hover .rail-label,.rail-item.is-active .rail-label{opacity:1;transform:translateX(0);}
+.rail-item:hover{color:var(--ink);}
+.rail-item.is-active{color:var(--ink);}
+.rail-item.is-active .rail-dash{
+  width:28px;height:1.5px;background:var(--accent);opacity:1;
+  box-shadow:0 0 8px var(--accent-glow);
+}
+/* ================= 0-2.4s 精密机械光圈开场遮罩 ================= */
+.intro-overlay{
+  position:fixed;inset:0;z-index:100;
+  display:grid;place-items:center;
+  background:
+    radial-gradient(ellipse 46% 42% at 78% 22%, var(--bloom-core) 0%, transparent 72%),
+    radial-gradient(ellipse 40% 38% at 18% 76%, var(--bloom-mid) 0%, transparent 70%),
+    #08080A;
+  color:#F6F2EF;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+  cursor:pointer;
+  transition:opacity 0.52s var(--ease-out),transform 0.62s var(--ease-out);
+}
+.intro-overlay.is-unlocking{opacity:0;transform:scale(1.05);pointer-events:none;}
+.intro-overlay.is-hidden{display:none;}
+.intro-core{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:28px;padding:24px;text-align:center;position:relative;z-index:2;
+}
+.reticle-wrap{
+  position:relative;width:min(300px,70vw);height:min(300px,70vw);
+  display:grid;place-items:center;
+  color:var(--accent);
+  transition:transform 0.35s var(--ease-out),filter 0.35s;
+}
+.intro-overlay.is-holding .reticle-wrap{
+  transform:scale(0.95);
+  filter:drop-shadow(0 0 22px var(--accent-glow));
+}
+.reticle-svg{width:100%;height:100%;overflow:visible;}
+.reticle-outer-spin{transform-origin:200px 200px;animation:reticleSpin 28s linear infinite;}
+.reticle-inner-spin{transform-origin:200px 200px;animation:reticleSpinRev 18s linear infinite;}
+.intro-overlay.is-holding .reticle-outer-spin{animation-duration:4s;}
+.intro-overlay.is-holding .reticle-inner-spin{animation-duration:2.6s;}
+@keyframes reticleSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@keyframes reticleSpinRev{from{transform:rotate(360deg);}to{transform:rotate(0deg);}}
+.reticle-progress{
+  transform:rotate(-90deg);transform-origin:200px 200px;
+  stroke-linecap:round;
+  filter:drop-shadow(0 0 9px var(--accent-glow));
+}
+.intro-prompt{
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.34em;
+  text-transform:uppercase;color:rgba(246,242,239,0.52);
+}
+.intro-subprompt{
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.24em;
+  text-transform:uppercase;color:rgba(224,106,54,0.72);margin-top:6px;
+}
+.intro-rail-label{
+  position:absolute;right:var(--hud-x);top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;gap:12px;
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.22em;color:rgba(246,242,239,0.62);
+}
+.intro-rail-label::after{content:"";width:28px;height:1.5px;background:var(--accent);}
+.intro-skip{
+  position:absolute;right:var(--hud-x);bottom:var(--hud-y);z-index:5;
+  display:inline-flex;align-items:center;gap:10px;
+  background:none;border:none;cursor:pointer;
+  padding:8px 4px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:0.22em;
+  text-transform:uppercase;color:rgba(246,242,239,0.64);
+  transition:color 0.25s;
+}
+.intro-skip::after{content:"";width:18px;height:1px;background:currentColor;transition:width 0.25s var(--ease-out);}
+.intro-skip:hover{color:var(--accent);}
+.intro-skip:hover::after{width:30px;}
+.intro-brand{
+  position:absolute;left:var(--hud-x);top:var(--hud-y);
+  width:28px;height:28px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);
+  display:grid;place-items:center;font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:0.10em;
+}
+/* ================= 00 · HERO 电影感左右非对称构图 (>70% 留白) ================= */
+.site-shell{position:relative;z-index:2;width:100%;overflow-x:clip;}
+.hero{
+  position:relative;
+  min-height:100svh;
+  width:100%;
+  display:grid;
+  grid-template-rows:1fr auto;
+  padding:clamp(74px, 9vh, 98px) clamp(26px, 6.2vw, 96px) clamp(22px, 3.2vh, 34px);
+  overflow:hidden;
+}
+.hero-stage{
+  width:min(1320px, 100%);
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:minmax(0, 1.18fr) minmax(0, 0.82fr);
+  align-items:center;
+  gap:clamp(24px, 4vw, 64px);
+  padding-right:clamp(0px, 4vw, 68px);
+}
+.hero-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
+  gap:clamp(16px, 2.4vh, 24px);
+  min-width:0;
+}
+.hero-eyebrow{
+  font-family:var(--font-mono);
+  font-size:clamp(9.5px, 0.95vw, 11px);
+  letter-spacing:0.26em;
+  text-transform:uppercase;
+  color:var(--muted);
+  opacity:0.92;
+}
+.hero-h1{
+  font-family:var(--font-display);
+  font-size:clamp(48px, 6.5vw, 100px);
+  font-weight:500;
+  line-height:1.03;
+  letter-spacing:-0.015em;
+  color:var(--title-color);
+  text-shadow:var(--title-shadow);
+  word-break:break-word;
+}
+.hero-h1-line{display:block;}
+.hero-tagline{
+  font-family:var(--font-body);
+  font-size:clamp(20px, 2.45vw, 35px);
+  font-weight:300;
+  line-height:1.36;
+  letter-spacing:-0.01em;
+  color:var(--ink-soft);
+  margin-top:clamp(4px, 1vh, 10px);
+  max-width:22ch;
+}
+.hero-tagline-line1{display:block;color:var(--ink-soft);}
+.hero-tagline-accent{
+  display:inline-block;
+  color:var(--accent);
+  border-bottom:1px solid var(--accent);
+  padding-bottom:4px;
+  margin-top:2px;
+}
+/* 右侧 3D 发光粒子点云雕像 */
+.hero-bust-col{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-width:0;
+}
+.hero-bust-wrap{
+  position:relative;
+  width:min(400px, 100%);
+  aspect-ratio:400 / 460;
+  display:grid;
+  place-items:center;
+}
+#hero-bust-canvas{
+  width:100%;height:100%;display:block;
+  filter:drop-shadow(0 0 28px rgba(224,106,54,0.16));
+}
+html[data-theme="orbital-cyan"] #hero-bust-canvas{filter:drop-shadow(0 0 28px rgba(56,189,248,0.18));}
+html[data-theme="daylight-blueprint"] #hero-bust-canvas{filter:none;}
+.human-specs-btn{
+  background:none;border:none;cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 10px;
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.24em;
+  text-transform:uppercase;color:var(--muted);
+  transition:color 0.25s;
+}
+.human-specs-btn::before{content:"";width:4px;height:4px;border-radius:999px;background:var(--muted);transition:background 0.25s;}
+.human-specs-btn:hover{color:var(--accent);}
+.human-specs-btn:hover::before{background:var(--accent);}
+/* Hero 底部极简角标 */
+.hero-foot{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:0 clamp(0px, 0.5vw, 8px);
+  font-family:var(--font-mono);
+  font-size:9.5px;
+  letter-spacing:0.22em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.scroll-cue{display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:color 0.25s;}
+.scroll-cue:hover{color:var(--accent);}
+/* ================= 中段通用版式与暗黑线框微按钮 ================= */
+.section-wrap{
+  position:relative;
+  width:min(1280px, 100%);
+  margin:0 auto;
+  padding:clamp(76px, 9vw, 128px) clamp(22px, 5.5vw, 82px);
+}
+.section-head-row{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  margin-bottom:clamp(32px, 4vw, 52px);
+}
+.section-head{display:flex;flex-direction:column;gap:14px;}
+.section-eyebrow{
+  display:inline-flex;align-items:center;gap:14px;
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.24em;
+  text-transform:uppercase;color:var(--accent);
+}
+.section-eyebrow .ey-num{color:var(--muted);}
+.section-eyebrow .ey-line{width:34px;height:1px;background:var(--line);}
+.section-title{
+  font-family:var(--font-display);
+  font-size:clamp(32px, 4.6vw, 68px);
+  font-weight:500;line-height:1.06;letter-spacing:-0.02em;
+  color:var(--ink);max-width:18ch;
+}
+.section-sub{
+  font-size:clamp(14px, 1.25vw, 16px);
+  line-height:1.68;color:var(--muted);max-width:56ch;
+}
+.section-rule{
+  height:1px;width:min(1280px, calc(100% - 44px));margin:0 auto;
+  background:linear-gradient(90deg, transparent 0%, var(--line-subtle) 18%, var(--line-subtle) 82%, transparent 100%);
+}
+/* 严格统一：暗透明底 + 极细描边微药丸（禁用实心亮橙大按钮） */
+.hud-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:9px 17px;border-radius:999px;
+  border:1px solid var(--line-subtle);
+  background:rgba(255,255,255,0.02);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;
+  text-transform:uppercase;color:var(--ink-soft);cursor:pointer;
+  transition:border-color 0.25s,background 0.25s,color 0.25s;
+}
+.hud-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+.hud-btn.accent-wire{
+  border-color:var(--line);color:var(--accent);background:rgba(224,106,54,0.06);
+}
+.hud-btn.accent-wire:hover{
+  border-color:var(--accent-hot);color:var(--ink);background:var(--accent-soft);
+}
+/* ================= 01 · WORK 3D 可翻转任务卡片 ================= */
+.work-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:14px 0 24px;margin-bottom:24px;
+  border-top:1px solid var(--line-subtle);border-bottom:1px solid var(--line-subtle);
+}
+.filter-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.filter-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 13px;border-radius:999px;
+  border:1px solid var(--line-subtle);background:rgba(255,255,255,0.015);
+  font-family:var(--font-mono);font-size:10px;letter-spacing:0.16em;
+  text-transform:uppercase;color:var(--muted);cursor:pointer;
+  transition:all 0.25s var(--ease-out);
+}
+.filter-pill .cnt{color:var(--accent);font-weight:600;opacity:0.85;}
+.filter-pill:hover{border-color:var(--line);color:var(--ink);}
+.filter-pill.is-active{
+  background:var(--accent-soft);border-color:var(--line);color:var(--ink);
+}
+.work-counter{
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.20em;
+  color:var(--muted);white-space:nowrap;
+}
+.work-counter strong{color:var(--accent);}
+.missions-grid{
+  display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:20px;
+}
+.mission-card{perspective:1400px;min-width:0;}
+.mission-flipper{
+  display:grid;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+  transition:transform 0.65s var(--ease-out);height:100%;
+}
+.mission-card.is-flipped .mission-flipper{transform:rotateY(180deg);}
+.mission-face{
+  grid-area:1 / 1;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;
+  background:var(--surface-glass);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--line-subtle);
+  border-radius:16px;overflow:hidden;
+  box-shadow:var(--card-shadow);
+  transition:border-color 0.3s;
+  min-width:0;
+}
+.mission-card:hover .mission-face{border-color:var(--line);}
+.mission-card.is-flipped .mission-face-back{border-color:var(--line);}
+.mission-face-front{pointer-events:auto;}
+.mission-face-back{transform:rotateY(180deg);pointer-events:none;background:var(--surface-strong);}
+.mission-card.is-flipped .mission-face-front{pointer-events:none;}
+.mission-card.is-flipped .mission-face-back{pointer-events:auto;}
+.mission-cover{
+  position:relative;aspect-ratio:16 / 10;width:100%;overflow:hidden;
+  background:#0D0D10;border-bottom:1px solid var(--line-subtle);
+}
+.mission-cover img{width:100%;height:100%;object-fit:cover;transition:transform 0.6s var(--ease-out);}
+.mission-card:hover .mission-cover img{transform:scale(1.04);}
+.mission-cover-hud{
+  position:absolute;inset:0;pointer-events:none;
+  display:flex;align-items:flex-start;justify-content:space-between;padding:12px;
+  background:linear-gradient(180deg, rgba(11,11,13,0.46) 0%, transparent 42%, rgba(11,11,13,0.38) 100%);
+}
+.mission-code-tag,.mission-year-tag{
+  padding:3px 8px;border-radius:5px;
+  background:rgba(11,11,13,0.68);border:1px solid rgba(255,255,255,0.14);
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.16em;color:#F6F2EF;
+}
+.mission-body{padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;flex:1;min-width:0;}
+.mission-title{font-family:var(--font-display);font-size:20px;font-weight:500;letter-spacing:-0.01em;color:var(--ink);line-height:1.24;}
+.mission-client{font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);}
+.mission-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.m-tag{
+  padding:2px 8px;border-radius:999px;
+  border:1px solid var(--line-subtle);background:transparent;
+  font-family:var(--font-mono);font-size:9px;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--muted);
+}
+.mission-summary{font-size:13px;line-height:1.64;color:var(--ink-soft);flex:1;}
+.mission-actions{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-top:12px;margin-top:auto;border-top:1px solid var(--line-subtle);
+}
+.mini-btn{
+  padding:6px 11px;border-radius:999px;
+  border:1px solid var(--line-subtle);background:transparent;
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--ink-soft);cursor:pointer;
+  transition:all 0.22s;
+}
+.mini-btn:hover{border-color:var(--line);color:var(--accent);}
+.mini-btn.wire{border-color:var(--line);color:var(--accent);background:rgba(224,106,54,0.05);}
+.mini-btn.wire:hover{border-color:var(--accent-hot);color:var(--ink);background:var(--accent-soft);}
+.back-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 18px 12px;border-bottom:1px solid var(--line-subtle);}
+.back-status{font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.14em;color:var(--accent);text-transform:uppercase;}
+.back-body{padding:16px 18px;display:flex;flex-direction:column;gap:14px;flex:1;}
+.spec-block{display:flex;flex-direction:column;gap:4px;}
+.spec-block .sb-label{font-family:var(--font-mono);font-size:9px;letter-spacing:0.2em;color:var(--accent);text-transform:uppercase;}
+.spec-block p{font-size:12.8px;line-height:1.62;color:var(--ink-soft);}
+.stack-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.stack-chip{padding:3px 9px;border-radius:5px;border:1px solid var(--line-subtle);background:rgba(255,255,255,0.02);font-family:var(--font-mono);font-size:9.5px;color:var(--muted);}
+/* ================= 02 · EXPERIENCE 飞行日志时间轴 ================= */
+.timeline{display:flex;flex-direction:column;border-top:1px solid var(--line-subtle);}
+.tl-row{
+  display:grid;grid-template-columns:220px minmax(0, 1fr);gap:24px;
+  padding:clamp(24px, 3vw, 34px) 0;border-bottom:1px solid var(--line-subtle);
+  transition:background 0.25s;
+}
+.tl-row:hover{background:linear-gradient(90deg, var(--accent-soft) 0%, transparent 55%);}
+.tl-period{display:flex;align-items:flex-start;gap:12px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.16em;color:var(--accent);padding-top:6px;}
+.tl-dot{width:7px;height:7px;flex:0 0 7px;margin-top:4px;border-radius:999px;border:1px solid var(--accent);background:var(--bg);}
+.tl-content{display:flex;flex-direction:column;gap:8px;min-width:0;}
+.tl-role{font-family:var(--font-display);font-size:clamp(22px, 2.4vw, 32px);font-weight:500;line-height:1.18;color:var(--ink);}
+.tl-org{font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);}
+.tl-detail{font-size:14px;line-height:1.7;color:var(--ink-soft);max-width:66ch;margin-top:2px;}
+/* ================= 03 · STACK 精密矩阵 ================= */
+.stack-grid{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:18px;}
+.stack-panel{
+  padding:24px;border-radius:16px;border:1px solid var(--line-subtle);
+  background:var(--surface-glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:flex;flex-direction:column;gap:16px;transition:border-color 0.25s;
+}
+.stack-panel:hover{border-color:var(--line);}
+.stack-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line-subtle);}
+.stack-group-name{font-family:var(--font-display);font-size:19px;font-weight:500;color:var(--ink);}
+.stack-code{font-family:var(--font-mono);font-size:10px;letter-spacing:0.2em;color:var(--accent);}
+.stack-list{display:flex;flex-wrap:wrap;gap:8px;}
+.stack-item{padding:6px 11px;border-radius:6px;border:1px solid var(--line-subtle);background:transparent;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);transition:border-color 0.2s,color 0.2s;}
+.stack-item:hover{border-color:var(--line);color:var(--accent);}
+/* ================= 04 · METHOD 蓝图相位卡 ================= */
+.method-grid{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:16px;}
+.method-card{
+  position:relative;padding:22px 20px;border-radius:14px;
+  border:1px solid var(--line-subtle);background:var(--surface-glass);
+  display:flex;flex-direction:column;gap:12px;overflow:hidden;
+  transition:border-color 0.3s;
+}
+.method-card::before{content:"";position:absolute;top:0;left:0;width:30px;height:1.5px;background:var(--accent);opacity:0.7;transition:width 0.35s var(--ease-out);}
+.method-card:hover{border-color:var(--line);}
+.method-card:hover::before{width:100%;}
+.method-num{display:flex;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:10px;letter-spacing:0.2em;color:var(--accent);}
+.method-num span:last-child{color:var(--muted);}
+.method-title{font-family:var(--font-display);font-size:19px;font-weight:500;color:var(--ink);}
+.method-desc{font-size:13px;line-height:1.68;color:var(--muted);}
+/* ================= 05 · CONTACT 联络控制台 ================= */
+.contact-panel{
+  padding:clamp(34px, 5vw, 64px);border-radius:20px;
+  border:1px solid var(--line-subtle);
+  background:radial-gradient(ellipse 60% 70% at 85% 20%, var(--bloom-mid) 0%, transparent 72%), var(--surface-glass);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  display:flex;flex-direction:column;gap:22px;
+}
+.contact-heading{font-family:var(--font-display);font-size:clamp(30px, 4.2vw, 58px);font-weight:500;line-height:1.08;letter-spacing:-0.02em;color:var(--ink);max-width:16ch;}
+.contact-sub{font-size:15px;line-height:1.68;color:var(--muted);max-width:54ch;}
+.contact-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px;}
+.contact-email-box{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 14px;border-radius:999px;border:1px solid var(--line-subtle);background:rgba(255,255,255,0.02);font-family:var(--font-mono);font-size:12px;color:var(--ink);}
+.contact-meta{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:20px;margin-top:6px;border-top:1px solid var(--line-subtle);font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.16em;color:var(--muted);}
+.social-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.social-link{padding:4px 0;border-bottom:1px solid transparent;color:var(--ink-soft);transition:color 0.2s,border-color 0.2s;}
+.social-link:hover{color:var(--accent);border-bottom-color:var(--accent);}
+.site-footer{
+  width:min(1280px,100%);margin:0 auto;
+  padding:0 clamp(22px, 5.5vw, 82px) clamp(28px, 4vw, 46px);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;color:var(--muted);
+}
+/* ================= Dossier & Human Specs Modals ================= */
+.hud-modal{
+  position:fixed;inset:0;z-index:120;
+  display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(6,6,8,0.82);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.hud-modal.is-open{display:flex;}
+.dossier-dialog{
+  width:min(840px, 100%);max-height:min(88vh, 860px);overflow-y:auto;
+  border-radius:18px;border:1px solid var(--line-subtle);
+  background:var(--surface);box-shadow:0 32px 90px rgba(0,0,0,0.65);
+  display:flex;flex-direction:column;
+}
+.specs-dialog{
+  width:min(460px, 100%);padding:26px;
+  border-radius:16px;border:1px solid var(--line);
+  background:var(--surface-strong);box-shadow:0 32px 80px rgba(0,0,0,0.68);
+  display:flex;flex-direction:column;gap:16px;
+}
+.specs-grid{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px;}
+.spec-item{padding:12px;border-radius:10px;border:1px solid var(--line-subtle);background:rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:4px;}
+.spec-item span:first-child{font-family:var(--font-mono);font-size:9px;letter-spacing:0.2em;color:var(--muted);}
+.spec-item span:last-child{font-size:13px;color:var(--ink);}
+.dossier-hero{position:relative;aspect-ratio:16/9;background:#0D0D10;border-bottom:1px solid var(--line-subtle);}
+.dossier-hero img{width:100%;height:100%;object-fit:cover;}
+.dossier-close{
+  position:absolute;top:14px;right:14px;
+  padding:6px 12px;border-radius:999px;
+  border:1px solid rgba(255,255,255,0.22);background:rgba(11,11,13,0.72);
+  color:#F6F2EF;font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.16em;
+  cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.dossier-close:hover{border-color:var(--accent);color:var(--accent);}
+.dossier-content{padding:24px clamp(18px,3vw,30px) 28px;display:flex;flex-direction:column;gap:16px;}
+.dossier-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;color:var(--accent);}
+.dossier-title{font-family:var(--font-display);font-size:clamp(24px, 3vw, 36px);font-weight:500;color:var(--ink);line-height:1.15;}
+.dossier-grid{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:14px;}
+.dossier-box{padding:14px;border-radius:10px;border:1px solid var(--line-subtle);background:rgba(255,255,255,0.02);display:flex;flex-direction:column;gap:6px;}
+.dossier-box h4{font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.2em;color:var(--accent);text-transform:uppercase;}
+.dossier-box p{font-size:13px;line-height:1.68;color:var(--ink-soft);}
+/* ================= Toast & 十字准星光标 ================= */
+.hud-toast{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(14px);
+  z-index:160;padding:8px 16px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface-strong);
+  font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;color:var(--ink);
+  opacity:0;pointer-events:none;transition:all 0.25s var(--ease-out);
+}
+.hud-toast.is-show{opacity:1;transform:translateX(-50%) translateY(0);}
+.hud-cursor{display:none;}
+@media (hover:hover) and (pointer:fine){
+  .hud-cursor{
+    position:fixed;top:0;left:0;z-index:200;pointer-events:none;
+    display:block;width:28px;height:28px;margin:-14px 0 0 -14px;
+    border-radius:999px;border:1px solid var(--accent);
+    opacity:0;transition:width 0.2s,height 0.2s,margin 0.2s,opacity 0.2s,background 0.2s;
+  }
+  .hud-cursor.is-visible{opacity:0.55;}
+  .hud-cursor.is-hover{width:42px;height:42px;margin:-21px 0 0 -21px;background:var(--accent-soft);opacity:0.88;}
+  .hud-cursor-dot{position:absolute;top:50%;left:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:999px;background:var(--accent);}
+  .hud-cursor-deg{position:absolute;left:100%;top:-9px;margin-left:7px;white-space:nowrap;font-family:var(--font-mono);font-size:8.5px;letter-spacing:0.12em;color:var(--accent);}
+}
+/* ================= Responsive ================= */
+@media (max-width:1100px){
+  .missions-grid{grid-template-columns:repeat(2, minmax(0, 1fr));}
+  .method-grid{grid-template-columns:repeat(2, minmax(0, 1fr));}
+}
+@media (max-width:940px){
+  .chapter-rail,.intro-rail-label,.ambient-frame-line{display:none;}
+  .hero-stage{grid-template-columns:1fr;text-align:center;padding-right:0;gap:24px;}
+  .hero-copy{align-items:center;text-align:center;}
+  .hero-bust-wrap{width:min(280px, 72vw);}
+  .tl-row{grid-template-columns:1fr;gap:10px;}
+  .stack-grid{grid-template-columns:1fr;}
+}
+@media (max-width:680px){
+  .hud-topbar{padding:16px 16px;}
+  .avail-role-suffix{display:none;}
+  .avail-inline{font-size:9px;letter-spacing:0.14em;max-width:44vw;}
+  .hud-controls{gap:6px;}
+  .pill-toggle{width:40px;height:22px;}
+  .pill-knob{width:16px;height:16px;}
+  .pill-toggle[data-pos="right"] .pill-knob{transform:translateX(18px);}
+  .hero{padding:76px 20px 22px;}
+  .hero-h1{font-size:clamp(42px, 12vw, 62px);}
+  .hero-tagline{font-size:clamp(19px, 5.2vw, 26px);}
+  .hero-bust-wrap{width:min(250px, 68vw);}
+  .missions-grid,.method-grid,.dossier-grid,.specs-grid{grid-template-columns:1fr;}
+}
+@media (prefers-reduced-motion:reduce){
+  .reticle-outer-spin,.reticle-inner-spin{animation:none !important;}
+}
+</style>
+</head>
+<body class="intro-locked">
+<div class="ambient-bg" aria-hidden="true"></div>
+<div class="ambient-frame-line" aria-hidden="true"></div>
+<div class="ambient-noise" aria-hidden="true"></div>
+
+<!-- 精密机械光圈开场遮罩（长按蓄力加速，2.35s 自动解锁进入 Hero，支持跳过与重播） -->
+<div class="intro-overlay" id="intro-overlay" role="dialog" aria-label="Precision Intro">
+  <div class="intro-brand" id="intro-monogram">LX</div>
+  <div class="intro-rail-label">INTRO</div>
+  <div class="intro-core">
+    <div class="reticle-wrap">
+      <svg class="reticle-svg" viewBox="0 0 400 400" aria-hidden="true">
+        <g class="reticle-outer-spin"><line x1="200.00" y1="45.00" x2="200.00" y2="29.00" stroke="currentColor" stroke-opacity="0.95" stroke-width="1.6"/><line x1="214.38" y1="35.63" x2="214.90" y2="29.65" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="228.65" y1="37.51" x2="229.69" y2="31.60" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="241.41" y1="45.45" x2="244.26" y2="34.83" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="256.43" y1="44.95" x2="258.49" y2="39.31" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="269.73" y1="50.46" x2="272.27" y2="45.02" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="280.00" y1="61.44" x2="285.50" y2="51.91" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="294.64" y1="64.84" x2="298.08" y2="59.93" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="306.06" y1="73.60" x2="309.92" y2="69.01" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="309.60" y1="90.40" x2="320.92" y2="79.08" stroke="currentColor" stroke-opacity="0.95" stroke-width="1.6"/><line x1="326.40" y1="93.94" x2="330.99" y2="90.08" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="335.16" y1="105.36" x2="340.07" y2="101.92" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="338.56" y1="120.00" x2="348.09" y2="114.50" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="349.54" y1="130.27" x2="354.98" y2="127.73" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="355.05" y1="143.57" x2="360.69" y2="141.51" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="354.55" y1="158.59" x2="365.17" y2="155.74" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="362.49" y1="171.35" x2="368.40" y2="170.31" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="364.37" y1="185.62" x2="370.35" y2="185.10" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="355.00" y1="200.00" x2="371.00" y2="200.00" stroke="currentColor" stroke-opacity="0.95" stroke-width="1.6"/><line x1="364.37" y1="214.38" x2="370.35" y2="214.90" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="362.49" y1="228.65" x2="368.40" y2="229.69" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="354.55" y1="241.41" x2="365.17" y2="244.26" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="355.05" y1="256.43" x2="360.69" y2="258.49" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="349.54" y1="269.73" x2="354.98" y2="272.27" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="338.56" y1="280.00" x2="348.09" y2="285.50" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="335.16" y1="294.64" x2="340.07" y2="298.08" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="326.40" y1="306.06" x2="330.99" y2="309.92" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="309.60" y1="309.60" x2="320.92" y2="320.92" stroke="currentColor" stroke-opacity="0.95" stroke-width="1.6"/><line x1="306.06" y1="326.40" x2="309.92" y2="330.99" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="294.64" y1="335.16" x2="298.08" y2="340.07" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="280.00" y1="338.56" x2="285.50" y2="348.09" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="269.73" y1="349.54" x2="272.27" y2="354.98" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="256.43" y1="355.05" x2="258.49" y2="360.69" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="241.41" y1="354.55" x2="244.26" y2="365.17" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="228.65" y1="362.49" x2="229.69" y2="368.40" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="214.38" y1="364.37" x2="214.90" y2="370.35" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="200.00" y1="355.00" x2="200.00" y2="371.00" stroke="currentColor" stroke-opacity="0.95" stroke-width="1.6"/><line x1="185.62" y1="364.37" x2="185.10" y2="370.35" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="171.35" y1="362.49" x2="170.31" y2="368.40" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="158.59" y1="354.55" x2="155.74" y2="365.17" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="143.57" y1="355.05" x2="141.51" y2="360.69" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="130.27" y1="349.54" x2="127.73" y2="354.98" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="120.00" y1="338.56" x2="114.50" y2="348.09" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="105.36" y1="335.16" x2="101.92" y2="340.07" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="93.94" y1="326.40" x2="90.08" y2="330.99" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="90.40" y1="309.60" x2="79.08" y2="320.92" stroke="currentColor" stroke-opacity="0.95" stroke-width="1.6"/><line x1="73.60" y1="306.06" x2="69.01" y2="309.92" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="64.84" y1="294.64" x2="59.93" y2="298.08" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="61.44" y1="280.00" x2="51.91" y2="285.50" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="50.46" y1="269.73" x2="45.02" y2="272.27" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="44.95" y1="256.43" x2="39.31" y2="258.49" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="45.45" y1="241.41" x2="34.83" y2="244.26" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="37.51" y1="228.65" x2="31.60" y2="229.69" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="35.63" y1="214.38" x2="29.65" y2="214.90" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="45.00" y1="200.00" x2="29.00" y2="200.00" stroke="currentColor" stroke-opacity="0.95" stroke-width="1.6"/><line x1="35.63" y1="185.62" x2="29.65" y2="185.10" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="37.51" y1="171.35" x2="31.60" y2="170.31" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="45.45" y1="158.59" x2="34.83" y2="155.74" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="44.95" y1="143.57" x2="39.31" y2="141.51" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="50.46" y1="130.27" x2="45.02" y2="127.73" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="61.44" y1="120.00" x2="51.91" y2="114.50" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="64.84" y1="105.36" x2="59.93" y2="101.92" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="73.60" y1="93.94" x2="69.01" y2="90.08" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="90.40" y1="90.40" x2="79.08" y2="79.08" stroke="currentColor" stroke-opacity="0.95" stroke-width="1.6"/><line x1="93.94" y1="73.60" x2="90.08" y2="69.01" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="105.36" y1="64.84" x2="101.92" y2="59.93" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="120.00" y1="61.44" x2="114.50" y2="51.91" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="130.27" y1="50.46" x2="127.73" y2="45.02" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="143.57" y1="44.95" x2="141.51" y2="39.31" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="158.59" y1="45.45" x2="155.74" y2="34.83" stroke="currentColor" stroke-opacity="0.48" stroke-width="1"/><line x1="171.35" y1="37.51" x2="170.31" y2="31.60" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/><line x1="185.62" y1="35.63" x2="185.10" y2="29.65" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>          <circle cx="200" cy="200" r="146" fill="none" stroke="currentColor" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="4 6"/>        </g>
+        <line x1="200" y1="6" x2="200" y2="34" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.2"/>
+        <line x1="200" y1="366" x2="200" y2="394" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.2"/>
+        <line x1="6" y1="200" x2="34" y2="200" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.2"/>
+        <line x1="366" y1="200" x2="394" y2="200" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.2"/>
+        <g class="reticle-inner-spin">          <circle cx="200" cy="200" r="126" fill="none" stroke="currentColor" stroke-opacity="0.65" stroke-width="1.25"/><rect x="188" y="68" width="24" height="44" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.78" stroke-width="1.35" transform="rotate(0 200 200)"/><rect x="188" y="68" width="24" height="44" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.78" stroke-width="1.35" transform="rotate(45 200 200)"/><rect x="188" y="68" width="24" height="44" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.78" stroke-width="1.35" transform="rotate(90 200 200)"/><rect x="188" y="68" width="24" height="44" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.78" stroke-width="1.35" transform="rotate(135 200 200)"/><rect x="188" y="68" width="24" height="44" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.78" stroke-width="1.35" transform="rotate(180 200 200)"/><rect x="188" y="68" width="24" height="44" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.78" stroke-width="1.35" transform="rotate(225 200 200)"/><rect x="188" y="68" width="24" height="44" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.78" stroke-width="1.35" transform="rotate(270 200 200)"/><rect x="188" y="68" width="24" height="44" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.78" stroke-width="1.35" transform="rotate(315 200 200)"/>          <circle cx="200" cy="200" r="96" fill="none" stroke="currentColor" stroke-opacity="0.58" stroke-width="1.15"/><circle cx="200.00" cy="132.00" r="8.2" fill="none" stroke="currentColor" stroke-opacity="0.88" stroke-width="1.35"/><circle cx="248.08" cy="151.92" r="8.2" fill="none" stroke="currentColor" stroke-opacity="0.88" stroke-width="1.35"/><circle cx="268.00" cy="200.00" r="8.2" fill="none" stroke="currentColor" stroke-opacity="0.88" stroke-width="1.35"/><circle cx="248.08" cy="248.08" r="8.2" fill="none" stroke="currentColor" stroke-opacity="0.88" stroke-width="1.35"/><circle cx="200.00" cy="268.00" r="8.2" fill="none" stroke="currentColor" stroke-opacity="0.88" stroke-width="1.35"/><circle cx="151.92" cy="248.08" r="8.2" fill="none" stroke="currentColor" stroke-opacity="0.88" stroke-width="1.35"/><circle cx="132.00" cy="200.00" r="8.2" fill="none" stroke="currentColor" stroke-opacity="0.88" stroke-width="1.35"/><circle cx="151.92" cy="151.92" r="8.2" fill="none" stroke="currentColor" stroke-opacity="0.88" stroke-width="1.35"/>        </g>
+        <circle cx="200" cy="200" r="44" fill="none" stroke="currentColor" stroke-opacity="0.90" stroke-width="1.6"/>
+        <circle cx="200" cy="200" r="36" fill="none" stroke="currentColor" stroke-opacity="0.42" stroke-width="1"/>
+        <circle class="reticle-progress" id="reticle-progress" cx="200" cy="200" r="184" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="1156.11" stroke-dashoffset="1156.11"/>
+      </svg>
+    </div>
+    <div>
+      <div class="intro-prompt" id="intro-prompt">HOLD ANYWHERE</div>
+      <div class="intro-subprompt" id="intro-subprompt">000°</div>
+    </div>
+  </div>
+  <button type="button" class="intro-skip" id="btn-skip-intro">SKIP INTRO</button>
+</div>
+
+<!-- 顶部极简栏（左上无框微字 + 右上严格 3 枚等大暗底白圆开关） -->
+<header class="hud-topbar">
+  <a href="#contact" class="hud-left" aria-label="Availability">
+    <span class="mono-badge" id="hud-monogram">LX</span>
+    <span class="avail-inline">
+      <span class="avail-dot" aria-hidden="true"></span>
+      <span id="hud-avail-short">AVAILABLE</span>
+      <span class="avail-role-suffix" id="hud-avail-suffix">— FREELANCE CREATIVE DEVELOPER</span>
+    </span>
+  </a>
+  <div class="hud-controls">
+    <button type="button" class="pill-toggle" id="btn-lang-toggle" data-pos="left" aria-label="Switch language">
+      <span class="pill-knob" id="lang-knob">EN</span>
+    </button>
+    <button type="button" class="pill-toggle" id="btn-sound-toggle" data-pos="left" aria-pressed="true" aria-label="Toggle sound">
+      <span class="pill-knob">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+      </span>
+    </button>
+    <button type="button" class="pill-toggle" id="btn-theme-toggle" data-pos="left" aria-pressed="false" aria-label="Switch theme">
+      <span class="pill-knob">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </span>
+    </button>
+  </div>
+</header>
+
+<!-- 右侧垂直章节标尺 -->
+<nav class="chapter-rail" id="chapter-rail" aria-label="Section Chapters"></nav>
+
+<main class="site-shell">
+  <!-- 00 · HERO（1:1 电影感非对称构图：左发光几何标题 + 右 3D 粒子点云雕像） -->
+  <section class="hero" id="start" data-chapter="start">
+    <div class="hero-stage">
+      <div class="hero-copy">
+        <div class="hero-eyebrow" id="hero-eyebrow"></div>
+        <h1 class="hero-h1">
+          <span class="hero-h1-line" id="hero-name-1"></span>
+          <span class="hero-h1-line" id="hero-name-2"></span>
+        </h1>
+        <p class="hero-tagline">
+          <span class="hero-tagline-line1" id="hero-tagline"></span>
+          <span class="hero-tagline-accent" id="hero-tagline-accent"></span>
+        </p>
+      </div>
+      <div class="hero-bust-col">
+        <div class="hero-bust-wrap">
+          <canvas id="hero-bust-canvas"></canvas>
+        </div>
+        <button type="button" class="human-specs-btn" id="btn-human-specs">HUMAN SPECS</button>
+      </div>
+    </div>
+    <div class="hero-foot">
+      <span id="hero-location"></span>
+      <a href="#work" class="scroll-cue" id="hero-scroll-cue"></a>
+    </div>
+  </section>
+
+  <div class="section-rule"></div>
+
+  <!-- 01 · WORK -->
+  <section class="section-wrap" id="work" data-chapter="work">
+    <div class="section-head-row">
+      <div class="section-head">
+        <div class="section-eyebrow"><span class="ey-num">01</span><span class="ey-line"></span><span id="work-eyebrow-label"></span></div>
+        <h2 class="section-title" id="work-heading"></h2>
+        <p class="section-sub" id="work-subtitle"></p>
+      </div>
+      <button type="button" class="hud-btn" id="work-btn-replay"></button>
+    </div>
+    <div class="work-toolbar">
+      <div class="filter-pills" id="filter-pills"></div>
+      <div class="work-counter" id="work-counter"></div>
+    </div>
+    <div class="missions-grid" id="missions-grid"></div>
+  </section>
+
+  <div class="section-rule"></div>
+
+  <!-- 02 · EXPERIENCE -->
+  <section class="section-wrap" id="experience" data-chapter="experience">
+    <div class="section-head" style="margin-bottom:clamp(32px,4vw,48px);">
+      <div class="section-eyebrow"><span class="ey-num">02</span><span class="ey-line"></span><span id="exp-eyebrow-label"></span></div>
+      <h2 class="section-title" id="exp-heading"></h2>
+      <p class="section-sub" id="exp-subtitle"></p>
+    </div>
+    <div class="timeline" id="exp-timeline"></div>
+  </section>
+
+  <div class="section-rule"></div>
+
+  <!-- 03 · STACK -->
+  <section class="section-wrap" id="stack" data-chapter="stack">
+    <div class="section-head" style="margin-bottom:clamp(32px,4vw,48px);">
+      <div class="section-eyebrow"><span class="ey-num">03</span><span class="ey-line"></span><span id="stack-eyebrow-label"></span></div>
+      <h2 class="section-title" id="stack-heading"></h2>
+      <p class="section-sub" id="stack-subtitle"></p>
+    </div>
+    <div class="stack-grid" id="stack-grid"></div>
+  </section>
+
+  <div class="section-rule"></div>
+
+  <!-- 04 · METHOD -->
+  <section class="section-wrap" id="method" data-chapter="method">
+    <div class="section-head" style="margin-bottom:clamp(32px,4vw,48px);">
+      <div class="section-eyebrow"><span class="ey-num">04</span><span class="ey-line"></span><span id="method-eyebrow-label"></span></div>
+      <h2 class="section-title" id="method-heading"></h2>
+      <p class="section-sub" id="method-subtitle"></p>
+    </div>
+    <div class="method-grid" id="method-grid"></div>
+  </section>
+
+  <div class="section-rule"></div>
+
+  <!-- 05 · CONTACT -->
+  <section class="section-wrap" id="contact" data-chapter="contact">
+    <div class="contact-panel">
+      <div class="section-eyebrow"><span class="ey-num">05</span><span class="ey-line"></span><span id="contact-eyebrow-label"></span></div>
+      <h2 class="contact-heading" id="contact-heading"></h2>
+      <p class="contact-sub" id="contact-subheading"></p>
+      <div class="contact-row">
+        <div class="contact-email-box">
+          <span id="contact-email"></span>
+          <button type="button" class="mini-btn wire" id="btn-copy-email"></button>
+        </div>
+        <a class="hud-btn accent-wire" id="contact-mailto" href="#">SEND BRIEF →</a>
+      </div>
+      <div class="contact-meta">
+        <span id="contact-location"></span>
+        <div class="social-links" id="contact-socials"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <span id="footer-copyright"></span>
+  <button type="button" class="mini-btn" id="footer-btn-replay"></button>
+</footer>
+
+<!-- 人物规格弹窗（点击点云下方 • HUMAN SPECS 开启） -->
+<div class="hud-modal" id="specs-modal" role="dialog" aria-modal="true" aria-label="Human Specs">
+  <div class="specs-dialog">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <span class="section-eyebrow" style="margin:0;"><span class="ey-num">00</span><span class="ey-line"></span><span>HUMAN SPECS</span></span>
+      <button type="button" class="mini-btn" id="btn-close-specs">ESC</button>
+    </div>
+    <div class="specs-grid" id="specs-modal-grid"></div>
+  </div>
+</div>
+
+<!-- 工程档案弹窗 -->
+<div class="hud-modal" id="dossier-modal" role="dialog" aria-modal="true" aria-label="Mission Dossier">
+  <div class="dossier-dialog">
+    <div class="dossier-hero">
+      <img id="dossier-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="">
+      <button type="button" class="dossier-close" id="btn-close-dossier">CLOSE [ESC]</button>
+    </div>
+    <div class="dossier-content">
+      <div class="dossier-meta"><span id="dossier-code"></span><span id="dossier-status"></span></div>
+      <h3 class="dossier-title" id="dossier-title"></h3>
+      <p class="section-sub" id="dossier-summary"></p>
+      <div class="dossier-grid">
+        <div class="dossier-box"><h4>PROBLEM</h4><p id="dossier-problem"></p></div>
+        <div class="dossier-box"><h4>SOLUTION</h4><p id="dossier-solution"></p></div>
+      </div>
+      <div class="dossier-box" id="dossier-outcome-wrap"><h4>OUTCOME</h4><p id="dossier-outcome"></p></div>
+      <div class="stack-chips" id="dossier-stack"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;" id="dossier-links"></div>
+    </div>
+  </div>
+</div>
+
+<div class="hud-toast" id="hud-toast" role="status" aria-live="polite"></div>
+<div class="hud-cursor" id="hud-cursor" aria-hidden="true"><span class="hud-cursor-dot"></span><span class="hud-cursor-deg" id="hud-cursor-deg">000°</span></div>
+
+<script>
+/* ================= 个人数据区（SITE_DATA） ================= */
+window.__SITE_DATA = {"siteTitle":"Lin Xu Precision — 暗黑机械仪表 · 创意技术工程师个人站","monogram":"LX","name":"Lin Xu Precision.","nameLine1":"Lin Xu","nameLine2":"Precision.","availability":"AVAILABLE — FREELANCE CREATIVE DEVELOPER","eyebrow":"CREATIVE CODING · FULL-STACK · AI IN PRODUCTS","tagline":"用航天级工程精度，","taglineAccent":"雕刻令人过目不忘的交互。","specsLabel":"HUMAN SPECS","locationLine":"SHANGHAI · REMOTE WORLDWIDE","scrollHint":"SCROLL ↓","theme":"obsidian-ember","introPrompt":"HOLD ANYWHERE","skipLabel":"SKIP INTRO","replayLabel":"REPLAY INTRO","workSectionLabel":"WORK · 工程档案","workHeading":"十二年项目档案馆。","workSubtitle":"四大工程象限同台校准。点击卡片翻转查看问题、架构与技术方案，或开启完整档案。","expSectionLabel":"EXPERIENCE · 飞行日志","expHeading":"工程直觉从何而来。","expSubtitle":"横跨嵌入式图形、创意前端、AI 产品工程与独立工作室的完整履历轨迹。","stackSectionLabel":"STACK · 仪器清单","stackHeading":"核心技术栈与工具矩阵。","stackSubtitle":"从像素着色器到高并发系统，只保留经过真实交付验证的精密工具。","methodSectionLabel":"METHOD · 校准流程","methodHeading":"从概念到落地的四段校准。","methodSubtitle":"像调试一台精密飞行器一样推进每一个数字产品，不堆多余装饰，直击核心体验。","contactSectionLabel":"CONTACT · 联络台","copyright":"©2026 林序 LIN XU · PRECISION HUD ARCHIVE","chapters":[{"id":"start","num":"00","label":"START"},{"id":"work","num":"01","label":"WORK"},{"id":"experience","num":"02","label":"EXPERIENCE"},{"id":"stack","num":"03","label":"STACK"},{"id":"method","num":"04","label":"METHOD"},{"id":"contact","num":"05","label":"CONTACT"}],"humanSpecs":[{"label":"MODE","value":"远程 / 全球协作"},{"label":"EXPERIENCE","value":"10+ 年研发与设计"},{"label":"FOCUS","value":"动效 · AI · 工程美学"},{"label":"RESPONSE","value":"24H 内响应 Brief"}],"disciplines":["ALL","AI","CREATIVE","WEB","SYSTEMS"],"projects":[{"code":"001","years":"2025–26","title":"Aether HUD 实时遥测控制台","client":"AETHER AEROSPACE LAB","disciplines":["AI","CREATIVE","WEB"],"status":"DEPLOYED · 线上运行","summary":"面向无人机编队的低延迟浏览器端遥测仪表盘，集成 AI 异常轨迹预测与 60FPS 雷达视觉。","problem":"传统地面站界面冗杂拥挤，飞手在多机并发报警时无法在 2 秒内定位异常坐标与姿态漂移。","solution":"重构暗黑高对比度准星视觉层级，将传感器流式数据聚合为单屏径向刻度盘与高亮告警轨迹，搭配键盘快捷锁定。","outcome":"决策识别耗时缩短 58%，单浏览器实例稳定渲染 24 架目标实时回传。","stack":["Canvas 2D","WebSockets","TypeScript","Web Audio","LLM Anomaly API"],"liveUrl":"","sourceUrl":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CiAgICAKICAgIDxkZWZzPgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ctMDAxIiBjeD0iNTIlIiBjeT0iNDglIiByPSI1NCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNGRjhBNEMiIHN0b3Atb3BhY2l0eT0iMC4zMiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjRkY4QTRDIiBzdG9wLW9wYWNpdHk9IjAuMDgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBCMEQiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhZGUtMDAxIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0MTQxOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MDkwQiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjZmFkZS0wMDEpIi8+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0idXJsKCNnbG93LTAwMSkiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC4xMSIgc3Ryb2tlLXdpZHRoPSIxIj4KICAgICAgPHBhdGggZD0iTTAgOTBoOTYwTTAgMTgwaDk2ME0wIDI3MGg5NjBNMCAzNjBoOTYwTTAgNDUwaDk2MCIvPgogICAgICA8cGF0aCBkPSJNMTIwIDB2NTQwTTI0MCAwdjU0ME0zNjAgMHY1NDBNNDgwIDB2NTQwTTYwMCAwdjU0ME03MjAgMHY1NDBNODQwIDB2NTQwIi8+CiAgICA8L2c+CiAgICAKICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDgwIDI2NSkiPgogICAgICAgIDxjaXJjbGUgcj0iMTc2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjI2IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMgNyIvPgogICAgICAgIDxjaXJjbGUgcj0iMTM2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjUyIiBzdHJva2Utd2lkdGg9IjEuNCIvPgogICAgICAgIDxjaXJjbGUgcj0iOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLW9wYWNpdHk9IjAuMzQiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtZGFzaGFycmF5PSIxMCA2Ii8+CiAgICAgICAgPGNpcmNsZSByPSI0NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC44OCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICAgICAgPHBhdGggZD0iTTAgMEwxMjggLTExOEExNzYgMTc2IDAgMCAxIDE3NiAwWiIgZmlsbD0iI0ZGOEE0QyIgZmlsbC1vcGFjaXR5PSIwLjE4Ii8+CiAgICAgICAgPHBhdGggZD0iTS0yMTAgMGg0MjBNMCAtMTk1djM5MCIgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC4yOCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgICAgPGNpcmNsZSBjeD0iODgiIGN5PSItNjQiIHI9IjUiIGZpbGw9IiNGRjhBNEMiLz4KICAgICAgICA8Y2lyY2xlIGN4PSI4OCIgY3k9Ii02NCIgcj0iMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLW9wYWNpdHk9IjAuNiIvPgogICAgICAgIDxjaXJjbGUgY3g9Ii02MiIgY3k9Ijc2IiByPSIzLjUiIGZpbGw9IiNGNkYyRUYiLz4KICAgICAgICA8bGluZSB4MT0iODgiIHkxPSItNjQiIHgyPSIxNzgiIHkyPSItMTEyIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgICAgIDx0ZXh0IHg9IjE4NCIgeT0iLTEwOCIgZmlsbD0iI0ZGOEE0QyIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgbGV0dGVyLXNwYWNpbmc9IjIiPkxPQ0sgMDQyLjjCsDwvdGV4dD4KICAgICAgPC9nPgogICAgCiAgICA8ZyBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjI0IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0ibm9uZSI+CiAgICAgIDxwYXRoIGQ9Ik0yOCA1MlYyOGgyNE05MzIgNTJWMjhoLTI0TTI4IDQ4OHYyNGgyNE05MzIgNDg4djI0aC0yNCIvPgogICAgPC9nPgogICAgPHRleHQgeD0iNDgiIHk9IjQ5MiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjYyIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBsZXR0ZXItc3BhY2luZz0iMyI+QUVUSEVSIEhVRCDCtyBPUkJJVEFMIFJBREFSPC90ZXh0PgogICAgPHRleHQgeD0iOTEyIiB5PSI0OTIiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiNGRjhBNEMiIGZpbGwtb3BhY2l0eT0iMC43OCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMyIgbGV0dGVyLXNwYWNpbmc9IjIiPlVOSVQgLy8gMDAxPC90ZXh0PgogIDwvc3ZnPg=="},{"code":"002","years":"2025","title":"Kronos Synth 浏览器合成器","client":"INDEPENDENT RELEASE","disciplines":["CREATIVE","SYSTEMS"],"status":"OPEN SOURCE · 开源","summary":"零依赖 Web Audio 模块化谐波合成引擎，将工业旋钮机械阻尼与实时频谱波形融为一体。","problem":"多数网页端音频实验只注重声效而忽略操作手感，缺乏实体硬件仪表般精准的参数反馈。","solution":"自研多声部振荡器调度与低通滤波器拓扑，结合 SVG 角度刻度与机械点击音效，实现毫秒级实时响应。","outcome":"上线首月获得 4,200+ 开发者收藏，被多所交互媒体课程选为示范案例。","stack":["Web Audio API","AudioWorklet","SVG Geometry","Vanilla JS"],"liveUrl":"","sourceUrl":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CiAgICAKICAgIDxkZWZzPgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ctMDAyIiBjeD0iNTIlIiBjeT0iNDglIiByPSI1NCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNGRjlBNUMiIHN0b3Atb3BhY2l0eT0iMC4zMiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjRkY5QTVDIiBzdG9wLW9wYWNpdHk9IjAuMDgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBCMEQiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhZGUtMDAyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0MTQxOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MDkwQiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjZmFkZS0wMDIpIi8+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0idXJsKCNnbG93LTAwMikiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRkY5QTVDIiBzdHJva2Utb3BhY2l0eT0iMC4xMSIgc3Ryb2tlLXdpZHRoPSIxIj4KICAgICAgPHBhdGggZD0iTTAgOTBoOTYwTTAgMTgwaDk2ME0wIDI3MGg5NjBNMCAzNjBoOTYwTTAgNDUwaDk2MCIvPgogICAgICA8cGF0aCBkPSJNMTIwIDB2NTQwTTI0MCAwdjU0ME0zNjAgMHY1NDBNNDgwIDB2NTQwTTYwMCAwdjU0ME03MjAgMHY1NDBNODQwIDB2NTQwIi8+CiAgICA8L2c+CiAgICAKICAgICAgPGNpcmNsZSBjeD0iNDgwIiBjeT0iMjY1IiByPSIxNTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGOUE1QyIgc3Ryb2tlLW9wYWNpdHk9IjAuMjQiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICAgIDxyZWN0IHg9IjE0MCIgeT0iMjM0IiB3aWR0aD0iOCIgaGVpZ2h0PSI2MiIgcng9IjIiIGZpbGw9IiNGRjlBNUMiIGZpbGwtb3BhY2l0eT0iMC44NiIvPjxyZWN0IHg9IjE1OSIgeT0iMjIzIiB3aWR0aD0iOCIgaGVpZ2h0PSI4NCIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjE3OCIgeT0iMjAxLjUiIHdpZHRoPSI4IiBoZWlnaHQ9IjEyNyIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjE5NyIgeT0iMTg4IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNTQiIHJ4PSIyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSIyMTYiIHk9IjE4NS41IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNTkiIHJ4PSIyIiBmaWxsPSIjRkY5QTVDIiBmaWxsLW9wYWNpdHk9IjAuODYiLz48cmVjdCB4PSIyMzUiIHk9IjE3OSIgd2lkdGg9IjgiIGhlaWdodD0iMTcyIiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMjU0IiB5PSIyMTEuNSIgd2lkdGg9IjgiIGhlaWdodD0iMTA3IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMjczIiB5PSIyMzYiIHdpZHRoPSI4IiBoZWlnaHQ9IjU4IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iMjkyIiB5PSIyMzUiIHdpZHRoPSI4IiBoZWlnaHQ9IjYwIiByeD0iMiIgZmlsbD0iI0ZGOUE1QyIgZmlsbC1vcGFjaXR5PSIwLjg2Ii8+PHJlY3QgeD0iMzExIiB5PSIyMTEiIHdpZHRoPSI4IiBoZWlnaHQ9IjEwOCIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjMzMCIgeT0iMTc4IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNzQiIHJ4PSIyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSIzNDkiIHk9IjE4NS41IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNTkiIHJ4PSIyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSIzNjgiIHk9IjE4OC41IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNTMiIHJ4PSIyIiBmaWxsPSIjRkY5QTVDIiBmaWxsLW9wYWNpdHk9IjAuODYiLz48cmVjdCB4PSIzODciIHk9IjIwMiIgd2lkdGg9IjgiIGhlaWdodD0iMTI2IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNDA2IiB5PSIyMjQiIHdpZHRoPSI4IiBoZWlnaHQ9IjgyIiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNDI1IiB5PSIyMzMiIHdpZHRoPSI4IiBoZWlnaHQ9IjY0IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNDQ0IiB5PSIyMjIiIHdpZHRoPSI4IiBoZWlnaHQ9Ijg2IiByeD0iMiIgZmlsbD0iI0ZGOUE1QyIgZmlsbC1vcGFjaXR5PSIwLjg2Ii8+PHJlY3QgeD0iNDYzIiB5PSIyMDAuNSIgd2lkdGg9IjgiIGhlaWdodD0iMTI5IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNDgyIiB5PSIxODcuNSIgd2lkdGg9IjgiIGhlaWdodD0iMTU1IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNTAxIiB5PSIxODUuNSIgd2lkdGg9IjgiIGhlaWdodD0iMTU5IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNTIwIiB5PSIxNzkuNSIgd2lkdGg9IjgiIGhlaWdodD0iMTcxIiByeD0iMiIgZmlsbD0iI0ZGOUE1QyIgZmlsbC1vcGFjaXR5PSIwLjg2Ii8+PHJlY3QgeD0iNTM5IiB5PSIyMTIuNSIgd2lkdGg9IjgiIGhlaWdodD0iMTA1IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNTU4IiB5PSIyMzciIHdpZHRoPSI4IiBoZWlnaHQ9IjU2IiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNTc3IiB5PSIyMzQiIHdpZHRoPSI4IiBoZWlnaHQ9IjYyIiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNTk2IiB5PSIyMTAiIHdpZHRoPSI4IiBoZWlnaHQ9IjExMCIgcng9IjIiIGZpbGw9IiNGRjlBNUMiIGZpbGwtb3BhY2l0eT0iMC44NiIvPjxyZWN0IHg9IjYxNSIgeT0iMTc3LjUiIHdpZHRoPSI4IiBoZWlnaHQ9IjE3NSIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjYzNCIgeT0iMTg1IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNjAiIHJ4PSIyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSI2NTMiIHk9IjE4OSIgd2lkdGg9IjgiIGhlaWdodD0iMTUyIiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+PHJlY3QgeD0iNjcyIiB5PSIyMDMiIHdpZHRoPSI4IiBoZWlnaHQ9IjEyNCIgcng9IjIiIGZpbGw9IiNGRjlBNUMiIGZpbGwtb3BhY2l0eT0iMC44NiIvPjxyZWN0IHg9IjY5MSIgeT0iMjI1IiB3aWR0aD0iOCIgaGVpZ2h0PSI4MCIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjcxMCIgeT0iMjMyIiB3aWR0aD0iOCIgaGVpZ2h0PSI2NiIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9IjcyOSIgeT0iMjIxIiB3aWR0aD0iOCIgaGVpZ2h0PSI4OCIgcng9IjIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC4yOCIvPjxyZWN0IHg9Ijc0OCIgeT0iMjAwIiB3aWR0aD0iOCIgaGVpZ2h0PSIxMzAiIHJ4PSIyIiBmaWxsPSIjRkY5QTVDIiBmaWxsLW9wYWNpdHk9IjAuODYiLz48cmVjdCB4PSI3NjciIHk9IjE4Ny41IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNTUiIHJ4PSIyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSI3ODYiIHk9IjE4NS41IiB3aWR0aD0iOCIgaGVpZ2h0PSIxNTkiIHJ4PSIyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuMjgiLz48cmVjdCB4PSI4MDUiIHk9IjE4MCIgd2lkdGg9IjgiIGhlaWdodD0iMTcwIiByeD0iMiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjI4Ii8+CiAgICAgIDxwYXRoIGQ9Ik0xMjAgMjY1UTI0MCAxNjUgMzYwIDI2NVQ2MDAgMjY1VDg0MCAyNjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGOUE1QyIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1vcGFjaXR5PSIwLjkiLz4KICAgICAgPHRleHQgeD0iMTQwIiB5PSIxMjgiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC41OCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgbGV0dGVyLXNwYWNpbmc9IjMiPjQ4LjAgS0haIMK3IEhBUk1PTklDIEVOR0lORTwvdGV4dD4KICAgIAogICAgPGcgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utb3BhY2l0eT0iMC4yNCIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9Im5vbmUiPgogICAgICA8cGF0aCBkPSJNMjggNTJWMjhoMjRNOTMyIDUyVjI4aC0yNE0yOCA0ODh2MjRoMjRNOTMyIDQ4OHYyNGgtMjQiLz4KICAgIDwvZz4KICAgIDx0ZXh0IHg9IjQ4IiB5PSI0OTIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC42MiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgbGV0dGVyLXNwYWNpbmc9IjMiPktST05PUyBTWU5USCDCtyA0OEtIWiBEU1A8L3RleHQ+CiAgICA8dGV4dCB4PSI5MTIiIHk9IjQ5MiIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iI0ZGOUE1QyIgZmlsbC1vcGFjaXR5PSIwLjc4IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBsZXR0ZXItc3BhY2luZz0iMiI+VU5JVCAvLyAwMDI8L3RleHQ+CiAgPC9zdmc+"},{"code":"003","years":"2024–25","title":"Sylva Lattice 生成式植物图谱","client":"BOTANICA DIGITAL ARCHIVE","disciplines":["AI","CREATIVE"],"status":"EXHIBITED · 展览作品","summary":"基于形式文法与提示词解析的植物形态生成引擎，可一键导出高精度 SVG 矢量解剖图版。","problem":"数字展览中传统静态插画难以随观众输入产生有机演化，实时渲染又容易失去印刷级细腻线条。","solution":"以自然语言驱动参数化分枝与对称叶序算法，在浏览器端直接编译为无限放大不失真的双色蓝图矢量稿。","outcome":"入选 2025 数字艺术双年展主视觉单元，累计生成 18,000+ 张专属图谱。","stack":["L-System Grammar","Structured AI","SVG Export","Canvas Pipeline"],"liveUrl":"","sourceUrl":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CiAgICAKICAgIDxkZWZzPgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ctMDAzIiBjeD0iNTIlIiBjeT0iNDglIiByPSI1NCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNGRjhBNEMiIHN0b3Atb3BhY2l0eT0iMC4zMiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjRkY4QTRDIiBzdG9wLW9wYWNpdHk9IjAuMDgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBCMEQiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhZGUtMDAzIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0MTQxOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MDkwQiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjZmFkZS0wMDMpIi8+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0idXJsKCNnbG93LTAwMykiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC4xMSIgc3Ryb2tlLXdpZHRoPSIxIj4KICAgICAgPHBhdGggZD0iTTAgOTBoOTYwTTAgMTgwaDk2ME0wIDI3MGg5NjBNMCAzNjBoOTYwTTAgNDUwaDk2MCIvPgogICAgICA8cGF0aCBkPSJNMTIwIDB2NTQwTTI0MCAwdjU0ME0zNjAgMHY1NDBNNDgwIDB2NTQwTTYwMCAwdjU0ME03MjAgMHY1NDBNODQwIDB2NTQwIi8+CiAgICA8L2c+CiAgICAKICAgICAgPGVsbGlwc2UgY3g9IjQ4MCIgY3k9IjE3NiIgcng9IjIyIiByeT0iODYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLW9wYWNpdHk9IjAuNzIiIHN0cm9rZS13aWR0aD0iMS4yIiB0cmFuc2Zvcm09InJvdGF0ZSgwIDQ4MCAyNjUpIi8+PGVsbGlwc2UgY3g9IjQ4MCIgY3k9IjE3NiIgcng9IjIyIiByeT0iODYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLW9wYWNpdHk9IjAuMjYiIHN0cm9rZS13aWR0aD0iMS4yIiB0cmFuc2Zvcm09InJvdGF0ZSgzMCA0ODAgMjY1KSIvPjxlbGxpcHNlIGN4PSI0ODAiIGN5PSIxNzYiIHJ4PSIyMiIgcnk9Ijg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjcyIiBzdHJva2Utd2lkdGg9IjEuMiIgdHJhbnNmb3JtPSJyb3RhdGUoNjAgNDgwIDI2NSkiLz48ZWxsaXBzZSBjeD0iNDgwIiBjeT0iMTc2IiByeD0iMjIiIHJ5PSI4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utb3BhY2l0eT0iMC4yNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIHRyYW5zZm9ybT0icm90YXRlKDkwIDQ4MCAyNjUpIi8+PGVsbGlwc2UgY3g9IjQ4MCIgY3k9IjE3NiIgcng9IjIyIiByeT0iODYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLW9wYWNpdHk9IjAuNzIiIHN0cm9rZS13aWR0aD0iMS4yIiB0cmFuc2Zvcm09InJvdGF0ZSgxMjAgNDgwIDI2NSkiLz48ZWxsaXBzZSBjeD0iNDgwIiBjeT0iMTc2IiByeD0iMjIiIHJ5PSI4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utb3BhY2l0eT0iMC4yNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIHRyYW5zZm9ybT0icm90YXRlKDE1MCA0ODAgMjY1KSIvPjxlbGxpcHNlIGN4PSI0ODAiIGN5PSIxNzYiIHJ4PSIyMiIgcnk9Ijg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjcyIiBzdHJva2Utd2lkdGg9IjEuMiIgdHJhbnNmb3JtPSJyb3RhdGUoMTgwIDQ4MCAyNjUpIi8+PGVsbGlwc2UgY3g9IjQ4MCIgY3k9IjE3NiIgcng9IjIyIiByeT0iODYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLW9wYWNpdHk9IjAuMjYiIHN0cm9rZS13aWR0aD0iMS4yIiB0cmFuc2Zvcm09InJvdGF0ZSgyMTAgNDgwIDI2NSkiLz48ZWxsaXBzZSBjeD0iNDgwIiBjeT0iMTc2IiByeD0iMjIiIHJ5PSI4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC43MiIgc3Ryb2tlLXdpZHRoPSIxLjIiIHRyYW5zZm9ybT0icm90YXRlKDI0MCA0ODAgMjY1KSIvPjxlbGxpcHNlIGN4PSI0ODAiIGN5PSIxNzYiIHJ4PSIyMiIgcnk9Ijg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjI2IiBzdHJva2Utd2lkdGg9IjEuMiIgdHJhbnNmb3JtPSJyb3RhdGUoMjcwIDQ4MCAyNjUpIi8+PGVsbGlwc2UgY3g9IjQ4MCIgY3k9IjE3NiIgcng9IjIyIiByeT0iODYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLW9wYWNpdHk9IjAuNzIiIHN0cm9rZS13aWR0aD0iMS4yIiB0cmFuc2Zvcm09InJvdGF0ZSgzMDAgNDgwIDI2NSkiLz48ZWxsaXBzZSBjeD0iNDgwIiBjeT0iMTc2IiByeD0iMjIiIHJ5PSI4NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utb3BhY2l0eT0iMC4yNiIgc3Ryb2tlLXdpZHRoPSIxLjIiIHRyYW5zZm9ybT0icm90YXRlKDMzMCA0ODAgMjY1KSIvPgogICAgICA8Y2lyY2xlIGN4PSI0ODAiIGN5PSIyNjUiIHI9IjExOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC40NSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSI1IDUiLz4KICAgICAgPGNpcmNsZSBjeD0iNDgwIiBjeT0iMjY1IiByPSIyNCIgZmlsbD0iI0ZGOEE0QyIgZmlsbC1vcGFjaXR5PSIwLjI0IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjQ4MCIgY3k9IjI2NSIgcj0iNiIgZmlsbD0iI0Y2RjJFRiIvPgogICAgCiAgICA8ZyBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjI0IiBzdHJva2Utd2lkdGg9IjEuMiIgZmlsbD0ibm9uZSI+CiAgICAgIDxwYXRoIGQ9Ik0yOCA1MlYyOGgyNE05MzIgNTJWMjhoLTI0TTI4IDQ4OHYyNGgyNE05MzIgNDg4djI0aC0yNCIvPgogICAgPC9nPgogICAgPHRleHQgeD0iNDgiIHk9IjQ5MiIgZmlsbD0iI0Y2RjJFRiIgZmlsbC1vcGFjaXR5PSIwLjYyIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBsZXR0ZXItc3BhY2luZz0iMyI+U1lMVkEgTEFUVElDRSDCtyBHRU5FUkFUSVZFPC90ZXh0PgogICAgPHRleHQgeD0iOTEyIiB5PSI0OTIiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiNGRjhBNEMiIGZpbGwtb3BhY2l0eT0iMC43OCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMyIgbGV0dGVyLXNwYWNpbmc9IjIiPlVOSVQgLy8gMDAzPC90ZXh0PgogIDwvc3ZnPg=="},{"code":"004","years":"2024","title":"Helios Core 硬件发布旗舰站","client":"HELIOS ROBOTICS","disciplines":["SYSTEMS","WEB"],"status":"SHIPPED · 已交付","summary":"为新一代固态热管理模块打造的互动式发布网站，采用等轴测剖面蓝图与滚动驱动参数拆解。","problem":"硬核工业参数枯燥晦涩，渠道客户与投资人在常规图文页里极难直观理解核心散热结构优势。","solution":"设计四段等轴测结构拆解视图与实时热流对比滑块，全站离线单文件打包保证展会大屏零延迟秒开。","outcome":"发布会后 72 小时内收集高意向 B2B 询盘 340+ 条，停留时长提升 2.4 倍。","stack":["Scroll Choreography","Vector Blueprints","Static Bundling","CSS Grid"],"liveUrl":"","sourceUrl":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CiAgICAKICAgIDxkZWZzPgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ctMDA0IiBjeD0iNTIlIiBjeT0iNDglIiByPSI1NCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMzOEJERjgiIHN0b3Atb3BhY2l0eT0iMC4zMiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMzhCREY4IiBzdG9wLW9wYWNpdHk9IjAuMDgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBCMEQiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhZGUtMDA0IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0MTQxOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MDkwQiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjZmFkZS0wMDQpIi8+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0idXJsKCNnbG93LTAwNCkiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjMzhCREY4IiBzdHJva2Utb3BhY2l0eT0iMC4xMSIgc3Ryb2tlLXdpZHRoPSIxIj4KICAgICAgPHBhdGggZD0iTTAgOTBoOTYwTTAgMTgwaDk2ME0wIDI3MGg5NjBNMCAzNjBoOTYwTTAgNDUwaDk2MCIvPgogICAgICA8cGF0aCBkPSJNMTIwIDB2NTQwTTI0MCAwdjU0ME0zNjAgMHY1NDBNNDgwIDB2NTQwTTYwMCAwdjU0ME03MjAgMHY1NDBNODQwIDB2NTQwIi8+CiAgICA8L2c+CiAgICAKICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDgwIDI2NSkiIGZpbGw9Im5vbmUiPgogICAgICAgIDxwb2x5Z29uIHBvaW50cz0iMCwtMTM4IDE2OCwtNTggMTY4LDcyIDAsMTUyIC0xNjgsNzIgLTE2OCwtNTgiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1vcGFjaXR5PSIwLjg2IiBmaWxsPSIjMzhCREY4IiBmaWxsLW9wYWNpdHk9IjAuMDYiLz4KICAgICAgICA8cG9seWdvbiBwb2ludHM9IjAsLTEzOCAxNjgsLTU4IDAsMjIgLTE2OCwtNTgiIHN0cm9rZT0iI0VFRjRGQSIgc3Ryb2tlLW9wYWNpdHk9IjAuNDIiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICAgICAgPGxpbmUgeDE9IjAiIHkxPSIyMiIgeDI9IjAiIHkyPSIxNTIiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLW9wYWNpdHk9IjAuNjUiIHN0cm9rZS13aWR0aD0iMS4yIi8+CiAgICAgICAgPHBvbHlnb24gcG9pbnRzPSIwLC04NCAxMDIsLTM2IDEwMiw0MiAwLDkwIC0xMDIsNDIgLTEwMiwtMzYiIHN0cm9rZT0iIzM4QkRGOCIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0IiBzdHJva2Utb3BhY2l0eT0iMC42MiIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICAgICAgICA8Y2lyY2xlIGN4PSIwIiBjeT0iLTYiIHI9IjI2IiBzdHJva2U9IiMzOEJERjgiIHN0cm9rZS13aWR0aD0iMiIvPgogICAgICAgIDxjaXJjbGUgY3g9IjAiIGN5PSItNiIgcj0iOCIgZmlsbD0iIzM4QkRGOCIvPgogICAgICAgIDxsaW5lIHgxPSIxNjgiIHkxPSItNTgiIHgyPSIyMzUiIHkyPSItOTIiIHN0cm9rZT0iI0VFRjRGQSIgc3Ryb2tlLW9wYWNpdHk9IjAuNDUiLz4KICAgICAgICA8dGV4dCB4PSIyNDIiIHk9Ii04OCIgZmlsbD0iI0VFRjRGQSIgZmlsbC1vcGFjaXR5PSIwLjcyIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBsZXR0ZXItc3BhY2luZz0iMiI+Q09SRSAxMi40TU08L3RleHQ+CiAgICAgIDwvZz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRUVGNEZBIiBzdHJva2Utb3BhY2l0eT0iMC4yNCIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9Im5vbmUiPgogICAgICA8cGF0aCBkPSJNMjggNTJWMjhoMjRNOTMyIDUyVjI4aC0yNE0yOCA0ODh2MjRoMjRNOTMyIDQ4OHYyNGgtMjQiLz4KICAgIDwvZz4KICAgIDx0ZXh0IHg9IjQ4IiB5PSI0OTIiIGZpbGw9IiNFRUY0RkEiIGZpbGwtb3BhY2l0eT0iMC42MiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgbGV0dGVyLXNwYWNpbmc9IjMiPkhFTElPUyBDT1JFIMK3IElTT01FVFJJQyBTUEVDPC90ZXh0PgogICAgPHRleHQgeD0iOTEyIiB5PSI0OTIiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiMzOEJERjgiIGZpbGwtb3BhY2l0eT0iMC43OCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMyIgbGV0dGVyLXNwYWNpbmc9IjIiPlVOSVQgLy8gMDA0PC90ZXh0PgogIDwvc3ZnPg=="},{"code":"005","years":"2023–24","title":"Vortex OS 智能工作流编排器","client":"VORTEX STUDIO","disciplines":["AI","SYSTEMS"],"status":"PRODUCTION · 生产环境","summary":"面向创意团队的节点式多模态 AI 编排画布，打通文稿、视觉生成与质量自检流水线。","problem":"团队在多个独立工具间反复复制粘贴提示词，版本难以溯源且批量交付一致性极低。","solution":"设计确定性有向无环图调度内核，每个节点自带输入校验与结果快照，支持一键回滚与模板复用。","outcome":"单次内容企划制作周期从 3 天压缩至 4 小时，团队交付返工率下降 71%。","stack":["DAG Engine","Node.js","Multi-Agent Routing","State Snapshots"],"liveUrl":"","sourceUrl":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CiAgICAKICAgIDxkZWZzPgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ctMDA1IiBjeD0iNTIlIiBjeT0iNDglIiByPSI1NCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNGRjhBNEMiIHN0b3Atb3BhY2l0eT0iMC4zMiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjRkY4QTRDIiBzdG9wLW9wYWNpdHk9IjAuMDgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBCMEQiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhZGUtMDA1IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0MTQxOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MDkwQiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjZmFkZS0wMDUpIi8+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0idXJsKCNnbG93LTAwNSkiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC4xMSIgc3Ryb2tlLXdpZHRoPSIxIj4KICAgICAgPHBhdGggZD0iTTAgOTBoOTYwTTAgMTgwaDk2ME0wIDI3MGg5NjBNMCAzNjBoOTYwTTAgNDUwaDk2MCIvPgogICAgICA8cGF0aCBkPSJNMTIwIDB2NTQwTTI0MCAwdjU0ME0zNjAgMHY1NDBNNDgwIDB2NTQwTTYwMCAwdjU0ME03MjAgMHY1NDBNODQwIDB2NTQwIi8+CiAgICA8L2c+CiAgICA8bGluZSB4MT0iMjEwIiB5MT0iMTgwIiB4Mj0iNDEwIiB5Mj0iMTQ1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMTgwIiB4Mj0iNDEwIiB5Mj0iMjI1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMTgwIiB4Mj0iNDEwIiB5Mj0iMzA1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMTgwIiB4Mj0iNDEwIiB5Mj0iMzg1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMjY1IiB4Mj0iNDEwIiB5Mj0iMTQ1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMjY1IiB4Mj0iNDEwIiB5Mj0iMjI1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMjY1IiB4Mj0iNDEwIiB5Mj0iMzA1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMjY1IiB4Mj0iNDEwIiB5Mj0iMzg1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMzUwIiB4Mj0iNDEwIiB5Mj0iMTQ1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMzUwIiB4Mj0iNDEwIiB5Mj0iMjI1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMzUwIiB4Mj0iNDEwIiB5Mj0iMzA1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iMjEwIiB5MT0iMzUwIiB4Mj0iNDEwIiB5Mj0iMzg1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMTQ1IiB4Mj0iNjEwIiB5Mj0iMTg1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMTQ1IiB4Mj0iNjEwIiB5Mj0iMjY1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMTQ1IiB4Mj0iNjEwIiB5Mj0iMzQ1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMjI1IiB4Mj0iNjEwIiB5Mj0iMTg1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMjI1IiB4Mj0iNjEwIiB5Mj0iMjY1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMjI1IiB4Mj0iNjEwIiB5Mj0iMzQ1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMzA1IiB4Mj0iNjEwIiB5Mj0iMTg1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMzA1IiB4Mj0iNjEwIiB5Mj0iMjY1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMzA1IiB4Mj0iNjEwIiB5Mj0iMzQ1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMzg1IiB4Mj0iNjEwIiB5Mj0iMTg1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMzg1IiB4Mj0iNjEwIiB5Mj0iMjY1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNDEwIiB5MT0iMzg1IiB4Mj0iNjEwIiB5Mj0iMzQ1IiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS1vcGFjaXR5PSIwLjIwIiBzdHJva2Utd2lkdGg9IjEiLz48bGluZSB4MT0iNjEwIiB5MT0iMTg1IiB4Mj0iNzgwIiB5Mj0iMjY1IiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS1vcGFjaXR5PSIwLjU4IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxsaW5lIHgxPSI2MTAiIHkxPSIyNjUiIHgyPSI3ODAiIHkyPSIyNjUiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLW9wYWNpdHk9IjAuNTgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9IjYxMCIgeTE9IjM0NSIgeDI9Ijc4MCIgeTI9IjI2NSIgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utb3BhY2l0eT0iMC41OCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48Y2lyY2xlIGN4PSIyMTAiIGN5PSIxODAiIHI9IjkiIGZpbGw9IiMwRDBEMTEiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSIyMTAiIGN5PSIxODAiIHI9IjIuNSIgZmlsbD0iI0ZGOEE0QyIvPjxjaXJjbGUgY3g9IjIxMCIgY3k9IjI2NSIgcj0iOSIgZmlsbD0iIzBEMEQxMSIgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjIxMCIgY3k9IjI2NSIgcj0iMi41IiBmaWxsPSIjRkY4QTRDIi8+PGNpcmNsZSBjeD0iMjEwIiBjeT0iMzUwIiByPSI5IiBmaWxsPSIjMEQwRDExIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSBjeD0iMjEwIiBjeT0iMzUwIiByPSIyLjUiIGZpbGw9IiNGRjhBNEMiLz48Y2lyY2xlIGN4PSI0MTAiIGN5PSIxNDUiIHI9IjkiIGZpbGw9IiMwRDBEMTEiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI0MTAiIGN5PSIxNDUiIHI9IjIuNSIgZmlsbD0iI0ZGOEE0QyIvPjxjaXJjbGUgY3g9IjQxMCIgY3k9IjIyNSIgcj0iOSIgZmlsbD0iIzBEMEQxMSIgc3Ryb2tlPSIjRkY4QTRDIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjQxMCIgY3k9IjIyNSIgcj0iMi41IiBmaWxsPSIjRkY4QTRDIi8+PGNpcmNsZSBjeD0iNDEwIiBjeT0iMzA1IiByPSI5IiBmaWxsPSIjMEQwRDExIiBzdHJva2U9IiNGNkYyRUYiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSBjeD0iNDEwIiBjeT0iMzA1IiByPSIyLjUiIGZpbGw9IiNGRjhBNEMiLz48Y2lyY2xlIGN4PSI0MTAiIGN5PSIzODUiIHI9IjkiIGZpbGw9IiMwRDBEMTEiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI0MTAiIGN5PSIzODUiIHI9IjIuNSIgZmlsbD0iI0ZGOEE0QyIvPjxjaXJjbGUgY3g9IjYxMCIgY3k9IjE4NSIgcj0iOSIgZmlsbD0iIzBEMEQxMSIgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9IjYxMCIgY3k9IjE4NSIgcj0iMi41IiBmaWxsPSIjRkY4QTRDIi8+PGNpcmNsZSBjeD0iNjEwIiBjeT0iMjY1IiByPSI5IiBmaWxsPSIjMEQwRDExIiBzdHJva2U9IiNGRjhBNEMiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSBjeD0iNjEwIiBjeT0iMjY1IiByPSIyLjUiIGZpbGw9IiNGRjhBNEMiLz48Y2lyY2xlIGN4PSI2MTAiIGN5PSIzNDUiIHI9IjkiIGZpbGw9IiMwRDBEMTEiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48Y2lyY2xlIGN4PSI2MTAiIGN5PSIzNDUiIHI9IjIuNSIgZmlsbD0iI0ZGOEE0QyIvPjxjaXJjbGUgY3g9Ijc4MCIgY3k9IjI2NSIgcj0iMTgiIGZpbGw9IiMwRDBEMTEiIHN0cm9rZT0iI0ZGOEE0QyIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48Y2lyY2xlIGN4PSI3ODAiIGN5PSIyNjUiIHI9IjUiIGZpbGw9IiNGRjhBNEMiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utb3BhY2l0eT0iMC4yNCIgc3Ryb2tlLXdpZHRoPSIxLjIiIGZpbGw9Im5vbmUiPgogICAgICA8cGF0aCBkPSJNMjggNTJWMjhoMjRNOTMyIDUyVjI4aC0yNE0yOCA0ODh2MjRoMjRNOTMyIDQ4OHYyNGgtMjQiLz4KICAgIDwvZz4KICAgIDx0ZXh0IHg9IjQ4IiB5PSI0OTIiIGZpbGw9IiNGNkYyRUYiIGZpbGwtb3BhY2l0eT0iMC42MiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgbGV0dGVyLXNwYWNpbmc9IjMiPlZPUlRFWCBPUyDCtyBORVVSQUwgR1JBUEg8L3RleHQ+CiAgICA8dGV4dCB4PSI5MTIiIHk9IjQ5MiIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iI0ZGOEE0QyIgZmlsbC1vcGFjaXR5PSIwLjc4IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBsZXR0ZXItc3BhY2luZz0iMiI+VU5JVCAvLyAwMDU8L3RleHQ+CiAgPC9zdmc+"},{"code":"006","years":"2023","title":"Solstice Editorial 建筑杂志官网","client":"SOLSTICE PRESS","disciplines":["WEB","CREATIVE"],"status":"AWARDED · 精选收录","summary":"致敬瑞士网格与工业制图美学的独立建筑年刊数字版，兼顾阅读呼吸感与电影级转场节奏。","problem":"移动端阅读体验与桌面大屏杂志排版长期割裂，大量高清图集导致首屏加载迟缓。","solution":"建立基于比例尺的流体字号系统与渐进式画幅骨架，同时引入极简明暗双模式满足夜间沉浸阅读。","outcome":"年刊数字版订阅转化率提升 49%，全站性能评分稳定保持 98+。","stack":["Fluid Typography","Progressive Media","Theme Tokens","A11y"],"liveUrl":"","sourceUrl":"","image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTQwIiB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCI+CiAgICAKICAgIDxkZWZzPgogICAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ctMDA2IiBjeD0iNTIlIiBjeT0iNDglIiByPSI1NCUiPgogICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNEOTUzMUUiIHN0b3Atb3BhY2l0eT0iMC4zMiIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjRDk1MzFFIiBzdG9wLW9wYWNpdHk9IjAuMDgiLz4KICAgICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBCMEQiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZhZGUtMDA2IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0MTQxOCIvPgogICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA5MDkwQiIvPgogICAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPC9kZWZzPgogICAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSI1NDAiIGZpbGw9InVybCgjZmFkZS0wMDYpIi8+CiAgICA8cmVjdCB3aWR0aD0iOTYwIiBoZWlnaHQ9IjU0MCIgZmlsbD0idXJsKCNnbG93LTAwNikiLz4KICAgIAogICAgPGcgc3Ryb2tlPSIjRDk1MzFFIiBzdHJva2Utb3BhY2l0eT0iMC4xMSIgc3Ryb2tlLXdpZHRoPSIxIj4KICAgICAgPHBhdGggZD0iTTAgOTBoOTYwTTAgMTgwaDk2ME0wIDI3MGg5NjBNMCAzNjBoOTYwTTAgNDUwaDk2MCIvPgogICAgICA8cGF0aCBkPSJNMTIwIDB2NTQwTTI0MCAwdjU0ME0zNjAgMHY1NDBNNDgwIDB2NTQwTTYwMCAwdjU0ME03MjAgMHY1NDBNODQwIDB2NTQwIi8+CiAgICA8L2c+CiAgICAKICAgICAgPGcgZmlsbD0ibm9uZSI+CiAgICAgICAgPHBhdGggZD0iTTEyMCA0MjBMMzYwIDExMGgyNDBMODQwIDQyMHoiIHN0cm9rZT0iI0Q5NTMxRSIgc3Ryb2tlLW9wYWNpdHk9IjAuNTIiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgICAgICAgPHBhdGggZD0iTTE5NiAzNDBoNTY4TTI2OCAyNTBoNDI0TTMzNCAxNjZoMjkyIiBzdHJva2U9IiNEOTUzMUUiIHN0cm9rZS1vcGFjaXR5PSIwLjM0IiBzdHJva2Utd2lkdGg9IjEiLz4KICAgICAgICA8cGF0aCBkPSJNNDgwIDExMHYzMTBNMzk2IDExMEwyODAgNDIwTTU2NCAxMTBMNjgwIDQyMCIgc3Ryb2tlPSIjRjZGMkVGIiBzdHJva2Utb3BhY2l0eT0iMC4yNCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICAgICAgPHJlY3QgeD0iMzMwIiB5PSIxOTYiIHdpZHRoPSIzMDAiIGhlaWdodD0iMTI4IiByeD0iOCIgZmlsbD0iIzEwMTAxNSIgc3Ryb2tlPSIjRDk1MzFFIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogICAgICAgIDxsaW5lIHgxPSIzNTgiIHkxPSIyMzQiIHgyPSI1NDAiIHkyPSIyMzQiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2Utb3BhY2l0eT0iMC44MiIvPgogICAgICAgIDxsaW5lIHgxPSIzNTgiIHkxPSIyNjIiIHgyPSI1OTQiIHkyPSIyNjIiIHN0cm9rZT0iI0Q5NTMxRSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2Utb3BhY2l0eT0iMC43MiIvPgogICAgICAgIDxsaW5lIHgxPSIzNTgiIHkxPSIyODYiIHgyPSI0ODYiIHkyPSIyODYiIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2Utb3BhY2l0eT0iMC4zOCIvPgogICAgICA8L2c+CiAgICAKICAgIDxnIHN0cm9rZT0iI0Y2RjJFRiIgc3Ryb2tlLW9wYWNpdHk9IjAuMjQiIHN0cm9rZS13aWR0aD0iMS4yIiBmaWxsPSJub25lIj4KICAgICAgPHBhdGggZD0iTTI4IDUyVjI4aDI0TTkzMiA1MlYyOGgtMjRNMjggNDg4djI0aDI0TTkzMiA0ODh2MjRoLTI0Ii8+CiAgICA8L2c+CiAgICA8dGV4dCB4PSI0OCIgeT0iNDkyIiBmaWxsPSIjRjZGMkVGIiBmaWxsLW9wYWNpdHk9IjAuNjIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGxldHRlci1zcGFjaW5nPSIzIj5TT0xTVElDRSDCtyBLSU5FVElDIEdSSUQ8L3RleHQ+CiAgICA8dGV4dCB4PSI5MTIiIHk9IjQ5MiIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iI0Q5NTMxRSIgZmlsbC1vcGFjaXR5PSIwLjc4IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBsZXR0ZXItc3BhY2luZz0iMiI+VU5JVCAvLyAwMDY8L3RleHQ+CiAgPC9zdmc+"}],"experiences":[{"period":"2023 — PRESENT","role":"独立创意技术总监 / 合伙人","org":"PRECISION LAB · 上海 / 远程","detail":"主导高审美交互官网、AI 原生创意工具与发布会视觉系统全案交付，服务科技硬件、设计机构与独立创始人。"},{"period":"2020 — 2023","role":"首席前端架构师 \u0026 动效负责人","org":"NOVA INTERACTIVE STUDIO","detail":"搭建公司级设计系统与 60FPS 动效渲染内核，带领 8 人跨学科团队完成 20+ 个海内外旗舰品牌项目。"},{"period":"2017 — 2020","role":"高级全栈与图形工程师","org":"ORBITAL DATA SYSTEMS","detail":"负责实时数据可视化控制台与 Canvas/SVG 高密度图表引擎研发，将百万级点云交互帧率稳定至 55FPS+。"},{"period":"2015 — 2017","role":"嵌入式界面研发工程师","org":"HELIOS INSTRUMENTS","detail":"参与便携式测绘仪与工业控制台 HMI 人机交互界面开发，奠定对精密刻度、触控反馈与低延迟的长期执念。"}],"stackGroups":[{"code":"S-01","group":"视觉与动效引擎","items":["Canvas 2D","SVG Geometry","CSS 3D Transforms","Web Audio Synth","Particle Systems","Fluid Type"]},{"code":"S-02","group":"前端与架构工程","items":["TypeScript","Vanilla JS","Single-File Bundling","Zero-CDN Offline","IntersectionObserver","A11y"]},{"code":"S-03","group":"AI 与自动化系统","items":["Structured Outputs","DAG Workflows","Prompt Engineering","Node.js","Edge Functions","Telemetry"]},{"code":"S-04","group":"设计系统与工艺","items":["Design Tokens","Multi-Theme CSS","HUD Grids","Micro-Interactions","Motion Curves","QA Probing"]}],"methods":[{"num":"01","code":"SCOUT","title":"信号侦察与拆解","desc":"剥离无效修饰，梳理品牌真正的核心记忆点、受众路径与工程约束，建立清晰的视觉基准与叙事锚点。"},{"num":"02","code":"PROTOTYPE","title":"交互原型点火","desc":"在 48 小时内跑通可真实上手的核心手感原型（开场节奏、转场阻尼、主视觉光影），用真实体感替代空谈。"},{"num":"03","code":"ENGINEER","title":"精密工程实现","desc":"坚持单文件零冗余架构、桌面与移动端双端响应式适配与 100% 可编辑数据模型，确保高速稳定加载。"},{"num":"04","code":"IGNITE","title":"压力测试与发布","desc":"执行零报错、零溢出、多主题对比度与弱网离线校验，交付开箱即用且易于长期迭代的成品网页。"}],"contact":{"heading":"准备好点火下一个项目了吗？","subheading":"无论是品牌旗舰官网、互动作品集、AI 产品原型还是发布会演示系统，欢迎发一封简短 Brief 聊聊。","email":"hello@linxu-precision.cn","copyLabel":"复制邮箱","copiedLabel":"邮箱已复制到剪贴板","location":"SHANGHAI · CHINA","coordinates":"31.2304°N, 121.4737°E","socials":[{"label":"GitHub","value":"@linxu-lab","url":""},{"label":"小红书","value":"@林序Precision","url":""},{"label":"微信","value":"linxu_hud_2026","url":""}]}};
+window.__THEMES = {"obsidian-ember":{"id":"obsidian-ember","label":"黑曜石暖橙","bg":"#0B0B0D","bgAlt":"#111014","surface":"#121216","surfaceGlass":"rgba(18, 17, 21, 0.72)","surfaceStrong":"rgba(15, 14, 18, 0.94)","ink":"#F6F2EF","inkSoft":"#BAB4BA","muted":"#7D7880","accent":"#E06A36","accentHot":"#FF8A4C","accentSoft":"rgba(224, 106, 54, 0.12)","accentGlow":"rgba(255, 134, 68, 0.45)","line":"rgba(224, 106, 54, 0.30)","lineSubtle":"rgba(246, 242, 239, 0.10)","bloomCore":"rgba(164, 68, 42, 0.36)","bloomMid":"rgba(92, 42, 34, 0.19)","bloomEdge":"rgba(24, 18, 22, 0.08)","titleColor":"#FFF8F2","titleShadow":"0 0 8px rgba(255,224,198,0.52), 0 0 24px rgba(255,134,68,0.52), 0 0 54px rgba(224,96,40,0.28)","toggleTrack":"rgba(255, 255, 255, 0.06)","toggleBorder":"rgba(255, 255, 255, 0.11)","toggleKnob":"#F4F1EE","toggleIcon":"#0B0B0D","cardShadow":"0 24px 60px rgba(0, 0, 0, 0.54)","noiseOpacity":"0.055","bustDark":"138, 46, 28","bustMid":"218, 108, 56","bustHot":"255, 240, 224"},"orbital-cyan":{"id":"orbital-cyan","label":"轨道苍穹青","bg":"#090D12","bgAlt":"#0D131B","surface":"#101720","surfaceGlass":"rgba(14, 21, 30, 0.74)","surfaceStrong":"rgba(11, 17, 25, 0.94)","ink":"#EEF4FA","inkSoft":"#B3C3D4","muted":"#728296","accent":"#38BDF8","accentHot":"#7DD3FC","accentSoft":"rgba(56, 189, 248, 0.12)","accentGlow":"rgba(56, 189, 248, 0.42)","line":"rgba(56, 189, 248, 0.28)","lineSubtle":"rgba(238, 244, 250, 0.10)","bloomCore":"rgba(28, 118, 168, 0.30)","bloomMid":"rgba(22, 56, 108, 0.18)","bloomEdge":"rgba(12, 20, 32, 0.08)","titleColor":"#F2FAFF","titleShadow":"0 0 8px rgba(196,238,255,0.48), 0 0 24px rgba(56,189,248,0.48), 0 0 54px rgba(14,116,144,0.26)","toggleTrack":"rgba(255, 255, 255, 0.06)","toggleBorder":"rgba(255, 255, 255, 0.11)","toggleKnob":"#EEF4FA","toggleIcon":"#090D12","cardShadow":"0 24px 60px rgba(0, 4, 12, 0.58)","noiseOpacity":"0.045","bustDark":"22, 86, 128","bustMid":"56, 189, 248","bustHot":"234, 248, 255"},"daylight-blueprint":{"id":"daylight-blueprint","label":"白昼蓝图稿","bg":"#F2EFE9","bgAlt":"#EAE5DC","surface":"#E8E3DA","surfaceGlass":"rgba(239, 235, 227, 0.80)","surfaceStrong":"rgba(242, 239, 233, 0.96)","ink":"#141416","inkSoft":"#3B3936","muted":"#706B65","accent":"#C94A19","accentHot":"#A83A10","accentSoft":"rgba(201, 74, 25, 0.10)","accentGlow":"rgba(201, 74, 25, 0.20)","line":"rgba(201, 74, 25, 0.34)","lineSubtle":"rgba(20, 20, 22, 0.11)","bloomCore":"rgba(201, 74, 25, 0.11)","bloomMid":"rgba(20, 20, 22, 0.04)","bloomEdge":"rgba(20, 20, 22, 0.0)","titleColor":"#141416","titleShadow":"none","toggleTrack":"rgba(20, 20, 22, 0.08)","toggleBorder":"rgba(20, 20, 22, 0.16)","toggleKnob":"#141416","toggleIcon":"#F2EFE9","cardShadow":"0 18px 44px rgba(20, 20, 22, 0.10)","noiseOpacity":"0.032","bustDark":"120, 110, 102","bustMid":"201, 74, 25","bustHot":"20, 20, 22"}};
+
+(function(){
+  var STATE = window.__SITE_DATA || {};
+  var THEMES = window.__THEMES || {};
+  var THEME_ORDER = ["obsidian-ember", "orbital-cyan", "daylight-blueprint"];
+  var activeFilter = "ALL";
+  var flippedCodes = {};
+  var langMode = "EN";
+  var soundEnabled = true;
+  var audioCtx = null;
+  var turbineOsc = null;
+  var turbineGain = null;
+  var toastTimer = null;
+
+  function esc(v){
+    return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");
+  }
+  function safeUrl(u){
+    var s = String(u || "").trim();
+    return /^(https?:|mailto:|tel:|#)/i.test(s) ? s : "";
+  }
+  function byId(id){ return document.getElementById(id); }
+  function showToast(msg){
+    var el = byId("hud-toast");
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add("is-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("is-show"); }, 2200);
+  }
+
+  /* ---------- Web Audio 机械微声效 ---------- */
+  function ensureAudio(){
+    if(!soundEnabled) return null;
+    try{
+      if(!audioCtx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(AC) audioCtx = new AC();
+      }
+      if(audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(function(){});
+      return audioCtx;
+    }catch(e){ return null; }
+  }
+  function playTick(freq, dur, vol){
+    var ctx = ensureAudio();
+    if(!ctx) return;
+    try{
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq || 780, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime((freq || 780) * 0.45, ctx.currentTime + (dur || 0.045));
+      gain.gain.setValueAtTime(vol || 0.045, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (dur || 0.045));
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + (dur || 0.05));
+    }catch(e){}
+  }
+  function setTurbineHum(active, progress){
+    if(!soundEnabled || !active){
+      if(turbineGain && audioCtx){
+        try{ turbineGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08); }catch(e){}
+      }
+      return;
+    }
+    var ctx = ensureAudio();
+    if(!ctx) return;
+    try{
+      if(!turbineOsc){
+        turbineOsc = ctx.createOscillator();
+        turbineGain = ctx.createGain();
+        turbineOsc.type = "sawtooth";
+        var filt = ctx.createBiquadFilter();
+        filt.type = "lowpass"; filt.frequency.value = 300;
+        turbineGain.gain.value = 0.0001;
+        turbineOsc.connect(filt); filt.connect(turbineGain); turbineGain.connect(ctx.destination);
+        turbineOsc.start();
+      }
+      turbineOsc.frequency.setTargetAtTime(70 + progress * 135, ctx.currentTime, 0.06);
+      turbineGain.gain.setTargetAtTime(0.028, ctx.currentTime, 0.08);
+    }catch(e){}
+  }
+
+  /* ---------- 主题切换 ---------- */
+  function applyTheme(key){
+    var tKey = THEMES[key] ? key : "obsidian-ember";
+    STATE.theme = tKey;
+    document.documentElement.setAttribute("data-theme", tKey);
+    var tBtn = byId("btn-theme-toggle");
+    if(tBtn){
+      tBtn.setAttribute("data-pos", tKey === "daylight-blueprint" ? "right" : "left");
+      tBtn.setAttribute("aria-pressed", tKey === "daylight-blueprint" ? "true" : "false");
+    }
+  }
+
+  /* ---------- 高精度 3D 发光橙白粒子点云雕像 (~3600 粒子 + 法线光照 + Fresnel 边缘辉光) ---------- */
+  var bustRaf = 0;
+  var bustPoints = [];
+  var pointerX = 0, pointerY = 0;
+  var targetYaw = 0, currentYaw = -0.22;
+  var targetPitch = 0, currentPitch = 0.04;
+
+  function seededRand(seed){
+    var s = seed % 2147483647;
+    if(s <= 0) s += 2147483646;
+    return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  }
+
+  function buildBustPointCloud(){
+    var rnd = seededRand(20261228);
+    var pts = [];
+    function gauss(x, mu, sig){ var d = (x - mu) / sig; return Math.exp(-0.5 * d * d); }
+
+    // Parametric sculpted 3D human head + hair crest + ears + tapered neck
+    function pushSurf(x, y, z, nx, ny, nz, weight, feature){
+      var nl = Math.hypot(nx, ny, nz) || 1;
+      pts.push({
+        x: x, y: y, z: z,
+        nx: nx / nl, ny: ny / nl, nz: nz / nl,
+        w: weight || 1,
+        f: feature || 0,
+        ph: rnd() * Math.PI * 2,
+        sz: 0.62 + rnd() * 0.92
+      });
+    }
+
+    // 1) Main sculpted head & cranium (~2950 points)
+    for(var i = 0; i < 2950; i++){
+      var u = rnd();
+      var v = rnd();
+      var theta = u * Math.PI * 2; // azimuth around Y
+      var phi = Math.acos(2 * v - 1); // 0 = crown, PI = chin/base
+      var sy = Math.cos(phi);
+      var sr = Math.sin(phi);
+      var sx = sr * Math.sin(theta);
+      var sz = sr * Math.cos(theta); // +Z = front face
+
+      // Sculpt anatomical proportions
+      var rx = 0.78;
+      var ry = 1.06;
+      var rz = 0.89;
+
+      // Taper jaw smoothly below equator
+      if(sy < 0){
+        var jt = -sy;
+        var jawTaper = 1 - 0.34 * Math.pow(jt, 1.35);
+        rx *= jawTaper;
+        // Chin projects slightly forward on +Z
+        if(sz > 0) rz *= (1 - 0.14 * jt + 0.08 * gauss(sy, -0.78, 0.22) * gauss(sx, 0, 0.35));
+        else rz *= (1 - 0.38 * Math.pow(jt, 1.25));
+      }
+      // Slight cranium fullness at upper back (-Z, +Y)
+      if(sy > 0.1 && sz < 0){
+        rz *= (1 + 0.12 * gauss(sy, 0.48, 0.38));
+        ry *= (1 + 0.04 * gauss(sz, -0.5, 0.4));
+      }
+      // Hair volume crest sweeping slightly up & forward at crown
+      var hairMask = 0;
+      if(sy > 0.46){
+        var hTop = Math.pow((sy - 0.46) / 0.54, 0.9);
+        var frontSweep = Math.max(0, sz) * 0.16;
+        var crownRidge = Math.exp(-Math.pow(sx * 1.6, 2)) * 0.09;
+        var jitterH = (rnd() - 0.35) * 0.09;
+        var lift = hTop * (0.14 + frontSweep + crownRidge + jitterH);
+        ry += lift * 0.85;
+        rz += lift * (sz > 0 ? 0.35 : 0.18);
+        hairMask = hTop;
+      }
+      // Facial sculpting on front (+Z)
+      var faceAdd = 0;
+      if(sz > 0.15){
+        var fMask = Math.min(1, (sz - 0.15) / 0.65);
+        // Brow ridge
+        faceAdd += 0.065 * fMask * gauss(sy, 0.20, 0.09) * gauss(sx, 0, 0.48);
+        // Recessed eye sockets
+        var eyeL = gauss(sx, -0.30, 0.13) * gauss(sy, 0.06, 0.085);
+        var eyeR = gauss(sx, 0.30, 0.13) * gauss(sy, 0.06, 0.085);
+        faceAdd -= 0.095 * fMask * (eyeL + eyeR);
+        // Defined cheekbones
+        var ckL = gauss(sx, -0.44, 0.16) * gauss(sy, -0.10, 0.12);
+        var ckR = gauss(sx, 0.44, 0.16) * gauss(sy, -0.10, 0.12);
+        faceAdd += 0.055 * fMask * (ckL + ckR);
+        // Prominent nose bridge & tip
+        var noseBridge = gauss(sx, 0, 0.095) * gauss(sy, -0.05, 0.20) * (1 - 0.45 * Math.max(0, sy - 0.05));
+        var noseTip = gauss(sx, 0, 0.105) * gauss(sy, -0.22, 0.075);
+        faceAdd += (0.145 * noseBridge + 0.135 * noseTip) * fMask;
+        // Upper & lower lips
+        var mouth = gauss(sx, 0, 0.22) * (0.048 * gauss(sy, -0.44, 0.045) + 0.042 * gauss(sy, -0.54, 0.05) - 0.032 * gauss(sy, -0.49, 0.025));
+        faceAdd += mouth * fMask;
+        // Chin button
+        faceAdd += 0.06 * fMask * gauss(sx, 0, 0.20) * gauss(sy, -0.78, 0.11);
+        // Slightly flatter temples
+        faceAdd -= 0.04 * fMask * (gauss(sx, -0.74, 0.16) + gauss(sx, 0.74, 0.16)) * gauss(sy, 0.24, 0.22);
+      }
+      // Subtle lidar scan micro-noise so points form organic velvet texture
+      var micro = (rnd() - 0.5) * 0.022;
+      var px = sx * rx + micro;
+      var py = sy * ry + 0.16 + micro * 0.6;
+      var pz = sz * rz + faceAdd + micro;
+      // Approximate normal (enhanced along facial Z curvature)
+      var nx = sx / rx;
+      var ny = sy / ry;
+      var nz = sz / rz + faceAdd * 2.2;
+      var feature = (sz > 0.2 ? 0.5 : 0) + (hairMask * 0.55) + (faceAdd > 0.06 ? 0.45 : 0);
+      pushSurf(px, py, pz, nx, ny, nz, 0.9 + rnd() * 0.35, feature);
+    }
+
+    // 2) Sculpted ears (left & right)
+    [-1, 1].forEach(function(side){
+      for(var e = 0; e < 110; e++){
+        var a = rnd() * Math.PI * 2;
+        var er = 0.09 + rnd() * 0.07;
+        var ex = side * (0.76 + er * 0.55 * Math.cos(a));
+        var ey = 0.06 + Math.sin(a) * 0.22;
+        var ez = -0.10 + Math.cos(a) * 0.11;
+        pushSurf(ex, ey, ez, side * 0.9, Math.sin(a) * 0.2, Math.cos(a) * 0.3, 1.0, 0.6);
+      }
+    });
+
+    // 3) Tapered neck fading gently into darkness (~440 points)
+    for(var n = 0; n < 440; n++){
+      var nt = rnd(); // 0 = under jaw, 1 = collarbone fade
+      var na = rnd() * Math.PI * 2;
+      var nradX = 0.42 + 0.14 * Math.pow(nt, 1.4);
+      var nradZ = 0.40 + 0.11 * Math.pow(nt, 1.2);
+      var nx0 = Math.sin(na) * nradX + (rnd() - 0.5) * 0.02;
+      var ny0 = -0.68 - nt * 0.58;
+      var nz0 = Math.cos(na) * nradZ - 0.12 + (rnd() - 0.5) * 0.02;
+      var fadeW = Math.max(0.15, 1 - nt * 0.78);
+      pushSurf(nx0, ny0, nz0, Math.sin(na), -0.1, Math.cos(na), fadeW, 0.2);
+    }
+
+    // 4) Extra crisp jawline / facial rim sparkles for unmistakable profile
+    for(var r = 0; r < 140; r++){
+      var rt = (rnd() - 0.5) * 2; // -1..1
+      var ang = rt * 1.15;
+      var jx = Math.sin(ang) * 0.64;
+      var jy = -0.64 + Math.abs(rt) * 0.36 + (rnd() - 0.5) * 0.03;
+      var jz = Math.cos(ang) * 0.68;
+      pushSurf(jx, jy, jz, Math.sin(ang), -0.45, Math.cos(ang), 1.15, 0.85);
+    }
+    return pts;
+  }
+
+  function initBustCanvas(){
+    var canvas = byId("hero-bust-canvas");
+    if(!canvas) return;
+    var ctx = canvas.getContext("2d");
+    if(!ctx) return;
+    bustPoints = buildBustPointCloud();
+    var w = 400, h = 460;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var tStart = performance.now();
+    if(bustRaf) cancelAnimationFrame(bustRaf);
+
+    function frame(now){
+      var elapsed = (now - tStart) * 0.001;
+      var themeObj = THEMES[STATE.theme] || THEMES["obsidian-ember"];
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle idle rotation + mouse 3D parallax (matches classic 3/4 view)
+      var idleYaw = reduced ? -0.34 : (-0.34 + Math.sin(elapsed * 0.36) * 0.28);
+      targetYaw = idleYaw + pointerX * 0.42;
+      targetPitch = 0.05 + Math.sin(elapsed * 0.26) * 0.03 + pointerY * 0.16;
+      currentYaw += (targetYaw - currentYaw) * 0.06;
+      currentPitch += (targetPitch - currentPitch) * 0.06;
+
+      var cy = Math.cos(currentYaw), sy = Math.sin(currentYaw);
+      var cp = Math.cos(currentPitch), sp = Math.sin(currentPitch);
+
+      // Key light from upper-left-front (matching Hero headline glow!)
+      var lx = -0.68, ly = 0.28, lz = 0.68;
+      var scale = 152;
+      var fov = 4.6;
+      var cx = w * 0.50;
+      var cyPos = h * 0.47;
+
+      // Soft internal volumetric glow behind bust
+      var bgGlow = ctx.createRadialGradient(cx - 24, cyPos - 10, 12, cx, cyPos, 175);
+      bgGlow.addColorStop(0, "rgba(" + themeObj.bustMid + ",0.10)");
+      bgGlow.addColorStop(0.55, "rgba(" + themeObj.bustDark + ",0.05)");
+      bgGlow.addColorStop(1, "rgba(" + themeObj.bustDark + ",0)");
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, w, h);
+
+      var len = bustPoints.length;
+      for(var i = 0; i < len; i++){
+        var p = bustPoints[i];
+        // Rotate around Y then X
+        var rx = p.x * cy + p.z * sy;
+        var rz1 = -p.x * sy + p.z * cy;
+        var ry = p.y * cp - rz1 * sp;
+        var rz = p.y * sp + rz1 * cp;
+
+        // Rotate normal
+        var rnx = p.nx * cy + p.nz * sy;
+        var rnz1 = -p.nx * sy + p.nz * cy;
+        var rny = p.ny * cp - rnz1 * sp;
+        var rnz = p.ny * sp + rnz1 * cp;
+
+        var depth = fov / (fov - rz);
+        var sx = cx + rx * scale * depth;
+        var sy2 = cyPos - ry * scale * depth;
+
+        // Lighting: diffuse + strong Fresnel grazing rim + faint shimmer sweep
+        var diff = Math.max(0, rnx * lx + rny * ly + rnz * lz);
+        var fresnel = Math.pow(1 - Math.min(1, Math.abs(rnz)), 2.0);
+        var backDim = rnz < -0.15 ? 0.24 : 1.0;
+        var shimmer = Math.sin(elapsed * 1.4 + p.ph) > 0.96 ? 0.35 : 0;
+        var intensity = (0.18 + diff * 0.62 + fresnel * 0.72 + p.f * 0.14 + shimmer) * p.w * backDim;
+        if(intensity < 0.08) continue;
+
+        var alpha = Math.min(0.96, intensity * 0.86);
+        var col;
+        if(intensity > 0.94 || shimmer > 0) col = themeObj.bustHot;
+        else if(intensity > 0.48) col = themeObj.bustMid;
+        else col = themeObj.bustDark;
+
+        var size = (p.sz * depth) * (intensity > 0.96 ? 1.15 : 0.92);
+        ctx.fillStyle = "rgba(" + col + "," + alpha.toFixed(2) + ")";
+        ctx.fillRect(sx - size * 0.5, sy2 - size * 0.5, size, size);
+      }
+
+      bustRaf = requestAnimationFrame(frame);
+    }
+    bustRaf = requestAnimationFrame(frame);
+  }
+
+  /* ---------- 渲染全站 ---------- */
+  function renderChapters(){
+    var rail = byId("chapter-rail");
+    if(!rail) return;
+    var chs = Array.isArray(STATE.chapters) && STATE.chapters.length ? STATE.chapters : [
+      {id:"start",num:"00",label:"START"},{id:"work",num:"01",label:"WORK"},
+      {id:"experience",num:"02",label:"EXPERIENCE"},{id:"stack",num:"03",label:"STACK"},
+      {id:"method",num:"04",label:"METHOD"},{id:"contact",num:"05",label:"CONTACT"}
+    ];
+    rail.innerHTML = chs.map(function(c, idx){
+      return "<button type=\"button\" class=\"rail-item" + (idx === 0 ? " is-active" : "") + "\" data-target=\"" + esc(c.id) + "\">" +
+        "<span class=\"rail-label\">" + esc(c.num) + " · " + esc(c.label) + "</span>" +
+        "<span class=\"rail-dash\"></span></button>";
+    }).join("");
+    Array.from(rail.querySelectorAll(".rail-item")).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var target = byId(btn.getAttribute("data-target"));
+        if(target){ playTick(920, 0.04, 0.032); target.scrollIntoView({behavior:"smooth"}); }
+      });
+    });
+  }
+
+  function getProjectDisciplines(p){
+    var list = [];
+    if(Array.isArray(p.disciplines) && p.disciplines.length) list = p.disciplines;
+    else if(p.discipline) list = String(p.discipline).split(/[,/\s]+/).filter(Boolean);
+    return list.map(function(x){ return String(x).toUpperCase(); });
+  }
+
+  function renderWorkSection(){
+    var projects = Array.isArray(STATE.projects) ? STATE.projects : [];
+    var pillsWrap = byId("filter-pills");
+    var counterEl = byId("work-counter");
+    var gridEl = byId("missions-grid");
+    if(!pillsWrap || !gridEl) return;
+
+    var discList = Array.isArray(STATE.disciplines) && STATE.disciplines.length ? STATE.disciplines.slice() : ["ALL", "AI", "CREATIVE", "WEB", "SYSTEMS"];
+    discList = discList.map(function(x){ return String(x).toUpperCase(); });
+    if(discList.indexOf("ALL") === -1) discList.unshift("ALL");
+    if(discList.indexOf(activeFilter) === -1) activeFilter = "ALL";
+
+    pillsWrap.innerHTML = discList.map(function(disc){
+      var count = disc === "ALL" ? projects.length : projects.filter(function(p){ return getProjectDisciplines(p).indexOf(disc) !== -1; }).length;
+      return "<button type=\"button\" class=\"filter-pill" + (activeFilter === disc ? " is-active" : "") + "\" data-disc=\"" + esc(disc) + "\">" +
+        "<span>" + esc(disc) + "</span><span class=\"cnt\">" + count + "</span></button>";
+    }).join("");
+
+    Array.from(pillsWrap.querySelectorAll(".filter-pill")).forEach(function(pill){
+      pill.addEventListener("click", function(){
+        activeFilter = pill.getAttribute("data-disc") || "ALL";
+        playTick(840, 0.04, 0.03);
+        renderWorkSection();
+      });
+    });
+
+    var filtered = activeFilter === "ALL" ? projects : projects.filter(function(p){ return getProjectDisciplines(p).indexOf(activeFilter) !== -1; });
+    if(counterEl){
+      counterEl.innerHTML = "<strong>" + String(filtered.length).padStart(2, "0") + "</strong> OF " + String(projects.length).padStart(2, "0");
+    }
+
+    gridEl.innerHTML = filtered.map(function(p){
+      var code = p.code || "000";
+      var isFlipped = !!flippedCodes[code];
+      var tags = getProjectDisciplines(p);
+      var cover = p.image || "";
+      var stackList = Array.isArray(p.stack) ? p.stack : String(p.stack || "").split(/[,/]/).map(function(s){return s.trim();}).filter(Boolean);
+      return "<article class=\"mission-card" + (isFlipped ? " is-flipped" : "") + "\" data-code=\"" + esc(code) + "\">" +
+        "<div class=\"mission-flipper\">" +
+          "<div class=\"mission-face mission-face-front\">" +
+            "<div class=\"mission-cover\">" +
+              (cover ? "<img src=\"" + esc(cover) + "\" alt=\"" + esc(p.title || "") + "\" loading=\"lazy\">" : "") +
+              "<div class=\"mission-cover-hud\">" +
+                "<span class=\"mission-code-tag\">" + esc(code) + "</span>" +
+                "<span class=\"mission-year-tag\">" + esc(p.years || "2026") + "</span>" +
+              "</div>" +
+            "</div>" +
+            "<div class=\"mission-body\">" +
+              "<div class=\"mission-client\">" + esc(p.client || p.status || "ARCHIVE") + "</div>" +
+              "<h3 class=\"mission-title\">" + esc(p.title || "UNTITLED") + "</h3>" +
+              "<div class=\"mission-tags\">" + tags.map(function(tg){ return "<span class=\"m-tag\">" + esc(tg) + "</span>"; }).join("") + "</div>" +
+              "<p class=\"mission-summary\">" + esc(p.summary || "") + "</p>" +
+              "<div class=\"mission-actions\">" +
+                "<button type=\"button\" class=\"mini-btn btn-flip\">TURN CARD OVER ↻</button>" +
+                "<button type=\"button\" class=\"mini-btn wire btn-dossier\">DOSSIER →</button>" +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          "<div class=\"mission-face mission-face-back\">" +
+            "<div class=\"back-head\">" +
+              "<span class=\"mission-code-tag\">" + esc(code) + "</span>" +
+              "<span class=\"back-status\">" + esc(p.status || "DEPLOYED") + "</span>" +
+            "</div>" +
+            "<div class=\"back-body\">" +
+              "<div class=\"spec-block\"><span class=\"sb-label\">PROBLEM</span><p>" + esc(p.problem || "") + "</p></div>" +
+              "<div class=\"spec-block\"><span class=\"sb-label\">SOLUTION</span><p>" + esc(p.solution || "") + "</p></div>" +
+              "<div class=\"spec-block\"><span class=\"sb-label\">ARCHITECTURE</span><div class=\"stack-chips\">" + stackList.map(function(st){ return "<span class=\"stack-chip\">" + esc(st) + "</span>"; }).join("") + "</div></div>" +
+              "<div class=\"mission-actions\">" +
+                "<button type=\"button\" class=\"mini-btn btn-flip\">↺ FLIP BACK</button>" +
+                "<button type=\"button\" class=\"mini-btn wire btn-dossier\">FULL DOSSIER →</button>" +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+      "</article>";
+    }).join("");
+
+    Array.from(gridEl.querySelectorAll(".mission-card")).forEach(function(card){
+      var code = card.getAttribute("data-code");
+      var proj = projects.find(function(x){ return String(x.code) === String(code); });
+      Array.from(card.querySelectorAll(".btn-flip")).forEach(function(btn){
+        btn.addEventListener("click", function(e){
+          e.stopPropagation();
+          var next = !card.classList.contains("is-flipped");
+          card.classList.toggle("is-flipped", next);
+          flippedCodes[code] = next;
+          playTick(next ? 620 : 510, 0.06, 0.036);
+        });
+      });
+      Array.from(card.querySelectorAll(".btn-dossier")).forEach(function(btn){
+        btn.addEventListener("click", function(e){
+          e.stopPropagation();
+          if(proj) openDossier(proj);
+        });
+      });
+    });
+  }
+
+  function renderSpecsModal(){
+    var grid = byId("specs-modal-grid");
+    if(!grid) return;
+    var specs = Array.isArray(STATE.humanSpecs) ? STATE.humanSpecs : [];
+    grid.innerHTML = specs.map(function(sp){
+      return "<div class=\"spec-item\"><span>" + esc(sp.label || "") + "</span><span>" + esc(sp.value || "") + "</span></div>";
+    }).join("");
+  }
+
+  function openDossier(p){
+    var modal = byId("dossier-modal");
+    if(!modal) return;
+    playTick(980, 0.06, 0.04);
+    byId("dossier-img").src = p.image || "";
+    byId("dossier-img").alt = p.title || "";
+    byId("dossier-code").textContent = (p.code || "000") + " · " + (p.years || "") + " · " + (p.client || "");
+    byId("dossier-status").textContent = p.status || "ARCHIVE";
+    byId("dossier-title").textContent = p.title || "";
+    byId("dossier-summary").textContent = p.summary || "";
+    byId("dossier-problem").textContent = p.problem || "";
+    byId("dossier-solution").textContent = p.solution || "";
+    var outWrap = byId("dossier-outcome-wrap");
+    if(p.outcome){ outWrap.style.display = ""; byId("dossier-outcome").textContent = p.outcome; }
+    else { outWrap.style.display = "none"; }
+    var stackList = Array.isArray(p.stack) ? p.stack : String(p.stack || "").split(/[,/]/).map(function(s){return s.trim();}).filter(Boolean);
+    byId("dossier-stack").innerHTML = stackList.map(function(s){ return "<span class=\"stack-chip\">" + esc(s) + "</span>"; }).join("");
+    var linksEl = byId("dossier-links");
+    var lh = "";
+    var lUrl = safeUrl(p.liveUrl), sUrl = safeUrl(p.sourceUrl);
+    if(lUrl) lh += "<a class=\"hud-btn accent-wire\" href=\"" + esc(lUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">LIVE SITE ↗</a>";
+    if(sUrl) lh += "<a class=\"hud-btn\" href=\"" + esc(sUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">SOURCE ↗</a>";
+    linksEl.innerHTML = lh;
+    modal.classList.add("is-open");
+  }
+  function closeModals(){
+    var m1 = byId("dossier-modal"), m2 = byId("specs-modal");
+    if(m1) m1.classList.remove("is-open");
+    if(m2) m2.classList.remove("is-open");
+  }
+
+  function resolveNameLines(){
+    if(STATE.nameLine1 || STATE.nameLine2){
+      return [STATE.nameLine1 || "", STATE.nameLine2 || ""];
+    }
+    var full = String(STATE.name || "Lin Xu Studio.").trim();
+    var parts = full.split(/\s+/);
+    if(parts.length >= 2){
+      return [parts[0], parts.slice(1).join(" ")];
+    }
+    return [full, ""];
+  }
+
+  function renderAll(opts){
+    opts = opts || {};
+    document.title = STATE.siteTitle || STATE.name || "Precision HUD Cinema";
+    applyTheme(STATE.theme);
+
+    byId("intro-monogram").textContent = STATE.monogram || "LX";
+    byId("hud-monogram").textContent = STATE.monogram || "LX";
+    var availFull = String(STATE.availability || "AVAILABLE — FREELANCE CREATIVE DEVELOPER");
+    var availSplit = availFull.split(/\s*[—–-]\s*/);
+    byId("hud-avail-short").textContent = availSplit[0] || "AVAILABLE";
+    byId("hud-avail-suffix").textContent = availSplit.length > 1 ? ("— " + availSplit.slice(1).join(" — ")) : "";
+
+    byId("intro-prompt").textContent = STATE.introPrompt || "HOLD ANYWHERE";
+    byId("btn-skip-intro").textContent = STATE.skipLabel || "SKIP INTRO";
+
+    byId("hero-eyebrow").textContent = STATE.eyebrow || "CREATIVE CODING · FULL-STACK · AI IN PRODUCTS";
+    var lines = resolveNameLines();
+    byId("hero-name-1").textContent = lines[0];
+    byId("hero-name-2").textContent = lines[1];
+    byId("hero-name-2").style.display = lines[1] ? "block" : "none";
+
+    byId("hero-tagline").textContent = STATE.tagline || "";
+    byId("hero-tagline-accent").textContent = STATE.taglineAccent || "";
+    byId("hero-location").textContent = STATE.locationLine || "REMOTE · WORLDWIDE";
+    byId("hero-scroll-cue").textContent = STATE.scrollHint || "SCROLL ↓";
+    byId("btn-human-specs").textContent = STATE.specsLabel || "HUMAN SPECS";
+    renderSpecsModal();
+
+    var rLbl = "↻ " + (STATE.replayLabel || "REPLAY INTRO");
+    byId("work-btn-replay").textContent = rLbl;
+    byId("footer-btn-replay").textContent = rLbl;
+
+    renderChapters();
+
+    byId("work-eyebrow-label").textContent = STATE.workSectionLabel || "WORK";
+    byId("work-heading").textContent = STATE.workHeading || "十二年工程档案。";
+    byId("work-subtitle").textContent = STATE.workSubtitle || "";
+    renderWorkSection();
+
+    byId("exp-eyebrow-label").textContent = STATE.expSectionLabel || "EXPERIENCE";
+    byId("exp-heading").textContent = STATE.expHeading || "工程直觉从何而来。";
+    byId("exp-subtitle").textContent = STATE.expSubtitle || "";
+    var exps = Array.isArray(STATE.experiences) ? STATE.experiences : [];
+    byId("exp-timeline").innerHTML = exps.map(function(ex){
+      return "<div class=\"tl-row\">" +
+        "<div class=\"tl-period\"><span class=\"tl-dot\"></span><span>" + esc(ex.period || "") + "</span></div>" +
+        "<div class=\"tl-content\"><h3 class=\"tl-role\">" + esc(ex.role || "") + "</h3><div class=\"tl-org\">" + esc(ex.org || "") + "</div><p class=\"tl-detail\">" + esc(ex.detail || "") + "</p></div>" +
+      "</div>";
+    }).join("");
+
+    byId("stack-eyebrow-label").textContent = STATE.stackSectionLabel || "STACK";
+    byId("stack-heading").textContent = STATE.stackHeading || "核心技术栈与矩阵。";
+    byId("stack-subtitle").textContent = STATE.stackSubtitle || "";
+    var sGroups = Array.isArray(STATE.stackGroups) ? STATE.stackGroups : [];
+    byId("stack-grid").innerHTML = sGroups.map(function(sg, i){
+      var items = Array.isArray(sg.items) ? sg.items : String(sg.items || "").split(/[,、]/).map(function(s){return s.trim();}).filter(Boolean);
+      return "<div class=\"stack-panel\">" +
+        "<div class=\"stack-panel-head\"><span class=\"stack-group-name\">" + esc(sg.group || "") + "</span><span class=\"stack-code\">" + esc(sg.code || ("S-0" + (i + 1))) + "</span></div>" +
+        "<div class=\"stack-list\">" + items.map(function(it){ return "<span class=\"stack-item\">" + esc(it) + "</span>"; }).join("") + "</div>" +
+      "</div>";
+    }).join("");
+
+    byId("method-eyebrow-label").textContent = STATE.methodSectionLabel || "METHOD";
+    byId("method-heading").textContent = STATE.methodHeading || "四段校准工作流。";
+    byId("method-subtitle").textContent = STATE.methodSubtitle || "";
+    var methods = Array.isArray(STATE.methods) ? STATE.methods : [];
+    byId("method-grid").innerHTML = methods.map(function(m){
+      return "<div class=\"method-card\">" +
+        "<div class=\"method-num\"><span>" + esc(m.num || "01") + "</span><span>" + esc(m.code || "PHASE") + "</span></div>" +
+        "<h3 class=\"method-title\">" + esc(m.title || "") + "</h3>" +
+        "<p class=\"method-desc\">" + esc(m.desc || "") + "</p>" +
+      "</div>";
+    }).join("");
+
+    var ct = STATE.contact || {};
+    byId("contact-eyebrow-label").textContent = STATE.contactSectionLabel || "CONTACT";
+    byId("contact-heading").textContent = ct.heading || "准备好点火下一个项目了吗？";
+    byId("contact-subheading").textContent = ct.subheading || "";
+    byId("contact-email").textContent = ct.email || "";
+    byId("btn-copy-email").textContent = ct.copyLabel || "COPY EMAIL";
+    byId("contact-mailto").setAttribute("href", ct.email ? "mailto:" + ct.email : "#contact");
+    byId("contact-location").textContent = (ct.location || "") + (ct.coordinates ? " · " + ct.coordinates : "");
+    var socials = Array.isArray(ct.socials) ? ct.socials : [];
+    byId("contact-socials").innerHTML = socials.map(function(sc){
+      var href = safeUrl(sc.url);
+      if(href) return "<a class=\"social-link\" href=\"" + esc(href) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + esc(sc.label) + " ↗</a>";
+      return "<button type=\"button\" class=\"social-link\" style=\"background:none;border-top:none;border-left:none;border-right:none;cursor:pointer;\" data-copy=\"" + esc(sc.value || sc.label) + "\">" + esc(sc.label) + ": " + esc(sc.value || "") + "</button>";
+    }).join("");
+    Array.from(byId("contact-socials").querySelectorAll("[data-copy]")).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        copyText(btn.getAttribute("data-copy"), "已复制：" + btn.getAttribute("data-copy"));
+      });
+    });
+    byId("footer-copyright").textContent = STATE.copyright || "©2026 Precision HUD Cinema";
+
+    if(!opts.preserveScroll){ observeSections(); }
+  }
+
+  function copyText(txt, toastMsg){
+    var s = String(txt || "");
+    if(!s) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(s).then(function(){ showToast(toastMsg || "COPIED"); }).catch(function(){ fallbackCopy(s, toastMsg); });
+    } else fallbackCopy(s, toastMsg);
+  }
+  function fallbackCopy(s, toastMsg){
+    var ta = document.createElement("textarea");
+    ta.value = s; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); showToast(toastMsg || "COPIED"); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- 0-2.35s 精密机械光圈开场控制 ---------- */
+  var INTRO_CIRCUMFERENCE = 2 * Math.PI * 184;
+  var introRaf = 0;
+  var introDone = false;
+  var isHolding = false;
+  var introProgress = 0;
+  var introLastTs = 0;
+
+  function updateIntroVisual(p){
+    var arc = byId("reticle-progress");
+    var subEl = byId("intro-subprompt");
+    var clamped = Math.max(0, Math.min(1, p));
+    if(arc) arc.setAttribute("stroke-dashoffset", String((INTRO_CIRCUMFERENCE * (1 - clamped)).toFixed(2)));
+    if(subEl) subEl.textContent = String(Math.round(clamped * 360)).padStart(3, "0") + "°";
+  }
+
+  function unlockIntro(){
+    if(introDone) return;
+    introDone = true;
+    isHolding = false;
+    if(introRaf) cancelAnimationFrame(introRaf);
+    setTurbineHum(false, 1);
+    playTick(1080, 0.12, 0.048);
+    var ov = byId("intro-overlay");
+    if(ov){
+      ov.classList.remove("is-holding");
+      ov.classList.add("is-unlocking");
+      setTimeout(function(){
+        ov.classList.add("is-hidden");
+        document.body.classList.remove("intro-locked");
+      }, 420);
+    } else {
+      document.body.classList.remove("intro-locked");
+    }
+  }
+
+  function startIntro(){
+    var ov = byId("intro-overlay");
+    if(!ov) return;
+    introDone = false;
+    introProgress = 0;
+    introLastTs = 0;
+    isHolding = false;
+    ov.classList.remove("is-hidden", "is-unlocking", "is-holding");
+    document.body.classList.add("intro-locked");
+    updateIntroVisual(0);
+    if(introRaf) cancelAnimationFrame(introRaf);
+    function step(ts){
+      if(introDone) return;
+      if(!introLastTs) introLastTs = ts;
+      var dt = Math.min(0.08, (ts - introLastTs) / 1000);
+      introLastTs = ts;
+      var rate = isHolding ? 1.4 : (1 / 2.35);
+      introProgress = Math.min(1, introProgress + dt * rate);
+      updateIntroVisual(introProgress);
+      if(isHolding) setTurbineHum(true, introProgress);
+      if(introProgress >= 1){ unlockIntro(); return; }
+      introRaf = requestAnimationFrame(step);
+    }
+    introRaf = requestAnimationFrame(step);
+  }
+
+  var introOverlay = byId("intro-overlay");
+  if(introOverlay){
+    introOverlay.addEventListener("pointerdown", function(e){
+      if(e.target && e.target.closest("#btn-skip-intro")) return;
+      isHolding = true;
+      introOverlay.classList.add("is-holding");
+      playTick(540, 0.05, 0.036);
+    });
+    window.addEventListener("pointerup", function(){
+      if(!isHolding) return;
+      isHolding = false;
+      if(introOverlay) introOverlay.classList.remove("is-holding");
+      setTurbineHum(false, introProgress);
+    });
+  }
+  window.addEventListener("keydown", function(e){
+    if(e.key === "Escape") closeModals();
+    if(e.code === "Space" && !introDone){
+      e.preventDefault();
+      isHolding = true;
+      if(introOverlay) introOverlay.classList.add("is-holding");
+    }
+  });
+  window.addEventListener("keyup", function(e){
+    if(e.code === "Space" && isHolding){
+      isHolding = false;
+      if(introOverlay) introOverlay.classList.remove("is-holding");
+      setTurbineHum(false, introProgress);
+    }
+  });
+
+  byId("btn-skip-intro").addEventListener("click", function(e){ e.stopPropagation(); unlockIntro(); });
+  byId("work-btn-replay").addEventListener("click", function(){ window.scrollTo({top:0,behavior:"auto"}); startIntro(); });
+  byId("footer-btn-replay").addEventListener("click", function(){ window.scrollTo({top:0,behavior:"auto"}); startIntro(); });
+
+  /* ---------- 顶栏 3 枚等大开关与弹窗 ---------- */
+  byId("btn-lang-toggle").addEventListener("click", function(){
+    langMode = langMode === "EN" ? "ZH" : "EN";
+    this.setAttribute("data-pos", langMode === "ZH" ? "right" : "left");
+    byId("lang-knob").textContent = langMode === "ZH" ? "中" : "EN";
+    byId("hero-scroll-cue").textContent = langMode === "ZH" ? "向下探索 ↓" : (STATE.scrollHint || "SCROLL ↓");
+    byId("btn-human-specs").textContent = langMode === "ZH" ? "人物规格" : (STATE.specsLabel || "HUMAN SPECS");
+    playTick(820, 0.04, 0.032);
+    showToast(langMode === "ZH" ? "已切换中文标注" : "LABEL MODE // EN");
+  });
+  byId("btn-sound-toggle").addEventListener("click", function(){
+    soundEnabled = !soundEnabled;
+    this.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+    this.setAttribute("data-pos", soundEnabled ? "left" : "right");
+    if(!soundEnabled) setTurbineHum(false, 0);
+    else playTick(880, 0.04, 0.035);
+    showToast(soundEnabled ? "SOUND ON" : "SOUND OFF");
+  });
+  byId("btn-theme-toggle").addEventListener("click", function(){
+    var idx = THEME_ORDER.indexOf(STATE.theme);
+    var next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+    applyTheme(next);
+    playTick(680, 0.04, 0.032);
+    showToast("THEME // " + (THEMES[next] ? THEMES[next].label : next));
+  });
+  byId("btn-human-specs").addEventListener("click", function(){
+    renderSpecsModal();
+    byId("specs-modal").classList.add("is-open");
+    playTick(920, 0.05, 0.035);
+  });
+  byId("btn-close-specs").addEventListener("click", closeModals);
+  byId("specs-modal").addEventListener("click", function(e){ if(e.target === this) closeModals(); });
+  byId("btn-copy-email").addEventListener("click", function(){
+    var ct = STATE.contact || {};
+    copyText(ct.email || "", ct.copiedLabel || "邮箱已复制到剪贴板");
+  });
+  byId("btn-close-dossier").addEventListener("click", closeModals);
+  byId("dossier-modal").addEventListener("click", function(e){ if(e.target === this) closeModals(); });
+
+  /* ---------- 章节滚动高亮 ---------- */
+  var observer = null;
+  function observeSections(){
+    if(observer) observer.disconnect();
+    if(!("IntersectionObserver" in window)) return;
+    observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          var chId = entry.target.getAttribute("data-chapter");
+          if(chId){
+            Array.from(document.querySelectorAll(".rail-item")).forEach(function(it){
+              it.classList.toggle("is-active", it.getAttribute("data-target") === chId);
+            });
+          }
+        }
+      });
+    }, { rootMargin: "-32% 0px -48% 0px", threshold: 0.01 });
+    Array.from(document.querySelectorAll("[data-chapter]")).forEach(function(el){ observer.observe(el); });
+  }
+
+  /* ---------- 精密十字准星光标 ---------- */
+  var cursor = byId("hud-cursor");
+  var cursorDeg = byId("hud-cursor-deg");
+  var cx = window.innerWidth / 2, cy = window.innerHeight / 2, tx = cx, ty = cy;
+  var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  window.addEventListener("pointermove", function(e){
+    pointerX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    pointerY = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    if(!canHover || !cursor) return;
+    tx = e.clientX; ty = e.clientY;
+    cursor.classList.add("is-visible");
+    var isInt = !!(e.target && e.target.closest("a, button, .filter-pill, .mission-card"));
+    cursor.classList.toggle("is-hover", isInt);
+    if(cursorDeg){
+      var deg = Math.round(((Math.atan2(pointerY, pointerX) * 180 / Math.PI) + 360) % 360);
+      cursorDeg.textContent = String(deg).padStart(3, "0") + "°";
+    }
+  });
+  if(canHover && cursor){
+    (function moveCursor(){
+      cx += (tx - cx) * 0.22;
+      cy += (ty - cy) * 0.22;
+      cursor.style.transform = "translate3d(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px,0)";
+      requestAnimationFrame(moveCursor);
+    })();
+  }
+
+  /* ---------- 制作器实时热更新（不重播开场） ---------- */
+  window.addEventListener("message", function(e){
+    var msg = e && e.data;
+    if(!msg || typeof msg !== "object") return;
+    if(msg.type === "UPDATE_DATA" && msg.data){
+      STATE = msg.data;
+      window.__SITE_DATA = STATE;
+      renderAll({ preserveScroll: true });
+    } else if(msg.type === "REPLAY_INTRO"){
+      window.scrollTo({top:0,behavior:"auto"});
+      startIntro();
+    } else if(msg.type === "SKIP_INTRO"){
+      unlockIntro();
+    } else if(msg.type === "SET_THEME" && msg.theme){
+      applyTheme(msg.theme);
+    }
+  });
+
+  window.__replayPrecisionIntro = function(){ window.scrollTo({top:0,behavior:"auto"}); startIntro(); };
+  window.__skipPrecisionIntro = unlockIntro;
+  window.__setPrecisionTheme = applyTheme;
+
+  renderAll();
+  initBustCanvas();
+  startIntro();
+})();
+</script>
+</body>
+</html>

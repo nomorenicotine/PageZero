@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雪花石膏浮雕制作器 · Relief Atelier</title>
+<style>
+  :root{--bg:#101010;--panel:#171716;--card:#20201e;--line:#34342f;--ink:#f1eee7;--mute:#98938a;--accent:#d8b98a;--accentSoft:rgba(216,185,138,.16)}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;font-size:13px}
+  .app{height:100%;display:flex;flex-direction:column}
+  .header{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;white-space:nowrap}
+  .brand-dot{width:30px;height:34px;border:1px solid var(--accent);border-radius:0 0 15px 15px;display:grid;place-items:center;color:var(--accent);font-family:Georgia,serif;font-size:19px}
+  .brand em{font-style:normal;color:var(--mute);font-weight:400;font-size:11px;margin-left:4px}
+  .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+  .btn{padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;line-height:1.2;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:#625e55;background:#292824}
+  .btn.active{background:var(--ink);color:#111;border-color:var(--ink);font-weight:600}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#19140c;font-weight:700}
+  .btn.primary:hover{background:#e7cda4}
+  .btn.small{padding:4px 8px;font-size:11px}
+  .status-tip{font-size:11px;color:#b8e3b8;min-width:64px;text-align:right}
+  .main{flex:1;min-height:0;display:grid;grid-template-columns:430px minmax(0,1fr)}
+  .sidebar{height:100%;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--panel);border-right:1px solid var(--line);padding:14px 14px 64px}
+  .sidebar::-webkit-scrollbar{width:8px}
+  .sidebar::-webkit-scrollbar-thumb{background:#3e3d38;border-radius:4px}
+  details.group{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:10px;overflow:hidden}
+  details.group>summary{list-style:none;padding:11px 13px;cursor:pointer;font-weight:600;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none}
+  details.group>summary::-webkit-details-marker{display:none}
+  details.group>summary::after{content:"+";font-weight:400;color:var(--mute);font-size:15px;line-height:1}
+  details.group[open]>summary{border-bottom:1px solid var(--line)}
+  details.group[open]>summary::after{content:"−"}
+  details.group>summary:hover{background:rgba(255,255,255,.035)}
+  details.group:not([open])>.group-body{display:none}
+  .group-body{padding:12px 13px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{font-size:11px;color:var(--mute);line-height:1.35}
+  .field input[type=text],.field textarea,.field select{width:100%;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:5px;background:#151514;color:var(--ink);font:inherit;font-size:12px;line-height:1.45;outline:none}
+  .field textarea{min-height:62px;resize:vertical;line-height:1.55}
+  .field input:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accentSoft)}
+  .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:start}
+  .theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .theme-card{padding:8px 5px;border:1px solid var(--line);border-radius:6px;background:#151514;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10px;line-height:1.3;text-align:center}
+  .theme-card.on{border-color:var(--accent);background:var(--accentSoft)}
+  .swatch{width:100%;height:20px;border:1px solid rgba(255,255,255,.2);display:block}
+  .item-card{border:1px solid var(--line);border-radius:6px;background:#171716;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .item-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .item-title{font-size:11px;color:var(--accent);letter-spacing:.04em}
+  .item-tools{display:flex;align-items:center;gap:6px;min-width:0}
+  .thumb-mini{width:48px;height:34px;object-fit:cover;border:1px solid var(--line);background:#111;display:block}
+  .upload-label{display:inline-flex;align-items:center;padding:4px 7px;border:1px dashed #5a554d;border-radius:4px;color:var(--ink);font-size:10px;cursor:pointer;white-space:nowrap}
+  .upload-label:hover{border-color:var(--accent);color:var(--accent)}
+  .upload-label input{display:none}
+  .danger-btn{padding:3px 7px;border:1px solid rgba(255,100,90,.35);border-radius:4px;background:transparent;color:#ff9990;font:inherit;font-size:10px;cursor:pointer;white-space:nowrap}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .preview-pane{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#090909;overflow:hidden}
+  .preview-frame-wrap{width:100%;height:100%;background:#e8e8e8;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 22px 60px rgba(0,0,0,.5);transition:width .25s ease,height .25s ease}
+  .preview-frame-wrap.mobile{width:390px;height:min(844px,100%);border-radius:22px;border:5px solid #33312c}
+  #preview-iframe{width:100%;height:100%;border:0;display:block}
+  @media(max-width:980px){.main{grid-template-columns:360px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand"><span class="brand-dot">R</span><span>雪花石膏浮雕制作器<em>Relief Atelier</em></span></div>
+    <div class="header-actions">
+      <button type="button" class="btn active" id="btn-desktop">电脑端预览</button>
+      <button type="button" class="btn" id="btn-mobile">手机端预览</button>
+      <button type="button" class="btn" id="btn-replay">↻ 重播开场</button>
+      <button type="button" class="btn" id="btn-export-json">导出 JSON</button>
+      <label class="btn">导入 JSON<input type="file" id="input-import-json" accept=".json,application/json" style="display:none"></label>
+      <button type="button" class="btn primary" id="btn-export-html">一键导出 index.html</button>
+      <span class="status-tip" id="builder-status"></span>
+    </div>
+  </header>
+  <div class="main">
+    <aside class="sidebar">
+      <details class="group" open>
+        <summary>1. 品牌与首屏</summary>
+        <div class="group-body">
+          <div class="field"><label>浏览器标题</label><input type="text" id="f-siteTitle"></div>
+          <div class="row2">
+            <div class="field"><label>徽记字符</label><input type="text" id="f-brandMark"></div>
+            <div class="field"><label>品牌名</label><input type="text" id="f-brandName"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>品牌小字</label><input type="text" id="f-brandSub"></div>
+            <div class="field"><label>首屏眉题</label><input type="text" id="f-heroEyebrow"></div>
+          </div>
+          <div class="field"><label>首屏主张（支持换行）</label><textarea id="f-heroHeadline"></textarea></div>
+          <div class="field"><label>首屏副说明</label><textarea id="f-heroLead"></textarea></div>
+          <div class="row2">
+            <div class="field"><label>期号 / 版本</label><input type="text" id="f-heroEdition"></div>
+            <div class="field"><label>数字标签</label><input type="text" id="f-heroStatLabel"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>数字</label><input type="text" id="f-heroStatValue"></div>
+            <div class="field"><label>菜单按钮字</label><input type="text" id="f-uiMenu"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>关闭按钮字</label><input type="text" id="f-uiClose"></div>
+            <div class="field"><label>滚动提示字</label><input type="text" id="f-uiScrollDown"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>悬停光标字</label><input type="text" id="f-uiView"></div>
+            <div class="field"><label>声音状态字</label><input type="text" id="f-uiSoundLabel"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>回到顶部字</label><input type="text" id="f-uiBackTop"></div>
+            <div class="field"><label>拖拽提示字</label><input type="text" id="f-uiDragHint"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary>2. 三套材质主题</summary>
+        <div class="group-body">
+          <div class="theme-grid">
+            <button type="button" class="theme-card" data-theme="alabaster"><span class="swatch" style="background:linear-gradient(135deg,#e8e8e8 33%,#5f6b63 33%,#5f6b63 66%,#030303 66%)"></span><span>雪花石膏</span></button>
+            <button type="button" class="theme-card" data-theme="terracotta"><span class="swatch" style="background:linear-gradient(135deg,#eae2d6 33%,#c1502e 33%,#c1502e 66%,#201612 66%)"></span><span>赤陶灰泥</span></button>
+            <button type="button" class="theme-card" data-theme="nocturne"><span class="swatch" style="background:linear-gradient(135deg,#111 33%,#d8b98a 33%,#d8b98a 66%,#f0ede6 66%)"></span><span>夜光大理石</span></button>
+          </div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>3. 宣言与项目索引标题</summary>
+        <div class="group-body">
+          <div class="row2">
+            <div class="field"><label>宣言眉题</label><input type="text" id="f-statementKicker"></div>
+            <div class="field"><label>项目索引眉题</label><input type="text" id="f-indexKicker"></div>
+          </div>
+          <div class="field"><label>巨型宣言（支持换行）</label><textarea id="f-statementTitle"></textarea></div>
+          <div class="field"><label>宣言正文</label><textarea id="f-statementBody"></textarea></div>
+          <div class="row2">
+            <div class="field"><label>宣言注脚</label><input type="text" id="f-statementNote"></div>
+            <div class="field"><label>宣言署名</label><input type="text" id="f-statementSign"></div>
+          </div>
+          <div class="field"><label>项目索引标题（支持换行）</label><textarea id="f-indexTitle"></textarea></div>
+          <div class="row2">
+            <div class="field"><label>索引副标</label><input type="text" id="f-indexSub"></div>
+            <div class="field"><label>查看全部项目字</label><input type="text" id="f-indexAllLabel"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>4. 项目长卷（可增删 / 上传自动压缩）</summary>
+        <div class="group-body">
+          <div class="toolbar"><span class="item-title">PROJECTS</span><button type="button" class="btn small" id="btn-add-project">+ 新增项目</button></div>
+          <div id="projects-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>5. 图版与工艺</summary>
+        <div class="group-body">
+          <div class="row2">
+            <div class="field"><label>图版眉题</label><input type="text" id="f-platesKicker"></div>
+            <div class="field"><label>图版标题</label><input type="text" id="f-platesTitle"></div>
+          </div>
+          <div class="field"><label>图版提示</label><input type="text" id="f-platesHint"></div>
+          <div class="toolbar"><span class="item-title">PLATES</span><button type="button" class="btn small" id="btn-add-plate">+ 新增图版</button></div>
+          <div id="plates-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div class="row2">
+            <div class="field"><label>工艺眉题</label><input type="text" id="f-processKicker"></div>
+            <div class="field"><label>工艺标题</label><input type="text" id="f-processTitle"></div>
+          </div>
+          <div id="process-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary>6. 联系页脚、菜单与社交</summary>
+        <div class="group-body">
+          <div class="row2">
+            <div class="field"><label>联系眉题</label><input type="text" id="f-contactKicker"></div>
+            <div class="field"><label>联系标题</label><input type="text" id="f-contactTitle"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>邮箱</label><input type="text" id="f-contactEmail"></div>
+            <div class="field"><label>邮箱说明</label><input type="text" id="f-contactEmailNote"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>地址标题</label><input type="text" id="f-contactAddressTitle"></div>
+            <div class="field"><label>地址内容（支持换行）</label><textarea id="f-contactAddress"></textarea></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>社交标题</label><input type="text" id="f-contactSocialTitle"></div>
+            <div class="field"><label>版权</label><input type="text" id="f-contactCopyright"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>条款文字</label><input type="text" id="f-contactLegal"></div>
+            <div class="field"><label>条款链接</label><input type="text" id="f-contactLegalHref"></div>
+          </div>
+          <div class="field"><label>菜单侧边宣言（支持换行）</label><textarea id="f-menuAside"></textarea></div>
+          <div class="field"><label>菜单底部小字</label><input type="text" id="f-menuNote"></div>
+          <div id="menu-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div class="toolbar"><span class="item-title">SOCIALS</span><button type="button" class="btn small" id="btn-add-social">+ 新增社交</button></div>
+          <div id="socials-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </details>
+    </aside>
+    <main class="preview-pane">
+      <div class="preview-frame-wrap" id="preview-wrap">
+        <iframe id="preview-iframe" title="实时预览"></iframe>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+var generateStandaloneHTML = function renderAtelier(rawData, options) {
+  var skipIntroOnLoad = !!(options && options.skipIntro);
+  var d = JSON.parse(JSON.stringify(rawData || {}));
+  var THEMES = {
+    alabaster: {
+      name: "雪花石膏 × 石墨黑 × 苔绿",
+      bg: "#E8E8E8",
+      surface: "#F5F5F2",
+      ink: "#030303",
+      muted: "#9A9A97",
+      accent: "#5F6B63",
+      line: "rgba(3,3,3,.14)",
+      dark: "#050505",
+      darkInk: "#E8E8E8",
+      darkMuted: "#9A9A97",
+      hi: "#FFFFFF",
+      lo: "#ADADAA",
+      plateShadow: "0 22px 50px rgba(0,0,0,.22)"
+    },
+    terracotta: {
+      name: "赤陶灰泥 × 深棕 × 朱砂",
+      bg: "#EAE2D6",
+      surface: "#F7F1E8",
+      ink: "#201612",
+      muted: "#8E8075",
+      accent: "#C1502E",
+      line: "rgba(32,22,18,.15)",
+      dark: "#1A100C",
+      darkInk: "#F3E6D6",
+      darkMuted: "#A89A8D",
+      hi: "#FFF9EF",
+      lo: "#A89380",
+      plateShadow: "0 22px 50px rgba(48,24,12,.26)"
+    },
+    nocturne: {
+      name: "夜光大理石 × 象牙白 × 旧金",
+      bg: "#111111",
+      surface: "#1A1A1A",
+      ink: "#F0EDE6",
+      muted: "#8F8A82",
+      accent: "#D8B98A",
+      line: "rgba(240,237,230,.16)",
+      dark: "#050505",
+      darkInk: "#F0EDE6",
+      darkMuted: "#8F8A82",
+      hi: "#3B3A37",
+      lo: "#070707",
+      plateShadow: "0 22px 50px rgba(0,0,0,.55)"
+    }
+  };
+  var themeKey = THEMES[d.theme] ? d.theme : "alabaster";
+  var T = THEMES[themeKey];
+  var ui = Object.assign(
+    {
+      menu: "菜单",
+      close: "关闭",
+      scrollDown: "向下滚动",
+      scrollAria: "向下滚动到项目索引",
+      view: "查看",
+      dragHint: "按住拖动 / 左右浏览",
+      replay: "重播开场",
+      soundLabel: "静音",
+      menuAria: "打开导航",
+      backTop: "回到顶部"
+    },
+    d.ui || {}
+  );
+  var hero = Object.assign(
+    {
+      eyebrow: "独立数字画室 · 2016—2026",
+      headline: "让每一次滚动\n都像光擦过石膏",
+      lead: "我们为品牌、建筑与文化项目制作带有触感的数字体验。",
+      edition: "ISSUE 18 / 2026",
+      statLabel: "SELECTED WORKS",
+      statValue: "18"
+    },
+    d.hero || {}
+  );
+  var statement = Object.assign(
+    {
+      kicker: "我们的方法",
+      title: "留白是光\n开始工作的地方。",
+      body: "我们把每件作品当作一间小型建筑：先确定光从哪来，再决定文字站在哪里。",
+      note: "—— 记于工作室南窗",
+      sign: "林砚 / 创意总监"
+    },
+    d.statement || {}
+  );
+  var indexHead = Object.assign(
+    {
+      kicker: "项目长卷 · 2019—2026",
+      title: "关于触感的练习",
+      sub: "向下浏览，悬停或轻点任意一行。",
+      allLabel: "查看全部项目",
+      showreelLabel: "播放精选集"
+    },
+    d.index || {}
+  );
+  var platesHead = Object.assign(
+    {
+      kicker: "图版室 · PLATES",
+      title: "材料留下的指纹",
+      hint: "按住并拖动，或使用左右方向键浏览"
+    },
+    d.plates || {}
+  );
+  var processHead = Object.assign(
+    {
+      kicker: "工作方法",
+      title: "从一束光开始"
+    },
+    d.process || {}
+  );
+  var contact = Object.assign(
+    {
+      kicker: "下一次合作",
+      title: "把你想做的空间，寄给我们。",
+      email: "studio@relief-atelier.cn",
+      emailNote: "通常在两到三个工作日内回复",
+      addressTitle: "工作室",
+      address: "南窗里 18 号\n上海 · 徐汇 200030",
+      socialTitle: "关注",
+      socials: [
+        { label: "小红书", href: "#" },
+        { label: "微信", href: "#" },
+        { label: "Behance", href: "#" }
+      ],
+      copyright: "© 2026 RELIEF ATELIER. 保留所有权利。",
+      legal: "隐私与条款",
+      legalHref: "#"
+    },
+    d.contact || {}
+  );
+  var menuData = Object.assign(
+    {
+      items: [
+        { label: "项目长卷", href: "#index" },
+        { label: "方法", href: "#statement" },
+        { label: "图版室", href: "#plates" },
+        { label: "工艺", href: "#process" },
+        { label: "联系", href: "#contact" }
+      ],
+      aside: "把光留在\n该停留的地方。",
+      note: "RELIEF ATELIER / 上海 · 巴黎"
+    },
+    d.menu || {}
+  );
+
+  var projects = Array.isArray(d.projects) ? d.projects : [];
+  if (!projects.length) {
+    projects = [
+      {
+        no: "01",
+        title: "白昼档案馆",
+        category: "文化机构 · 数字档案",
+        year: "2026",
+        summary: "一座收藏光线的城市档案馆。",
+        detail: "以十二个可呼吸的展厅重排城市记忆，滚动即导览。",
+        image: "",
+        plate: "A-01"
+      }
+    ];
+  }
+  var plateItems = Array.isArray(platesHead.items) ? platesHead.items : [];
+  var processItems = Array.isArray(processHead.items) ? processHead.items : [];
+
+  function escHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+  function escAttr(str) {
+    return escHtml(str).replace(/\n/g, "&#10;");
+  }
+  function safeJson(obj) {
+    return JSON.stringify(obj).replace(/<\//g, "<\\/");
+  }
+  function textWithBreaks(str) {
+    return escHtml(str).replace(/\n/g, "<br>");
+  }
+  function hexToRgb(hex) {
+    var h = String(hex || "#000000").replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function seeded(n, salt) {
+    var x = Math.sin(n * 127.1 + salt * 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+  function defaultArt(seed, kind) {
+    var i = Math.abs(Number(seed) || 1);
+    var W = kind === "plate" ? 800 : 800;
+    var H = kind === "plate" ? 1000 : 600;
+    var c1 = kind === "plate" ? T.accent : T.accent;
+    var r1 = seeded(i, 1), r2 = seeded(i, 2), r3 = seeded(i, 3), r4 = seeded(i, 4);
+    var cx = 280 + r1 * 240;
+    var cy = (kind === "plate" ? 380 : 260) + r2 * 120;
+    var e1x = 150 + r2 * 500;
+    var e1y = 100 + r3 * 220;
+    var e2x = 420 + r4 * 240;
+    var e2y = (kind === "plate" ? 560 : 360) + r1 * 130;
+    var strokes = "";
+    for (var k = 0; k < 7; k++) {
+      var off = k * (kind === "plate" ? 22 : 17);
+      var sw = (kind === "plate" ? 8 : 6) + (k % 3) * 2;
+      var op = (0.62 - k * 0.065).toFixed(2);
+      var path =
+        "M " + (90 + off) + " " + (cy + 80) +
+        " C " + (230 + off) + " " + (cy - 150 - off) + ", " +
+        (430 + off) + " " + (cy + 170 + off) + ", " +
+        (710 - off * 0.5) + " " + (cy - 40) + "";
+      strokes +=
+        '<path d="' + path + '" fill="none" stroke="' + (k % 2 ? T.hi : T.ink) +
+        '" stroke-opacity="' + (k % 2 ? op : (Number(op) * 0.45).toFixed(2)) +
+        '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+    }
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' +
+      '<defs>' +
+      '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + T.surface + '"/><stop offset="1" stop-color="' + T.bg + '"/></linearGradient>' +
+      '<radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="' + c1 + '" stop-opacity=".58"/><stop offset="1" stop-color="' + c1 + '" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="g2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="' + T.muted + '" stop-opacity=".55"/><stop offset="1" stop-color="' + T.muted + '" stop-opacity="0"/></radialGradient>' +
+      '<filter id="blur"><feGaussianBlur stdDeviation="42"/></filter>' +
+      '<filter id="sh"><feDropShadow dx="10" dy="16" stdDeviation="10" flood-color="#000" flood-opacity=".28"/></filter>' +
+      '</defs>' +
+      '<rect width="' + W + '" height="' + H + '" fill="url(#bg)"/>' +
+      '<g filter="url(#blur)">' +
+      '<ellipse cx="' + e1x + '" cy="' + e1y + '" rx="' + (190 + r1 * 90) + '" ry="' + (140 + r2 * 70) + '" fill="url(#g1)"/>' +
+      '<ellipse cx="' + e2x + '" cy="' + e2y + '" rx="' + (210 + r3 * 80) + '" ry="' + (150 + r4 * 60) + '" fill="url(#g2)"/>' +
+      '</g>' +
+      '<g opacity=".28" stroke="' + T.ink + '" stroke-width="1">' +
+      '<line x1="0" y1="' + (H * 0.25) + '" x2="' + W + '" y2="' + (H * 0.25) + '"/>' +
+      '<line x1="' + (W * 0.72) + '" y1="0" x2="' + (W * 0.72) + '" y2="' + H + '"/>' +
+      '</g>' +
+      '<g filter="url(#sh)" transform="rotate(' + ((r1 - 0.5) * 10).toFixed(1) + ' ' + cx + ' ' + cy + ')">' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (kind === "plate" ? 170 : 130) + '" fill="' + T.surface + '" fill-opacity=".55" stroke="' + T.hi + '" stroke-opacity=".7" stroke-width="2"/>' +
+      strokes +
+      '</g>' +
+      '<rect x="24" y="24" width="' + (W - 48) + '" height="' + (H - 48) + '" fill="none" stroke="' + T.ink + '" stroke-opacity=".16"/>' +
+      '</svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  function projectImage(p, idx) {
+    return p.image && String(p.image).indexOf("data:image") === 0 ? p.image : defaultArt(idx + 1 + (Number(p.no) || 0), "project");
+  }
+  function plateImage(p, idx) {
+    return p.image && String(p.image).indexOf("data:image") === 0 ? p.image : defaultArt(idx + 1, "plate");
+  }
+
+  var headlineHtml = "";
+  var chars = Array.from(String(hero.headline || ""));
+  var charIndex = 0;
+  chars.forEach(function (ch) {
+    if (ch === "\n") {
+      headlineHtml += "<br>";
+    } else if (ch === " ") {
+      headlineHtml += '<span class="hero-space">&nbsp;</span>';
+    } else {
+      var delay = (0.04 + charIndex * 0.028).toFixed(3);
+      headlineHtml += '<span class="ch"><span style="--d:' + delay + 's">' + escHtml(ch) + "</span></span>";
+      charIndex++;
+    }
+  });
+
+  var projectRows = projects.map(function (p, idx) {
+    var img = projectImage(p, idx);
+    var active = idx === Math.min(4, projects.length - 1);
+    return (
+      '<article class="project-row reveal' + (active ? " is-active" : "") + '" tabindex="0" data-project-index="' + idx + '"' +
+      (active ? ' aria-current="true"' : "") +
+      ' aria-label="' + escAttr([p.no, p.title, p.category, p.year].filter(Boolean).join(" ")) + '">' +
+      '<span class="project-row__no">' + escHtml(p.no || String(idx + 1).padStart(2, "0")) + "</span>" +
+      '<div class="project-row__title">' + escHtml(p.title || "") + "</div>" +
+      '<div class="project-row__meta"><span>' + escHtml(p.category || "") + "</span><span>" + escHtml(p.year || "") + "</span></div>" +
+      '<div class="project-row__plate"><img src="' + escAttr(img) + '" alt="' + escAttr(p.title || "") + '"></div>' +
+      '<p class="project-row__detail">' + escHtml(p.detail || p.summary || "") + "</p>" +
+      "</article>"
+    );
+  }).join("");
+
+  var plateCards = plateItems.map(function (p, idx) {
+    var img = plateImage(p, idx);
+    return (
+      '<article class="plate-card">' +
+      '<div class="plate-card__imgwrap"><img class="plate-card__img" src="' + escAttr(img) + '" alt="' + escAttr(p.title || "") + '"></div>' +
+      '<div class="plate-card__cap">' +
+      '<span class="plate-card__no">' + escHtml(p.no || String(idx + 1).padStart(2, "0")) + "</span>" +
+      '<div><h3 class="plate-card__title">' + escHtml(p.title || "") + "</h3>" +
+      '<p class="plate-card__caption">' + escHtml(p.caption || "") + "</p>" +
+      '<span class="plate-card__meta">' + escHtml(p.meta || "") + "</span></div>" +
+      "</div>" +
+      "</article>"
+    );
+  }).join("");
+
+  var processRows = processItems.map(function (p, idx) {
+    return (
+      '<div class="process-row reveal">' +
+      '<span class="process-row__no">' + escHtml(p.no || String(idx + 1).padStart(2, "0")) + "</span>" +
+      '<h3 class="process-row__title">' + escHtml(p.title || "") + "</h3>" +
+      '<p class="process-row__body">' + escHtml(p.body || "") + "</p>" +
+      "</div>"
+    );
+  }).join("");
+
+  var socialsHtml = (contact.socials || []).map(function (s) {
+    return '<a href="' + escAttr(s.href || "#") + '"' + (/^https?:/i.test(s.href || "") ? ' target="_blank" rel="noreferrer"' : "") + ">" + escHtml(s.label || "") + "</a>";
+  }).join("");
+  var menuLinks = (menuData.items || []).map(function (item, idx) {
+    return '<a class="menu-drawer__link" href="' + escAttr(item.href || "#") + '" style="--i:' + idx + '">' + escHtml(item.label || "") + '<span class="menu-drawer__num">' + String(idx + 1).padStart(2, "0") + "</span></a>";
+  }).join("");
+  var tickerItems = [
+    hero.eyebrow,
+    statement.kicker,
+    indexHead.kicker,
+    platesHead.kicker,
+    processHead.kicker,
+    contact.kicker
+  ].filter(Boolean);
+  var tickerOne = tickerItems.map(function (t) { return "<span>" + escHtml(t) + "</span><i>✦</i>"; }).join("");
+  var tickerHtml = tickerOne + tickerOne + tickerOne;
+
+  var css = `
+  :root{
+    --bg:${T.bg};--surface:${T.surface};--ink:${T.ink};--muted:${T.muted};--accent:${T.accent};
+    --line:${T.line};--dark:${T.dark};--darkInk:${T.darkInk};--darkMuted:${T.darkMuted};
+    --hi:${T.hi};--lo:${T.lo};--plateShadow:${T.plateShadow};
+    --serif:"Cormorant Garamond","Bodoni 72",Didot,"Times New Roman","Songti SC",SimSun,serif;
+    --sans:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+    --mono:"Courier New",Consolas,monospace;
+    --pad:clamp(20px,3.2vw,54px);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body.menu-open{overflow:hidden}
+  ::selection{background:var(--ink);color:var(--bg)}
+  img{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  h1,h2,h3,p{margin:0}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.055;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+  .topbar{position:fixed;z-index:80;top:0;left:0;width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:clamp(18px,2.4vw,38px) var(--pad);pointer-events:none;color:var(--ink);transition:color .35s ease,opacity .35s ease}
+  .topbar>*{pointer-events:auto}
+  body.at-dark .topbar{color:var(--darkInk)}
+  .brand{display:inline-flex;align-items:center;gap:12px;line-height:1}
+  .brand__mark{width:34px;height:39px;border:1.5px solid currentColor;border-radius:0 0 17px 17px;display:grid;place-items:center;font-family:var(--serif);font-size:23px;line-height:1;letter-spacing:0}
+  .brand__copy{display:flex;flex-direction:column;gap:5px}
+  .brand__name{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+  .brand__sub{font-family:var(--mono);font-size:9px;letter-spacing:.12em;opacity:.62}
+  .menu-btn{font-size:12px;letter-spacing:.12em;text-transform:uppercase;display:inline-flex;align-items:center;gap:10px;padding:6px 0;position:relative}
+  .menu-btn::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:1px;background:currentColor;transform:scaleX(.35);transform-origin:right;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+  .menu-btn:hover::after,.menu-btn:focus-visible::after{transform:scaleX(1)}
+  .menu-btn__dot{width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block}
+  .intro{position:fixed;inset:0;z-index:2000;background:var(--bg);color:var(--ink);display:grid;place-items:center;clip-path:inset(0);transition:clip-path .76s cubic-bezier(.77,0,.18,1);pointer-events:none}
+  .intro.is-leaving{clip-path:inset(0 0 100% 0)}
+  .intro.is-done{display:none}
+  .intro__center{display:flex;flex-direction:column;align-items:center;gap:14px;transform:translateY(-6px)}
+  .intro__mark{width:58px;height:66px;border:1.5px solid currentColor;border-radius:0 0 28px 28px;display:grid;place-items:center;font-family:var(--serif);font-size:36px;line-height:1}
+  .intro__brand{font-size:10px;letter-spacing:.26em;text-transform:uppercase}
+  .intro__count{position:absolute;right:var(--pad);bottom:var(--pad);font-family:var(--mono);font-size:12px;letter-spacing:.12em}
+  .cursor{position:fixed;left:0;top:0;z-index:1500;width:18px;height:18px;border:1px solid var(--ink);border-radius:50%;pointer-events:none;opacity:0;transform:translate3d(-100px,-100px,0) translate(-50%,-50%);transition:width .28s cubic-bezier(.16,1,.3,1),height .28s cubic-bezier(.16,1,.3,1),background .28s ease,opacity .25s ease;display:grid;place-items:center;mix-blend-mode:difference;color:#fff}
+  .cursor.is-on{opacity:1}
+  .cursor span{font-family:var(--mono);font-size:9px;letter-spacing:.1em;opacity:0;transition:opacity .2s ease;white-space:nowrap}
+  .cursor.is-view{width:66px;height:66px;background:#fff;border-color:#fff}
+  .cursor.is-view span{opacity:1;color:#000}
+  .cursor.is-link{width:10px;height:10px}
+  .hero{position:relative;min-height:100svh;height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(96px,13vh,150px) var(--pad) clamp(22px,3vw,46px);overflow:hidden;isolation:isolate;background:radial-gradient(circle at 45% 38%,${T.hi} 0%,${T.bg} 48%,${T.lo} 130%)}
+  .hero__canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2;opacity:.96}
+  .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(0,0,0,.06) 100%)}
+  .hero__middle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr);align-items:end;gap:clamp(18px,3.2vw,56px);margin:auto 0}
+  .hero__brand{align-self:end;padding-bottom:8px}
+  .hero__claim{max-width:780px}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+  .hero__headline{font-family:var(--serif);font-weight:400;font-size:clamp(2.65rem,5.25vw,5.55rem);line-height:.98;letter-spacing:-.035em;max-width:none}
+  .hero-space{display:inline-block;width:.24em}
+  .ch{display:inline-block;overflow:hidden;vertical-align:bottom;line-height:.98;padding-bottom:.06em;margin-bottom:-.06em}
+  .ch>span{display:inline-block;transform:none;transition:transform .84s cubic-bezier(.16,1,.3,1);transition-delay:var(--d)}
+  html.js.intro-armed:not(.is-ready) .ch>span{transform:translateY(118%)}
+  .hero__lead{margin-top:clamp(18px,2vw,28px);max-width:38ch;font-size:14px;color:var(--muted);line-height:1.65}
+  .hero__side{align-self:end;justify-self:end;text-align:right;padding-bottom:8px}
+  .hero__stat-label{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+  .hero__stat{font-family:var(--serif);font-size:clamp(2.2rem,4.1vw,4.2rem);line-height:.9;margin-top:6px;letter-spacing:-.04em}
+  .hero__scroll{display:inline-flex;align-items:center;gap:8px;margin-top:28px;font-size:11px;letter-spacing:.08em;color:var(--muted);transition:color .25s ease}
+  .hero__scroll:hover{color:var(--ink)}
+  .hero__scroll::before{content:"";width:28px;height:1px;background:currentColor;display:inline-block}
+  .hero__bottom{display:flex;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:clamp(14px,1.8vw,22px);font-size:11px;letter-spacing:.05em}
+  .hero__bottom a{display:inline-flex;align-items:center;gap:8px;transition:gap .3s cubic-bezier(.16,1,.3,1)}
+  .hero__bottom a:hover{gap:14px}
+  .hero__bottom .muted{color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.1em}
+  .ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:13px 0;white-space:nowrap;background:var(--bg)}
+  .ticker__track{display:inline-flex;align-items:center;animation:ticker 32s linear infinite;will-change:transform}
+  .ticker__track span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 18px}
+  .ticker__track i{font-style:normal;font-size:10px;color:var(--accent)}
+  @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-33.333%)}}
+  .section-head{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.5fr) minmax(0,.6fr);gap:clamp(18px,3.4vw,56px);align-items:end;padding:0 var(--pad);margin-bottom:clamp(42px,6vw,88px)}
+  .section-head__kick{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+  .section-head__title{font-family:var(--serif);font-weight:400;font-size:clamp(2.5rem,6.1vw,6.3rem);line-height:.96;letter-spacing:-.04em;white-space:pre-line}
+  .section-head__sub{font-size:12px;color:var(--muted);max-width:22ch;justify-self:end;line-height:1.55}
+  .statement{position:relative;padding:clamp(100px,14vw,210px) var(--pad);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;border-top:1px solid var(--line)}
+  .statement__kicker{grid-column:1/4;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding-top:16px}
+  .statement__title{grid-column:2/10;font-family:var(--serif);font-weight:400;font-style:italic;font-size:clamp(2.6rem,6.6vw,6.9rem);line-height:.98;letter-spacing:-.038em;white-space:pre-line}
+  .statement__aside{grid-column:10/13;align-self:end;border-left:1px solid var(--line);padding-left:clamp(16px,2vw,28px)}
+  .statement__body{font-size:14px;line-height:1.75;color:var(--muted);max-width:34ch}
+  .statement__note{margin-top:30px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted)}
+  .statement__sign{margin-top:8px;font-family:var(--serif);font-size:20px;font-style:italic}
+  .index{position:relative;padding:clamp(88px,12vw,160px) 0 clamp(90px,12vw,170px);border-top:1px solid var(--line);overflow:hidden}
+  .index__list{border-bottom:1px solid var(--line)}
+  .project-row{position:relative;display:grid;grid-template-columns:clamp(42px,5.8vw,88px) minmax(0,1fr) auto;align-items:center;gap:clamp(10px,2vw,30px);min-height:clamp(104px,13.2vw,196px);padding:0 var(--pad);border-top:1px solid var(--line);cursor:pointer;overflow:hidden;outline:none}
+  .project-row:focus-visible{box-shadow:inset 0 0 0 1px var(--ink)}
+  .project-row__no{position:relative;z-index:2;align-self:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);transition:color .35s ease,transform .35s cubic-bezier(.16,1,.3,1)}
+  .project-row__title{position:relative;z-index:2;min-width:0;font-family:var(--serif);font-weight:400;font-size:clamp(1.78rem,4.55vw,4.82rem);line-height:1.02;letter-spacing:-.035em;color:var(--muted);opacity:.58;overflow-wrap:anywhere;transition:color .38s cubic-bezier(.16,1,.3,1),opacity .38s ease,transform .38s cubic-bezier(.16,1,.3,1)}
+  .project-row__meta{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:right;transition:color .35s ease}
+  .project-row__plate{position:absolute;z-index:1;width:clamp(96px,11vw,176px);aspect-ratio:4/3;padding:5px 5px 15px;background:var(--surface);box-shadow:var(--plateShadow);opacity:0;pointer-events:none;transform:translateY(26px) rotate(var(--rot,-2deg)) scale(.95);transition:opacity .4s ease,transform .46s cubic-bezier(.16,1,.3,1)}
+  .project-row__plate img{width:100%;height:100%;object-fit:cover;filter:saturate(.86) contrast(.98)}
+  .project-row:nth-child(4n+1) .project-row__plate{left:clamp(70px,9vw,170px);top:9%;--rot:-2.2deg}
+  .project-row:nth-child(4n+2) .project-row__plate{right:clamp(180px,16vw,300px);bottom:8%;--rot:1.8deg}
+  .project-row:nth-child(4n+3) .project-row__plate{left:clamp(120px,22vw,400px);bottom:6%;--rot:1.2deg}
+  .project-row:nth-child(4n+4) .project-row__plate{right:clamp(150px,14.5vw,260px);top:8%;--rot:-1.6deg}
+  .project-row__detail{position:absolute;z-index:2;left:clamp(68px,8.8vw,150px);bottom:15px;max-width:44ch;font-size:11px;line-height:1.45;color:var(--muted);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .35s ease,transform .35s cubic-bezier(.16,1,.3,1)}
+  .project-row.is-active .project-row__no{color:var(--ink);transform:translateY(-3px)}
+  .project-row.is-active .project-row__title{color:var(--ink);opacity:1;transform:translateX(16px)}
+  .project-row.is-active .project-row__meta{color:var(--ink)}
+  .project-row.is-active .project-row__plate{opacity:1;transform:translateY(0) rotate(var(--rot,-2deg)) scale(1)}
+  .project-row.is-active .project-row__detail{opacity:.9;transform:translateY(0);transition-delay:.08s}
+  .plates{position:relative;padding:clamp(86px,11vw,160px) 0 clamp(64px,8vw,112px);border-top:1px solid var(--line);background:var(--surface);overflow:hidden}
+  .plates__head{display:flex;justify-content:space-between;align-items:end;gap:24px;padding:0 var(--pad);margin-bottom:clamp(36px,5vw,72px)}
+  .plates__title{margin-top:12px;font-family:var(--serif);font-weight:400;font-size:clamp(2.4rem,5.8vw,6rem);line-height:.96;letter-spacing:-.04em}
+  .plates__hint{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);text-align:right;max-width:22ch}
+  .plate-track{display:flex;gap:clamp(18px,3vw,44px);overflow-x:auto;overflow-y:hidden;padding:8px var(--pad) 28px;scroll-snap-type:x mandatory;cursor:grab;user-select:none;scrollbar-width:none;outline:none;-webkit-overflow-scrolling:touch}
+  .plate-track::-webkit-scrollbar{display:none}
+  .plate-track.is-dragging{cursor:grabbing;scroll-snap-type:none}
+  .plate-card{flex:0 0 clamp(238px,28.5vw,420px);scroll-snap-align:center;min-width:0}
+  .plate-card:nth-child(even){margin-top:clamp(32px,5vw,74px)}
+  .plate-card__imgwrap{overflow:hidden;background:var(--bg);box-shadow:var(--plateShadow)}
+  .plate-card__img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:saturate(.84) contrast(.98);transition:transform .6s cubic-bezier(.16,1,.3,1)}
+  .plate-card:hover .plate-card__img{transform:scale(1.025) rotate(-.5deg)}
+  .plate-card__cap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
+  .plate-card__no{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);padding-top:5px}
+  .plate-card__title{font-family:var(--serif);font-size:clamp(1.25rem,1.7vw,1.55rem);font-weight:400;line-height:1.1;letter-spacing:-.02em}
+  .plate-card__caption{margin-top:6px;font-size:12px;line-height:1.55;color:var(--muted)}
+  .plate-card__meta{display:block;margin-top:8px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .plate-progress{height:1px;background:var(--line);margin:clamp(18px,2.4vw,28px) var(--pad) 0;position:relative}
+  .plate-progress__bar{position:absolute;left:0;top:-1px;height:3px;width:25%;background:var(--ink);transition:width .18s linear}
+  .process{padding:clamp(88px,12vw,170px) 0;border-top:1px solid var(--line)}
+  .process__list{margin:0 var(--pad);border-top:1px solid var(--line)}
+  .process-row{display:grid;grid-template-columns:clamp(48px,6vw,90px) minmax(160px,.7fr) minmax(0,1.2fr);align-items:baseline;gap:clamp(16px,3vw,46px);padding:clamp(26px,3.1vw,48px) 0;border-bottom:1px solid var(--line)}
+  .process-row__no{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted)}
+  .process-row__title{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,3.1vw,3rem);line-height:1;letter-spacing:-.03em}
+  .process-row__body{font-size:13px;line-height:1.8;color:var(--muted);max-width:50ch}
+  .contact{position:relative;background:var(--dark);color:var(--darkInk);padding:clamp(78px,10vw,156px) var(--pad) clamp(26px,3vw,44px);overflow:hidden}
+  .contact::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background:radial-gradient(circle at 26% 22%,var(--accent),transparent 42%)}
+  .contact>*{position:relative;z-index:1}
+  .contact__kicker{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--darkMuted)}
+  .contact__title{margin-top:22px;font-family:var(--serif);font-weight:400;font-size:clamp(2.4rem,5.2vw,5.2rem);line-height:.98;letter-spacing:-.035em;max-width:16ch}
+  .contact__email{display:inline-block;margin-top:clamp(50px,7vw,96px);font-family:var(--serif);font-weight:400;font-size:clamp(1.75rem,6.7vw,7.3rem);line-height:1;letter-spacing:-.04em;border-bottom:1px solid rgba(255,255,255,.32);max-width:100%;overflow-wrap:anywhere;transition:color .3s ease,border-color .3s ease}
+  .contact__email:hover{color:var(--accent);border-color:var(--accent)}
+  .contact__email-note{margin-top:16px;font-size:11px;color:var(--darkMuted)}
+  .contact__grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);border-top:1px solid rgba(255,255,255,.2);margin-top:clamp(62px,8vw,110px);padding-top:28px}
+  .contact__label{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--darkMuted);margin-bottom:10px}
+  .contact__address{white-space:pre-line;font-family:var(--serif);font-size:clamp(1.25rem,1.8vw,1.6rem);line-height:1.35}
+  .contact__socials{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-family:var(--serif);font-size:clamp(1.2rem,1.7vw,1.55rem);line-height:1.25}
+  .contact__socials a{position:relative;transition:padding-left .3s cubic-bezier(.16,1,.3,1),color .25s ease}
+  .contact__socials a:hover{padding-left:10px;color:var(--accent)}
+  .contact__legal{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:clamp(46px,5vw,76px);padding-top:18px;border-top:1px solid rgba(255,255,255,.12);font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--darkMuted)}
+  .contact__legal a{color:var(--darkInk);border-bottom:1px solid rgba(255,255,255,.28)}
+  .to-top{display:inline-flex;align-items:center;gap:8px;color:var(--darkInk);font-family:var(--mono);font-size:10px;letter-spacing:.08em}
+  .menu-drawer{position:fixed;inset:0;z-index:900;background:var(--dark);color:var(--darkInk);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:clamp(24px,5vw,80px);padding:clamp(26px,4vw,64px);clip-path:inset(0 0 100% 0);visibility:hidden;overflow-y:auto;transition:clip-path .56s cubic-bezier(.76,0,.24,1),visibility 0s linear .56s}
+  .menu-drawer.is-open{clip-path:inset(0);visibility:visible;transition:clip-path .56s cubic-bezier(.76,0,.24,1),visibility 0s}
+  .menu-drawer__top{display:flex;justify-content:space-between;align-items:flex-start;grid-column:1/-1}
+  .menu-drawer__brand{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--darkMuted)}
+  .menu-drawer__close{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--darkInk);border-bottom:1px solid currentColor;padding-bottom:2px}
+  .menu-drawer__nav{display:flex;flex-direction:column;align-self:center;gap:4px}
+  .menu-drawer__link{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:clamp(4px,1vw,10px) 0;font-family:var(--serif);font-size:clamp(2.4rem,6.1vw,6.2rem);line-height:.98;letter-spacing:-.04em;color:var(--darkInk);opacity:0;transform:translateY(28px);transition:opacity .45s ease,transform .55s cubic-bezier(.16,1,.3,1),color .25s ease;transition-delay:calc(var(--i)*55ms + 140ms)}
+  .menu-drawer.is-open .menu-drawer__link{opacity:1;transform:translateY(0)}
+  .menu-drawer__link:hover{color:var(--accent);font-style:italic}
+  .menu-drawer__num{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--darkMuted)}
+  .menu-drawer__aside{align-self:center;display:flex;flex-direction:column;gap:28px;max-width:320px}
+  .menu-drawer__aside p{font-family:var(--serif);font-style:italic;font-size:clamp(1.8rem,3.3vw,3.2rem);line-height:1.05;letter-spacing:-.03em;white-space:pre-line}
+  .menu-drawer__note{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--darkMuted);line-height:1.8}
+  .reveal{opacity:1}
+  html.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .9s cubic-bezier(.16,1,.3,1)}
+  html.js .reveal.is-in{opacity:1;transform:none}
+  @media(max-width:1024px){
+    .hero__middle{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}
+    .hero__side{grid-column:2;justify-self:start;text-align:left}
+    .hero__scroll{margin-top:16px}
+    .statement__title{grid-column:1/11}
+    .statement__aside{grid-column:8/13;margin-top:36px}
+    .section-head{grid-template-columns:1fr;gap:18px}
+    .section-head__sub{justify-self:start}
+  }
+  @media(max-width:720px){
+    :root{--pad:20px}
+    .topbar{padding-top:20px}
+    .topbar .brand{display:none}
+    .brand__sub{display:none}
+    .hero{padding-top:108px;height:auto;min-height:100svh}
+    .hero__middle{display:flex;flex-direction:column;align-items:flex-start;gap:30px;margin:auto 0}
+    .hero__brand{order:1;align-self:flex-start}
+    .hero__claim{order:2}
+    .hero__side{order:3;align-self:flex-start}
+    .hero__stat{font-size:2.5rem}
+    .hero__scroll{display:none}
+    .hero__headline{font-size:clamp(2.4rem,10.8vw,4.1rem);max-width:none}
+    .hero__lead{font-size:13px;max-width:31ch}
+    .hero__bottom{font-size:10px;flex-wrap:wrap}
+    .statement{display:block;padding-top:96px;padding-bottom:104px}
+    .statement__kicker{padding-top:0;margin-bottom:26px}
+    .statement__title{font-size:clamp(2.35rem,12vw,4.2rem);margin-bottom:40px}
+    .statement__aside{max-width:34ch;margin-top:32px}
+    .section-head__title{font-size:clamp(2.3rem,11.5vw,4rem)}
+    .project-row{grid-template-columns:30px minmax(0,1fr);gap:8px 10px;min-height:98px;padding:16px var(--pad)}
+    .project-row__title{font-size:clamp(1.7rem,8.1vw,2.8rem);line-height:1.02}
+    .project-row__meta{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px;text-align:left;font-size:9px}
+    .project-row__plate{width:64px;right:8px;left:auto;top:50%;bottom:auto;transform:translateY(-42%) rotate(var(--rot,-2deg)) scale(.9);padding:3px 3px 8px}
+    .project-row:nth-child(n) .project-row__plate{left:auto;right:8px;top:50%;bottom:auto}
+    .project-row__detail{display:none}
+    .project-row.is-active .project-row__title{transform:translateX(5px)}
+    .project-row.is-active .project-row__plate{transform:translateY(-42%) rotate(var(--rot,-2deg)) scale(1);opacity:.9}
+    .plates__head{display:block}
+    .plates__hint{text-align:left;margin-top:18px}
+    .plate-card{flex-basis:74vw}
+    .plate-card:nth-child(even){margin-top:36px}
+    .process-row{grid-template-columns:36px minmax(0,1fr);gap:8px 12px;padding:28px 0}
+    .process-row__body{grid-column:2}
+    .contact__grid{grid-template-columns:1fr;gap:30px}
+    .contact__title{font-size:clamp(2rem,9.6vw,3rem);max-width:13ch}
+    .contact__email{font-size:clamp(1.55rem,8.2vw,3.3rem)}
+    .menu-drawer{grid-template-columns:1fr;padding:24px 20px}
+    .menu-drawer__nav{align-self:start}
+    .menu-drawer__link{font-size:clamp(2.5rem,13vw,4.2rem)}
+    .menu-drawer__aside{align-self:end;padding-bottom:20px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+    .cursor{display:none}
+  }
+  `;
+
+  var html = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escHtml(d.siteTitle || "RELIEF ATELIER — 雪花石膏浮雕 · 诗意数字画室")}</title>
+<meta name="description" content="${escAttr(hero.lead || statement.body || "")}">
+<style>${css}</style>
+</head>
+<body data-theme="${themeKey}">
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro__center">
+    <div class="intro__mark">${escHtml(d.brandMark || "R")}</div>
+    <div class="intro__brand">${escHtml(d.brandName || "RELIEF ATELIER")}</div>
+  </div>
+  <div class="intro__count" id="introCount">00</div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span>${escHtml(ui.view)}</span></div>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top" aria-label="${escAttr(d.brandName || "RELIEF ATELIER")}">
+    <span class="brand__mark">${escHtml(d.brandMark || "R")}</span>
+    <span class="brand__copy">
+      <span class="brand__name">${escHtml(d.brandName || "RELIEF ATELIER")}</span>
+      <span class="brand__sub">${escHtml(d.brandSub || "")}</span>
+    </span>
+  </a>
+  <button type="button" class="menu-btn" id="menuButton" aria-label="${escAttr(ui.menuAria)}" aria-expanded="false" aria-controls="menuDrawer">
+    <span>${escHtml(ui.menu)}</span><span class="menu-btn__dot" aria-hidden="true"></span>
+  </button>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero" aria-label="${escAttr(hero.eyebrow)}">
+    <canvas class="hero__canvas" id="reliefCanvas" aria-hidden="true"></canvas>
+    <div class="hero__middle">
+      <div class="hero__brand">
+        <span class="brand__mark" aria-hidden="true">${escHtml(d.brandMark || "R")}</span>
+        <div class="brand__copy" style="margin-top:12px">
+          <span class="brand__name">${escHtml(d.brandName || "RELIEF ATELIER")}</span>
+          <span class="brand__sub">${escHtml(d.brandSub || "")}</span>
+        </div>
+      </div>
+      <div class="hero__claim">
+        <div class="eyebrow">${escHtml(hero.eyebrow)}</div>
+        <h1 class="hero__headline">${headlineHtml}</h1>
+        <p class="hero__lead">${escHtml(hero.lead)}</p>
+      </div>
+      <div class="hero__side">
+        <div class="hero__stat-label">${escHtml(hero.statLabel)}</div>
+        <div class="hero__stat">${escHtml(hero.statValue)}</div>
+        <a class="hero__scroll" href="#index" aria-label="${escAttr(ui.scrollAria)}">${escHtml(ui.scrollDown)}</a>
+      </div>
+    </div>
+    <div class="hero__bottom">
+      <a href="#index">${escHtml(indexHead.allLabel)} <span aria-hidden="true">↗</span></a>
+      <span class="muted">${escHtml(hero.edition)}</span>
+      <span class="muted">${escHtml(ui.soundLabel)}</span>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div class="ticker__track">${tickerHtml}</div></div>
+
+  <section class="statement" id="statement">
+    <div class="statement__kicker reveal">${escHtml(statement.kicker)}</div>
+    <h2 class="statement__title reveal">${textWithBreaks(statement.title)}</h2>
+    <div class="statement__aside reveal">
+      <p class="statement__body">${escHtml(statement.body)}</p>
+      <p class="statement__note">${escHtml(statement.note)}</p>
+      <p class="statement__sign">${escHtml(statement.sign)}</p>
+    </div>
+  </section>
+
+  <section class="index" id="index">
+    <div class="section-head">
+      <div class="section-head__kick reveal"><span class="eyebrow" style="margin:0">${escHtml(indexHead.kicker)}</span></div>
+      <h2 class="section-head__title reveal">${textWithBreaks(indexHead.title)}</h2>
+      <p class="section-head__sub reveal">${escHtml(indexHead.sub)}</p>
+    </div>
+    <div class="index__list" id="projectList">${projectRows}</div>
+  </section>
+
+  <section class="plates" id="plates">
+    <div class="plates__head">
+      <div class="reveal">
+        <div class="eyebrow" style="margin-bottom:0">${escHtml(platesHead.kicker)}</div>
+        <h2 class="plates__title">${escHtml(platesHead.title)}</h2>
+      </div>
+      <p class="plates__hint reveal">${escHtml(platesHead.hint)}</p>
+    </div>
+    <div class="plate-track" id="plateTrack" tabindex="0" aria-label="${escAttr(platesHead.title)}">${plateCards}</div>
+    <div class="plate-progress" aria-hidden="true"><div class="plate-progress__bar" id="plateProgress"></div></div>
+  </section>
+
+  <section class="process" id="process">
+    <div class="section-head">
+      <div class="section-head__kick reveal"><span class="eyebrow" style="margin:0">${escHtml(processHead.kicker)}</span></div>
+      <h2 class="section-head__title reveal">${textWithBreaks(processHead.title)}</h2>
+    </div>
+    <div class="process__list">${processRows}</div>
+  </section>
+</main>
+
+<footer class="contact" id="contact">
+  <div class="contact__kicker">${escHtml(contact.kicker)}</div>
+  <h2 class="contact__title">${textWithBreaks(contact.title)}</h2>
+  <div>
+    <a class="contact__email" href="mailto:${escAttr(contact.email)}">${escHtml(contact.email)}</a>
+    <p class="contact__email-note">${escHtml(contact.emailNote)}</p>
+  </div>
+  <div class="contact__grid">
+    <div>
+      <div class="contact__label">${escHtml(contact.addressTitle)}</div>
+      <div class="contact__address">${escHtml(contact.address)}</div>
+    </div>
+    <div>
+      <div class="contact__label">${escHtml(contact.socialTitle)}</div>
+      <div class="contact__socials">${socialsHtml}</div>
+    </div>
+    <div style="justify-self:end;align-self:end">
+      <a class="to-top" href="#top">${escHtml(ui.backTop)} <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+  <div class="contact__legal">
+    <span>${escHtml(contact.copyright)}</span>
+    <a href="${escAttr(contact.legalHref || "#")}">${escHtml(contact.legal)}</a>
+  </div>
+</footer>
+
+<aside class="menu-drawer" id="menuDrawer" aria-hidden="true" aria-label="${escAttr(ui.menu)}">
+  <div class="menu-drawer__top">
+    <span class="menu-drawer__brand">${escHtml(d.brandName || "RELIEF ATELIER")}</span>
+    <button type="button" class="menu-drawer__close" id="menuClose">${escHtml(ui.close)}</button>
+  </div>
+  <nav class="menu-drawer__nav" aria-label="${escAttr(ui.menu)}">${menuLinks}</nav>
+  <div class="menu-drawer__aside">
+    <p>${textWithBreaks(menuData.aside)}</p>
+    <div class="menu-drawer__note">${textWithBreaks(menuData.note)}</div>
+  </div>
+</aside>
+
+<script>
+/* ============================================================
+   SITE_DATA 配置区（导出的 index.html 可在这里直接改文案）
+   所有可见文字均来自 window.__ATELIER_DATA，改完保存即可。
+   ============================================================ */
+window.__ATELIER_DATA = ${safeJson(d)};
+
+/* ============================================================
+   交互脚本区：开场动画 / 浮雕光场 / 项目长卷 / 图版拖拽 / 菜单
+   ============================================================ */
+(function () {
+  var docEl = document.documentElement;
+  docEl.classList.add("js");
+  var data = window.__ATELIER_DATA || {};
+  var UI = ${safeJson(ui)};
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var THEME = ${safeJson({
+    bg: T.bg, surface: T.surface, ink: T.ink, muted: T.muted, accent: T.accent,
+    line: T.line, dark: T.dark, darkInk: T.darkInk, darkMuted: T.darkMuted,
+    hi: T.hi, lo: T.lo
+  })};
+  var SKIP_INTRO = ${skipIntroOnLoad ? "true" : "false"};
+  var intro = document.getElementById("intro");
+  var introCount = document.getElementById("introCount");
+  var introTimers = [];
+  var introTick = null;
+
+  function clearIntro() {
+    introTimers.forEach(function (t) { clearTimeout(t); });
+    introTimers = [];
+    if (introTick) { cancelAnimationFrame(introTick); introTick = null; }
+  }
+  function setIntroCount(n) {
+    if (introCount) introCount.textContent = String(n).padStart(2, "0");
+  }
+  function playIntro(force) {
+    clearIntro();
+    if (!intro) { docEl.classList.remove("intro-armed"); docEl.classList.add("is-ready"); return; }
+    if (SKIP_INTRO && !force) {
+      intro.classList.add("is-done");
+      docEl.classList.remove("intro-armed");
+      docEl.classList.add("is-ready");
+      setIntroCount(100);
+      return;
+    }
+    SKIP_INTRO = false;
+    if (reduced) {
+      intro.classList.add("is-done");
+      docEl.classList.remove("intro-armed");
+      docEl.classList.add("is-ready");
+      setIntroCount(100);
+      return;
+    }
+    intro.classList.remove("is-done", "is-leaving");
+    docEl.classList.add("intro-armed");
+    docEl.classList.remove("is-ready");
+    setIntroCount(0);
+    void intro.offsetWidth;
+    var start = performance.now();
+    function tick(now) {
+      var p = Math.min(1, (now - start) / 650);
+      setIntroCount(Math.round(p * 100));
+      if (p < 1) introTick = requestAnimationFrame(tick);
+    }
+    introTick = requestAnimationFrame(tick);
+    introTimers.push(setTimeout(function () { intro.classList.add("is-leaving"); }, 600));
+    introTimers.push(setTimeout(function () { docEl.classList.add("is-ready"); }, 880));
+    introTimers.push(setTimeout(function () {
+      intro.classList.add("is-done");
+      docEl.classList.remove("intro-armed");
+      setIntroCount(100);
+    }, 1680));
+    introTimers.push(setTimeout(function () {
+      intro.classList.add("is-done");
+      docEl.classList.remove("intro-armed");
+      docEl.classList.add("is-ready");
+    }, 2600));
+  }
+  window.__replayAtelierIntro = function () { playIntro(true); };
+
+  /* ---------- 浮雕光场 Canvas ---------- */
+  (function reliefField() {
+    var canvas = document.getElementById("reliefCanvas");
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) return;
+    var hi = ${JSON.stringify(hexToRgb(T.hi))};
+    var lo = ${JSON.stringify(hexToRgb(T.lo))};
+    var W = 0, H = 0, img = null, heights = null;
+    var light = { x: -0.35, y: -0.45, tx: -0.35, ty: -0.45 };
+    var introVal = reduced ? 1 : 0;
+    var phase = 0;
+    var frame = 0;
+    var last = 0;
+    function resize() {
+      var rect = canvas.parentElement.getBoundingClientRect();
+      var scale = window.innerWidth < 700 ? 0.48 : 0.31;
+      W = Math.max(160, Math.min(480, Math.round(rect.width * scale)));
+      H = Math.max(180, Math.min(360, Math.round(rect.height * scale)));
+      canvas.width = W;
+      canvas.height = H;
+      img = ctx.createImageData(W, H);
+      heights = new Float32Array(W * H);
+    }
+    function heightAt(nx, ny, ph, t) {
+      var x = nx, y = ny;
+      var h = Math.sin(x * 5.2 + Math.sin(y * 3.4 + ph) * 1.6 + t * 0.22) * 0.42;
+      h += Math.sin(x * 9.7 - y * 7.1 + ph * 1.7 - t * 0.15) * 0.18;
+      h += Math.pow(Math.abs(Math.sin(x * 2.6 + y * 3.1 + ph * 0.4 + Math.sin(y * 6.2 + ph) * 0.5)), 10) * 0.78;
+      h += Math.sin(y * 11.3 + x * 2.2 + ph * 2.1) * 0.08;
+      h += Math.sin(x * 14.3 + y * 4.2 + ph * 2.7) * 0.045;
+      return h;
+    }
+    function draw(t) {
+      if (!img) return;
+      var px = img.data;
+      var ph = phase;
+      var lx = light.x, ly = light.y;
+      var lz = 0.8;
+      var invLen = 1 / Math.sqrt(lx * lx + ly * ly + lz * lz);
+      lx *= invLen; ly *= invLen; lz *= invLen;
+      var i, x, y, k;
+      for (y = 0; y < H; y++) {
+        var ny = (y / H) * 2 - 1;
+        for (x = 0; x < W; x++) {
+          var nx = (x / W) * 2 - 1;
+          heights[y * W + x] = heightAt(nx, ny, ph, t);
+        }
+      }
+      for (y = 0; y < H; y++) {
+        for (x = 0; x < W; x++) {
+          i = y * W + x;
+          var xl = heights[y * W + (x > 0 ? x - 1 : 0)];
+          var xr = heights[y * W + (x < W - 1 ? x + 1 : W - 1)];
+          var yu = heights[(y > 0 ? y - 1 : 0) * W + x];
+          var yd = heights[(y < H - 1 ? y + 1 : H - 1) * W + x];
+          var dx = (xr - xl) * 5.4;
+          var dy = (yd - yu) * 5.4;
+          var nz = 1;
+          var nl = 1 / Math.sqrt(dx * dx + dy * dy + nz * nz);
+          var dot = ((-dx * lx) + (-dy * ly) + (nz * lz)) * nl;
+          var shade = Math.max(0, Math.min(1, 0.5 + dot * 0.5));
+          shade = Math.pow(shade, 1.18);
+          var vx = (x / W - 0.5) * 2;
+          var vy = (y / H - 0.5) * 2;
+          var vig = 1 - 0.12 * Math.min(1, vx * vx * 0.5 + vy * vy * 0.55);
+          var grain = (seeded(x * 3.1 + y * 5.7 + (t * 0.002), 2) - 0.5) * 8;
+          var r = lo[0] + (hi[0] - lo[0]) * shade;
+          var g = lo[1] + (hi[1] - lo[1]) * shade;
+          var b = lo[2] + (hi[2] - lo[2]) * shade;
+          k = i * 4;
+          px[k] = Math.max(0, Math.min(255, r * vig + grain));
+          px[k + 1] = Math.max(0, Math.min(255, g * vig + grain));
+          px[k + 2] = Math.max(0, Math.min(255, b * vig + grain));
+          px[k + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    function seeded(n, salt) {
+      var v = Math.sin(n * 127.1 + salt * 311.7) * 43758.5453;
+      return v - Math.floor(v);
+    }
+    function loop(now) {
+      if (document.hidden) { requestAnimationFrame(loop); return; }
+      if (now - last > 34) {
+        last = now;
+        frame++;
+        introVal += (1 - introVal) * 0.035;
+        light.x += (light.tx + (-0.55 + introVal * 1.05)) * 0.05;
+        light.y += (light.ty) * 0.05;
+        draw(now * 0.001);
+      }
+      requestAnimationFrame(loop);
+    }
+    function updatePointer(e) {
+      var nx = (e.clientX / window.innerWidth - 0.5) * 0.9;
+      var ny = (e.clientY / window.innerHeight - 0.5) * 0.9;
+      light.tx = nx;
+      light.ty = ny;
+    }
+    function updateScroll() {
+      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      phase = (window.scrollY / max) * 3.6;
+    }
+    resize();
+    updateScroll();
+    if (reduced) {
+      light.x = 0.28; light.y = -0.18;
+      draw(0);
+      window.addEventListener("resize", function () { resize(); draw(0); });
+      return;
+    }
+    window.addEventListener("resize", function () { resize(); draw(performance.now() * 0.001); });
+    window.addEventListener("pointermove", updatePointer, { passive: true });
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    requestAnimationFrame(loop);
+  })();
+
+  /* ---------- 滚动显现 ---------- */
+  (function reveals() {
+    var nodes = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+    if (!("IntersectionObserver" in window) || reduced) {
+      nodes.forEach(function (el) { el.classList.add("is-in"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add("is-in");
+          io.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.04 });
+    nodes.forEach(function (el) { io.observe(el); });
+    setTimeout(function () {
+      nodes.forEach(function (el) {
+        if (!el.classList.contains("is-in")) {
+          var r = el.getBoundingClientRect();
+          if (r.top < window.innerHeight * 1.25) el.classList.add("is-in");
+        }
+      });
+    }, 1800);
+  })();
+
+  /* ---------- 项目长卷：悬停 / 聚焦 / 滚动联动 ---------- */
+  (function projectIndex() {
+    var rows = Array.prototype.slice.call(document.querySelectorAll(".project-row"));
+    if (!rows.length) return;
+    var current = -1;
+    function setActive(idx) {
+      if (idx < 0 || idx >= rows.length) return;
+      current = idx;
+      rows.forEach(function (row, i) {
+        var on = i === idx;
+        row.classList.toggle("is-active", on);
+        if (on) row.setAttribute("aria-current", "true");
+        else row.removeAttribute("aria-current");
+      });
+    }
+    rows.forEach(function (row, i) {
+      row.addEventListener("pointerenter", function () { setActive(i); });
+      row.addEventListener("focus", function () { setActive(i); });
+      row.addEventListener("click", function () { setActive(i); });
+      row.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActive(i); }
+        if (e.key === "ArrowDown" && rows[i + 1]) { e.preventDefault(); rows[i + 1].focus(); }
+        if (e.key === "ArrowUp" && rows[i - 1]) { e.preventDefault(); rows[i - 1].focus(); }
+      });
+      row.addEventListener("pointerleave", function () { /* 保留最后一行，避免闪烁 */ });
+    });
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            var idx = Number(en.target.getAttribute("data-project-index"));
+            if (!isNaN(idx)) setActive(idx);
+          }
+        });
+      }, { rootMargin: "-40% 0px -44% 0px", threshold: 0.01 });
+      rows.forEach(function (row) { io.observe(row); });
+    }
+    setActive(Math.min(4, rows.length - 1));
+  })();
+
+  /* ---------- 图版横向拖拽 ---------- */
+  (function plateStrip() {
+    var track = document.getElementById("plateTrack");
+    var bar = document.getElementById("plateProgress");
+    if (!track) return;
+    var dragging = false, moved = false, startX = 0, startLeft = 0;
+    function gapPx() {
+      var cs = getComputedStyle(track);
+      return parseFloat(cs.columnGap || cs.gap || "24") || 24;
+    }
+    function stride() {
+      var card = track.querySelector(".plate-card");
+      return card ? card.getBoundingClientRect().width + gapPx() : 300;
+    }
+    function updateBar() {
+      if (!bar) return;
+      var max = track.scrollWidth - track.clientWidth;
+      var p = max > 0 ? track.scrollLeft / max : 0;
+      bar.style.width = Math.max(14, Math.round(p * 100)) + "%";
+    }
+    track.addEventListener("scroll", updateBar, { passive: true });
+    updateBar();
+    track.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "touch" || e.button !== 0) return;
+      dragging = true; moved = false;
+      startX = e.clientX; startLeft = track.scrollLeft;
+      track.classList.add("is-dragging");
+      try { track.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    track.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 3) moved = true;
+      track.scrollLeft = startLeft - dx;
+    });
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove("is-dragging");
+      if (moved && e && e.pointerId != null) {
+        try { track.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      var s = stride();
+      var idx = Math.round(track.scrollLeft / s);
+      track.scrollTo({ left: idx * s, behavior: reduced ? "auto" : "smooth" });
+    }
+    track.addEventListener("pointerup", endDrag);
+    track.addEventListener("pointercancel", endDrag);
+    track.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); track.scrollBy({ left: stride(), behavior: reduced ? "auto" : "smooth" }); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); track.scrollBy({ left: -stride(), behavior: reduced ? "auto" : "smooth" }); }
+    });
+  })();
+
+  /* ---------- 菜单抽屉 ---------- */
+  (function menuDrawer() {
+    var drawer = document.getElementById("menuDrawer");
+    var openBtn = document.getElementById("menuButton");
+    var closeBtn = document.getElementById("menuClose");
+    var topbar = document.getElementById("topbar");
+    var mainEl = document.querySelector("main");
+    var footerEl = document.getElementById("contact");
+    if (!drawer || !openBtn) return;
+    var lastFocus = null;
+    function focusable() {
+      return Array.prototype.slice.call(drawer.querySelectorAll('a[href],button:not([disabled])'));
+    }
+    function openMenu() {
+      lastFocus = document.activeElement;
+      drawer.classList.add("is-open");
+      drawer.setAttribute("aria-hidden", "false");
+      openBtn.setAttribute("aria-expanded", "true");
+      document.body.classList.add("menu-open");
+      if (topbar) topbar.inert = true;
+      if (mainEl) mainEl.inert = true;
+      if (footerEl) footerEl.inert = true;
+      if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 60);
+    }
+    function closeMenu() {
+      drawer.classList.remove("is-open");
+      drawer.setAttribute("aria-hidden", "true");
+      openBtn.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("menu-open");
+      if (topbar) topbar.inert = false;
+      if (mainEl) mainEl.inert = false;
+      if (footerEl) footerEl.inert = false;
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+      else openBtn.focus();
+    }
+    function isOpen() { return drawer.classList.contains("is-open"); }
+    openBtn.addEventListener("click", function () { if (isOpen()) closeMenu(); else openMenu(); });
+    if (closeBtn) closeBtn.addEventListener("click", closeMenu);
+    drawer.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest('a[href^="#"]')) closeMenu();
+    });
+    drawer.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab" || !isOpen()) return;
+      var f = focusable();
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    document.addEventListener("keydown", function (e) {
+      var tag = (e.target && e.target.tagName || "").toLowerCase();
+      var typing = tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable);
+      if (e.key === "Escape" && isOpen()) { e.preventDefault(); closeMenu(); }
+      if (!typing && (e.key === "m" || e.key === "M")) {
+        e.preventDefault();
+        if (isOpen()) closeMenu(); else openMenu();
+      }
+    });
+  })();
+
+  /* ---------- 顶栏在深色页脚上反色 ---------- */
+  (function darkHeader() {
+    var contact = document.getElementById("contact");
+    if (!contact) return;
+    function check() {
+      var r = contact.getBoundingClientRect();
+      document.body.classList.toggle("at-dark", r.top < 64 && r.bottom > 64);
+    }
+    window.addEventListener("scroll", check, { passive: true });
+    check();
+  })();
+
+  /* ---------- 自定义光标 ---------- */
+  (function cursor() {
+    var el = document.getElementById("cursor");
+    var fine = window.matchMedia && window.matchMedia("(pointer:fine)").matches;
+    if (!el || !fine || reduced || window.innerWidth < 1025) return;
+    var cx = window.innerWidth / 2, cy = window.innerHeight / 2, tx = cx, ty = cy;
+    var active = false;
+    document.addEventListener("pointermove", function (e) {
+      tx = e.clientX; ty = e.clientY;
+      if (!active) { active = true; el.classList.add("is-on"); }
+      var target = e.target && e.target.closest ? e.target.closest(".project-row,.plate-card,a,button") : null;
+      el.classList.toggle("is-view", !!(target && target.classList.contains("project-row")));
+      el.classList.toggle("is-link", !!(target && (target.tagName === "A" || target.tagName === "BUTTON")));
+    }, { passive: true });
+    document.addEventListener("pointerleave", function () { active = false; el.classList.remove("is-on"); });
+    function loop() {
+      cx += (tx - cx) * 0.14; cy += (ty - cy) * 0.14;
+      el.style.transform = "translate3d(" + cx + "px," + cy + "px,0) translate(-50%,-50%)";
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+
+  playIntro();
+})();
+<\/script>
+</body>
+</html>`;
+  return html;
+};
+
+(function () {
+  var defaultState = {"theme":"alabaster","siteTitle":"RELIEF ATELIER — 雪花石膏浮雕 · 诗意数字画室","brandMark":"R","brandName":"RELIEF ATELIER","brandSub":"雪花石膏 · 数字诗学","ui":{"menu":"菜单","close":"关闭","scrollDown":"向下滚动","scrollAria":"向下滚动到项目索引","view":"查看","dragHint":"按住拖动 / 左右浏览","replay":"重播开场","soundLabel":"静音","menuAria":"打开导航","backTop":"回到顶部"},"hero":{"eyebrow":"独立数字画室 · 2016—2026","headline":"让每一次滚动\n都像光擦过石膏","lead":"我们为品牌、建筑与文化项目制作带有触感的数字体验：克制的编排、可触摸的材质、值得停留的细节。","edition":"ISSUE 18 / 2026","statLabel":"SELECTED WORKS","statValue":"18"},"statement":{"kicker":"我们的方法","title":"留白是光\n开始工作的地方。","body":"我们把每件作品当作一间小型建筑：先确定光从哪来，再决定文字站在哪里。石膏、纸张、金属与影像在屏幕上被重新打光，形成缓慢、可触摸的秩序。","note":"—— 记于工作室南窗","sign":"林砚 / 创意总监"},"index":{"kicker":"项目长卷 · 2019—2026","title":"关于触感的练习","sub":"向下浏览，悬停或轻点任意一行。","allLabel":"查看全部项目","showreelLabel":"播放精选集"},"projects":[{"no":"01","title":"白昼档案馆","category":"文化机构 · 数字档案","year":"2026","summary":"一座收藏光线的城市档案馆。","detail":"以十二个可呼吸的展厅重排城市记忆，滚动即导览。","image":"","plate":"A-01"},{"no":"02","title":"石与潮汐","category":"建筑事务所 · 品牌站","year":"2026","summary":"把海岸线做成可触摸的建筑宣言。","detail":"石膏浮雕与实时潮汐数据，构成事务所的线上门厅。","image":"","plate":"A-02"},{"no":"03","title":"纸月书店","category":"独立书店 · 电商体验","year":"2025","summary":"一本可以走进去的夜间书单。","detail":"用纸张纹理、慢速翻页与手写索引，重建选书人的目光。","image":"","plate":"A-03"},{"no":"04","title":"褶皱剧场","category":"表演艺术 · 票务与档案","year":"2025","summary":"舞台幕布在屏幕上继续起皱。","detail":"三季演出档案被编排为一条可拖拽的时间带。","image":"","plate":"A-04"},{"no":"05","title":"釉下青","category":"陶瓷工作室 · 数字图录","year":"2025","summary":"窑火熄灭之后，青色仍在移动。","detail":"每件器物的釉面被转译为可旋转的浮雕图版。","image":"","plate":"A-05"},{"no":"06","title":"南窗制香","category":"香氛品牌 · 叙事官网","year":"2024","summary":"用气味的速度阅读一座庭院。","detail":"六支香的层次以缓慢展开的横卷呈现。","image":"","plate":"A-06"},{"no":"07","title":"山径邮局","category":"旅行品牌 · 交互地图","year":"2024","summary":"把一封信寄给海拔两千米。","detail":"等高线与邮戳构成可拖动的路线图。","image":"","plate":"A-07"},{"no":"08","title":"留声家具","category":"家具设计 · 产品档案","year":"2024","summary":"木头也会记得震动。","detail":"每件家具附一段材料声景与三维拆解。","image":"","plate":"A-08"},{"no":"09","title":"盐湖计划","category":"环境艺术 · 数据叙事","year":"2023","summary":"一片湖的缩水，被写成一封长信。","detail":"十年卫星数据被转译为缓慢消退的盐白浮雕。","image":"","plate":"A-09"},{"no":"10","title":"夜航植物园","category":"城市公园 · 夜间导览","year":"2023","summary":"让植物在黑暗里发出微光。","detail":"夜间开放路线配以呼吸式光影与声音地图。","image":"","plate":"A-10"},{"no":"11","title":"纸上建筑","category":"出版机构 · 数字期刊","year":"2023","summary":"每一期都是一张尚未折叠的图纸。","detail":"编辑内容以折页结构展开，支持横向翻阅。","image":"","plate":"A-11"},{"no":"12","title":"微光工坊","category":"手工艺平台 · 创作者档案","year":"2022","summary":"把工作室的窗口留给手。","detail":"材质、工序与人的故事被编成连续的工艺账本。","image":"","plate":"A-12"},{"no":"13","title":"云上戏台","category":"戏曲院团 · 数字戏单","year":"2022","summary":"锣鼓点落在页面之外。","detail":"演出片段、脸谱与戏单构成一条可滚动的长卷。","image":"","plate":"A-13"},{"no":"14","title":"冬眠书店","category":"出版品牌 · 季节企划","year":"2022","summary":"冬天适合把一本书读慢一点。","detail":"季节书单以雪面反光和静默排版呈现。","image":"","plate":"A-14"},{"no":"15","title":"砖红档案","category":"工业遗产 · 虚拟展馆","year":"2021","summary":"旧厂房的回声被重新编号。","detail":"砖、铁、蒸汽与工人口述组成五个章节。","image":"","plate":"A-15"},{"no":"16","title":"潮间带","category":"海洋基金会 · 科普体验","year":"2021","summary":"在潮水回来之前看完这一页。","detail":"潮汐时间驱动的信息图与可拖动海岸线。","image":"","plate":"A-16"},{"no":"17","title":"折叠庭院","category":"园艺品牌 · 空间叙事","year":"2020","summary":"一平方米，也能有四季。","detail":"植物图鉴与庭院平面以折纸结构互相映射。","image":"","plate":"A-17"},{"no":"18","title":"静物银行","category":"摄影档案馆 · 数字藏品","year":"2019","summary":"给日常物件一个被认真观看的位置。","detail":"静物摄影、材质标签与缓慢放大细节构成档案。","image":"","plate":"A-18"}],"plates":{"kicker":"图版室 · PLATES","title":"材料留下的指纹","hint":"按住并拖动，或使用左右方向键浏览","items":[{"no":"I","title":"石膏 / 光","caption":"侧光擦过水分未干的石膏，留下柔软的坡面。","meta":"PLASTER · 2026","image":""},{"no":"II","title":"纸 / 折痕","caption":"一次克制的折叠，让平面拥有第二个方向。","meta":"PAPER · 2025","image":""},{"no":"III","title":"陶 / 釉面","caption":"窑温退去以后，青色从釉下慢慢浮出来。","meta":"GLAZE · 2025","image":""},{"no":"IV","title":"金属 / 反射","caption":"被磨旧的黄铜，把整间画室收进边缘。","meta":"BRASS · 2024","image":""}]},"process":{"kicker":"工作方法","title":"从一束光开始","items":[{"no":"01","title":"听材料","body":"先看材质如何回应光：石膏吸光、纸张留痕、金属反射。每个项目都从一次材质试验开始。"},{"no":"02","title":"搭秩序","body":"用十二栏网格与巨型衬线建立阅读节奏，再故意打破一两处对齐，让页面保持呼吸。"},{"no":"03","title":"留呼吸","body":"最后删掉多余的装饰，只留下必要的动效、留白和一枚刚刚好的停顿。"}]},"contact":{"kicker":"下一次合作","title":"把你想做的空间，寄给我们。","email":"studio@relief-atelier.cn","emailNote":"通常在两到三个工作日内回复","addressTitle":"工作室","address":"南窗里 18 号\n上海 · 徐汇 200030","socialTitle":"关注","socials":[{"label":"小红书","href":"#"},{"label":"微信","href":"#"},{"label":"Behance","href":"#"}],"copyright":"© 2026 RELIEF ATELIER. 保留所有权利。","legal":"隐私与条款","legalHref":"#"},"menu":{"items":[{"label":"项目长卷","href":"#index"},{"label":"方法","href":"#statement"},{"label":"图版室","href":"#plates"},{"label":"工艺","href":"#process"},{"label":"联系","href":"#contact"}],"aside":"把光留在\n该停留的地方。","note":"RELIEF ATELIER / 上海 · 巴黎"}};
+  var state = JSON.parse(JSON.stringify(defaultState));
+  var iframe = document.getElementById("preview-iframe");
+  var statusEl = document.getElementById("builder-status");
+  var renderTimer = null;
+  var staticBindings = [];
+  var THUMB_EMPTY = "data:image/svg+xml;charset=utf-8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'><rect width='160' height='120' fill='#dedbd3'/><circle cx='80' cy='60' r='32' fill='none' stroke='#8a867e' stroke-width='2'/><path d='M26 94 C58 42 102 106 136 54' fill='none' stroke='#4f4b45' stroke-width='2'/></svg>");
+
+  function setStatus(msg) {
+    statusEl.textContent = msg;
+    setTimeout(function () { if (statusEl.textContent === msg) statusEl.textContent = ""; }, 2300);
+  }
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+  function isPlainObject(v) { return v && typeof v === "object" && !Array.isArray(v); }
+  function mergeDeep(base, extra) {
+    if (Array.isArray(extra)) return clone(extra);
+    if (isPlainObject(extra)) {
+      var out = isPlainObject(base) ? Object.assign({}, base) : {};
+      Object.keys(extra).forEach(function (k) {
+        out[k] = isPlainObject(base) && isPlainObject(base[k]) && isPlainObject(extra[k]) ? mergeDeep(base[k], extra[k]) : clone(extra[k]);
+      });
+      return out;
+    }
+    return extra === undefined ? clone(base) : extra;
+  }
+  function schedulePreview() {
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(function () {
+      var keepY = 0;
+      try { keepY = iframe.contentWindow ? iframe.contentWindow.scrollY || 0 : 0; } catch (err) { keepY = 0; }
+      iframe.onload = function () {
+        try { if (keepY > 0) iframe.contentWindow.scrollTo(0, keepY); } catch (err) {}
+        iframe.onload = null;
+      };
+      iframe.srcdoc = generateStandaloneHTML(state, { skipIntro: true });
+    }, 160);
+  }
+  function renderNow() { iframe.srcdoc = generateStandaloneHTML(state); }
+
+  function compressImageFile(file, maxSide, quality, cb) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        var out = canvas.toDataURL("image/webp", quality);
+        if (out.indexOf("data:image/webp") !== 0) out = canvas.toDataURL("image/jpeg", quality);
+        cb(out);
+      };
+      img.onerror = function () { setStatus("图片读取失败"); };
+      img.src = ev.target.result;
+    };
+    reader.onerror = function () { setStatus("图片读取失败"); };
+    reader.readAsDataURL(file);
+  }
+
+  function bindField(id, getter, setter) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    staticBindings.push({ el: el, getter: getter });
+    el.addEventListener("input", function () { setter(el.value); schedulePreview(); });
+  }
+  function syncStatic() {
+    staticBindings.forEach(function (b) {
+      var val = b.getter();
+      b.el.value = val == null ? "" : val;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".theme-card"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-theme") === state.theme);
+    });
+    var ref = document.getElementById("preview-ref");
+    if (ref) ref.src = state.brandMark ? THUMB_EMPTY : THUMB_EMPTY;
+  }
+
+  function initStaticBindings() {
+    bindField("f-siteTitle", function () { return state.siteTitle; }, function (v) { state.siteTitle = v; });
+    bindField("f-brandMark", function () { return state.brandMark; }, function (v) { state.brandMark = v; });
+    bindField("f-brandName", function () { return state.brandName; }, function (v) { state.brandName = v; });
+    bindField("f-brandSub", function () { return state.brandSub; }, function (v) { state.brandSub = v; });
+    bindField("f-heroEyebrow", function () { return state.hero.eyebrow; }, function (v) { state.hero.eyebrow = v; });
+    bindField("f-heroHeadline", function () { return state.hero.headline; }, function (v) { state.hero.headline = v; });
+    bindField("f-heroLead", function () { return state.hero.lead; }, function (v) { state.hero.lead = v; });
+    bindField("f-heroEdition", function () { return state.hero.edition; }, function (v) { state.hero.edition = v; });
+    bindField("f-heroStatLabel", function () { return state.hero.statLabel; }, function (v) { state.hero.statLabel = v; });
+    bindField("f-heroStatValue", function () { return state.hero.statValue; }, function (v) { state.hero.statValue = v; });
+    bindField("f-uiMenu", function () { return state.ui.menu; }, function (v) { state.ui.menu = v; });
+    bindField("f-uiClose", function () { return state.ui.close; }, function (v) { state.ui.close = v; });
+    bindField("f-uiScrollDown", function () { return state.ui.scrollDown; }, function (v) { state.ui.scrollDown = v; });
+    bindField("f-uiView", function () { return state.ui.view; }, function (v) { state.ui.view = v; });
+    bindField("f-uiSoundLabel", function () { return state.ui.soundLabel; }, function (v) { state.ui.soundLabel = v; });
+    bindField("f-uiBackTop", function () { return state.ui.backTop; }, function (v) { state.ui.backTop = v; });
+    bindField("f-uiDragHint", function () { return state.ui.dragHint; }, function (v) { state.ui.dragHint = v; });
+
+    bindField("f-statementKicker", function () { return state.statement.kicker; }, function (v) { state.statement.kicker = v; });
+    bindField("f-statementTitle", function () { return state.statement.title; }, function (v) { state.statement.title = v; });
+    bindField("f-statementBody", function () { return state.statement.body; }, function (v) { state.statement.body = v; });
+    bindField("f-statementNote", function () { return state.statement.note; }, function (v) { state.statement.note = v; });
+    bindField("f-statementSign", function () { return state.statement.sign; }, function (v) { state.statement.sign = v; });
+    bindField("f-indexKicker", function () { return state.index.kicker; }, function (v) { state.index.kicker = v; });
+    bindField("f-indexTitle", function () { return state.index.title; }, function (v) { state.index.title = v; });
+    bindField("f-indexSub", function () { return state.index.sub; }, function (v) { state.index.sub = v; });
+    bindField("f-indexAllLabel", function () { return state.index.allLabel; }, function (v) { state.index.allLabel = v; });
+
+    bindField("f-platesKicker", function () { return state.plates.kicker; }, function (v) { state.plates.kicker = v; });
+    bindField("f-platesTitle", function () { return state.plates.title; }, function (v) { state.plates.title = v; });
+    bindField("f-platesHint", function () { return state.plates.hint; }, function (v) { state.plates.hint = v; });
+    bindField("f-processKicker", function () { return state.process.kicker; }, function (v) { state.process.kicker = v; });
+    bindField("f-processTitle", function () { return state.process.title; }, function (v) { state.process.title = v; });
+
+    bindField("f-contactKicker", function () { return state.contact.kicker; }, function (v) { state.contact.kicker = v; });
+    bindField("f-contactTitle", function () { return state.contact.title; }, function (v) { state.contact.title = v; });
+    bindField("f-contactEmail", function () { return state.contact.email; }, function (v) { state.contact.email = v; });
+    bindField("f-contactEmailNote", function () { return state.contact.emailNote; }, function (v) { state.contact.emailNote = v; });
+    bindField("f-contactAddressTitle", function () { return state.contact.addressTitle; }, function (v) { state.contact.addressTitle = v; });
+    bindField("f-contactAddress", function () { return state.contact.address; }, function (v) { state.contact.address = v; });
+    bindField("f-contactSocialTitle", function () { return state.contact.socialTitle; }, function (v) { state.contact.socialTitle = v; });
+    bindField("f-contactCopyright", function () { return state.contact.copyright; }, function (v) { state.contact.copyright = v; });
+    bindField("f-contactLegal", function () { return state.contact.legal; }, function (v) { state.contact.legal = v; });
+    bindField("f-contactLegalHref", function () { return state.contact.legalHref; }, function (v) { state.contact.legalHref = v; });
+    bindField("f-menuAside", function () { return state.menu.aside; }, function (v) { state.menu.aside = v; });
+    bindField("f-menuNote", function () { return state.menu.note; }, function (v) { state.menu.note = v; });
+  }
+
+  function addInputListeners(root, obj, keyMap) {
+    Object.keys(keyMap).forEach(function (cls) {
+      var el = root.querySelector("." + cls);
+      if (!el) return;
+      el.value = obj[keyMap[cls]] == null ? "" : obj[keyMap[cls]];
+      el.addEventListener("input", function () { obj[keyMap[cls]] = el.value; schedulePreview(); });
+    });
+  }
+
+  function renderProjectsEditor() {
+    var wrap = document.getElementById("projects-list");
+    wrap.innerHTML = "";
+    state.projects.forEach(function (p, idx) {
+      var card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML =
+        '<div class="item-head"><span class="item-title">项目 ' + String(idx + 1).padStart(2, "0") + '</span><button type="button" class="danger-btn p-del">删除</button></div>' +
+        '<div class="item-tools"><img class="thumb-mini p-thumb" alt="项目缩略图"><label class="upload-label">更换图片<input type="file" class="p-file" accept="image/*"></label></div>' +
+        '<div class="row2"><div class="field"><label>编号</label><input type="text" class="p-no"></div><div class="field"><label>年份</label><input type="text" class="p-year"></div></div>' +
+        '<div class="field"><label>标题</label><input type="text" class="p-title"></div>' +
+        '<div class="row2"><div class="field"><label>类别</label><input type="text" class="p-cat"></div><div class="field"><label>图版代号</label><input type="text" class="p-plate"></div></div>' +
+        '<div class="field"><label>一句话简介</label><input type="text" class="p-sum"></div>' +
+        '<div class="field"><label>悬停详情</label><textarea class="p-detail"></textarea></div>';
+      var thumb = card.querySelector(".p-thumb");
+      thumb.src = p.image && p.image.indexOf("data:image") === 0 ? p.image : THUMB_EMPTY;
+      addInputListeners(card, p, { "p-no": "no", "p-year": "year", "p-title": "title", "p-cat": "category", "p-plate": "plate", "p-sum": "summary", "p-detail": "detail" });
+      card.querySelector(".p-del").addEventListener("click", function () {
+        if (state.projects.length <= 1) { setStatus("至少保留一个项目"); return; }
+        state.projects.splice(idx, 1); renderProjectsEditor(); schedulePreview();
+      });
+      card.querySelector(".p-file").addEventListener("change", function (e) {
+        var f = e.target.files && e.target.files[0]; if (!f) return;
+        compressImageFile(f, 1200, 0.82, function (dataUrl) {
+          p.image = dataUrl; thumb.src = dataUrl; e.target.value = ""; schedulePreview(); setStatus("项目图已压缩内嵌");
+        });
+      });
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderPlatesEditor() {
+    var wrap = document.getElementById("plates-list");
+    wrap.innerHTML = "";
+    state.plates.items.forEach(function (p, idx) {
+      var card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML =
+        '<div class="item-head"><span class="item-title">图版 ' + String(idx + 1).padStart(2, "0") + '</span><button type="button" class="danger-btn pl-del">删除</button></div>' +
+        '<div class="item-tools"><img class="thumb-mini pl-thumb" alt="图版缩略图"><label class="upload-label">更换图版<input type="file" class="pl-file" accept="image/*"></label></div>' +
+        '<div class="row2"><div class="field"><label>编号</label><input type="text" class="pl-no"></div><div class="field"><label>标题</label><input type="text" class="pl-title"></div></div>' +
+        '<div class="field"><label>说明</label><input type="text" class="pl-cap"></div>' +
+        '<div class="field"><label>材料 / 年份</label><input type="text" class="pl-meta"></div>';
+      var thumb = card.querySelector(".pl-thumb");
+      thumb.src = p.image && p.image.indexOf("data:image") === 0 ? p.image : THUMB_EMPTY;
+      addInputListeners(card, p, { "pl-no": "no", "pl-title": "title", "pl-cap": "caption", "pl-meta": "meta" });
+      card.querySelector(".pl-del").addEventListener("click", function () {
+        if (state.plates.items.length <= 1) { setStatus("至少保留一张图版"); return; }
+        state.plates.items.splice(idx, 1); renderPlatesEditor(); schedulePreview();
+      });
+      card.querySelector(".pl-file").addEventListener("change", function (e) {
+        var f = e.target.files && e.target.files[0]; if (!f) return;
+        compressImageFile(f, 1200, 0.82, function (dataUrl) {
+          p.image = dataUrl; thumb.src = dataUrl; e.target.value = ""; schedulePreview(); setStatus("图版已压缩内嵌");
+        });
+      });
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderProcessEditor() {
+    var wrap = document.getElementById("process-list");
+    wrap.innerHTML = "";
+    state.process.items.forEach(function (p, idx) {
+      var card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML =
+        '<div class="item-head"><span class="item-title">工艺 ' + String(idx + 1).padStart(2, "0") + '</span></div>' +
+        '<div class="row2"><div class="field"><label>编号</label><input type="text" class="pr-no"></div><div class="field"><label>标题</label><input type="text" class="pr-title"></div></div>' +
+        '<div class="field"><label>说明</label><textarea class="pr-body"></textarea></div>';
+      addInputListeners(card, p, { "pr-no": "no", "pr-title": "title", "pr-body": "body" });
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderSocialsEditor() {
+    var wrap = document.getElementById("socials-list");
+    wrap.innerHTML = "";
+    state.contact.socials.forEach(function (s, idx) {
+      var card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML =
+        '<div class="item-head"><span class="item-title">社交 ' + String(idx + 1).padStart(2, "0") + '</span><button type="button" class="danger-btn s-del">删除</button></div>' +
+        '<div class="row2"><div class="field"><label>名称</label><input type="text" class="s-label"></div><div class="field"><label>链接</label><input type="text" class="s-href"></div></div>';
+      addInputListeners(card, s, { "s-label": "label", "s-href": "href" });
+      card.querySelector(".s-del").addEventListener("click", function () {
+        if (state.contact.socials.length <= 1) { setStatus("至少保留一个社交项"); return; }
+        state.contact.socials.splice(idx, 1); renderSocialsEditor(); schedulePreview();
+      });
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderMenuEditor() {
+    var wrap = document.getElementById("menu-list");
+    wrap.innerHTML = "";
+    state.menu.items.forEach(function (m, idx) {
+      var card = document.createElement("div");
+      card.className = "item-card";
+      card.innerHTML =
+        '<div class="item-head"><span class="item-title">导航 ' + String(idx + 1).padStart(2, "0") + '</span></div>' +
+        '<div class="row2"><div class="field"><label>文字</label><input type="text" class="m-label"></div><div class="field"><label>锚点</label><input type="text" class="m-href"></div></div>';
+      addInputListeners(card, m, { "m-label": "label", "m-href": "href" });
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderAllEditors() {
+    renderProjectsEditor();
+    renderPlatesEditor();
+    renderProcessEditor();
+    renderSocialsEditor();
+    renderMenuEditor();
+  }
+  function syncAll() {
+    syncStatic();
+    renderAllEditors();
+    schedulePreview();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".theme-card"), function (b) {
+    b.addEventListener("click", function () {
+      state.theme = b.getAttribute("data-theme") || "alabaster";
+      syncStatic(); schedulePreview(); setStatus("主题已切换");
+    });
+  });
+  document.getElementById("btn-add-project").addEventListener("click", function () {
+    var n = state.projects.length + 1;
+    state.projects.push({ no: String(n).padStart(2, "0"), title: "新的项目", category: "类别 · 类型", year: "2026", summary: "一句话说明这个项目。", detail: "在这里补充悬停时出现的细节说明。", image: "", plate: "A-" + String(n).padStart(2, "0") });
+    renderProjectsEditor(); schedulePreview();
+  });
+  document.getElementById("btn-add-plate").addEventListener("click", function () {
+    state.plates.items.push({ no: "V", title: "新材料", caption: "写一句关于材质的说明。", meta: "MATERIAL · 2026", image: "" });
+    renderPlatesEditor(); schedulePreview();
+  });
+  document.getElementById("btn-add-social").addEventListener("click", function () {
+    state.contact.socials.push({ label: "新社交", href: "#" });
+    renderSocialsEditor(); schedulePreview();
+  });
+
+  var wrapEl = document.getElementById("preview-wrap");
+  var btnD = document.getElementById("btn-desktop"), btnM = document.getElementById("btn-mobile");
+  btnD.addEventListener("click", function () { wrapEl.classList.remove("mobile"); btnD.classList.add("active"); btnM.classList.remove("active"); });
+  btnM.addEventListener("click", function () { wrapEl.classList.add("mobile"); btnM.classList.add("active"); btnD.classList.remove("active"); });
+  document.getElementById("btn-replay").addEventListener("click", function () {
+    if (iframe.contentWindow && typeof iframe.contentWindow.__replayAtelierIntro === "function") iframe.contentWindow.__replayAtelierIntro();
+    else renderNow();
+  });
+  document.getElementById("btn-export-html").addEventListener("click", function () {
+    var blob = new Blob([generateStandaloneHTML(state)], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "index.html";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+    setStatus("已导出 index.html");
+  });
+  document.getElementById("btn-export-json").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "relief-atelier-config.json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+    setStatus("已导出 JSON");
+  });
+  document.getElementById("input-import-json").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0]; if (!file) return;
+    var r = new FileReader();
+    r.onload = function (ev) {
+      try {
+        state = mergeDeep(clone(defaultState), JSON.parse(ev.target.result));
+        e.target.value = "";
+        syncAll(); setStatus("JSON 已导入");
+      } catch (err) { setStatus("JSON 格式有误"); }
+    };
+    r.readAsText(file, "utf-8");
+  });
+
+  window.__getBuilderState = function () { return state; };
+  window.__exportStandaloneHtml = function () { return generateStandaloneHTML(state); };
+
+  initStaticBindings();
+  syncStatic();
+  renderAllEditors();
+  renderNow();
+})();
+</script>
+</body>
+</html>
