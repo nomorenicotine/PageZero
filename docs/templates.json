@@ -1313,5 +1313,197 @@
     "preview": "./previews/44-humaan-oatmeal-craft.jpg",
     "demoKB": 999,
     "builderKB": 1033
+  },
+  {
+    "id": "42",
+    "slug": "45-lusion-3d-sculpture",
+    "sourceDir": "45-lusion-3d-sculpture",
+    "name": "Lusion 3D Sculpture",
+    "nameZh": "极简白 3D 十字雕塑 · 物理碰撞交互站",
+    "tagline": "Lavender-white canvas framing a real-time interactive 3D physics collision stage of matte-white, obsidian & cobalt cross sculptures, crystal florals & red Showreel stage.",
+    "taglineZh": "淡灰白极简画布嵌深黑实时 3D 物理碰撞十字雕塑舞台（支持鼠标斥力与点击冲击波）、钴蓝丝带水晶花艺、正红 Showreel 舞台与 Lusion Labs 实验场。",
+    "category": "3d",
+    "categoryLabel": "3D / 旗舰炫技",
+    "tags": [
+      "实时3D物理",
+      "十字雕塑",
+      "红底Showreel",
+      "Labs实验"
+    ],
+    "featured": true,
+    "accent": "#1A3BFF",
+    "bgTone": "light",
+    "inspiredBy": "Lusion",
+    "highlights": [
+      "离线四元数 3D 物理碰撞十字管雕塑舞台",
+      "钴蓝丝带 + 水晶花艺与正红 3 机 Showreel",
+      "Devin AI / Of The Oak 案例弹窗与 Labs 画布"
+    ],
+    "inspiredUrl": "https://lusion.co/",
+    "demoUrl": "./templates/45-lusion-3d-sculpture/demo.html",
+    "builderUrl": "./templates/45-lusion-3d-sculpture/builder.html",
+    "preview": "./previews/45-lusion-3d-sculpture.jpg",
+    "demoKB": 1004,
+    "builderKB": 1038
+  },
+  {
+    "id": "43",
+    "slug": "46-bakken-nordic-craft",
+    "sourceDir": "46-bakken-nordic-craft",
+    "name": "Bakken Nordic Craft",
+    "nameZh": "北欧纯白极简 · 科技设计工作室",
+    "tagline": "Pure Nordic white studio featuring centered BB bar, 3-panel interactive product triptychs (voice Gantt, Parallel tablet, Coinbase chart), color-coded Capabilities & 5 European studios.",
+    "taglineZh": "纯白北欧极简画布、居中 BB 悬浮条、标志性三联板产品案例带（语音 Gantt、Parallel 平板、Coinbase 图表）、粉绿蓝三色能力矩阵与欧洲五城办公室页脚。",
+    "category": "editorial",
+    "categoryLabel": "Editorial / 杂志感",
+    "tags": [
+      "北欧纯白",
+      "三联板案例",
+      "粉绿蓝矩阵",
+      "五城办公室"
+    ],
+    "featured": true,
+    "accent": "#46C456",
+    "bgTone": "light",
+    "inspiredBy": "Bakken & Bæck",
+    "highlights": [
+      "居中 BB 双圆标悬浮栏与无缝客户徽标滚条",
+      "5 组可交互三联板案例带与 Studio A–Z 词典",
+      "粉绿蓝三色 Capabilities 与欧洲五城页脚"
+    ],
+    "inspiredUrl": "https://bakkenbaeck.com/",
+    "demoUrl": "./templates/46-bakken-nordic-craft/demo.html",
+    "builderUrl": "./templates/46-bakken-nordic-craft/builder.html",
+    "preview": "./previews/46-bakken-nordic-craft.jpg",
+    "demoKB": 1568,
+    "builderKB": 855
+  },
+  {
+    "id": "44",
+    "slug": "47-metalab-chrome-star",
+    "sourceDir": "47-metalab-chrome-star",
+    "name": "Metalab Chrome Star",
+    "nameZh": "暗黑液态铬星 · 硅谷界面设计机构",
+    "tagline": "Pitch-black sculptural liquid-chrome star backdrop with 10 clickable frosted client pills (Midjourney, Suno, Nike, Robinhood), staggered ultra-light serif headline & live clock.",
+    "taglineZh": "纯黑液态紫蓝铬金属五角星雕塑背景、左侧 10 枚可悬停预览与点击开窗的毛玻璃客户胶囊、错落轻细衬线大字与实时多时区时钟。",
+    "category": "cinema",
+    "categoryLabel": "Cinema / 电影感",
+    "tags": [
+      "液态铬金属",
+      "客户胶囊墙",
+      "高定衬线",
+      "纯黑影棚"
+    ],
+    "featured": true,
+    "accent": "#6E7BFF",
+    "bgTone": "dark",
+    "inspiredBy": "Metalab",
+    "highlights": [
+      "3D 充气液态紫蓝铬星背景与实时微视差",
+      "左侧 10 枚毛玻璃客户胶囊全部可点开详情",
+      "全屏深色玻璃菜单与实时切换时区时钟"
+    ],
+    "inspiredUrl": "https://www.metalab.com/",
+    "demoUrl": "./templates/47-metalab-chrome-star/demo.html",
+    "builderUrl": "./templates/47-metalab-chrome-star/builder.html",
+    "preview": "./previews/47-metalab-chrome-star.jpg",
+    "demoKB": 821,
+    "builderKB": 498
+  },
+  {
+    "id": "45",
+    "slug": "48-instrument-orange-bold",
+    "sourceDir": "48-instrument-orange-bold",
+    "name": "Instrument Orange Bold",
+    "nameZh": "工业砖块巨标 · 亮橙创意设计机构",
+    "tagline": "Edge-to-edge ultra-heavy block wordmark, vivid safety-orange Dropbox-path reel showcase, filterable Recent Work, acid-lime Services deck & Liner Notes newsletter footer.",
+    "taglineZh": "通栏超粗工业砖块巨标、亮橙色 Dropbox 路径轮播展示卡、可筛选 Recent Work、标志性酸橙绿 Services 彩珠展板与黑底宣言页脚。",
+    "category": "bold",
+    "categoryLabel": "Bold / 酷感大字",
+    "tags": [
+      "工业砖块标",
+      "亮橙大圆角",
+      "酸橙绿展板",
+      "Playspace"
+    ],
+    "featured": true,
+    "accent": "#FF8811",
+    "bgTone": "light",
+    "inspiredBy": "Instrument",
+    "highlights": [
+      "全宽超粗工业砖块巨标与亮橙路径轮播卡",
+      "酸橙绿客户滚条与悬浮彩珠 Services 展板",
+      "可交互 Playspace 实验弹窗与 Liner Notes 页脚"
+    ],
+    "inspiredUrl": "https://www.instrument.com/",
+    "demoUrl": "./templates/48-instrument-orange-bold/demo.html",
+    "builderUrl": "./templates/48-instrument-orange-bold/builder.html",
+    "preview": "./previews/48-instrument-orange-bold.jpg",
+    "demoKB": 2018,
+    "builderKB": 1227
+  },
+  {
+    "id": "46",
+    "slug": "49-basicdept-editorial-reel",
+    "sourceDir": "49-basicdept-editorial-reel",
+    "name": "Basic/Dept Editorial Reel",
+    "nameZh": "深海蓝画廊卷轴 · 粉黑瑞士机构站",
+    "tagline": "Deep midnight-navy framed gallery reel hero with circular Watch Reel CTA, crisp 3-col Swiss case grid, signature dark-charcoal × blush-pink culture spotlight & Initiatives drawer.",
+    "taglineZh": "深海军蓝画廊白框时尚大片首屏与圆形 Watch Reel 按钮、3 列瑞士精选案例、标志性深炭黑×樱花粉文化宣言段与侧滑 Initiatives 抽屉。",
+    "category": "editorial",
+    "categoryLabel": "Editorial / 杂志感",
+    "tags": [
+      "深海蓝画框",
+      "粉黑文化段",
+      "瑞士三列",
+      "Initiatives"
+    ],
+    "featured": true,
+    "accent": "#F9CDCD",
+    "bgTone": "dark",
+    "inspiredBy": "BASIC/DEPT®",
+    "highlights": [
+      "深海蓝画廊白框与居中圆形 Watch Reel 播放器",
+      "标志性深炭黑×樱花粉 CONNECT W/ CULTURE",
+      "右上三点展开 Initiatives 侧滑项目抽屉"
+    ],
+    "inspiredUrl": "https://www.basicagency.com/",
+    "demoUrl": "./templates/49-basicdept-editorial-reel/demo.html",
+    "builderUrl": "./templates/49-basicdept-editorial-reel/builder.html",
+    "preview": "./previews/49-basicdept-editorial-reel.jpg",
+    "demoKB": 3077,
+    "builderKB": 1588
+  },
+  {
+    "id": "47",
+    "slug": "50-miranda-paper-folio",
+    "sourceDir": "50-miranda-paper-folio",
+    "name": "Miranda Paper Portfolio",
+    "nameZh": "复古新闻报纸 · 哥特报头个人站",
+    "tagline": "Aged newsprint portfolio with gothic masthead, draggable front-page work strip, monumental inverted MIRANDA banner, vintage drop-caps, perforated stamp & fanned endorsement cards.",
+    "taglineZh": "做旧新闻纸底纹、哥特花体报头、可横向拖拽头版作品条、通栏反白巨型 MIRANDA 报头、复古黑底首字下沉、齿孔红日邮票与可悬停扇形展开推荐信叠卡。",
+    "category": "editorial",
+    "categoryLabel": "Editorial / 杂志感",
+    "tags": [
+      "复古报纸风",
+      "哥特花体标",
+      "扇形推荐卡",
+      "齿孔邮票"
+    ],
+    "featured": true,
+    "accent": "#B63B12",
+    "bgTone": "light",
+    "inspiredBy": "Niccolò Miranda",
+    "highlights": [
+      "做旧新闻纸微粒纹理与哥特花体报头菜单",
+      "可横向拖拽 6 作品头版条与复古黑底首字下沉",
+      "齿孔红日邮票、可扇形展开推荐信叠卡与电报弹窗"
+    ],
+    "inspiredUrl": "https://www.niccolomiranda.com/",
+    "demoUrl": "./templates/50-miranda-paper-folio/demo.html",
+    "builderUrl": "./templates/50-miranda-paper-folio/builder.html",
+    "preview": "./previews/50-miranda-paper-folio.jpg",
+    "demoKB": 1367,
+    "builderKB": 797
   }
 ]

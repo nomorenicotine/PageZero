@@ -31,6 +31,48 @@
 <table>
   <tr>
     <td width="50%" valign="top">
+      <img src="./docs/previews/50-miranda-paper-folio.jpg" alt="Miranda Paper Portfolio" /><br/>
+      <b>47 · Miranda Paper Portfolio</b><br/>
+      Aged newsprint portfolio with gothic masthead, draggable front-page work strip, monumental inverted MIRANDA banner, vintage drop-caps, perforated stamp & fanned endorsement cards.<br/>
+      <sub>Inspired by: <a href="https://www.niccolomiranda.com/" target="_blank" rel="noopener noreferrer">Niccolò Miranda ↗</a> · <a href="./docs/templates/50-miranda-paper-folio/demo.html">Demo</a> · <a href="./docs/templates/50-miranda-paper-folio/builder.html">Visual Builder</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/49-basicdept-editorial-reel.jpg" alt="Basic/Dept Editorial Reel" /><br/>
+      <b>46 · Basic/Dept Editorial Reel</b><br/>
+      Deep midnight-navy framed gallery reel hero with circular Watch Reel CTA, crisp 3-col Swiss case grid, signature dark-charcoal × blush-pink culture spotlight & Initiatives drawer.<br/>
+      <sub>Inspired by: <a href="https://www.basicagency.com/" target="_blank" rel="noopener noreferrer">BASIC/DEPT® ↗</a> · <a href="./docs/templates/49-basicdept-editorial-reel/demo.html">Demo</a> · <a href="./docs/templates/49-basicdept-editorial-reel/builder.html">Visual Builder</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/48-instrument-orange-bold.jpg" alt="Instrument Orange Bold" /><br/>
+      <b>45 · Instrument Orange Bold</b><br/>
+      Edge-to-edge ultra-heavy block wordmark, vivid safety-orange Dropbox-path reel showcase, filterable Recent Work, acid-lime Services deck & Liner Notes newsletter footer.<br/>
+      <sub>Inspired by: <a href="https://www.instrument.com/" target="_blank" rel="noopener noreferrer">Instrument ↗</a> · <a href="./docs/templates/48-instrument-orange-bold/demo.html">Demo</a> · <a href="./docs/templates/48-instrument-orange-bold/builder.html">Visual Builder</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/47-metalab-chrome-star.jpg" alt="Metalab Chrome Star" /><br/>
+      <b>44 · Metalab Chrome Star</b><br/>
+      Pitch-black sculptural liquid-chrome star backdrop with 10 clickable frosted client pills (Midjourney, Suno, Nike, Robinhood), staggered ultra-light serif headline & live clock.<br/>
+      <sub>Inspired by: <a href="https://www.metalab.com/" target="_blank" rel="noopener noreferrer">Metalab ↗</a> · <a href="./docs/templates/47-metalab-chrome-star/demo.html">Demo</a> · <a href="./docs/templates/47-metalab-chrome-star/builder.html">Visual Builder</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/46-bakken-nordic-craft.jpg" alt="Bakken Nordic Craft" /><br/>
+      <b>43 · Bakken Nordic Craft</b><br/>
+      Pure Nordic white studio featuring centered BB bar, 3-panel interactive product triptychs (voice Gantt, Parallel tablet, Coinbase chart), color-coded Capabilities & 5 European studios.<br/>
+      <sub>Inspired by: <a href="https://bakkenbaeck.com/" target="_blank" rel="noopener noreferrer">Bakken & Bæck ↗</a> · <a href="./docs/templates/46-bakken-nordic-craft/demo.html">Demo</a> · <a href="./docs/templates/46-bakken-nordic-craft/builder.html">Visual Builder</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/45-lusion-3d-sculpture.jpg" alt="Lusion 3D Sculpture" /><br/>
+      <b>42 · Lusion 3D Sculpture</b><br/>
+      Lavender-white canvas framing a real-time interactive 3D physics collision stage of matte-white, obsidian & cobalt cross sculptures, crystal florals & red Showreel stage.<br/>
+      <sub>Inspired by: <a href="https://lusion.co/" target="_blank" rel="noopener noreferrer">Lusion ↗</a> · <a href="./docs/templates/45-lusion-3d-sculpture/demo.html">Demo</a> · <a href="./docs/templates/45-lusion-3d-sculpture/builder.html">Visual Builder</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <img src="./docs/previews/44-humaan-oatmeal-craft.jpg" alt="Humaan Oatmeal Craft" /><br/>
       <b>41 · Humaan Oatmeal Craft</b><br/>
       Warm oatmeal canvas with floating forest-green pill nav, neon-lime winking icon, monumental 2-line display type, architectural case cards & kinetic word-cycler footer.<br/>
@@ -71,53 +113,11 @@
       <sub>Inspired by: <a href="https://www.exoape.com/" target="_blank" rel="noopener noreferrer">Exo Ape ↗</a> · <a href="./docs/templates/39-exoape-cinema-atelier/demo.html">Demo</a> · <a href="./docs/templates/39-exoape-cinema-atelier/builder.html">Visual Builder</a></sub>
     </td>
   </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/38-botdesk-clay-folio.jpg" alt="BotDesk Clay Folio" /><br/>
-      <b>35 · BotDesk Clay Folio</b><br/>
-      Warm apricot 3D clay workstation starring a universal cute box-bot mascot with clickable desk hotspots & playful project grid.<br/>
-      <sub>Inspired by: <a href="https://david-hckh.com/" target="_blank" rel="noopener noreferrer">David Heckhoff (BotDesk Edition) ↗</a> · <a href="./docs/templates/38-botdesk-clay-folio/demo.html">Demo</a> · <a href="./docs/templates/38-botdesk-clay-folio/builder.html">Visual Builder</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/37-monopo-luminous-nyc.jpg" alt="Monopo Luminous NYC" /><br/>
-      <b>34 · Monopo Luminous NYC</b><br/>
-      Moss-aurora luminous dark agency with instant DAY/NIGHT mode switch, mixed sans-serif lockup, client wheel & live world clocks.<br/>
-      <sub>Inspired by: <a href="https://monopo.nyc/" target="_blank" rel="noopener noreferrer">Monopo NYC ↗</a> · <a href="./docs/templates/37-monopo-luminous-nyc/demo.html">Demo</a> · <a href="./docs/templates/37-monopo-luminous-nyc/builder.html">Visual Builder</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/36-rejouice-cinema-agency.jpg" alt="Rejouice Cinema Agency" /><br/>
-      <b>33 · Rejouice Cinema Agency</b><br/>
-      Edge-to-edge bespoke geometric wordmark, magnetic Play Reel cursor, 3-chapter cinema modal & luxury glance showcase strip.<br/>
-      <sub>Inspired by: <a href="https://www.rejouice.com/" target="_blank" rel="noopener noreferrer">Rejouice ↗</a> · <a href="./docs/templates/36-rejouice-cinema-agency/demo.html">Demo</a> · <a href="./docs/templates/36-rejouice-cinema-agency/builder.html">Visual Builder</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/35-toyfight-pixel-collage.jpg" alt="ToyFight Pixel Collage" /><br/>
-      <b>32 · ToyFight Pixel Collage</b><br/>
-      Warm cream pixel-collage studio with draggable color-shifting word blocks, real [/] command palette & interactive 8-bit grid.<br/>
-      <sub>Inspired by: <a href="https://toyfight.co/" target="_blank" rel="noopener noreferrer">ToyFight ↗</a> · <a href="./docs/templates/35-toyfight-pixel-collage/demo.html">Demo</a> · <a href="./docs/templates/35-toyfight-pixel-collage/builder.html">Visual Builder</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/34-studio-freight-mosaic.jpg" alt="Studio Freight Mosaic" /><br/>
-      <b>31 · Studio Freight Mosaic</b><br/>
-      Porcelain-white stepped 25-tile editorial mosaic framing classical serif typography with full filterable archive & Aeon lab.<br/>
-      <sub>Inspired by: <a href="https://studiofreight.com/" target="_blank" rel="noopener noreferrer">Studio Freight ↗</a> · <a href="./docs/templates/34-studio-freight-mosaic/demo.html">Demo</a> · <a href="./docs/templates/34-studio-freight-mosaic/builder.html">Visual Builder</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/33-kyson-product-director.jpg" alt="Kyson Product Director" /><br/>
-      <b>30 · Kyson Product Director</b><br/>
-      Ultra-tight 100px Silicon Valley director manifesto, vermilion pill CTAs, full-bleed product photography & dark Connect card.<br/>
-      <sub>Inspired by: <a href="https://kysondana.com/" target="_blank" rel="noopener noreferrer">Kyson Dana (SOTD) ↗</a> · <a href="./docs/templates/33-kyson-product-director/demo.html">Demo</a> · <a href="./docs/templates/33-kyson-product-director/builder.html">Visual Builder</a></sub>
-    </td>
-  </tr>
 </table>
 
 ---
 
-## Complete Archive (41 Sites · Ongoing)
+## Complete Archive (47 Sites · Ongoing)
 
 | # | Template | Track | Original Inspiration & Credit | Files |
 |---|---|---|---|---|
@@ -162,6 +162,12 @@
 | `39` | **Zajno Industrial Optics** | editorial | [Zajno ↗](https://zajno.com/) | [Demo](./docs/templates/42-zajno-industrial-optics/demo.html) · [Builder](./docs/templates/42-zajno-industrial-optics/builder.html) |
 | `40` | **Off+Brand Fluid OS** | interactive | [OFF+BRAND. ↗](https://www.itsoffbrand.com/) | [Demo](./docs/templates/43-offbrand-fluid-os/demo.html) · [Builder](./docs/templates/43-offbrand-fluid-os/builder.html) |
 | `41` | **Humaan Oatmeal Craft** | editorial | [Humaan ↗](https://humaan.com/) | [Demo](./docs/templates/44-humaan-oatmeal-craft/demo.html) · [Builder](./docs/templates/44-humaan-oatmeal-craft/builder.html) |
+| `42` | **Lusion 3D Sculpture** | 3d | [Lusion ↗](https://lusion.co/) | [Demo](./docs/templates/45-lusion-3d-sculpture/demo.html) · [Builder](./docs/templates/45-lusion-3d-sculpture/builder.html) |
+| `43` | **Bakken Nordic Craft** | editorial | [Bakken & Bæck ↗](https://bakkenbaeck.com/) | [Demo](./docs/templates/46-bakken-nordic-craft/demo.html) · [Builder](./docs/templates/46-bakken-nordic-craft/builder.html) |
+| `44` | **Metalab Chrome Star** | cinema | [Metalab ↗](https://www.metalab.com/) | [Demo](./docs/templates/47-metalab-chrome-star/demo.html) · [Builder](./docs/templates/47-metalab-chrome-star/builder.html) |
+| `45` | **Instrument Orange Bold** | bold | [Instrument ↗](https://www.instrument.com/) | [Demo](./docs/templates/48-instrument-orange-bold/demo.html) · [Builder](./docs/templates/48-instrument-orange-bold/builder.html) |
+| `46` | **Basic/Dept Editorial Reel** | editorial | [BASIC/DEPT® ↗](https://www.basicagency.com/) | [Demo](./docs/templates/49-basicdept-editorial-reel/demo.html) · [Builder](./docs/templates/49-basicdept-editorial-reel/builder.html) |
+| `47` | **Miranda Paper Portfolio** | editorial | [Niccolò Miranda ↗](https://www.niccolomiranda.com/) | [Demo](./docs/templates/50-miranda-paper-folio/demo.html) · [Builder](./docs/templates/50-miranda-paper-folio/builder.html) |
 <!-- PAGEZERO_AUTO_END -->
 
 ---

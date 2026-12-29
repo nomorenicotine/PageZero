@@ -31,6 +31,48 @@
 <table>
   <tr>
     <td width="50%" valign="top">
+      <img src="./docs/previews/50-miranda-paper-folio.jpg" alt="Miranda Paper Portfolio" /><br/>
+      <b>47 · 复古新闻报纸 · 哥特报头个人站</b><br/>
+      做旧新闻纸底纹、哥特花体报头、可横向拖拽头版作品条、通栏反白巨型 MIRANDA 报头、复古黑底首字下沉、齿孔红日邮票与可悬停扇形展开推荐信叠卡。<br/>
+      <sub>原站致敬: <a href="https://www.niccolomiranda.com/" target="_blank" rel="noopener noreferrer">Niccolò Miranda ↗</a> · <a href="./docs/templates/50-miranda-paper-folio/demo.html">在线试玩</a> · <a href="./docs/templates/50-miranda-paper-folio/builder.html">零代码制作</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/49-basicdept-editorial-reel.jpg" alt="Basic/Dept Editorial Reel" /><br/>
+      <b>46 · 深海蓝画廊卷轴 · 粉黑瑞士机构站</b><br/>
+      深海军蓝画廊白框时尚大片首屏与圆形 Watch Reel 按钮、3 列瑞士精选案例、标志性深炭黑×樱花粉文化宣言段与侧滑 Initiatives 抽屉。<br/>
+      <sub>原站致敬: <a href="https://www.basicagency.com/" target="_blank" rel="noopener noreferrer">BASIC/DEPT® ↗</a> · <a href="./docs/templates/49-basicdept-editorial-reel/demo.html">在线试玩</a> · <a href="./docs/templates/49-basicdept-editorial-reel/builder.html">零代码制作</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/48-instrument-orange-bold.jpg" alt="Instrument Orange Bold" /><br/>
+      <b>45 · 工业砖块巨标 · 亮橙创意设计机构</b><br/>
+      通栏超粗工业砖块巨标、亮橙色 Dropbox 路径轮播展示卡、可筛选 Recent Work、标志性酸橙绿 Services 彩珠展板与黑底宣言页脚。<br/>
+      <sub>原站致敬: <a href="https://www.instrument.com/" target="_blank" rel="noopener noreferrer">Instrument ↗</a> · <a href="./docs/templates/48-instrument-orange-bold/demo.html">在线试玩</a> · <a href="./docs/templates/48-instrument-orange-bold/builder.html">零代码制作</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/47-metalab-chrome-star.jpg" alt="Metalab Chrome Star" /><br/>
+      <b>44 · 暗黑液态铬星 · 硅谷界面设计机构</b><br/>
+      纯黑液态紫蓝铬金属五角星雕塑背景、左侧 10 枚可悬停预览与点击开窗的毛玻璃客户胶囊、错落轻细衬线大字与实时多时区时钟。<br/>
+      <sub>原站致敬: <a href="https://www.metalab.com/" target="_blank" rel="noopener noreferrer">Metalab ↗</a> · <a href="./docs/templates/47-metalab-chrome-star/demo.html">在线试玩</a> · <a href="./docs/templates/47-metalab-chrome-star/builder.html">零代码制作</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/46-bakken-nordic-craft.jpg" alt="Bakken Nordic Craft" /><br/>
+      <b>43 · 北欧纯白极简 · 科技设计工作室</b><br/>
+      纯白北欧极简画布、居中 BB 悬浮条、标志性三联板产品案例带（语音 Gantt、Parallel 平板、Coinbase 图表）、粉绿蓝三色能力矩阵与欧洲五城办公室页脚。<br/>
+      <sub>原站致敬: <a href="https://bakkenbaeck.com/" target="_blank" rel="noopener noreferrer">Bakken & Bæck ↗</a> · <a href="./docs/templates/46-bakken-nordic-craft/demo.html">在线试玩</a> · <a href="./docs/templates/46-bakken-nordic-craft/builder.html">零代码制作</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/45-lusion-3d-sculpture.jpg" alt="Lusion 3D Sculpture" /><br/>
+      <b>42 · 极简白 3D 十字雕塑 · 物理碰撞交互站</b><br/>
+      淡灰白极简画布嵌深黑实时 3D 物理碰撞十字雕塑舞台（支持鼠标斥力与点击冲击波）、钴蓝丝带水晶花艺、正红 Showreel 舞台与 Lusion Labs 实验场。<br/>
+      <sub>原站致敬: <a href="https://lusion.co/" target="_blank" rel="noopener noreferrer">Lusion ↗</a> · <a href="./docs/templates/45-lusion-3d-sculpture/demo.html">在线试玩</a> · <a href="./docs/templates/45-lusion-3d-sculpture/builder.html">零代码制作</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <img src="./docs/previews/44-humaan-oatmeal-craft.jpg" alt="Humaan Oatmeal Craft" /><br/>
       <b>41 · 暖燕麦墨绿 · 胶囊极简设计站</b><br/>
       暖燕麦米白画布、居中深墨绿滑动悬浮胶囊导航、右上荧光绿几何眨眼标、超大 2 行排版、大圆角滨海建筑案例卡与动态轮播词页脚。<br/>
@@ -71,53 +113,11 @@
       <sub>原站致敬: <a href="https://www.exoape.com/" target="_blank" rel="noopener noreferrer">Exo Ape ↗</a> · <a href="./docs/templates/39-exoape-cinema-atelier/demo.html">在线试玩</a> · <a href="./docs/templates/39-exoape-cinema-atelier/builder.html">零代码制作</a></sub>
     </td>
   </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/38-botdesk-clay-folio.jpg" alt="BotDesk Clay Folio" /><br/>
-      <b>35 · 暖杏 3D 粘土方盒机 · 通用开发者站</b><br/>
-      暖杏奶白 3D 粘土书桌，由男女通吃的呆萌 3D 小方盒机器人坐镇，支持点击方盒机/双屏终端/软木板热区与虚线约稿卡。<br/>
-      <sub>原站致敬: <a href="https://david-hckh.com/" target="_blank" rel="noopener noreferrer">David Heckhoff (BotDesk Edition) ↗</a> · <a href="./docs/templates/38-botdesk-clay-folio/demo.html">在线试玩</a> · <a href="./docs/templates/38-botdesk-clay-folio/builder.html">零代码制作</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/37-monopo-luminous-nyc.jpg" alt="Monopo Luminous NYC" /><br/>
-      <b>34 · 东京纽约幽光 · 昼夜双模美学站</b><br/>
-      暗绿苔藓流光底、顶部 DAY/NIGHT 昼夜一键丝滑切换、粗无衬线与斜体衬线错落混排、焦距渐显客户滚轴与四城实时时钟。<br/>
-      <sub>原站致敬: <a href="https://monopo.nyc/" target="_blank" rel="noopener noreferrer">Monopo NYC ↗</a> · <a href="./docs/templates/37-monopo-luminous-nyc/demo.html">在线试玩</a> · <a href="./docs/templates/37-monopo-luminous-nyc/builder.html">零代码制作</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/36-rejouice-cinema-agency.jpg" alt="Rejouice Cinema Agency" /><br/>
-      <b>33 · 暗黑巨标电影 · 欧洲高定机构站</b><br/>
-      纯黑顶天立地定制几何巨标、磁性 Play Reel 跟随光标、3 章节影院弹窗与纯白 Glance 金环高定横滑画廊。<br/>
-      <sub>原站致敬: <a href="https://www.rejouice.com/" target="_blank" rel="noopener noreferrer">Rejouice ↗</a> · <a href="./docs/templates/36-rejouice-cinema-agency/demo.html">在线试玩</a> · <a href="./docs/templates/36-rejouice-cinema-agency/builder.html">零代码制作</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/35-toyfight-pixel-collage.jpg" alt="ToyFight Pixel Collage" /><br/>
-      <b>32 · 复古像素拼贴 · 潮玩设计工作室</b><br/>
-      暖米纸底可拖拽换色的离线像素字体拼贴词块、按 / 呼出 17 项复古命令面板、荧光黄多语切换问候与暗黑大卡。<br/>
-      <sub>原站致敬: <a href="https://toyfight.co/" target="_blank" rel="noopener noreferrer">ToyFight ↗</a> · <a href="./docs/templates/35-toyfight-pixel-collage/demo.html">在线试玩</a> · <a href="./docs/templates/35-toyfight-pixel-collage/builder.html">零代码制作</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/34-studio-freight-mosaic.jpg" alt="Studio Freight Mosaic" /><br/>
-      <b>31 · 纯白马赛克阶梯 · 潮牌创意机构站</b><br/>
-      极净纯白画布中央悬浮古典衬线宣言，四周环绕 25 格阶梯式高定潮牌摄影方阵，每格可悬停亮题、点击展开深度案例页。<br/>
-      <sub>原站致敬: <a href="https://studiofreight.com/" target="_blank" rel="noopener noreferrer">Studio Freight ↗</a> · <a href="./docs/templates/34-studio-freight-mosaic/demo.html">在线试玩</a> · <a href="./docs/templates/34-studio-freight-mosaic/builder.html">零代码制作</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/33-kyson-product-director.jpg" alt="Kyson Product Director" /><br/>
-      <b>30 · 硅谷设计总监 · 朱红胶囊巨排站</b><br/>
-      100px 超紧字距 3 行硅谷设计总监宣言、朱红胶囊与全宽圆角大横幅、商业航拍大片案例卡与深黑可提交订阅页脚。<br/>
-      <sub>原站致敬: <a href="https://kysondana.com/" target="_blank" rel="noopener noreferrer">Kyson Dana (SOTD) ↗</a> · <a href="./docs/templates/33-kyson-product-director/demo.html">在线试玩</a> · <a href="./docs/templates/33-kyson-product-director/builder.html">零代码制作</a></sub>
-    </td>
-  </tr>
 </table>
 
 ---
 
-## 完整收录总览（已收录 41 套 · 持续更新）
+## 完整收录总览（已收录 47 套 · 持续更新）
 
 | # | 模板名称 | 视觉赛道 | 原站致敬与出处 | 在线入口 |
 |---|---|---|---|---|
@@ -162,6 +162,12 @@
 | `39` | **冷灰光学巨排 · 工业设计工作室** (Zajno Industrial Optics) | Editorial / 杂志感 | [Zajno ↗](https://zajno.com/) | [试玩](./docs/templates/42-zajno-industrial-optics/demo.html) · [制作器](./docs/templates/42-zajno-industrial-optics/builder.html) |
 | `40` | **流体光球 OS · AI 创意机构站** (Off+Brand Fluid OS) | Interactive / 互动 | [OFF+BRAND. ↗](https://www.itsoffbrand.com/) | [试玩](./docs/templates/43-offbrand-fluid-os/demo.html) · [制作器](./docs/templates/43-offbrand-fluid-os/builder.html) |
 | `41` | **暖燕麦墨绿 · 胶囊极简设计站** (Humaan Oatmeal Craft) | Editorial / 杂志感 | [Humaan ↗](https://humaan.com/) | [试玩](./docs/templates/44-humaan-oatmeal-craft/demo.html) · [制作器](./docs/templates/44-humaan-oatmeal-craft/builder.html) |
+| `42` | **极简白 3D 十字雕塑 · 物理碰撞交互站** (Lusion 3D Sculpture) | 3D / 旗舰炫技 | [Lusion ↗](https://lusion.co/) | [试玩](./docs/templates/45-lusion-3d-sculpture/demo.html) · [制作器](./docs/templates/45-lusion-3d-sculpture/builder.html) |
+| `43` | **北欧纯白极简 · 科技设计工作室** (Bakken Nordic Craft) | Editorial / 杂志感 | [Bakken & Bæck ↗](https://bakkenbaeck.com/) | [试玩](./docs/templates/46-bakken-nordic-craft/demo.html) · [制作器](./docs/templates/46-bakken-nordic-craft/builder.html) |
+| `44` | **暗黑液态铬星 · 硅谷界面设计机构** (Metalab Chrome Star) | Cinema / 电影感 | [Metalab ↗](https://www.metalab.com/) | [试玩](./docs/templates/47-metalab-chrome-star/demo.html) · [制作器](./docs/templates/47-metalab-chrome-star/builder.html) |
+| `45` | **工业砖块巨标 · 亮橙创意设计机构** (Instrument Orange Bold) | Bold / 酷感大字 | [Instrument ↗](https://www.instrument.com/) | [试玩](./docs/templates/48-instrument-orange-bold/demo.html) · [制作器](./docs/templates/48-instrument-orange-bold/builder.html) |
+| `46` | **深海蓝画廊卷轴 · 粉黑瑞士机构站** (Basic/Dept Editorial Reel) | Editorial / 杂志感 | [BASIC/DEPT® ↗](https://www.basicagency.com/) | [试玩](./docs/templates/49-basicdept-editorial-reel/demo.html) · [制作器](./docs/templates/49-basicdept-editorial-reel/builder.html) |
+| `47` | **复古新闻报纸 · 哥特报头个人站** (Miranda Paper Portfolio) | Editorial / 杂志感 | [Niccolò Miranda ↗](https://www.niccolomiranda.com/) | [试玩](./docs/templates/50-miranda-paper-folio/demo.html) · [制作器](./docs/templates/50-miranda-paper-folio/builder.html) |
 <!-- PAGEZERO_AUTO_END -->
 
 ---
