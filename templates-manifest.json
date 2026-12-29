@@ -946,5 +946,167 @@
       "5 张 3D 项目卡与虚线 Start a new project"
     ],
     "inspiredUrl": "https://david-hckh.com/"
+  },
+  {
+    "id": "36",
+    "slug": "39-exoape-cinema-atelier",
+    "sourceDir": "39-exoape-cinema-atelier",
+    "name": "Exo Ape Cinema Atelier",
+    "nameZh": "欧洲电影建筑 · 视差高定工作室",
+    "tagline": "Blue-hour European domed cathedral hero, mixed sans/italic-serif lockup, staggered architectural work gallery, Play Reel theater & champagne Our Story footer.",
+    "taglineZh": "蓝调欧洲圆顶教堂全屏摄影、无衬线与斜体衬线双拼字标、非对称建筑摄影画廊、Play Reel 暗黑影院与暖香槟金 Our Story 页脚。",
+    "category": "cinema",
+    "categoryLabel": "Cinema / 电影感",
+    "tags": [
+      "电影建筑",
+      "视差画廊",
+      "影院Showreel",
+      "香槟金页脚"
+    ],
+    "featured": true,
+    "accent": "#E0CCBB",
+    "bgTone": "dark",
+    "inspiredBy": "Exo Ape",
+    "highlights": [
+      "蓝调欧洲圆顶建筑全屏电影首屏与 3 行巨字",
+      "非对称错落案例画廊与右侧滑入详情抽屉",
+      "Play Reel 60fps 影院播放器与香槟金页脚"
+    ],
+    "inspiredUrl": "https://www.exoape.com/"
+  },
+  {
+    "id": "37",
+    "slug": "40-unseen-pastel-studio",
+    "sourceDir": "40-unseen-pastel-studio",
+    "name": "Unseen Pastel Studio",
+    "nameZh": "莫兰迪大眼门廊 · 艺术动态工作室",
+    "tagline": "Surreal pastel plaster archway & reflective water sanctuary with iridescent pearl orb, replayable cursor-tracking cartoon eyes gate, Web Audio synth & Wrapped reel.",
+    "taglineZh": "莫兰迪粉雾石膏拱廊与水景倒影殿堂、虹彩珍珠球、可重播跟随鼠标大眼门廊、Web Audio 环境音效、年度回顾与莫兰迪作品墙。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "莫兰迪水景",
+      "大眼门廊",
+      "环境音效",
+      "珍珠光球"
+    ],
+    "featured": true,
+    "accent": "#E8B8C6",
+    "bgTone": "light",
+    "inspiredBy": "Unseen Studio®",
+    "highlights": [
+      "粉雾拱廊阶梯水景殿堂与实时水面微光",
+      "可重播裸粉大眼门廊与右上双瞳孔鼠标追踪",
+      "6 张莫兰迪高定作品墙、Wrapped 与浮球游乐场"
+    ],
+    "inspiredUrl": "https://unseen.co/"
+  },
+  {
+    "id": "38",
+    "slug": "41-koto-prism-brand",
+    "sourceDir": "41-koto-prism-brand",
+    "name": "Koto Prism Brand",
+    "nameZh": "极光棱镜暗黑 · 品牌杂志机构站",
+    "tagline": "Obsidian void with diagonal iridescent prism beam, electric-yellow wordmark, live UTC clock, morphing glass nav, scroll-synced sticky case narrative & 5-city studios.",
+    "taglineZh": "纯黑斜切极光玻璃棱镜光束、荧光黄手写标、实时 UTC 时钟、滚动变形左上玻璃胶囊、左吸顶同步叙事与全球五城工作室切换器。",
+    "category": "bold",
+    "categoryLabel": "Bold / 酷感大字",
+    "tags": [
+      "极光棱镜",
+      "纯黑杂志",
+      "吸顶同步",
+      "五城时钟"
+    ],
+    "featured": true,
+    "accent": "#F5E626",
+    "bgTone": "dark",
+    "inspiredBy": "Koto Studio",
+    "highlights": [
+      "斜切极光彩虹玻璃棱镜首屏与荧光黄字标",
+      "滚动变形玻璃胶囊与左吸顶同步品牌海报流",
+      "LA/NYC/LDN/BER/SYDNEY 五城实时时钟与一键复制"
+    ],
+    "inspiredUrl": "https://koto.studio/"
+  },
+  {
+    "id": "39",
+    "slug": "42-zajno-industrial-optics",
+    "sourceDir": "42-zajno-industrial-optics",
+    "name": "Zajno Industrial Optics",
+    "nameZh": "冷灰光学巨排 · 工业设计工作室",
+    "tagline": "Cool industrial gray Swiss 5-column header, full-bleed geometric wordmark, 3D exploded matte-white optical lens hero, numbered work rows & project brief form.",
+    "taglineZh": "冷灰工业风严格 5 列瑞士导航、全宽定制几何小写巨标、3D 哑光白光学镜头爆炸分解图、编号项目清单与完整需求提交表单。",
+    "category": "editorial",
+    "categoryLabel": "Editorial / 杂志感",
+    "tags": [
+      "冷灰工业风",
+      "光学爆炸图",
+      "全宽几何标",
+      "瑞士五列"
+    ],
+    "featured": true,
+    "accent": "#FF3D00",
+    "bgTone": "light",
+    "inspiredBy": "Zajno",
+    "highlights": [
+      "全宽定制几何字标与 5 列瑞士顶部微导航",
+      "3D 哑光白光学镜头爆炸图与 Showreel 弹窗",
+      "编号作品悬停预览、行业筛选与完整约稿表单"
+    ],
+    "inspiredUrl": "https://zajno.com/"
+  },
+  {
+    "id": "40",
+    "slug": "43-offbrand-fluid-os",
+    "sourceDir": "43-offbrand-fluid-os",
+    "name": "Off+Brand Fluid OS",
+    "nameZh": "流体光球 OS · AI 创意机构站",
+    "tagline": "Warm stone orbital hero with cursor-reactive iridescent fluid sphere, optical blend-mode staggered type, live floating Ask Studio OS concierge & 2-col commercial work grid.",
+    "taglineZh": "暖石膏灰双虚线轨道与实时光学混色彩虹流体球、错落三行宣言、底部真实可对话的 Ask Studio OS 毛玻璃助手与双列商业摄影卡片。",
+    "category": "interactive",
+    "categoryLabel": "Interactive / 互动",
+    "tags": [
+      "流体彩虹球",
+      "Ask Studio OS",
+      "光学混色",
+      "商业摄影"
+    ],
+    "featured": true,
+    "accent": "#FF9EB5",
+    "bgTone": "light",
+    "inspiredBy": "OFF+BRAND.",
+    "highlights": [
+      "暖石膏双轨道与鼠标追踪液态彩虹光球混色",
+      "底部悬浮毛玻璃 Ask Studio OS 真实智能问答抽屉",
+      "6 张棚拍级商业产品卡片与全宽巨标页脚"
+    ],
+    "inspiredUrl": "https://www.itsoffbrand.com/"
+  },
+  {
+    "id": "41",
+    "slug": "44-humaan-oatmeal-craft",
+    "sourceDir": "44-humaan-oatmeal-craft",
+    "name": "Humaan Oatmeal Craft",
+    "nameZh": "暖燕麦墨绿 · 胶囊极简设计站",
+    "tagline": "Warm oatmeal canvas with floating forest-green pill nav, neon-lime winking icon, monumental 2-line display type, architectural case cards & kinetic word-cycler footer.",
+    "taglineZh": "暖燕麦米白画布、居中深墨绿滑动悬浮胶囊导航、右上荧光绿几何眨眼标、超大 2 行排版、大圆角滨海建筑案例卡与动态轮播词页脚。",
+    "category": "editorial",
+    "categoryLabel": "Editorial / 杂志感",
+    "tags": [
+      "暖燕麦米白",
+      "悬浮胶囊栏",
+      "荧光绿几何",
+      "极简通用"
+    ],
+    "featured": true,
+    "accent": "#6BF178",
+    "bgTone": "light",
+    "inspiredBy": "Humaan",
+    "highlights": [
+      "居中纯白深墨绿滑动胶囊与 Expertise 三列下拉",
+      "滨海木屋等 4 张大圆角高定摄影案例弹窗",
+      "动态轮播词页脚、巨型荧光绿笑脸与约稿表单"
+    ],
+    "inspiredUrl": "https://humaan.com/"
   }
 ]

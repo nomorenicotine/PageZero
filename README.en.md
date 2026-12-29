@@ -31,6 +31,48 @@
 <table>
   <tr>
     <td width="50%" valign="top">
+      <img src="./docs/previews/44-humaan-oatmeal-craft.jpg" alt="Humaan Oatmeal Craft" /><br/>
+      <b>41 · Humaan Oatmeal Craft</b><br/>
+      Warm oatmeal canvas with floating forest-green pill nav, neon-lime winking icon, monumental 2-line display type, architectural case cards & kinetic word-cycler footer.<br/>
+      <sub>Inspired by: <a href="https://humaan.com/" target="_blank" rel="noopener noreferrer">Humaan ↗</a> · <a href="./docs/templates/44-humaan-oatmeal-craft/demo.html">Demo</a> · <a href="./docs/templates/44-humaan-oatmeal-craft/builder.html">Visual Builder</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/43-offbrand-fluid-os.jpg" alt="Off+Brand Fluid OS" /><br/>
+      <b>40 · Off+Brand Fluid OS</b><br/>
+      Warm stone orbital hero with cursor-reactive iridescent fluid sphere, optical blend-mode staggered type, live floating Ask Studio OS concierge & 2-col commercial work grid.<br/>
+      <sub>Inspired by: <a href="https://www.itsoffbrand.com/" target="_blank" rel="noopener noreferrer">OFF+BRAND. ↗</a> · <a href="./docs/templates/43-offbrand-fluid-os/demo.html">Demo</a> · <a href="./docs/templates/43-offbrand-fluid-os/builder.html">Visual Builder</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/42-zajno-industrial-optics.jpg" alt="Zajno Industrial Optics" /><br/>
+      <b>39 · Zajno Industrial Optics</b><br/>
+      Cool industrial gray Swiss 5-column header, full-bleed geometric wordmark, 3D exploded matte-white optical lens hero, numbered work rows & project brief form.<br/>
+      <sub>Inspired by: <a href="https://zajno.com/" target="_blank" rel="noopener noreferrer">Zajno ↗</a> · <a href="./docs/templates/42-zajno-industrial-optics/demo.html">Demo</a> · <a href="./docs/templates/42-zajno-industrial-optics/builder.html">Visual Builder</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/41-koto-prism-brand.jpg" alt="Koto Prism Brand" /><br/>
+      <b>38 · Koto Prism Brand</b><br/>
+      Obsidian void with diagonal iridescent prism beam, electric-yellow wordmark, live UTC clock, morphing glass nav, scroll-synced sticky case narrative & 5-city studios.<br/>
+      <sub>Inspired by: <a href="https://koto.studio/" target="_blank" rel="noopener noreferrer">Koto Studio ↗</a> · <a href="./docs/templates/41-koto-prism-brand/demo.html">Demo</a> · <a href="./docs/templates/41-koto-prism-brand/builder.html">Visual Builder</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/40-unseen-pastel-studio.jpg" alt="Unseen Pastel Studio" /><br/>
+      <b>37 · Unseen Pastel Studio</b><br/>
+      Surreal pastel plaster archway & reflective water sanctuary with iridescent pearl orb, replayable cursor-tracking cartoon eyes gate, Web Audio synth & Wrapped reel.<br/>
+      <sub>Inspired by: <a href="https://unseen.co/" target="_blank" rel="noopener noreferrer">Unseen Studio® ↗</a> · <a href="./docs/templates/40-unseen-pastel-studio/demo.html">Demo</a> · <a href="./docs/templates/40-unseen-pastel-studio/builder.html">Visual Builder</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/39-exoape-cinema-atelier.jpg" alt="Exo Ape Cinema Atelier" /><br/>
+      <b>36 · Exo Ape Cinema Atelier</b><br/>
+      Blue-hour European domed cathedral hero, mixed sans/italic-serif lockup, staggered architectural work gallery, Play Reel theater & champagne Our Story footer.<br/>
+      <sub>Inspired by: <a href="https://www.exoape.com/" target="_blank" rel="noopener noreferrer">Exo Ape ↗</a> · <a href="./docs/templates/39-exoape-cinema-atelier/demo.html">Demo</a> · <a href="./docs/templates/39-exoape-cinema-atelier/builder.html">Visual Builder</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <img src="./docs/previews/38-botdesk-clay-folio.jpg" alt="BotDesk Clay Folio" /><br/>
       <b>35 · BotDesk Clay Folio</b><br/>
       Warm apricot 3D clay workstation starring a universal cute box-bot mascot with clickable desk hotspots & playful project grid.<br/>
@@ -71,53 +113,11 @@
       <sub>Inspired by: <a href="https://kysondana.com/" target="_blank" rel="noopener noreferrer">Kyson Dana (SOTD) ↗</a> · <a href="./docs/templates/33-kyson-product-director/demo.html">Demo</a> · <a href="./docs/templates/33-kyson-product-director/builder.html">Visual Builder</a></sub>
     </td>
   </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/32-locomotive-crimson-cinema.jpg" alt="Locomotive Crimson Cinema" /><br/>
-      <b>29 · Locomotive Crimson Cinema</b><br/>
-      Full-bleed crimson cinema portrait with electric-cyan serif lockup, 1px Swiss ruled archive, studio merch store & glyph footer.<br/>
-      <sub>Inspired by: <a href="https://locomotive.ca/en" target="_blank" rel="noopener noreferrer">Locomotive (Agency of the Year) ↗</a> · <a href="./docs/templates/32-locomotive-crimson-cinema/demo.html">Demo</a> · <a href="./docs/templates/32-locomotive-crimson-cinema/builder.html">Visual Builder</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/31-basement-wireframe-3d.jpg" alt="Basement Wireframe 3D" /><br/>
-      <b>28 · Basement Wireframe 3D</b><br/>
-      Pure black 3D architectural wireframe room with mouse parallax, live HUMAN/MACHINE protocol switch & giant BSMNT.26 footer.<br/>
-      <sub>Inspired by: <a href="https://basement.studio/" target="_blank" rel="noopener noreferrer">Basement Studio ↗</a> · <a href="./docs/templates/31-basement-wireframe-3d/demo.html">Demo</a> · <a href="./docs/templates/31-basement-wireframe-3d/builder.html">Visual Builder</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/30-cyd-sticker-physics.jpg" alt="Cyd Sticker Physics" /><br/>
-      <b>27 · Cyd Sticker Physics</b><br/>
-      Interactive 2D physics sticker playground with draggable hand-drawn doodles, bold pop-color cards & stacked case studies.<br/>
-      <sub>Inspired by: <a href="https://cydstumpel.nl/" target="_blank" rel="noopener noreferrer">Cyd Stumpel ↗</a> · <a href="./docs/templates/30-cyd-sticker-physics/demo.html">Demo</a> · <a href="./docs/templates/30-cyd-sticker-physics/builder.html">Visual Builder</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/29-aristide-editorial-gallery.jpg" alt="Aristide Editorial Gallery" /><br/>
-      <b>26 · Aristide Editorial Gallery</b><br/>
-      Obsidian darkroom cinema gallery with 30-tick ruler, monochrome vertical film-strip slats & inertial drag expansion.<br/>
-      <sub>Inspired by: <a href="https://aristidebenoist.com/" target="_blank" rel="noopener noreferrer">Aristide Benoist (FWA / IOTY) ↗</a> · <a href="./docs/templates/29-aristide-editorial-gallery/demo.html">Demo</a> · <a href="./docs/templates/29-aristide-editorial-gallery/builder.html">Visual Builder</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/28-konrad-noir-kinetic.jpg" alt="Konrad Noir Kinetic" /><br/>
-      <b>25 · Konrad Noir Kinetic</b><br/>
-      Film-grain charcoal designer folio with 4-column Swiss mono HUD, edge-to-edge giant wordmark & physics 3D skateboard.<br/>
-      <sub>Inspired by: <a href="https://konrad.design/" target="_blank" rel="noopener noreferrer">Konrad.design ↗</a> · <a href="./docs/templates/28-konrad-noir-kinetic/demo.html">Demo</a> · <a href="./docs/templates/28-konrad-noir-kinetic/builder.html">Visual Builder</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/27-pixelence-arcade-cv.jpg" alt="Pixelence Arcade CV" /><br/>
-      <b>24 · Pixelence Arcade CV</b><br/>
-      Playable 8-bit cyber-arcade portfolio with live 144 FPS HUD, [F]-key free-flight ship mode & playable CV minigame.<br/>
-      <sub>Inspired by: <a href="https://pixelence.me/" target="_blank" rel="noopener noreferrer">Pixelence.me ↗</a> · <a href="./docs/templates/27-pixelence-arcade-cv/demo.html">Demo</a> · <a href="./docs/templates/27-pixelence-arcade-cv/builder.html">Visual Builder</a></sub>
-    </td>
-  </tr>
 </table>
 
 ---
 
-## Complete Archive (35 Sites · Ongoing)
+## Complete Archive (41 Sites · Ongoing)
 
 | # | Template | Track | Original Inspiration & Credit | Files |
 |---|---|---|---|---|
@@ -156,6 +156,12 @@
 | `33` | **Rejouice Cinema Agency** | cinema | [Rejouice ↗](https://www.rejouice.com/) | [Demo](./docs/templates/36-rejouice-cinema-agency/demo.html) · [Builder](./docs/templates/36-rejouice-cinema-agency/builder.html) |
 | `34` | **Monopo Luminous NYC** | bold | [Monopo NYC ↗](https://monopo.nyc/) | [Demo](./docs/templates/37-monopo-luminous-nyc/demo.html) · [Builder](./docs/templates/37-monopo-luminous-nyc/builder.html) |
 | `35` | **BotDesk Clay Folio** | 3d | [David Heckhoff (BotDesk Edition) ↗](https://david-hckh.com/) | [Demo](./docs/templates/38-botdesk-clay-folio/demo.html) · [Builder](./docs/templates/38-botdesk-clay-folio/builder.html) |
+| `36` | **Exo Ape Cinema Atelier** | cinema | [Exo Ape ↗](https://www.exoape.com/) | [Demo](./docs/templates/39-exoape-cinema-atelier/demo.html) · [Builder](./docs/templates/39-exoape-cinema-atelier/builder.html) |
+| `37` | **Unseen Pastel Studio** | interactive | [Unseen Studio® ↗](https://unseen.co/) | [Demo](./docs/templates/40-unseen-pastel-studio/demo.html) · [Builder](./docs/templates/40-unseen-pastel-studio/builder.html) |
+| `38` | **Koto Prism Brand** | bold | [Koto Studio ↗](https://koto.studio/) | [Demo](./docs/templates/41-koto-prism-brand/demo.html) · [Builder](./docs/templates/41-koto-prism-brand/builder.html) |
+| `39` | **Zajno Industrial Optics** | editorial | [Zajno ↗](https://zajno.com/) | [Demo](./docs/templates/42-zajno-industrial-optics/demo.html) · [Builder](./docs/templates/42-zajno-industrial-optics/builder.html) |
+| `40` | **Off+Brand Fluid OS** | interactive | [OFF+BRAND. ↗](https://www.itsoffbrand.com/) | [Demo](./docs/templates/43-offbrand-fluid-os/demo.html) · [Builder](./docs/templates/43-offbrand-fluid-os/builder.html) |
+| `41` | **Humaan Oatmeal Craft** | editorial | [Humaan ↗](https://humaan.com/) | [Demo](./docs/templates/44-humaan-oatmeal-craft/demo.html) · [Builder](./docs/templates/44-humaan-oatmeal-craft/builder.html) |
 <!-- PAGEZERO_AUTO_END -->
 
 ---

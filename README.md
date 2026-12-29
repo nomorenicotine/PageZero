@@ -31,6 +31,48 @@
 <table>
   <tr>
     <td width="50%" valign="top">
+      <img src="./docs/previews/44-humaan-oatmeal-craft.jpg" alt="Humaan Oatmeal Craft" /><br/>
+      <b>41 · 暖燕麦墨绿 · 胶囊极简设计站</b><br/>
+      暖燕麦米白画布、居中深墨绿滑动悬浮胶囊导航、右上荧光绿几何眨眼标、超大 2 行排版、大圆角滨海建筑案例卡与动态轮播词页脚。<br/>
+      <sub>原站致敬: <a href="https://humaan.com/" target="_blank" rel="noopener noreferrer">Humaan ↗</a> · <a href="./docs/templates/44-humaan-oatmeal-craft/demo.html">在线试玩</a> · <a href="./docs/templates/44-humaan-oatmeal-craft/builder.html">零代码制作</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/43-offbrand-fluid-os.jpg" alt="Off+Brand Fluid OS" /><br/>
+      <b>40 · 流体光球 OS · AI 创意机构站</b><br/>
+      暖石膏灰双虚线轨道与实时光学混色彩虹流体球、错落三行宣言、底部真实可对话的 Ask Studio OS 毛玻璃助手与双列商业摄影卡片。<br/>
+      <sub>原站致敬: <a href="https://www.itsoffbrand.com/" target="_blank" rel="noopener noreferrer">OFF+BRAND. ↗</a> · <a href="./docs/templates/43-offbrand-fluid-os/demo.html">在线试玩</a> · <a href="./docs/templates/43-offbrand-fluid-os/builder.html">零代码制作</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/42-zajno-industrial-optics.jpg" alt="Zajno Industrial Optics" /><br/>
+      <b>39 · 冷灰光学巨排 · 工业设计工作室</b><br/>
+      冷灰工业风严格 5 列瑞士导航、全宽定制几何小写巨标、3D 哑光白光学镜头爆炸分解图、编号项目清单与完整需求提交表单。<br/>
+      <sub>原站致敬: <a href="https://zajno.com/" target="_blank" rel="noopener noreferrer">Zajno ↗</a> · <a href="./docs/templates/42-zajno-industrial-optics/demo.html">在线试玩</a> · <a href="./docs/templates/42-zajno-industrial-optics/builder.html">零代码制作</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/41-koto-prism-brand.jpg" alt="Koto Prism Brand" /><br/>
+      <b>38 · 极光棱镜暗黑 · 品牌杂志机构站</b><br/>
+      纯黑斜切极光玻璃棱镜光束、荧光黄手写标、实时 UTC 时钟、滚动变形左上玻璃胶囊、左吸顶同步叙事与全球五城工作室切换器。<br/>
+      <sub>原站致敬: <a href="https://koto.studio/" target="_blank" rel="noopener noreferrer">Koto Studio ↗</a> · <a href="./docs/templates/41-koto-prism-brand/demo.html">在线试玩</a> · <a href="./docs/templates/41-koto-prism-brand/builder.html">零代码制作</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/40-unseen-pastel-studio.jpg" alt="Unseen Pastel Studio" /><br/>
+      <b>37 · 莫兰迪大眼门廊 · 艺术动态工作室</b><br/>
+      莫兰迪粉雾石膏拱廊与水景倒影殿堂、虹彩珍珠球、可重播跟随鼠标大眼门廊、Web Audio 环境音效、年度回顾与莫兰迪作品墙。<br/>
+      <sub>原站致敬: <a href="https://unseen.co/" target="_blank" rel="noopener noreferrer">Unseen Studio® ↗</a> · <a href="./docs/templates/40-unseen-pastel-studio/demo.html">在线试玩</a> · <a href="./docs/templates/40-unseen-pastel-studio/builder.html">零代码制作</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/39-exoape-cinema-atelier.jpg" alt="Exo Ape Cinema Atelier" /><br/>
+      <b>36 · 欧洲电影建筑 · 视差高定工作室</b><br/>
+      蓝调欧洲圆顶教堂全屏摄影、无衬线与斜体衬线双拼字标、非对称建筑摄影画廊、Play Reel 暗黑影院与暖香槟金 Our Story 页脚。<br/>
+      <sub>原站致敬: <a href="https://www.exoape.com/" target="_blank" rel="noopener noreferrer">Exo Ape ↗</a> · <a href="./docs/templates/39-exoape-cinema-atelier/demo.html">在线试玩</a> · <a href="./docs/templates/39-exoape-cinema-atelier/builder.html">零代码制作</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <img src="./docs/previews/38-botdesk-clay-folio.jpg" alt="BotDesk Clay Folio" /><br/>
       <b>35 · 暖杏 3D 粘土方盒机 · 通用开发者站</b><br/>
       暖杏奶白 3D 粘土书桌，由男女通吃的呆萌 3D 小方盒机器人坐镇，支持点击方盒机/双屏终端/软木板热区与虚线约稿卡。<br/>
@@ -71,53 +113,11 @@
       <sub>原站致敬: <a href="https://kysondana.com/" target="_blank" rel="noopener noreferrer">Kyson Dana (SOTD) ↗</a> · <a href="./docs/templates/33-kyson-product-director/demo.html">在线试玩</a> · <a href="./docs/templates/33-kyson-product-director/builder.html">零代码制作</a></sub>
     </td>
   </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/32-locomotive-crimson-cinema.jpg" alt="Locomotive Crimson Cinema" /><br/>
-      <b>29 · 绯红胶片撞色 · 蒙特利尔先锋机构站</b><br/>
-      满幅绯红影棚电影人像首屏、电光青高反差衬线徽标、纯白 1px 瑞士作品/文化/周边长卷与殿堂级符号混排页脚。<br/>
-      <sub>原站致敬: <a href="https://locomotive.ca/en" target="_blank" rel="noopener noreferrer">Locomotive (Agency of the Year) ↗</a> · <a href="./docs/templates/32-locomotive-crimson-cinema/demo.html">在线试玩</a> · <a href="./docs/templates/32-locomotive-crimson-cinema/builder.html">零代码制作</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/31-basement-wireframe-3d.jpg" alt="Basement Wireframe 3D" /><br/>
-      <b>28 · 纯黑 3D 线框建筑 · 极客工作室站</b><br/>
-      纯黑全屏 3D 建筑室内线框空间、底部 HUMAN/MACHINE 双态协议切换与超宽横贯全屏的 BSMNT.26 巨排页脚。<br/>
-      <sub>原站致敬: <a href="https://basement.studio/" target="_blank" rel="noopener noreferrer">Basement Studio ↗</a> · <a href="./docs/templates/31-basement-wireframe-3d/demo.html">在线试玩</a> · <a href="./docs/templates/31-basement-wireframe-3d/builder.html">零代码制作</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/30-cyd-sticker-physics.jpg" alt="Cyd Sticker Physics" /><br/>
-      <b>27 · 物理涂鸦贴纸池 · 撞色杂志个人站</b><br/>
-      可抓取甩飞碰撞的 2D 物理重力手绘涂鸦与彩色标签贴纸池、撞色杂志卡片、巨幅视差项目卡与纯黑贴纸页脚。<br/>
-      <sub>原站致敬: <a href="https://cydstumpel.nl/" target="_blank" rel="noopener noreferrer">Cyd Stumpel ↗</a> · <a href="./docs/templates/30-cyd-sticker-physics/demo.html">在线试玩</a> · <a href="./docs/templates/30-cyd-sticker-physics/builder.html">零代码制作</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/29-aristide-editorial-gallery.jpg" alt="Aristide Editorial Gallery" /><br/>
-      <b>26 · 暗黑胶片条带 · 独立影展画廊</b><br/>
-      极深暗房炭黑画布、四角极简银灰 HUD、30 道精密刻度尺与黑白高定摄影竖条胶片带，阻尼滑动与全屏鉴赏。<br/>
-      <sub>原站致敬: <a href="https://aristidebenoist.com/" target="_blank" rel="noopener noreferrer">Aristide Benoist (FWA / IOTY) ↗</a> · <a href="./docs/templates/29-aristide-editorial-gallery/demo.html">在线试玩</a> · <a href="./docs/templates/29-aristide-editorial-gallery/builder.html">零代码制作</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/28-konrad-noir-kinetic.jpg" alt="Konrad Noir Kinetic" /><br/>
-      <b>25 · 炭黑噪点滑板 · 巨排个人站</b><br/>
-      深炭黑胶片噪点底、4 列瑞士等宽顶栏、全宽 200px 巨型小写标识、真物理可抓甩 3D 滑板与斜切黑白转场。<br/>
-      <sub>原站致敬: <a href="https://konrad.design/" target="_blank" rel="noopener noreferrer">Konrad.design ↗</a> · <a href="./docs/templates/28-konrad-noir-kinetic/demo.html">在线试玩</a> · <a href="./docs/templates/28-konrad-noir-kinetic/builder.html">零代码制作</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/27-pixelence-arcade-cv.jpg" alt="Pixelence Arcade CV" /><br/>
-      <b>24 · 赛博街机 · 可玩互动简历站</b><br/>
-      深空暗黑 8-bit 霓虹街机个人站，自带实时 144 FPS HUD、按 F 键开飞船满屏漫游、可玩简历小游戏与卡带槽位。<br/>
-      <sub>原站致敬: <a href="https://pixelence.me/" target="_blank" rel="noopener noreferrer">Pixelence.me ↗</a> · <a href="./docs/templates/27-pixelence-arcade-cv/demo.html">在线试玩</a> · <a href="./docs/templates/27-pixelence-arcade-cv/builder.html">零代码制作</a></sub>
-    </td>
-  </tr>
 </table>
 
 ---
 
-## 完整收录总览（已收录 35 套 · 持续更新）
+## 完整收录总览（已收录 41 套 · 持续更新）
 
 | # | 模板名称 | 视觉赛道 | 原站致敬与出处 | 在线入口 |
 |---|---|---|---|---|
@@ -156,6 +156,12 @@
 | `33` | **暗黑巨标电影 · 欧洲高定机构站** (Rejouice Cinema Agency) | Cinema / 电影摄影 | [Rejouice ↗](https://www.rejouice.com/) | [试玩](./docs/templates/36-rejouice-cinema-agency/demo.html) · [制作器](./docs/templates/36-rejouice-cinema-agency/builder.html) |
 | `34` | **东京纽约幽光 · 昼夜双模美学站** (Monopo Luminous NYC) | Bold / 酷感大字 | [Monopo NYC ↗](https://monopo.nyc/) | [试玩](./docs/templates/37-monopo-luminous-nyc/demo.html) · [制作器](./docs/templates/37-monopo-luminous-nyc/builder.html) |
 | `35` | **暖杏 3D 粘土方盒机 · 通用开发者站** (BotDesk Clay Folio) | 3D / 旗舰炫技 | [David Heckhoff (BotDesk Edition) ↗](https://david-hckh.com/) | [试玩](./docs/templates/38-botdesk-clay-folio/demo.html) · [制作器](./docs/templates/38-botdesk-clay-folio/builder.html) |
+| `36` | **欧洲电影建筑 · 视差高定工作室** (Exo Ape Cinema Atelier) | Cinema / 电影感 | [Exo Ape ↗](https://www.exoape.com/) | [试玩](./docs/templates/39-exoape-cinema-atelier/demo.html) · [制作器](./docs/templates/39-exoape-cinema-atelier/builder.html) |
+| `37` | **莫兰迪大眼门廊 · 艺术动态工作室** (Unseen Pastel Studio) | Interactive / 互动 | [Unseen Studio® ↗](https://unseen.co/) | [试玩](./docs/templates/40-unseen-pastel-studio/demo.html) · [制作器](./docs/templates/40-unseen-pastel-studio/builder.html) |
+| `38` | **极光棱镜暗黑 · 品牌杂志机构站** (Koto Prism Brand) | Bold / 酷感大字 | [Koto Studio ↗](https://koto.studio/) | [试玩](./docs/templates/41-koto-prism-brand/demo.html) · [制作器](./docs/templates/41-koto-prism-brand/builder.html) |
+| `39` | **冷灰光学巨排 · 工业设计工作室** (Zajno Industrial Optics) | Editorial / 杂志感 | [Zajno ↗](https://zajno.com/) | [试玩](./docs/templates/42-zajno-industrial-optics/demo.html) · [制作器](./docs/templates/42-zajno-industrial-optics/builder.html) |
+| `40` | **流体光球 OS · AI 创意机构站** (Off+Brand Fluid OS) | Interactive / 互动 | [OFF+BRAND. ↗](https://www.itsoffbrand.com/) | [试玩](./docs/templates/43-offbrand-fluid-os/demo.html) · [制作器](./docs/templates/43-offbrand-fluid-os/builder.html) |
+| `41` | **暖燕麦墨绿 · 胶囊极简设计站** (Humaan Oatmeal Craft) | Editorial / 杂志感 | [Humaan ↗](https://humaan.com/) | [试玩](./docs/templates/44-humaan-oatmeal-craft/demo.html) · [制作器](./docs/templates/44-humaan-oatmeal-craft/builder.html) |
 <!-- PAGEZERO_AUTO_END -->
 
 ---
