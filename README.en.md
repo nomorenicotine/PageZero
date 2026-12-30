@@ -31,93 +31,93 @@
 <table>
   <tr>
     <td width="50%" valign="top">
+      <img src="./docs/previews/55-unfold-editorial-era.jpg" alt="Unfold Editorial Era" /><br/>
+      <b>52 · Unfold Editorial Era</b><br/>
+      Crisp white frame around a slate-blue twilight billboard cinema hero, ultra-light mixed display type, 2x/34%/97% Augmented studio stats, rose-bordered milestones & marquee footer.<br/>
+      <sub>Inspired by: <a href="https://unfold.co/" target="_blank" rel="noopener noreferrer">Unfold ↗</a> · <a href="./docs/templates/55-unfold-editorial-era/demo.html">Demo</a> · <a href="./docs/templates/55-unfold-editorial-era/builder.html">Visual Builder</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/54-reform-mono-studio.jpg" alt="Reform Mono Studio" /><br/>
+      <b>51 · Reform Mono Studio</b><br/>
+      Jet-black header over a warm taupe-sand sculptural dual-emblem stage, mixed serif-sans editorial work showcase, 6-week sprint timeline & dark smoke REFORM NOVA band.<br/>
+      <sub>Inspired by: <a href="https://www.reformcollective.com/" target="_blank" rel="noopener noreferrer">Reform Collective ↗</a> · <a href="./docs/templates/54-reform-mono-studio/demo.html">Demo</a> · <a href="./docs/templates/54-reform-mono-studio/builder.html">Visual Builder</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/53-clay-3d-bowl-studio.jpg" alt="Clay 3D Bowl Studio" /><br/>
+      <b>50 · Clay 3D Bowl Studio</b><br/>
+      Silicon Valley silk-white studio starring a real-time 3D porcelain tilted bowl with physics-rolling violet & coral spheres, dark Fintech Y-sculpture banner & 6 global offices.<br/>
+      <sub>Inspired by: <a href="https://clay.global/" target="_blank" rel="noopener noreferrer">Clay ↗</a> · <a href="./docs/templates/53-clay-3d-bowl-studio/demo.html">Demo</a> · <a href="./docs/templates/53-clay-3d-bowl-studio/builder.html">Visual Builder</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/52-pentagram-archive-grid.jpg" alt="Pentagram Archive Grid" /><br/>
+      <b>49 · Pentagram Archive Grid</b><br/>
+      Museum-grade architectural hero carousel with white geometric G emblem, sticky sentence filter bar, instant archive search, asymmetric Swiss project grid & 4-studio footer.<br/>
+      <sub>Inspired by: <a href="https://www.pentagram.com/" target="_blank" rel="noopener noreferrer">Pentagram ↗</a> · <a href="./docs/templates/52-pentagram-archive-grid/demo.html">Demo</a> · <a href="./docs/templates/52-pentagram-archive-grid/builder.html">Visual Builder</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/51-griflan-vintage-bold.jpg" alt="Griflan Vintage Bold" /><br/>
+      <b>48 · Griflan Vintage Bold</b><br/>
+      Warm charcoal-black agency with butter-cream condensed serif headlines, vermilion square CTAs, flame rail nav, 6 retro brand posters & 3-palette perspective globe footer.<br/>
+      <sub>Inspired by: <a href="https://www.griflan.com/" target="_blank" rel="noopener noreferrer">Griflan ↗</a> · <a href="./docs/templates/51-griflan-vintage-bold/demo.html">Demo</a> · <a href="./docs/templates/51-griflan-vintage-bold/builder.html">Visual Builder</a></sub>
+    </td>
+    <td width="50%" valign="top">
       <img src="./docs/previews/50-miranda-paper-folio.jpg" alt="Miranda Paper Portfolio" /><br/>
       <b>47 · Miranda Paper Portfolio</b><br/>
       Aged newsprint portfolio with gothic masthead, draggable front-page work strip, monumental inverted MIRANDA banner, vintage drop-caps, perforated stamp & fanned endorsement cards.<br/>
       <sub>Inspired by: <a href="https://www.niccolomiranda.com/" target="_blank" rel="noopener noreferrer">Niccolò Miranda ↗</a> · <a href="./docs/templates/50-miranda-paper-folio/demo.html">Demo</a> · <a href="./docs/templates/50-miranda-paper-folio/builder.html">Visual Builder</a></sub>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <img src="./docs/previews/49-basicdept-editorial-reel.jpg" alt="Basic/Dept Editorial Reel" /><br/>
       <b>46 · Basic/Dept Editorial Reel</b><br/>
       Deep midnight-navy framed gallery reel hero with circular Watch Reel CTA, crisp 3-col Swiss case grid, signature dark-charcoal × blush-pink culture spotlight & Initiatives drawer.<br/>
       <sub>Inspired by: <a href="https://www.basicagency.com/" target="_blank" rel="noopener noreferrer">BASIC/DEPT® ↗</a> · <a href="./docs/templates/49-basicdept-editorial-reel/demo.html">Demo</a> · <a href="./docs/templates/49-basicdept-editorial-reel/builder.html">Visual Builder</a></sub>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <img src="./docs/previews/48-instrument-orange-bold.jpg" alt="Instrument Orange Bold" /><br/>
       <b>45 · Instrument Orange Bold</b><br/>
       Edge-to-edge ultra-heavy block wordmark, vivid safety-orange Dropbox-path reel showcase, filterable Recent Work, acid-lime Services deck & Liner Notes newsletter footer.<br/>
       <sub>Inspired by: <a href="https://www.instrument.com/" target="_blank" rel="noopener noreferrer">Instrument ↗</a> · <a href="./docs/templates/48-instrument-orange-bold/demo.html">Demo</a> · <a href="./docs/templates/48-instrument-orange-bold/builder.html">Visual Builder</a></sub>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <img src="./docs/previews/47-metalab-chrome-star.jpg" alt="Metalab Chrome Star" /><br/>
       <b>44 · Metalab Chrome Star</b><br/>
       Pitch-black sculptural liquid-chrome star backdrop with 10 clickable frosted client pills (Midjourney, Suno, Nike, Robinhood), staggered ultra-light serif headline & live clock.<br/>
       <sub>Inspired by: <a href="https://www.metalab.com/" target="_blank" rel="noopener noreferrer">Metalab ↗</a> · <a href="./docs/templates/47-metalab-chrome-star/demo.html">Demo</a> · <a href="./docs/templates/47-metalab-chrome-star/builder.html">Visual Builder</a></sub>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <img src="./docs/previews/46-bakken-nordic-craft.jpg" alt="Bakken Nordic Craft" /><br/>
       <b>43 · Bakken Nordic Craft</b><br/>
       Pure Nordic white studio featuring centered BB bar, 3-panel interactive product triptychs (voice Gantt, Parallel tablet, Coinbase chart), color-coded Capabilities & 5 European studios.<br/>
       <sub>Inspired by: <a href="https://bakkenbaeck.com/" target="_blank" rel="noopener noreferrer">Bakken & Bæck ↗</a> · <a href="./docs/templates/46-bakken-nordic-craft/demo.html">Demo</a> · <a href="./docs/templates/46-bakken-nordic-craft/builder.html">Visual Builder</a></sub>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <img src="./docs/previews/45-lusion-3d-sculpture.jpg" alt="Lusion 3D Sculpture" /><br/>
       <b>42 · Lusion 3D Sculpture</b><br/>
       Lavender-white canvas framing a real-time interactive 3D physics collision stage of matte-white, obsidian & cobalt cross sculptures, crystal florals & red Showreel stage.<br/>
       <sub>Inspired by: <a href="https://lusion.co/" target="_blank" rel="noopener noreferrer">Lusion ↗</a> · <a href="./docs/templates/45-lusion-3d-sculpture/demo.html">Demo</a> · <a href="./docs/templates/45-lusion-3d-sculpture/builder.html">Visual Builder</a></sub>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <img src="./docs/previews/44-humaan-oatmeal-craft.jpg" alt="Humaan Oatmeal Craft" /><br/>
       <b>41 · Humaan Oatmeal Craft</b><br/>
       Warm oatmeal canvas with floating forest-green pill nav, neon-lime winking icon, monumental 2-line display type, architectural case cards & kinetic word-cycler footer.<br/>
       <sub>Inspired by: <a href="https://humaan.com/" target="_blank" rel="noopener noreferrer">Humaan ↗</a> · <a href="./docs/templates/44-humaan-oatmeal-craft/demo.html">Demo</a> · <a href="./docs/templates/44-humaan-oatmeal-craft/builder.html">Visual Builder</a></sub>
     </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/43-offbrand-fluid-os.jpg" alt="Off+Brand Fluid OS" /><br/>
-      <b>40 · Off+Brand Fluid OS</b><br/>
-      Warm stone orbital hero with cursor-reactive iridescent fluid sphere, optical blend-mode staggered type, live floating Ask Studio OS concierge & 2-col commercial work grid.<br/>
-      <sub>Inspired by: <a href="https://www.itsoffbrand.com/" target="_blank" rel="noopener noreferrer">OFF+BRAND. ↗</a> · <a href="./docs/templates/43-offbrand-fluid-os/demo.html">Demo</a> · <a href="./docs/templates/43-offbrand-fluid-os/builder.html">Visual Builder</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/42-zajno-industrial-optics.jpg" alt="Zajno Industrial Optics" /><br/>
-      <b>39 · Zajno Industrial Optics</b><br/>
-      Cool industrial gray Swiss 5-column header, full-bleed geometric wordmark, 3D exploded matte-white optical lens hero, numbered work rows & project brief form.<br/>
-      <sub>Inspired by: <a href="https://zajno.com/" target="_blank" rel="noopener noreferrer">Zajno ↗</a> · <a href="./docs/templates/42-zajno-industrial-optics/demo.html">Demo</a> · <a href="./docs/templates/42-zajno-industrial-optics/builder.html">Visual Builder</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/41-koto-prism-brand.jpg" alt="Koto Prism Brand" /><br/>
-      <b>38 · Koto Prism Brand</b><br/>
-      Obsidian void with diagonal iridescent prism beam, electric-yellow wordmark, live UTC clock, morphing glass nav, scroll-synced sticky case narrative & 5-city studios.<br/>
-      <sub>Inspired by: <a href="https://koto.studio/" target="_blank" rel="noopener noreferrer">Koto Studio ↗</a> · <a href="./docs/templates/41-koto-prism-brand/demo.html">Demo</a> · <a href="./docs/templates/41-koto-prism-brand/builder.html">Visual Builder</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/40-unseen-pastel-studio.jpg" alt="Unseen Pastel Studio" /><br/>
-      <b>37 · Unseen Pastel Studio</b><br/>
-      Surreal pastel plaster archway & reflective water sanctuary with iridescent pearl orb, replayable cursor-tracking cartoon eyes gate, Web Audio synth & Wrapped reel.<br/>
-      <sub>Inspired by: <a href="https://unseen.co/" target="_blank" rel="noopener noreferrer">Unseen Studio® ↗</a> · <a href="./docs/templates/40-unseen-pastel-studio/demo.html">Demo</a> · <a href="./docs/templates/40-unseen-pastel-studio/builder.html">Visual Builder</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/39-exoape-cinema-atelier.jpg" alt="Exo Ape Cinema Atelier" /><br/>
-      <b>36 · Exo Ape Cinema Atelier</b><br/>
-      Blue-hour European domed cathedral hero, mixed sans/italic-serif lockup, staggered architectural work gallery, Play Reel theater & champagne Our Story footer.<br/>
-      <sub>Inspired by: <a href="https://www.exoape.com/" target="_blank" rel="noopener noreferrer">Exo Ape ↗</a> · <a href="./docs/templates/39-exoape-cinema-atelier/demo.html">Demo</a> · <a href="./docs/templates/39-exoape-cinema-atelier/builder.html">Visual Builder</a></sub>
-    </td>
   </tr>
 </table>
 
 ---
 
-## Complete Archive (47 Sites · Ongoing)
+## Complete Archive (52 Sites · Ongoing)
 
 | # | Template | Track | Original Inspiration & Credit | Files |
 |---|---|---|---|---|
@@ -168,6 +168,11 @@
 | `45` | **Instrument Orange Bold** | bold | [Instrument ↗](https://www.instrument.com/) | [Demo](./docs/templates/48-instrument-orange-bold/demo.html) · [Builder](./docs/templates/48-instrument-orange-bold/builder.html) |
 | `46` | **Basic/Dept Editorial Reel** | editorial | [BASIC/DEPT® ↗](https://www.basicagency.com/) | [Demo](./docs/templates/49-basicdept-editorial-reel/demo.html) · [Builder](./docs/templates/49-basicdept-editorial-reel/builder.html) |
 | `47` | **Miranda Paper Portfolio** | editorial | [Niccolò Miranda ↗](https://www.niccolomiranda.com/) | [Demo](./docs/templates/50-miranda-paper-folio/demo.html) · [Builder](./docs/templates/50-miranda-paper-folio/builder.html) |
+| `48` | **Griflan Vintage Bold** | bold | [Griflan ↗](https://www.griflan.com/) | [Demo](./docs/templates/51-griflan-vintage-bold/demo.html) · [Builder](./docs/templates/51-griflan-vintage-bold/builder.html) |
+| `49` | **Pentagram Archive Grid** | editorial | [Pentagram ↗](https://www.pentagram.com/) | [Demo](./docs/templates/52-pentagram-archive-grid/demo.html) · [Builder](./docs/templates/52-pentagram-archive-grid/builder.html) |
+| `50` | **Clay 3D Bowl Studio** | 3d | [Clay ↗](https://clay.global/) | [Demo](./docs/templates/53-clay-3d-bowl-studio/demo.html) · [Builder](./docs/templates/53-clay-3d-bowl-studio/builder.html) |
+| `51` | **Reform Mono Studio** | editorial | [Reform Collective ↗](https://www.reformcollective.com/) | [Demo](./docs/templates/54-reform-mono-studio/demo.html) · [Builder](./docs/templates/54-reform-mono-studio/builder.html) |
+| `52` | **Unfold Editorial Era** | cinema | [Unfold ↗](https://unfold.co/) | [Demo](./docs/templates/55-unfold-editorial-era/demo.html) · [Builder](./docs/templates/55-unfold-editorial-era/builder.html) |
 <!-- PAGEZERO_AUTO_END -->
 
 ---

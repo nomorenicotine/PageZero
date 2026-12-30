@@ -1270,5 +1270,140 @@
       "齿孔红日邮票、可扇形展开推荐信叠卡与电报弹窗"
     ],
     "inspiredUrl": "https://www.niccolomiranda.com/"
+  },
+  {
+    "id": "48",
+    "slug": "51-griflan-vintage-bold",
+    "sourceDir": "51-griflan-vintage-bold",
+    "name": "Griflan Vintage Bold",
+    "nameZh": "暗黑美式复古 · 朱红压缩衬线机构站",
+    "tagline": "Warm charcoal-black agency with butter-cream condensed serif headlines, vermilion square CTAs, flame rail nav, 6 retro brand posters & 3-palette perspective globe footer.",
+    "taglineZh": "暖炭黑底、奶油黄美式复古压缩衬线巨字、朱红方块按钮、左侧火焰竖导航、6 张复古品牌海报与三色切换透视地球网格页脚。",
+    "category": "bold",
+    "categoryLabel": "Bold / 酷感大字",
+    "tags": [
+      "美式复古",
+      "朱红撞色",
+      "压缩衬线",
+      "地球网格"
+    ],
+    "featured": true,
+    "accent": "#F1463A",
+    "bgTone": "dark",
+    "inspiredBy": "Griflan",
+    "highlights": [
+      "奶油黄复古压缩衬线巨字与朱红方块 CTA",
+      "6 张 Nano Banana 3 复古品牌海报拼贴与案例窗",
+      "可切三色 Canvas 透视地球网格与实时简报表单"
+    ],
+    "inspiredUrl": "https://www.griflan.com/"
+  },
+  {
+    "id": "49",
+    "slug": "52-pentagram-archive-grid",
+    "sourceDir": "52-pentagram-archive-grid",
+    "name": "Pentagram Archive Grid",
+    "nameZh": "设计殿堂画廊 · 交互筛选杂志机构站",
+    "tagline": "Museum-grade architectural hero carousel with white geometric G emblem, sticky sentence filter bar, instant archive search, asymmetric Swiss project grid & 4-studio footer.",
+    "taglineZh": "古根海姆曲面建筑轮播首屏、居中白色几何双弧 G 线框、可下拉联动并自动吸附底部的句子筛选条、全站实时搜索与四城工作室页脚。",
+    "category": "editorial",
+    "categoryLabel": "Editorial / 杂志感",
+    "tags": [
+      "设计殿堂",
+      "句子筛选条",
+      "瑞士画廊",
+      "全站搜索"
+    ],
+    "featured": true,
+    "accent": "#1A1A1A",
+    "bgTone": "light",
+    "inspiredBy": "Pentagram",
+    "highlights": [
+      "We design [学科] for [行业] 真实双下拉筛选条",
+      "15 张 Nano Banana 3 博物馆级建筑与工业大片",
+      "全站实时搜索弹窗与伦敦/纽约/奥斯汀/柏林页脚"
+    ],
+    "inspiredUrl": "https://www.pentagram.com/"
+  },
+  {
+    "id": "50",
+    "slug": "53-clay-3d-bowl-studio",
+    "sourceDir": "53-clay-3d-bowl-studio",
+    "name": "Clay 3D Bowl Studio",
+    "nameZh": "硅谷纯白极简 · 3D 滚球交互工作室",
+    "tagline": "Silicon Valley silk-white studio starring a real-time 3D porcelain tilted bowl with physics-rolling violet & coral spheres, dark Fintech Y-sculpture banner & 6 global offices.",
+    "taglineZh": "硅谷极简白画布配实时物理 3D 瓷白倾斜半球与紫/橙镜面滚球、深色 Fintech 雕塑横幅、Slack/STC 棚拍案例卡与全球六城页脚。",
+    "category": "3d",
+    "categoryLabel": "3D / 旗舰炫技",
+    "tags": [
+      "3D瓷碗滚球",
+      "硅谷极简白",
+      "物理交互",
+      "六城页脚"
+    ],
+    "featured": true,
+    "accent": "#7B3FF2",
+    "bgTone": "light",
+    "inspiredBy": "Clay",
+    "highlights": [
+      "实时物理 3D 瓷白倾斜半球与紫/橙双球弹跳",
+      "12 张 Nano Banana 3 硅谷产品与 3D 雕塑渲染",
+      "暗黑 6 项 Capabilities 手风琴、FAQ 与六城页脚"
+    ],
+    "inspiredUrl": "https://clay.global/"
+  },
+  {
+    "id": "51",
+    "slug": "54-reform-mono-studio",
+    "sourceDir": "54-reform-mono-studio",
+    "name": "Reform Mono Studio",
+    "nameZh": "黑顶复古米棕 · 几何徽标极简工作室",
+    "tagline": "Jet-black header over a warm taupe-sand sculptural dual-emblem stage, mixed serif-sans editorial work showcase, 6-week sprint timeline & dark smoke REFORM NOVA band.",
+    "taglineZh": "纯黑顶栏配复古米棕陶土红×象牙白立体双几何雕塑舞台、斜体混排作品展、6 周冲刺流程、深黑烟雾 REFORM NOVA 带与全宽巨标页脚。",
+    "category": "editorial",
+    "categoryLabel": "Editorial / 杂志感",
+    "tags": [
+      "复古米棕",
+      "立体双徽标",
+      "混排大字",
+      "6周冲刺"
+    ],
+    "featured": true,
+    "accent": "#B6A695",
+    "bgTone": "light",
+    "inspiredBy": "Reform Collective",
+    "highlights": [
+      "复古米棕舞台可点击切换形态的立体双雕塑徽标",
+      "Our featured Work 与 6 张 Nano Banana 3 高定大片",
+      "深黑烟雾 REFORM NOVA © 视觉带与全宽巨标页脚"
+    ],
+    "inspiredUrl": "https://www.reformcollective.com/"
+  },
+  {
+    "id": "52",
+    "slug": "55-unfold-editorial-era",
+    "sourceDir": "55-unfold-editorial-era",
+    "name": "Unfold Editorial Era",
+    "nameZh": "蓝灰宽屏大片 · 轻盈混排创意机构站",
+    "tagline": "Crisp white frame around a slate-blue twilight billboard cinema hero, ultra-light mixed display type, 2x/34%/97% Augmented studio stats, rose-bordered milestones & marquee footer.",
+    "taglineZh": "纯白留白框住深蓝灰暮色复古广告牌宽屏大片、超轻细无衬线与斜体混排、2x/34%/97% 数据段、玫瑰细边融资账本与幽灵跑马灯页脚。",
+    "category": "cinema",
+    "categoryLabel": "Cinema / 电影感",
+    "tags": [
+      "蓝灰广告牌",
+      "轻盈混排",
+      "玫瑰账本",
+      "幽灵跑马灯"
+    ],
+    "featured": true,
+    "accent": "#2C415A",
+    "bgTone": "dark",
+    "inspiredBy": "Unfold",
+    "highlights": [
+      "暮色复古广告牌宽屏轮播与超轻细混排巨字",
+      "2x / 34% / 97% 极简数据段与右下悬浮 Demo Reel",
+      "玫瑰细边客户成长账本、Insights 与实时时钟页脚"
+    ],
+    "inspiredUrl": "https://unfold.co/"
   }
 ]

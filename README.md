@@ -31,93 +31,93 @@
 <table>
   <tr>
     <td width="50%" valign="top">
+      <img src="./docs/previews/55-unfold-editorial-era.jpg" alt="Unfold Editorial Era" /><br/>
+      <b>52 · 蓝灰宽屏大片 · 轻盈混排创意机构站</b><br/>
+      纯白留白框住深蓝灰暮色复古广告牌宽屏大片、超轻细无衬线与斜体混排、2x/34%/97% 数据段、玫瑰细边融资账本与幽灵跑马灯页脚。<br/>
+      <sub>原站致敬: <a href="https://unfold.co/" target="_blank" rel="noopener noreferrer">Unfold ↗</a> · <a href="./docs/templates/55-unfold-editorial-era/demo.html">在线试玩</a> · <a href="./docs/templates/55-unfold-editorial-era/builder.html">零代码制作</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/54-reform-mono-studio.jpg" alt="Reform Mono Studio" /><br/>
+      <b>51 · 黑顶复古米棕 · 几何徽标极简工作室</b><br/>
+      纯黑顶栏配复古米棕陶土红×象牙白立体双几何雕塑舞台、斜体混排作品展、6 周冲刺流程、深黑烟雾 REFORM NOVA 带与全宽巨标页脚。<br/>
+      <sub>原站致敬: <a href="https://www.reformcollective.com/" target="_blank" rel="noopener noreferrer">Reform Collective ↗</a> · <a href="./docs/templates/54-reform-mono-studio/demo.html">在线试玩</a> · <a href="./docs/templates/54-reform-mono-studio/builder.html">零代码制作</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/53-clay-3d-bowl-studio.jpg" alt="Clay 3D Bowl Studio" /><br/>
+      <b>50 · 硅谷纯白极简 · 3D 滚球交互工作室</b><br/>
+      硅谷极简白画布配实时物理 3D 瓷白倾斜半球与紫/橙镜面滚球、深色 Fintech 雕塑横幅、Slack/STC 棚拍案例卡与全球六城页脚。<br/>
+      <sub>原站致敬: <a href="https://clay.global/" target="_blank" rel="noopener noreferrer">Clay ↗</a> · <a href="./docs/templates/53-clay-3d-bowl-studio/demo.html">在线试玩</a> · <a href="./docs/templates/53-clay-3d-bowl-studio/builder.html">零代码制作</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/52-pentagram-archive-grid.jpg" alt="Pentagram Archive Grid" /><br/>
+      <b>49 · 设计殿堂画廊 · 交互筛选杂志机构站</b><br/>
+      古根海姆曲面建筑轮播首屏、居中白色几何双弧 G 线框、可下拉联动并自动吸附底部的句子筛选条、全站实时搜索与四城工作室页脚。<br/>
+      <sub>原站致敬: <a href="https://www.pentagram.com/" target="_blank" rel="noopener noreferrer">Pentagram ↗</a> · <a href="./docs/templates/52-pentagram-archive-grid/demo.html">在线试玩</a> · <a href="./docs/templates/52-pentagram-archive-grid/builder.html">零代码制作</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./docs/previews/51-griflan-vintage-bold.jpg" alt="Griflan Vintage Bold" /><br/>
+      <b>48 · 暗黑美式复古 · 朱红压缩衬线机构站</b><br/>
+      暖炭黑底、奶油黄美式复古压缩衬线巨字、朱红方块按钮、左侧火焰竖导航、6 张复古品牌海报与三色切换透视地球网格页脚。<br/>
+      <sub>原站致敬: <a href="https://www.griflan.com/" target="_blank" rel="noopener noreferrer">Griflan ↗</a> · <a href="./docs/templates/51-griflan-vintage-bold/demo.html">在线试玩</a> · <a href="./docs/templates/51-griflan-vintage-bold/builder.html">零代码制作</a></sub>
+    </td>
+    <td width="50%" valign="top">
       <img src="./docs/previews/50-miranda-paper-folio.jpg" alt="Miranda Paper Portfolio" /><br/>
       <b>47 · 复古新闻报纸 · 哥特报头个人站</b><br/>
       做旧新闻纸底纹、哥特花体报头、可横向拖拽头版作品条、通栏反白巨型 MIRANDA 报头、复古黑底首字下沉、齿孔红日邮票与可悬停扇形展开推荐信叠卡。<br/>
       <sub>原站致敬: <a href="https://www.niccolomiranda.com/" target="_blank" rel="noopener noreferrer">Niccolò Miranda ↗</a> · <a href="./docs/templates/50-miranda-paper-folio/demo.html">在线试玩</a> · <a href="./docs/templates/50-miranda-paper-folio/builder.html">零代码制作</a></sub>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <img src="./docs/previews/49-basicdept-editorial-reel.jpg" alt="Basic/Dept Editorial Reel" /><br/>
       <b>46 · 深海蓝画廊卷轴 · 粉黑瑞士机构站</b><br/>
       深海军蓝画廊白框时尚大片首屏与圆形 Watch Reel 按钮、3 列瑞士精选案例、标志性深炭黑×樱花粉文化宣言段与侧滑 Initiatives 抽屉。<br/>
       <sub>原站致敬: <a href="https://www.basicagency.com/" target="_blank" rel="noopener noreferrer">BASIC/DEPT® ↗</a> · <a href="./docs/templates/49-basicdept-editorial-reel/demo.html">在线试玩</a> · <a href="./docs/templates/49-basicdept-editorial-reel/builder.html">零代码制作</a></sub>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <img src="./docs/previews/48-instrument-orange-bold.jpg" alt="Instrument Orange Bold" /><br/>
       <b>45 · 工业砖块巨标 · 亮橙创意设计机构</b><br/>
       通栏超粗工业砖块巨标、亮橙色 Dropbox 路径轮播展示卡、可筛选 Recent Work、标志性酸橙绿 Services 彩珠展板与黑底宣言页脚。<br/>
       <sub>原站致敬: <a href="https://www.instrument.com/" target="_blank" rel="noopener noreferrer">Instrument ↗</a> · <a href="./docs/templates/48-instrument-orange-bold/demo.html">在线试玩</a> · <a href="./docs/templates/48-instrument-orange-bold/builder.html">零代码制作</a></sub>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <img src="./docs/previews/47-metalab-chrome-star.jpg" alt="Metalab Chrome Star" /><br/>
       <b>44 · 暗黑液态铬星 · 硅谷界面设计机构</b><br/>
       纯黑液态紫蓝铬金属五角星雕塑背景、左侧 10 枚可悬停预览与点击开窗的毛玻璃客户胶囊、错落轻细衬线大字与实时多时区时钟。<br/>
       <sub>原站致敬: <a href="https://www.metalab.com/" target="_blank" rel="noopener noreferrer">Metalab ↗</a> · <a href="./docs/templates/47-metalab-chrome-star/demo.html">在线试玩</a> · <a href="./docs/templates/47-metalab-chrome-star/builder.html">零代码制作</a></sub>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <img src="./docs/previews/46-bakken-nordic-craft.jpg" alt="Bakken Nordic Craft" /><br/>
       <b>43 · 北欧纯白极简 · 科技设计工作室</b><br/>
       纯白北欧极简画布、居中 BB 悬浮条、标志性三联板产品案例带（语音 Gantt、Parallel 平板、Coinbase 图表）、粉绿蓝三色能力矩阵与欧洲五城办公室页脚。<br/>
       <sub>原站致敬: <a href="https://bakkenbaeck.com/" target="_blank" rel="noopener noreferrer">Bakken & Bæck ↗</a> · <a href="./docs/templates/46-bakken-nordic-craft/demo.html">在线试玩</a> · <a href="./docs/templates/46-bakken-nordic-craft/builder.html">零代码制作</a></sub>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <img src="./docs/previews/45-lusion-3d-sculpture.jpg" alt="Lusion 3D Sculpture" /><br/>
       <b>42 · 极简白 3D 十字雕塑 · 物理碰撞交互站</b><br/>
       淡灰白极简画布嵌深黑实时 3D 物理碰撞十字雕塑舞台（支持鼠标斥力与点击冲击波）、钴蓝丝带水晶花艺、正红 Showreel 舞台与 Lusion Labs 实验场。<br/>
       <sub>原站致敬: <a href="https://lusion.co/" target="_blank" rel="noopener noreferrer">Lusion ↗</a> · <a href="./docs/templates/45-lusion-3d-sculpture/demo.html">在线试玩</a> · <a href="./docs/templates/45-lusion-3d-sculpture/builder.html">零代码制作</a></sub>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <img src="./docs/previews/44-humaan-oatmeal-craft.jpg" alt="Humaan Oatmeal Craft" /><br/>
       <b>41 · 暖燕麦墨绿 · 胶囊极简设计站</b><br/>
       暖燕麦米白画布、居中深墨绿滑动悬浮胶囊导航、右上荧光绿几何眨眼标、超大 2 行排版、大圆角滨海建筑案例卡与动态轮播词页脚。<br/>
       <sub>原站致敬: <a href="https://humaan.com/" target="_blank" rel="noopener noreferrer">Humaan ↗</a> · <a href="./docs/templates/44-humaan-oatmeal-craft/demo.html">在线试玩</a> · <a href="./docs/templates/44-humaan-oatmeal-craft/builder.html">零代码制作</a></sub>
     </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/43-offbrand-fluid-os.jpg" alt="Off+Brand Fluid OS" /><br/>
-      <b>40 · 流体光球 OS · AI 创意机构站</b><br/>
-      暖石膏灰双虚线轨道与实时光学混色彩虹流体球、错落三行宣言、底部真实可对话的 Ask Studio OS 毛玻璃助手与双列商业摄影卡片。<br/>
-      <sub>原站致敬: <a href="https://www.itsoffbrand.com/" target="_blank" rel="noopener noreferrer">OFF+BRAND. ↗</a> · <a href="./docs/templates/43-offbrand-fluid-os/demo.html">在线试玩</a> · <a href="./docs/templates/43-offbrand-fluid-os/builder.html">零代码制作</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/42-zajno-industrial-optics.jpg" alt="Zajno Industrial Optics" /><br/>
-      <b>39 · 冷灰光学巨排 · 工业设计工作室</b><br/>
-      冷灰工业风严格 5 列瑞士导航、全宽定制几何小写巨标、3D 哑光白光学镜头爆炸分解图、编号项目清单与完整需求提交表单。<br/>
-      <sub>原站致敬: <a href="https://zajno.com/" target="_blank" rel="noopener noreferrer">Zajno ↗</a> · <a href="./docs/templates/42-zajno-industrial-optics/demo.html">在线试玩</a> · <a href="./docs/templates/42-zajno-industrial-optics/builder.html">零代码制作</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/41-koto-prism-brand.jpg" alt="Koto Prism Brand" /><br/>
-      <b>38 · 极光棱镜暗黑 · 品牌杂志机构站</b><br/>
-      纯黑斜切极光玻璃棱镜光束、荧光黄手写标、实时 UTC 时钟、滚动变形左上玻璃胶囊、左吸顶同步叙事与全球五城工作室切换器。<br/>
-      <sub>原站致敬: <a href="https://koto.studio/" target="_blank" rel="noopener noreferrer">Koto Studio ↗</a> · <a href="./docs/templates/41-koto-prism-brand/demo.html">在线试玩</a> · <a href="./docs/templates/41-koto-prism-brand/builder.html">零代码制作</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/40-unseen-pastel-studio.jpg" alt="Unseen Pastel Studio" /><br/>
-      <b>37 · 莫兰迪大眼门廊 · 艺术动态工作室</b><br/>
-      莫兰迪粉雾石膏拱廊与水景倒影殿堂、虹彩珍珠球、可重播跟随鼠标大眼门廊、Web Audio 环境音效、年度回顾与莫兰迪作品墙。<br/>
-      <sub>原站致敬: <a href="https://unseen.co/" target="_blank" rel="noopener noreferrer">Unseen Studio® ↗</a> · <a href="./docs/templates/40-unseen-pastel-studio/demo.html">在线试玩</a> · <a href="./docs/templates/40-unseen-pastel-studio/builder.html">零代码制作</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="./docs/previews/39-exoape-cinema-atelier.jpg" alt="Exo Ape Cinema Atelier" /><br/>
-      <b>36 · 欧洲电影建筑 · 视差高定工作室</b><br/>
-      蓝调欧洲圆顶教堂全屏摄影、无衬线与斜体衬线双拼字标、非对称建筑摄影画廊、Play Reel 暗黑影院与暖香槟金 Our Story 页脚。<br/>
-      <sub>原站致敬: <a href="https://www.exoape.com/" target="_blank" rel="noopener noreferrer">Exo Ape ↗</a> · <a href="./docs/templates/39-exoape-cinema-atelier/demo.html">在线试玩</a> · <a href="./docs/templates/39-exoape-cinema-atelier/builder.html">零代码制作</a></sub>
-    </td>
   </tr>
 </table>
 
 ---
 
-## 完整收录总览（已收录 47 套 · 持续更新）
+## 完整收录总览（已收录 52 套 · 持续更新）
 
 | # | 模板名称 | 视觉赛道 | 原站致敬与出处 | 在线入口 |
 |---|---|---|---|---|
@@ -168,6 +168,11 @@
 | `45` | **工业砖块巨标 · 亮橙创意设计机构** (Instrument Orange Bold) | Bold / 酷感大字 | [Instrument ↗](https://www.instrument.com/) | [试玩](./docs/templates/48-instrument-orange-bold/demo.html) · [制作器](./docs/templates/48-instrument-orange-bold/builder.html) |
 | `46` | **深海蓝画廊卷轴 · 粉黑瑞士机构站** (Basic/Dept Editorial Reel) | Editorial / 杂志感 | [BASIC/DEPT® ↗](https://www.basicagency.com/) | [试玩](./docs/templates/49-basicdept-editorial-reel/demo.html) · [制作器](./docs/templates/49-basicdept-editorial-reel/builder.html) |
 | `47` | **复古新闻报纸 · 哥特报头个人站** (Miranda Paper Portfolio) | Editorial / 杂志感 | [Niccolò Miranda ↗](https://www.niccolomiranda.com/) | [试玩](./docs/templates/50-miranda-paper-folio/demo.html) · [制作器](./docs/templates/50-miranda-paper-folio/builder.html) |
+| `48` | **暗黑美式复古 · 朱红压缩衬线机构站** (Griflan Vintage Bold) | Bold / 酷感大字 | [Griflan ↗](https://www.griflan.com/) | [试玩](./docs/templates/51-griflan-vintage-bold/demo.html) · [制作器](./docs/templates/51-griflan-vintage-bold/builder.html) |
+| `49` | **设计殿堂画廊 · 交互筛选杂志机构站** (Pentagram Archive Grid) | Editorial / 杂志感 | [Pentagram ↗](https://www.pentagram.com/) | [试玩](./docs/templates/52-pentagram-archive-grid/demo.html) · [制作器](./docs/templates/52-pentagram-archive-grid/builder.html) |
+| `50` | **硅谷纯白极简 · 3D 滚球交互工作室** (Clay 3D Bowl Studio) | 3D / 旗舰炫技 | [Clay ↗](https://clay.global/) | [试玩](./docs/templates/53-clay-3d-bowl-studio/demo.html) · [制作器](./docs/templates/53-clay-3d-bowl-studio/builder.html) |
+| `51` | **黑顶复古米棕 · 几何徽标极简工作室** (Reform Mono Studio) | Editorial / 杂志感 | [Reform Collective ↗](https://www.reformcollective.com/) | [试玩](./docs/templates/54-reform-mono-studio/demo.html) · [制作器](./docs/templates/54-reform-mono-studio/builder.html) |
+| `52` | **蓝灰宽屏大片 · 轻盈混排创意机构站** (Unfold Editorial Era) | Cinema / 电影感 | [Unfold ↗](https://unfold.co/) | [试玩](./docs/templates/55-unfold-editorial-era/demo.html) · [制作器](./docs/templates/55-unfold-editorial-era/builder.html) |
 <!-- PAGEZERO_AUTO_END -->
 
 ---
